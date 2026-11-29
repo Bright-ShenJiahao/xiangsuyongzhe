@@ -1271,7 +1271,7 @@
 
   // ---------- 11/26 场内可砸的物件 + 4–6 站高崖上的投石车 / 弓手 / 法师（够不着，只会放远程；位置都是地图像素 1672×941） ----------
   const PIMG = {}; const pim = n => PIMG[n] || (PIMG[n] = Object.assign(new Image(), { src: 'art/obj/' + n + '.png' }));
-  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99, tower: 8 };
+  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99, tower: 14 };
   const PDEF = {
     1: [['barrel', 520, 330], ['barrel', 548, 338], ['crate', 1130, 326]],
     2: [['barrel', 520, 330], ['barrel', 548, 338], ['barrel', 1160, 330], ['crate', 1130, 340], ['crate', 260, 520]],
@@ -1320,7 +1320,7 @@
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
     G.tw = (MAP.towers || []).map(([x, y, bx, by], i) => ({ i, x: x * (MAPW / 1672), y: y * (MAPW / 1672), bx, by, brk: 0, ft: -1, wood: Object.assign(new Image(), { src: 'art/map/outpost_tower/wood' + i + '.png' }), broken: Object.assign(new Image(), { src: 'art/map/outpost_tower/broken' + i + '.png' }) }));   // 11/30 可拆哨塔
-    for (const T of G.tw) G.props.push({ k: 'tower', tw: T, x: T.x, y: T.y, hp: PROP_HP.tower, brk: 0, hitT: 0 });
+    for (const T of G.tw) { T.p = { k: 'tower', tw: T, x: T.x, y: T.y, hp: PROP_HP.tower, brk: 0, hitT: 0 }; T.hit = 0; G.props.push(T.p); }
     G.sky = []; G.skyT = R(4, 10); G.skyBoss = 0;
     G.xtal = MAP.xtal ? { x: MAP.xtal[0] * (MAPW / 1672), y: MAP.xtal[1] * (MAPW / 1672), c: 0, cd: 0, w: -1 } : null; G.horn = -1;   // 11/30 第2站：结界水晶 / 哨塔号角
     G.decor = (MAP.decor || []).map(([file,x,y,base]) => ({ file, x, y, base, alpha: 1, last: G.t, image: Object.assign(new Image(), { src: 'art/map/outpost_items/' + file }) }));
@@ -1330,7 +1330,7 @@
   }
   function propHit(x, y, r) {
     if (!G || !G.props) return;
-    for (const p of G.props) { if (p.brk || p.hp > 50 || p.hitT > 0 || Math.hypot(p.x - x, (p.y - y) * YS) > r) continue; p.hitT = .25; if (--p.hp > 0) { G.shake = Math.max(G.shake, .08); continue; }
+    for (const p of G.props) { if (p.brk || p.hp > 50 || p.hitT > 0 || Math.hypot(p.x - x, (p.y - y) * YS) > r) continue; p.hitT = .25; if (p.tw) { p.tw.hit = .12; SFX.play('pon'); for (let i = 0; i < 6; i++) parts.push({ x: p.x + R(-18, 18) * K, y: p.y - R(20, 60) * K, vx: R(-70, 70) * K, vy: R(-90, -30) * K, t: 0, T: R(.3, .6), col: i % 2 ? '#c8a060' : '#8a6038', g: 260 * K }); } if (--p.hp > 0) { G.shake = Math.max(G.shake, .08); continue; }
       p.brk = 1; p.bt = G.t; G.shake = Math.max(G.shake, .12); SFX.play('pon');
       if (p.tw) { const T = p.tw; T.brk = 1; T.ft = 0; const c = (G.cl || [])[T.i]; if (c) c.dead = 1; G.shake = Math.max(G.shake, .3);   // 11/30 哨塔塌落：弓手与军旗一起掉
         for (let i = 0; i < 24; i++) parts.push({ x: T.x + R(-50, 50) * K, y: T.y, vx: R(-80, 80) * K, vy: R(-120, -30) * K, t: 0, T: R(.5, 1.1), col: i % 3 ? '#9a8470' : '#c8a070', g: 160 * K }); }
@@ -1375,7 +1375,7 @@
     }
   }
   function outpostTick(dt) {   // 11/30 第2站：结界水晶（站 3 秒放冲击波、25 秒冷却）、号角计时
-    for (const T of G.tw || []) if (T.ft >= 0) { T.ft += dt; if (T.ft > 1.2) T.ft = -1; }
+    for (const T of G.tw || []) { if (T.ft >= 0) { T.ft += dt; if (T.ft > 1.2) T.ft = -1; } if (T.hit > 0) T.hit -= dt; }
     if (MAP.skyCrows) { const q = MAPW / 1672;
       if ((G.skyT -= dt) <= 0) { G.skyT = R(15, 25); const dir = Math.random() < .5 ? 1 : -1, n = 2 + (Math.random() < .5), y0 = R(25, 70);
         for (let i = 0; i < n; i++) G.sky.push({ x: (dir > 0 ? -40 - i * 30 : 1712 + i * 30) * q, y: (y0 + R(-10, 10)) * q, dir, sp: R(110, 150) * q, t: R(0, 1), sc: R(.5, .65) }); }
@@ -1426,6 +1426,18 @@
       else if (o.k === 'hit' || o.k === 'burst') { if (o.t >= o.T) G.cp.splice(i, 1); } }
   }
   function propsUnder() {   // 地上的预警圈 / 预警线（在角色下面）
+    for (const T of G.tw || []) { if (T.brk) continue; const q = MAPW / 1672, ok = i => i.complete && i.naturalWidth, mx = PROP_HP.tower, hp = T.p.hp, dmg = mx - hp;
+      if (G.t < 6) { const a = .25 * Math.max(0, Math.sin(G.t * 3)) * (1 - G.t / 6); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,240,200,${a})`; ctx.beginPath(); ctx.ellipse(X(T.x), Y(T.y), 34 * K * s, 12 * K * s, 0, 0, 7); ctx.fill(); ctx.restore(); }   // 开场提示：塔脚能打
+      if (!dmg || !ok(T.wood) || !ok(T.broken)) continue;
+      const w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, low = hp <= 2, wob = (T.hit > 0 ? Math.sin(T.hit * 80) * (2 + 3 * dmg / mx) : 0) * q * s, tilt = (low ? .035 + .01 * Math.sin(G.t * 9) : 0) * (T.i ? 1 : -1);
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(T.broken, X(T.bx * q), Y(T.by * q), T.broken.naturalWidth * q * s, T.broken.naturalHeight * q * s);
+      ctx.translate(X(T.bx * q) + w / 2 + wob, Y(T.by * q) + h * .9); ctx.rotate(tilt); ctx.drawImage(T.wood, -w / 2, -h * .9, w, h);
+      if (T.hit > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(T.wood, -w / 2, -h * .9, w, h); }
+      ctx.restore();
+      if (low && Math.random() < .08) parts.push({ x: T.x + R(-30, 30) * K, y: T.y - R(60, 110) * K, vx: R(-10, 10) * K, vy: 0, t: 0, T: .6, col: '#a08050', g: 300 * K });
+      { const px = Math.max(1, u), cw = 3 * px, gap = px, bw = mx * (cw + gap), bx = Math.round(X(T.bx * q) + w / 2 - bw / 2), by = Math.round(Y(T.by * q) - 4 * px);   // 塔顶分格血条
+        ctx.fillStyle = 'rgba(20,12,8,.85)'; ctx.fillRect(bx - px, by - px, bw + px, 4 * px);
+        for (let i = 0; i < mx; i++) { ctx.fillStyle = i < hp ? (low ? '#e05030' : '#e8c060') : '#4a3a30'; ctx.fillRect(bx + i * (cw + gap), by, cw, 2 * px); } } }
     for (const T of G.tw || []) { if (!T.brk) continue; const q = MAPW / 1672, ok = i => i.complete && i.naturalWidth;
       if (ok(T.broken)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(T.broken, X(T.bx * q), Y(T.by * q), T.broken.naturalWidth * q * s, T.broken.naturalHeight * q * s); ctx.restore(); }
       if (T.ft >= 0 && T.ft < 1.1 && ok(T.wood)) { const p = T.ft / 1.1, w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, dir = T.i ? 1 : -1;
