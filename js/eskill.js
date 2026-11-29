@@ -7,40 +7,49 @@ window.ESKILL = function (A) {
   // 小头目 / 首领：两招轮流 / 四招 + 残血二阶段
   const BOSS = { gob_chief: ['fan', 'horn'], gob_paladin: ['holy', 'charge', 'shield'], gob_king: ['fan', 'rain', 'ring', 'charge'] }, BOSS2 = { gob_king: ['ring2', 'spiral', 'rain', 'charge', 'fan'] };
   const WARN = { fan: .55, horn: .6, holy: .8, shield: .4, charge: .8, rain: .8, ring: .55, ring2: .55, spiral: .6, boom: .5, hook: .45, grab: .6, fire: .8, wall: .6, mine: .5, blink: .4, curse: .6, quake: .6, bones: .7, crack: .8, roll: .8, rock5: .4, homing: .5 };
-  let marks = [], ents = [], shots = [], st = { grab: 0, grabT: 0, pull: null, rev: 0 };
+  let marks = [], ents = [], shots = [], visuals = [], st = { grab: 0, grabT: 0, pull: null, curses: [] };
   const FXI = {}, fi = n => FXI[n] || (FXI[n] = Object.assign(new Image(), { src: 'art/fx/elite/' + n + '.png' }));
   const hero = () => A.hero(), dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * YS) / K, ang = (a, b) => Math.atan2((b.y - a.y) * YS, b.x - a.x);
   const hit = (x, y, r) => Math.hypot(hero().x - x, (hero().y - y) * YS) < r * C;
   const safe = () => { const h = hero(); return h.inv > 0 || h.roll > 0 || h.dead; };
   const dmg = (z, m) => (z.T.dmg || 6) * (z.dmgMul || 1) * m;
-  function reset() { marks = []; ents = []; shots = []; st = { grab: 0, grabT: 0, pull: null, rev: 0 }; }
-  function begin(z, k) { const h = hero(); z.eLock = 1; z.es = { k, t: 0, aim: ang(z, h) }; const w = WARN[k];
-    if (k === 'hook' || k === 'crack' || k === 'roll') marks.push({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: (k === 'hook' ? 300 : 420) * C, t: 0, T: w, thin: k === 'hook' });
-    if (k === 'grab') marks.push({ k: 'circle', x: h.x, y: h.y, r: 22, t: 0, T: w, nohit: 1 });
-    if (k === 'fire') for (let i = 0; i < 6; i++) marks.push({ k: 'circle', x: h.x + R(-120, 120) * C, y: h.y + R(-80, 80) * C, r: 26, t: 0, T: w + i * .08, fire: 1, z });
+  function reset() { marks = []; ents = []; shots = []; visuals = []; st = { grab: 0, grabT: 0, pull: null, curses: [] }; }
+  function begin(z, k) { const h = hero(); z.eLock = 1; z.es = { k, t: 0, aim: ang(z, h) }; const w = WARN[k], mark = m => marks.push({ ...m, move: k });
+    if (k === 'hook' || k === 'crack' || k === 'roll') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: (k === 'hook' ? 300 : 420) * C, t: 0, T: w, thin: k === 'hook' });
+    if (k === 'grab') mark({ k: 'circle', x: h.x, y: h.y, r: 22, t: 0, T: w, nohit: 1 });
+    if (k === 'fire') for (let i = 0; i < 6; i++) mark({ k: 'circle', x: h.x + R(-120, 120) * C, y: h.y + R(-80, 80) * C, r: 26, t: 0, T: w + i * .08, fire: 1, z });
+    if (k === 'bones' || k === 'curse') mark({ k: 'circle', x: k === 'bones' ? h.x : z.x, y: k === 'bones' ? h.y : z.y, r: k === 'bones' ? 110 : 35, nohit: 1, t: 0, T: w });
     if (k === 'rock5') z.es.q = 5;
-    if (k === 'charge') marks.push({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: 380 * C, t: 0, T: w });
-    if (k === 'fan') marks.push({ k: 'fan', x: z.x, y: z.y, a: z.es.aim, t: 0, T: w });
-    if (k === 'rain') { const n = z.ph2 ? 6 : 4; for (let i = 0; i < n; i++) marks.push({ k: 'circle', x: i ? h.x + R(-110, 110) * C : h.x, y: i ? h.y + R(-70, 70) * C : h.y, r: 30, t: 0, T: w + .1 * i, d: dmg(z, 1.2), rock: 1 }); }
-    if (k === 'holy') for (let i = 0; i < 3; i++) marks.push({ k: 'circle', gold: 1, x: h.x + (i ? R(-80, 80) * C : 0), y: h.y + (i ? R(-50, 50) * C : 0), r: 34, t: 0, T: w + .15 * i, d: dmg(z, 1.1) });
-    if (k === 'ring' || k === 'ring2' || k === 'spiral' || k === 'horn' || k === 'shield') marks.push({ k: 'glow', x: z.x, y: z.y, t: 0, T: w, c: k === 'horn' ? '255,120,60' : k === 'shield' ? '255,230,120' : '200,120,255' }); }
+    if (k === 'charge') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: 380 * C, t: 0, T: w });
+    if (k === 'fan') mark({ k: 'fan', x: z.x, y: z.y, a: z.es.aim, t: 0, T: w });
+    if (k === 'rain') { const n = z.ph2 ? 6 : 4; for (let i = 0; i < n; i++) mark({ k: 'circle', x: i ? h.x + R(-110, 110) * C : h.x, y: i ? h.y + R(-70, 70) * C : h.y, r: 30, t: 0, T: w + .1 * i, d: dmg(z, 1.2), rock: 1 }); }
+    if (k === 'holy') for (let i = 0; i < 3; i++) mark({ k: 'circle', gold: 1, x: h.x + (i ? R(-80, 80) * C : 0), y: h.y + (i ? R(-50, 50) * C : 0), r: 34, t: 0, T: w + .15 * i, d: dmg(z, 1.1) });
+    if (k === 'ring' || k === 'ring2' || k === 'spiral' || k === 'horn' || k === 'shield') mark({ k: 'glow', x: z.x, y: z.y, t: 0, T: w, c: k === 'horn' ? '255,120,60' : k === 'shield' ? '255,230,120' : '200,120,255' }); }
   function fire(z) { const k = z.es.k, h = hero(), a = z.es.aim;
     if (k === 'boom') ents.push({ k: 'boom', x: z.x, y: z.y - 20 * C, a, t: 0, o: z, hit: {}, d: dmg(z, 1.1) });
     if (k === 'hook') ents.push({ k: 'hook', x: z.x, y: z.y - 20 * C, a, t: 0, o: z, d: dmg(z, .6) });
-    if (k === 'grab') { if (hit(h.x, h.y, 30) && !safe()) { z.x = h.x - 10 * C; z.y = h.y; st.grab = z; st.grabT = 0; A.say('被抱住了！翻滚甩开'); } }
+    if (k === 'grab') { if (hit(h.x, h.y, 30) && !safe()) { z.x = h.x - 10 * C; z.y = h.y; st.grab = z; st.grabT = 0; } }
     if (k === 'wall') { const nx = -Math.sin(a), ny = Math.cos(a); for (let i = -1; i <= 1; i++) ents.push({ k: 'wall', x: z.x + nx * i * 34 * C, y: z.y + ny * i * 34 * C / YS, vx: Math.cos(a) * 70 * C, vy: Math.sin(a) * 70 * C / YS, t: 0, d: dmg(z, .7) }); }
     if (k === 'mine') for (let i = 0; i < 3; i++) ents.push({ k: 'mine', x: h.x + R(-90, 90) * C, y: h.y + R(-60, 60) * C, t: 0, d: dmg(z, 1.6) });
-    if (k === 'blink') { z.es.gone = 1; z.hideT = 1; }
-    if (k === 'curse') { const r = Math.random(), n = r < .5 ? 1 : r < .8 ? 2 : 3; for (let i = 0; i < n; i++) shots.push({ k: 'curse', x: z.x, y: z.y - 20 * C, a: a + (i - (n - 1) / 2) * .35, v: 100 * C, t: 0, r: 9, d: dmg(z, .3) }); }
+    if (k === 'blink') { play('smoke', z.x, z.y); z.es.gone = 1; z.hideT = 1; }
+    if (k === 'curse') { const r = Math.random(), n = r < .5 ? 1 : r < .8 ? 2 : 3; for (let i = 0; i < n; i++) shots.push({ k: 'curse', x: z.x, y: z.y - 20 * C, a: a + (i - (n - 1) / 2) * .35, v: 100 * C, t: 0, r: 9, d: dmg(z, .3), o: z }); }
     if (k === 'homing') for (let i = -1; i <= 1; i++) shots.push({ k: 'wisp', x: z.x, y: z.y - 20 * C, a: a + i * .6, v: 80 * C, t: 0, r: 8, d: dmg(z, 1), home: 1, life: 3.2 });
     if (k === 'quake') ents.push({ k: 'quake', x: z.x, y: z.y, t: 0, r: 20 * C, d: dmg(z, 1.2) });
-    if (k === 'bones') for (let i = 0; i < 8; i++) { const b = A.spawn('skeleton', { x: h.x + Math.cos(i * PI / 4) * 110 * C, y: h.y + Math.sin(i * PI / 4) * 80 * C }); if (b) A.clamp(b); }
+    if (k === 'bones') {
+      const moving = h.moving && Math.hypot(h.mvx || 0, h.mvy || 0) > .01;
+      const gap = moving ? Math.atan2(h.mvy, h.mvx) : ang(z, h), half = PI / 3;
+      for (let i = 0; i < 5; i++) { const a = gap + half + i * (2 * PI - 2 * half) / 4;
+        const p = { x: h.x + Math.cos(a) * 110 * C, y: h.y + Math.sin(a) * 80 * C }; A.clamp(p);
+        play('summon', p.x, p.y, { r: 40 });
+        ents.push({ k: 'delay', t: -.4, fn: () => { const b = A.spawn('skeleton', p); if (b) A.clamp(b); } });
+      }
+    }
     if (k === 'crack') ents.push({ k: 'crack', x: z.x, y: z.y, a, t: 0, len: 0, d: dmg(z, 1.3) });
     if (k === 'fan') for (let i = -2; i <= 2; i++) shots.push({ k: 'axe', x: z.x, y: z.y - 20 * C, a: a + i * PI / 15, v: 130 * C, t: 0, r: 8, d: dmg(z, 1) });
     if (k === 'ring' || k === 'ring2') { const n = k === 'ring2' ? 2 : 1; for (let w = 0; w < n; w++) ents.push({ k: 'delay', t: -w * .45, fn: () => { if (z.dead) return; const gap = R(0, 16) | 0, off = w * PI / 16; for (let i = 0; i < 16; i++) if (Math.abs(i - gap) > 1) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: i * PI / 8 + off, v: 100 * C, t: 0, r: 7, d: dmg(z, .8) }); } }); }
     if (k === 'spiral') { z.es.spin = 3; z.es.sa = R(0, 6); }
-    if (k === 'horn') { z.hornT = 5; for (const q of A.foes()) if (!q.dead && dist(q, z) < 200) q.hornT = 5; A.say('酋长吹号！哥布林狂暴了'); }
-    if (k === 'shield') { const L = A.foes().filter(q => !q.dead && q !== z && (q.tier === 'mini' || q.T.boss)), o = L[0] || z; o.eShield = Math.round(o.maxHp * .15); A.num(o, '护盾', '#ffe08a'); }
+    if (k === 'horn') { z.hornT = 5; play('horn_wave', z.x, z.y - 20 * C); for (const q of A.foes()) if (!q.dead && dist(q, z) < 200) { q.hornT = 5; if (q !== z) play('horn_wave', q.x, q.y - 20 * C, { scale: .5 }); } A.say('酋长吹号！哥布林狂暴了'); }
+    if (k === 'shield') { const L = A.foes().filter(q => !q.dead && q !== z && (q.tier === 'mini' || q.T.boss)), o = L[0] || z; o.eShield = Math.round(o.maxHp * .15); play('shield_dome', o.x, o.y, { scale: 2 }); A.num(o, '护盾', '#ffe08a'); }
     if (k === 'charge') z.es.dash = { a, t: 0, hd: 0 };
     if (k === 'roll') ents.push({ k: 'roll', x: z.x, y: z.y, vx: Math.cos(a) * 300 * C, vy: Math.sin(a) * 300 * C / YS, t: 0, cd: 0, d: dmg(z, 1.2), o: z });
   }
@@ -53,7 +62,7 @@ window.ESKILL = function (A) {
         if (!z.es) { if (z.ecd == null) z.ecd = R(1.5, 2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1); begin(z, L[Math.random() * L.length | 0]); } continue; } }
       if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= WARN[E.k]) { E.fired = 1; E.ft = E.t; fire(z); }
-        if (E.dash) { const D = E.dash; D.t += dt; z.x += Math.cos(D.a) * 420 * C * dt; z.y += Math.sin(D.a) * 420 * C * dt / YS; const o = { x: z.x, y: z.y }; A.clamp(o); const wall = o.x !== z.x || o.y !== z.y; z.x = o.x; z.y = o.y; z.moving = true; if (!D.hd && dist(z, h) < 20) { D.hd = 1; A.hurt(dmg(z, 1.5), z); } if (D.t > .9 || wall) E.dash = null; }
+        if (E.dash) { const D = E.dash; D.t += dt; dust(z, D.a, dt); z.x += Math.cos(D.a) * 420 * C * dt; z.y += Math.sin(D.a) * 420 * C * dt / YS; const o = { x: z.x, y: z.y }; A.clamp(o); const wall = o.x !== z.x || o.y !== z.y; z.x = o.x; z.y = o.y; z.moving = true; if (!D.hd && dist(z, h) < 20) { D.hd = 1; A.hurt(dmg(z, 1.5), z); } if (D.t > .9 || wall) E.dash = null; }
         if (E.spin > 0) { E.spin -= dt; E.sa += dt * 2.6; E.sc = (E.sc || 0) - dt; if (E.sc <= 0) { E.sc = .12; for (let i = 0; i < 3; i++) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: E.sa + i * PI * 2 / 3, v: 85 * C, t: 0, r: 7, d: dmg(z, .6) }); } }
         if (E.fired && !E.dash && !(E.spin > 0) && E.t - E.ft > .6) { z.es = null; z.eLock = 0; z.st = 'run'; z.t = 0; } continue; }
       if (z.dead || z.tier !== 'elite' || z.cc || z.flee) { if (z.es && (z.dead || z.cc)) { z.es = null; z.eLock = 0; z.hideT = 0; } continue; }
@@ -61,19 +70,25 @@ window.ESKILL = function (A) {
       if (!z.es) { z.ecd -= dt; if (z.ecd <= 0 && busy < 2 && dist(z, h) < 260) { z.ecd = R(6, 8); begin(z, k); } continue; }
       const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
       if (!E.fired && E.t >= WARN[E.k]) { E.fired = 1; E.ft = E.t; fire(z); }
-      if (E.k === 'rock5' && E.fired) { E.sc = (E.sc || 0) - dt; if (E.sc <= 0 && E.q > 0) { E.sc = .35; E.q--; marks.push({ k: 'circle', x: h.x + (h.mvx || 0) * 48 * C, y: h.y + (h.mvy || 0) * 36 * C, r: 24, t: 0, T: .8, d: dmg(z, 1), rock: 1 }); } }
-      if (E.gone && E.t - E.ft > 1 && !E.back) { E.back = 1; z.hideT = 0; const a = Math.atan2(h.mvy || 0, h.mvx || 1); z.x = h.x - Math.cos(a) * 34 * C; z.y = h.y - Math.sin(a) * 24 * C; A.clamp(z); E.stab = E.t; }
+      if (E.k === 'rock5' && E.fired) { E.sc = (E.sc || 0) - dt; if (E.sc <= 0 && E.q > 0) { E.sc = .35; E.q--; marks.push({ k: 'circle', x: h.x + (h.mvx || 0) * 48 * C, y: h.y + (h.mvy || 0) * 36 * C, r: 24, t: 0, T: .8, d: dmg(z, 1), rock: 1, move: 'rock5' }); } }
+      if (E.gone && E.t - E.ft > 1 && !E.back) { E.back = 1; z.hideT = 0; const a = Math.atan2(h.mvy || 0, h.mvx || 1); z.x = h.x - Math.cos(a) * 34 * C; z.y = h.y - Math.sin(a) * 24 * C; A.clamp(z); play('smoke', z.x, z.y); E.stab = E.t; }
       if (E.stab && E.t - E.stab > .45 && !E.stabbed) { E.stabbed = 1; if (dist(z, h) < 24) A.hurt(dmg(z, 1.2), z); A.slash(z); }
       const hold = E.k === 'rock5' ? 2.2 : E.k === 'blink' ? 2 : E.k === 'grab' ? (st.grab === z ? 99 : .5) : .5;
       if (E.fired && E.t - E.ft > hold) { z.es = null; z.eLock = 0; z.st = 'run'; z.t = 0; } }
     // 被抱住 / 被钩 / 混乱
-    if (st.grab) { const z = st.grab; if (z.dead || h.roll > 0) { if (!z.dead) A.say('甩开了！'); if (z.es) { z.es = null; z.eLock = 0; } st.grab = 0; } else { z.x = h.x - 12 * C * h.f; z.y = h.y + 1; st.grabT += dt; if (st.grabT > 1.2) { st.grabT = 0; A.hurt(dmg(z, .5), z, 1); } } }
+    if (st.grab) { const z = st.grab; if (z.dead || h.roll > 0) { play('chain_ring', h.x, h.y, { frame: 3, T: .18 }); if (z.es) { z.es = null; z.eLock = 0; } st.grab = 0; } else { z.x = h.x - 12 * C * h.f; z.y = h.y + 1; st.grabT += dt; if (st.grabT > 1.2) { st.grabT = 0; A.hurt(dmg(z, .5), z, 1); } } }
     if (st.pull) { const o = st.pull, a = Math.atan2(o.y - h.y, o.x - h.x); h.x += Math.cos(a) * 520 * C * dt; h.y += Math.sin(a) * 520 * C * dt; A.clamp(h); if (Math.hypot(o.x - h.x, o.y - h.y) < 30 * C || o.dead) st.pull = null; }
-    if (st.rev > 0) { st.rev -= dt; st.dot = (st.dot || 0) - dt; if (st.dot <= 0) { st.dot = .5; if (h.hp > 1) { h.hp = Math.max(1, h.hp - 1); A.num(h, '-1', '#c87aff'); } } }
+    for (const curse of st.curses) { curse.t += dt; if (curse.t >= 3) {
+      play('curse_boom', h.x, h.y, { r: 60, first: 2, frames: 2 });
+      if (!safe()) A.hurt(curse.d, curse.o);
+      for (const q of A.foes()) if (!q.dead && /^gob/.test(q.type) && Math.hypot(q.x-h.x,(q.y-h.y)*YS) <= 60*C) A.hurtFoe(q, curse.d);
+    } }
+    st.curses = st.curses.filter(c => c.t < 3);
+    for (const z of foes) if (!z.dead && z.st === 'dash' && (z.T.charge || z.mv === 'charge')) dust(z, z.T.charge ? z.aim : z.a, dt);
     // 地面预警
     for (const m of marks) { m.t += dt; if (m.k === 'circle' && m.t >= m.T && !m.done) { m.done = 1;
-        if (m.fire) ents.push({ k: 'firez', x: m.x, y: m.y, r: m.r, t: 0, cd: 0, d: dmg(m.z, .4) });
-        else if (!m.nohit) { A.boom(m.x, m.y, m.r); if (hit(m.x, m.y, m.r + 6)) A.hurt(m.d || 8); } } }
+        if (m.fire) { play('fire_hit', m.x, m.y, { r: m.r }); ents.push({ k: 'firez', x: m.x, y: m.y, r: m.r, t: 0, cd: 0, d: dmg(m.z, .4) }); }
+        else if (!m.nohit) { play(m.rock ? 'rock_hit' : m.move === 'holy' ? 'holy_pillar' : 'rock_hit', m.x, m.y, { r: m.r }); if (hit(m.x, m.y, m.r + 6)) A.hurt(m.d || 8); } } }
     marks = marks.filter(m => m.k === 'circle' ? !m.done : m.t < m.T);
     // 场上的东西
     for (const e of ents) { e.t += dt;
@@ -84,36 +99,69 @@ window.ESKILL = function (A) {
       if (e.k === 'mine') { if (e.t > 3 && hit(e.x, e.y, 20)) { e.dead = 1; A.boom(e.x, e.y, 40); A.hurt(e.d); } if (e.t > 25) e.dead = 1; }
       if (e.k === 'quake') { e.r += 150 * C * dt; const d = Math.hypot(h.x - e.x, (h.y - e.y) * YS); if (!e.hd && Math.abs(d - e.r) < 12 * C) { e.hd = 1; A.hurt(e.d); } if (e.r > 600 * C) e.dead = 1; }
       if (e.k === 'crack') { e.len = Math.min(460 * C, e.t * 420 * C); const px = e.x + Math.cos(e.a) * e.len, py = e.y + Math.sin(e.a) * e.len / YS; if (!e.hd && hit(px, py, 26)) { e.hd = 1; A.hurt(e.d); } if (e.t > 2.4) e.dead = 1; }
-      if (e.k === 'roll') { e.x += e.vx * dt; e.y += e.vy * dt; const o = { x: e.x, y: e.y }; A.clamp(o); if (o.x !== e.x) e.vx *= -1; if (o.y !== e.y) e.vy *= -1; e.x = o.x; e.y = o.y; e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, 26)) { e.cd = .8; A.hurt(e.d); } if (e.t > 3.5) e.dead = 1; }
+      if (e.k === 'roll') { e.x += e.vx * dt; e.y += e.vy * dt; const o = { x: e.x, y: e.y }; A.clamp(o); if (o.x !== e.x || o.y !== e.y) play('rock_hit', o.x, o.y, { r: 32 }); if (o.x !== e.x) e.vx *= -1; if (o.y !== e.y) e.vy *= -1; e.x = o.x; e.y = o.y; e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, 26)) { e.cd = .8; A.hurt(e.d); } if (e.t > 3.5) e.dead = 1; }
       if (e.k === 'delay' && e.t >= 0) { e.dead = 1; e.fn(); }
       if (e.k === 'firez') { e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, e.r)) { e.cd = .5; A.hurt(e.d); } if (e.t > 4) e.dead = 1; } }
     ents = ents.filter(e => !e.dead);
     for (const s of shots) { s.t += dt; if (s.home && s.t < 3) { const a = Math.atan2((h.y - 16 * C - s.y) * YS, h.x - s.x), da = ((a - s.a + PI * 3) % (PI * 2)) - PI; s.a += Math.max(-1.4 * dt, Math.min(1.4 * dt, da)); }
       s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt / YS;
-      if (hit(s.x, s.y + 16 * C, s.r + 6)) { s.dead = 1; const ok = !safe(); A.hurt(s.d); if (s.k === 'curse' && ok) { st.rev = 2; st.dot = .5; A.say('方向颠倒！'); } }
+      if (hit(s.x, s.y + 16 * C, s.r + 6)) { s.dead = 1; if (s.k === 'curse') { if (!safe()) st.curses.push({ t: 0, d: s.d * 1.5, o: s.o }); } else A.hurt(s.d); }
       if (s.t > (s.life || 5)) s.dead = 1; }
-    shots = shots.filter(s => !s.dead);
+    shots = shots.filter(s => !s.dead); for (const v of visuals) v.t += dt; visuals = visuals.filter(v => v.t < v.T);
   }
+
+  const FX2_META = {"rock_hit":{"w":62,"h":40},"fire_hit":{"w":38,"h":39},"holy_pillar":{"w":47,"h":67},"summon":{"w":61,"h":44},"smoke":{"w":48,"h":41},"quake_ring":{"w":64,"h":29},"crack":{"w":50,"h":30},"horn_wave":{"w":49,"h":62},"shield_dome":{"w":55,"h":49},"curse_boom":{"w":57,"h":58},"charge_dust":{"w":57,"h":31},"chain_ring":{"w":57,"h":38}};
+  const FX2 = Object.fromEntries(Object.keys(FX2_META).map(n => [n, Object.assign(new Image(), { src: 'art/fx/elite2/' + n + '.png' })]));
+  function play(name, x, y, o = {}) { visuals.push({ name, x, y, t: 0, T: .35, ...o }); }
+  function dust(z, a, dt) { z.eDust = (z.eDust || 0) - dt; if (z.eDust <= 0) { z.eDust += .1; play('charge_dust', z.x - Math.cos(a)*20*C, z.y - Math.sin(a)*20*C/YS, { flip: Math.cos(a)<0 }); } }
+  function atlas(ctx, name, frame, x, y, u, o = {}) {
+    const im=FX2[name], m=FX2_META[name]; if (!im?.naturalWidth) return false;
+    const sx=o.width!=null?o.width/m.w:u/2*(o.scale??1), sy=o.height!=null?o.height/m.h:sx;
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.shadowBlur=0;ctx.translate(Math.round(x),Math.round(y));if(o.a)ctx.rotate(o.a);if(o.flip)ctx.scale(-1,1);
+    ctx.drawImage(im,Math.max(0,Math.min(3,frame))*96,0,96,144,-48*sx,-96*sy,96*sx,144*sy);ctx.restore();return true;
+  }
+  // Screen-aligned blocks avoid antialiased vector edges even on diagonal warnings.
+  function pixelMark(ctx,m,X,Y,u) {
+    const s=u/2,cell=Math.max(2,Math.round(3*s)),x=X(m.x),y=Y(m.y),k=Math.min(1,m.t/m.T),a=m.a||0,ca=Math.cos(a),sa=Math.sin(a);
+    const kind=m.k==='glow'?'circle':m.k,r=m.r||(m.k==='glow'?50:260),len=(m.len||0)/C,w=m.thin?10:34;
+    const reach=kind==='line'?len+w:r,lim=Math.ceil(reach*s/cell)*cell;
+    const shape=(dx,dy)=>{const wx=dx/s,wy=dy*YS/s,lx=wx*ca+wy*sa,ly=-wx*sa+wy*ca;
+      if(kind==='line')return lx>=0&&lx<=len&&Math.abs(ly)<=w/2?Math.max(Math.abs(lx-len/2)/(len/2),Math.abs(ly)/(w/2)):-1;
+      const d=Math.hypot(lx,ly);return d<=r&&(kind!=='fan'||Math.abs(Math.atan2(ly,lx))<=PI/6)?d/r:-1;};
+    const col=['hook','grab','curse'].includes(m.move)?'186,105,222':['bones','horn','shield'].includes(m.move)?'180,140,58':'244,64,44';
+    const flash=m.T-m.t<=.15&&m.T-m.t>.075;
+    ctx.save();ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;
+    const left=Math.max(-lim,Math.floor(-x/cell)*cell),right=Math.min(lim,ctx.canvas.width-x),top=Math.max(-lim,Math.floor(-y/cell)*cell),bottom=Math.min(lim,ctx.canvas.height-y);
+    for(let dy=top;dy<=bottom;dy+=cell)for(let dx=left;dx<=right;dx+=cell){const rho=shape(dx,dy);if(rho<0)continue;
+      const edge=shape(dx+cell,dy)<0||shape(dx-cell,dy)<0||shape(dx,dy+cell)<0||shape(dx,dy-cell)<0;
+      const dash=((Math.floor((dx+2*dy)/cell)%4)+4)%4<2;
+      ctx.fillStyle=edge&&dash?(flash?'#fff1cf':`rgb(${col})`):`rgba(${col},${rho>=1-k?(flash?.6:.12+.23*k):.035})`;
+      ctx.fillRect(Math.round(x+dx),Math.round(y+dy),cell,cell);
+    }ctx.restore();
+  }
+
   function spr(ctx, n, x, y, u, rot, k = 1, bottom) { const im = fi(n); if (!im.complete || !im.naturalWidth) return false; const w = im.naturalWidth * u * k, hh = im.naturalHeight * u * k; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (rot) ctx.rotate(rot); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -w / 2, bottom ? -hh : -hh / 2, w, hh); ctx.restore(); return true; }
   function drawUnder(ctx, X, Y, u, t) { const s = u / 2, f2 = Math.floor(t * 6) % 2;
-    for (const m of marks) { const k = Math.min(1, m.t / m.T), x = X(m.x), y = Y(m.y);
-      if (m.k === 'circle') { const rr = m.r * s; const col = m.gold ? '255,210,80' : '255,60,40'; ctx.fillStyle = `rgba(${col},${.15 + .3 * k})`; ctx.beginPath(); ctx.ellipse(x, y, rr, rr / YS, 0, 0, 7); ctx.fill(); ctx.strokeStyle = `rgb(${col})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, rr * k, rr * k / YS, 0, 0, 7); ctx.stroke(); if (m.rock && k > .55) spr(ctx, 'stone', x, y - (1 - k) * 260 * s, u, k * 8, 1.3); }
-      if (m.k === 'fan') { ctx.fillStyle = `rgba(255,60,40,${.15 + .25 * k})`; ctx.beginPath(); ctx.moveTo(x, y); for (let q = -PI / 6; q <= PI / 6 + .01; q += .05) ctx.lineTo(X(m.x + Math.cos(m.a + q) * 260 * C), Y(m.y + Math.sin(m.a + q) * 260 * C / YS)); ctx.fill(); }
-      if (m.k === 'glow') { ctx.fillStyle = `rgba(${m.c},${.4 * k})`; ctx.beginPath(); ctx.ellipse(x, y - 20 * s, 50 * k * s, 50 * k * s, 0, 0, 7); ctx.fill(); }
-      if (m.k === 'line') { ctx.strokeStyle = `rgba(255,60,40,${.25 + .45 * k})`; ctx.lineWidth = (m.thin ? 10 : 34) * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(X(m.x + Math.cos(m.a) * m.len), Y(m.y + Math.sin(m.a) * m.len / YS)); ctx.stroke(); } }
+    for (const m of marks) { pixelMark(ctx,m,X,Y,u);const k=Math.min(1,m.t/m.T);if(m.rock&&k>.55)spr(ctx,'stone',X(m.x),Y(m.y)-(1-k)*260*s,u,k*8,1.3); }
     for (const e of ents) { const x = X(e.x), y = Y(e.y);
       if (e.k === 'firez') spr(ctx, 'fire' + (Math.floor(t * 8 + e.x) % 3), x, y + 6 * s, u, 0, 1.6, 1);
       if (e.k === 'mine') spr(ctx, 'mine' + (e.t > 3 && f2 ? 1 : 0), x, y + 4 * s, u, 0, 1, 1);
-      if (e.k === 'crack') { ctx.strokeStyle = '#2a160e'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(x, y); for (let d = 0; d < e.len; d += 20 * C) ctx.lineTo(X(e.x + Math.cos(e.a) * d) + Math.sin(d * 7) * 5 * s, Y(e.y + Math.sin(e.a) * d / YS) + Math.cos(d * 5) * 3 * s); ctx.stroke(); }
-      if (e.k === 'quake') { ctx.strokeStyle = 'rgba(255,170,60,.85)'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.ellipse(x, y, (X(e.x + e.r) - x), (X(e.x + e.r) - x) / YS, 0, 0, 7); ctx.stroke(); } } }
+      if (e.k === 'crack') { for(let d=0;d<e.len;d+=50*C){const span=Math.min(50*C,e.len-d),mid=d+span/2;atlas(ctx,'crack',Math.min(3,Math.floor(e.t/.35*4)),X(e.x+Math.cos(e.a)*mid),Y(e.y+Math.sin(e.a)*mid/YS),u,{width:span/C*s,a:e.a});} }
+      if (e.k === 'quake') { const r=X(e.x+e.r)-x;atlas(ctx,'quake_ring',Math.floor((e.t%.35)/.35*4),x,y,u,{width:r*2,height:r*2/YS}); }
+    }
+    for(const v of visuals){if(v.name!=='summon'&&v.name!=='charge_dust'&&v.name!=='quake_ring')continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2*(v.grow?(.3+.7*v.t/v.T):1);if(v.name==='quake_ring'&&v.r)o.height=o.width/YS;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
+  }
   function drawOver(ctx, X, Y, u, t) { const s = u / 2, f2 = Math.floor(t * 6) % 2, h = hero();
     for (const e of ents) { const x = X(e.x), y = Y(e.y);
       if (e.k === 'wall') spr(ctx, 'shield', x, y, u, 0, 1, 1);
       if (e.k === 'boom') spr(ctx, 'boomer', x, y, u, e.t * 16);
       if (e.k === 'roll') spr(ctx, 'ball' + (Math.floor(e.t * 8) % 2), x, y, u, 0, 1.4, 1);
-      if (e.k === 'hook') { ctx.strokeStyle = '#c9a15a'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.moveTo(X(e.o.x), Y(e.o.y - 20 * C)); ctx.lineTo(x, y); ctx.stroke(); spr(ctx, 'hook', x, y, u, e.a + PI / 2, .8); } }
+      if (e.k === 'hook') { ctx.fillStyle='#c9a15a';const sx=X(e.o.x),sy=Y(e.o.y-20*C),len=Math.hypot(x-sx,y-sy),n=Math.max(1,Math.ceil(len/Math.max(2,3*s)));for(let i=0;i<=n;i++)ctx.fillRect(Math.round(sx+(x-sx)*i/n),Math.round(sy+(y-sy)*i/n),Math.max(1,Math.round(2*s)),Math.max(1,Math.round(2*s))); spr(ctx, 'hook', x, y, u, e.a + PI / 2, .8); } }
     for (const b of shots) spr(ctx, b.k === 'curse' ? 'curse' + f2 : b.k === 'axe' ? 'axe' : b.k === 'orb' ? 'orb' + f2 : 'wisp' + f2, X(b.x), Y(b.y), u, b.k === 'curse' ? b.t * 4 : b.k === 'axe' ? b.t * 14 : b.k === 'orb' ? 0 : b.a + PI * .75);
-    if (st.rev > 0) { spr(ctx, 'dizzy', X(h.x), Y(h.y) - 62 * s, u, Math.sin(t * 4) * .3, .8); }
-    if (st.grab) { ctx.fillStyle = '#ffb84a'; ctx.font = `${12 * s}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('被抱住（翻滚甩开）', X(h.x), Y(h.y) + 16 * s); } }
-  return { tick, drawUnder, drawOver, reset, rev: () => st.rev > 0, cleanse: () => { st.rev = 0; st.dot = 0; st.grab = 0; st.grabT = 0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
+    for(const v of visuals){if(['summon','charge_dust','quake_ring'].includes(v.name))continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
+    for(const z of A.foes())if(!z.dead&&z.eShield>0)atlas(ctx,'shield_dome',1,X(z.x),Y(z.y)-55*s,u,{scale:1});
+    if(st.curses.length)atlas(ctx,'curse_boom',Math.floor(t*5)%2,X(h.x),Y(h.y)-32*s,u);
+    if(st.grab)atlas(ctx,'chain_ring',1+Math.floor(t*6)%2,X(h.x),Y(h.y),u);
+  }
+  return { tick, drawUnder, drawOver, reset, impact: play, cast: (z,k) => { k=k||MAP[z.type]; if (!k || !(MAP[z.type]===k || (BOSS[z.type]||[]).includes(k) || (BOSS2[z.type]||[]).includes(k))) return false; begin(z,k); return true; }, cleanse: () => { if(st.grab)play('chain_ring',hero().x,hero().y,{frame:3,T:.18});st.grab=0;st.grabT=0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
 };
