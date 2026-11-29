@@ -27,7 +27,7 @@ window.SPEAR_SKILL_FX = (() => {
   }
   function line(ctx,o,x,y,u,ys) {
     const id=o.spear,b=box(id),anchor=assets[id].anchor,sx=o.L*u/Math.max(1,b[2]-anchor[0]),sy=Math.min(sx,(o.w||12)*u/(b[3]-b[1]));
-    return scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:(o.w||12)*u},()=>art(ctx,id,o.t,o.T,sx,sy,u,o.skill||id));
+    return scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:(o.w||12)*u},()=>{if(id==='return'){ctx.save();ctx.globalAlpha*=.55;PIXEL_FX_DRAW.beam(ctx,o.L,Math.max(12,o.w||12),u,'#b5e8ef');ctx.restore();}return art(ctx,id,o.t,o.T,sx,id==='return'?sy*3:sy,u,o.skill||id);});
   }
   function impact(ctx,o,x,y,u,ys) {
     const id=o.spear,r=o.r*u,s=r/Math.max(...assets[id].extent.map(e=>e.radius));
@@ -42,7 +42,7 @@ window.SPEAR_SKILL_FX = (() => {
     if(['impact','leap_impact','dragon_soul'].includes(o.spear)){
       if(o.spear==='dragon_soul'){
         const r=o.r*u,s=r/Math.max(...assets.dragon_soul.extent.map(e=>e.radius));
-        return scope(ctx,x,y,o.a,ys,{r},()=>art(ctx,'dragon_soul',o.t,o.T,s,s,u,'dragon'));
+        return scope(ctx,x,y,o.a,ys,null,()=>art(ctx,'dragon_soul',o.t,o.T,s*2,s*2,u,'dragon'));
       }
       return impact(ctx,o,x,y,u,ys);
     }
@@ -57,10 +57,12 @@ window.SPEAR_SKILL_FX = (() => {
     const id=p.look==='drill'?'drill':p.look==='spear'?'javelin':'thrust';
     const b=box(id),anchor=[(b[0]+b[2])/2,32],r=p.r*u;
     const rad=Math.max(...assets[id].extent.map(e=>Math.max(Math.hypot(e.bbox[0]-anchor[0],e.bbox[1]-32),Math.hypot(e.bbox[2]-anchor[0],e.bbox[3]-32))));
-    const s=r/rad;return scope(ctx,x,y,p.a,ys,{r},()=>art(ctx,id,p.t%.4,.4,s,s,u,p.sid,anchor));
+    const s=r/rad,big=p.sid==='javelin'||p.sid==='drill';return scope(ctx,x,y,p.a,ys,big?null:{r},()=>{
+      if(p.sid==='drill'){ctx.save();ctx.globalAlpha*=.4;const length=Math.min(120,(p.t||0)*60);ctx.translate(-length*u,0);PIXEL_FX_DRAW.beam(ctx,length,Math.max(12,p.r*2),u,'#9edce9');ctx.globalAlpha*=.25;PIXEL_FX_DRAW.beam(ctx,120,12,u,'#9edce9');ctx.restore();}
+      return big?PIXEL_FX_DRAW.trail(ctx,8*u,0,()=>art(ctx,id,p.t%.4,.4,s*2,s*2,u,p.sid,anchor)):art(ctx,id,p.t%.4,.4,s,s,u,p.sid,anchor);});
   }
   function stuck(ctx,m,x,y,u,ys) {
-    const b=box('javelin'),s=22*u/(b[2]-b[0]);
+    const b=box('javelin'),s=22*u/(b[2]-b[0])*2;
     return scope(ctx,x,y,m.a+Math.PI/5,ys,null,()=>art(ctx,'javelin',0,1,s,s,u,'javelin',[55,32]));
   }
   // Mirrors existing combat, including older description/implementation differences.
@@ -87,7 +89,7 @@ window.SPEAR_SKILL_FX = (() => {
     if(id==='javelin')return z.travel+30;
     if(id==='drill')return z.travel+(L>=7?40:z.r);
     if(id==='leap')return 290;
-    if(id==='dragon')return z.orbit+z.r;
+    if(id==='dragon')return z.orbit+z.r*2+20;
     if(id==='meteorjavelins')return 135;
     return (z.L||z.r)+8;
   }

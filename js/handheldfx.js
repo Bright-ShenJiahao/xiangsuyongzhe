@@ -16,19 +16,20 @@ window.HANDHELD_SKILL_FX=(()=>{
   const objectReady=Promise.all(objNames.map(id=>new Promise(done=>{const im=objects[id]=new Image();im.crossOrigin='anonymous';im.onload=()=>done(true);im.onerror=()=>done(false);im.src=new URL(id+'.png',objRoot).href;})));
   const burger=new Image(),burgerReady=new Promise(done=>{burger.onload=()=>done(true);burger.onerror=()=>done(false);burger.src=new URL('../../../obj/burger0.png',ROOT).href;});
   const ready=Promise.all([assetReady,objectReady,burgerReady]).then(groups=>groups.flat());
-  function obj(g,id,x,y,u,a=0){const im=id==='burger'?burger:objects[id];if(!im?.naturalWidth)return false;return scope(g,x,y,a,1,()=>{g.imageSmoothingEnabled=false;g.drawImage(im,-im.naturalWidth*u/2,-im.naturalHeight*u/2,im.naturalWidth*u,im.naturalHeight*u);return true;});}
-  function line(g,id,o,x,y,u,ys,cal){const length=o.L||105,width=o.w||24;return scope(g,x,y,o.a||0,ys,()=>{g.beginPath();g.rect(0,-width*u/2,length*u,width*u);g.clip();const span=id==='head_line'?4:id==='clear_line'?12:10;return art(g,id,o.t||0,o.T||.2,length*u/48,width*u/span,u,cal);});}
+  function obj(g,id,x,y,u,a=0){const im=id==='burger'?burger:objects[id];if(!im?.naturalWidth)return false;u*=id==='burger'||id==='marble'||id==='missile0'||id==='missile1'?2:1;return scope(g,x,y,a,1,()=>{g.imageSmoothingEnabled=false;g.drawImage(im,-im.naturalWidth*u/2,-im.naturalHeight*u/2,im.naturalWidth*u,im.naturalHeight*u);return true;});}
+  function line(g,id,o,x,y,u,ys,cal){const length=o.L||105,width=(o.w||24)*(id==='head_line'?3:1);return scope(g,x,y,o.a||0,ys,()=>{g.beginPath();g.rect(0,-width*u/2,length*u,width*u);g.clip();const span=id==='head_line'?4:id==='clear_line'?12:10;return art(g,id,o.t||0,o.T||.2,length*u/48,width*u/span,u,cal);});}
   function effect(g,o,x,y,u,ys){const id=o.handheld;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3;
     if(['head_line','clear_line','cross_arm'].includes(id))return line(g,id,o,x,y,u,ys,cal);
     if(['claw_impact','ko_impact'].includes(id)){const s=2*(o.r||40)*u/48;return scope(g,x,y,0,1,()=>art(g,id,t,T,s,Math.min(s,1.5*u),u,cal));}
     if(['swallow','tank_muzzle','marble_bounce'].includes(id))return scope(g,x,y,o.a||0,1,()=>art(g,id,t,T,u,u,u,cal));
-    if(id==='missile_trail')return scope(g,x,y,o.a||0,ys,()=>art(g,id,t%.32,.32,.65*u,.65*u,u,cal));
+    if(id==='missile_trail')return scope(g,x,y,o.a||0,ys,()=>art(g,id,t%.32,.32,1.3*u,1.3*u,u,cal));
     return radial(g,id,x,y,o.r||16,t,T,u,ys,cal);
   }
-  function projectile(g,p,x,y,u,ys){if(p.sid==='g_fast'||p.sid==='g_spread')return scope(g,x,y,p.a,ys,()=>art(g,'bullet',p.t%.32,.32,u,u,u,p.sid));
-    if(p.look==='gunmissile')effect(g,{handheld:'missile_trail',skill:'g_missile',a:p.a,t:p.t},x-Math.cos(p.a)*8*u,y-Math.sin(p.a)*8*u/ys,u,ys);
+  function projectile(g,p,x,y,u,ys){if(p.sid==='g_fast'||p.sid==='g_spread')return scope(g,x,y,p.a,ys,()=>PIXEL_FX_DRAW.trail(g,7*u,0,()=>art(g,'bullet',p.t%.32,.32,2*u,2*u,u,p.sid)));
+    if(p.look==='gunmissile'){effect(g,{handheld:'missile_trail',skill:'g_missile',a:p.a,t:p.t},x-Math.cos(p.a)*16*u,y-Math.sin(p.a)*16*u/ys,u,ys);return obj(g,'missile'+(Math.floor(p.t*10)%2),x,y,u,p.a+Math.PI/2);}
     return false;
   }
+  function marble(g,x,y,u,a){return PIXEL_FX_DRAW.trail(g,Math.cos(a)*7*u,Math.sin(a)*7*u/1.35,()=>obj(g,'marble',x,y,u,a));}
   function actor(g,o,x,y,u,ys){if(o.kind!=='cross')return false;let ok=false;for(let i=0;i<4;i++)ok=effect(g,{handheld:'cross_arm',skill:'g_bomb',L:105,w:24,a:i*Math.PI/2,t:o.t,T:o.T},x,y,u,ys)||ok;return ok;}
   function geometry(id,L=1,A=1){return ({g_fast:{kind:'projectile',travel:288,n:9,life:1.3},g_spread:{kind:'projectile',travel:160,n:8,spread:1.05,life:.5},g_bomb:{kind:'cross',L:105,w:24,n:3,life:2.45},g_head:{kind:'line',L:1200,w:18,life:.25},g_clear:{kind:'line',L:220,w:44,r:60,life:.7},g_chomp:{kind:'path',L:95,r:18,life:3},g_missile:{kind:'projectile',travel:340,r:42,life:2.35},g_claw:{kind:'target',r:80,life:.75},g_tank:{kind:'tank',L:40,r:20,life:3},g_ko:{kind:'target',r:70,life:.65},g_marble:{kind:'box',r:90,life:3}})[id]||null;}
   function extent(id,L=1,A=1){const z=geometry(id,L,A);return z?(z.travel||z.L||z.r||40)+90:60;}
@@ -45,11 +46,11 @@ window.HANDHELD_SKILL_FX=(()=>{
       else if(id==='g_head'){if(time<.2)draw('head_line',{L:1200,w:18,T:.2});if(time<.25)draw('head_hit',{r:16,T:.25},...target);}
       else if(id==='g_clear'){for(let i=0;i<4;i++){const t=time-i*.1;if(t>=0&&t<.16){const p=point((i-1.5)*8,a+Math.PI/2);draw('clear_line',{L:220,w:44,t,T:.16},...p);}}if(time>=.4)draw('clear_burst',{r:60,t:time-.4,T:.3},...target);}
       else if(id==='g_chomp'){const p=point(Math.sin(time*Math.PI/1.5)*95);obj(g,'burger',p[0],p[1]-8*u,u);if(time%.7<.25)draw('swallow',{t:time%.7,T:.25},...p);}
-      else if(id==='g_missile'){if(time<2){const p=point(time*170);projectile(g,{sid:id,look:'gunmissile',a,t:time},...p,u,1.35);obj(g,'missile'+(Math.floor(time*10)%2),...p,u,a+Math.PI/2);}else draw('missile_burst',{r:42,t:time-2,T:.35},...target);}
+      else if(id==='g_missile'){if(time<2){const p=point(time*170);projectile(g,{sid:id,look:'gunmissile',a,t:time},...p,u,1.35);}else draw('missile_burst',{r:42,t:time-2,T:.35},...target);}
       else if(id==='g_claw'){if(time<.6)obj(g,'claw'+Math.min(2,Math.floor(time*5)),target[0],target[1]-20*u,u);if(time>=.4)draw('claw_impact',{r:80,t:time-.4,T:.35},...target);}
       else if(id==='g_tank'){const p=point(40*Math.sin(time*Math.PI/1.5));obj(g,'tank'+(Math.floor(time*10)%2),p[0],p[1]-8*u,u,a+Math.PI/2);for(let i=0;i<4;i++){const q=point(58,i*Math.PI/2);obj(g,'brick0',q[0],q[1]-8*u,u);if(time>=.5&&time%.5<.12)draw('tank_muzzle',{a:i*Math.PI/2,t:time%.5,T:.12},p[0],p[1]-12*u);}}
       else if(id==='g_ko'){for(const [i,n] of ['ko_k','ko_dot','ko_o','ko_dot'].entries())obj(g,n,target[0]+(i-1.5)*18*u,target[1]-8*u-20*u*(1-Math.min(1,time/.3)),u);if(time>=.3)draw('ko_impact',{r:70,t:time-.3,T:.35},...target);}
-      else if(id==='g_marble'){const demo=marbleDemo(time,a,L);for(const b of demo.balls)obj(g,'marble',x+b.x*u,y+b.y*u/1.35,u*(b.small?.5:1));for(const p of demo.sparks)draw('marble_bounce',{a:p.a,t:time-p.age,T:.25},x+p.x*u,y+p.y*u/1.35);}
+      else if(id==='g_marble'){const demo=marbleDemo(time,a,L);for(const b of demo.balls)marble(g,x+b.x*u,y+b.y*u/1.35,u*(b.small?.5:1),Math.atan2(b.vy,b.vx));for(const p of demo.sparks)draw('marble_bounce',{a:p.a,t:time-p.age,T:.25},x+p.x*u,y+p.y*u/1.35);}
     }finally{forcedFrame=-1;}}
-  return {ready,assets,catalog,mapping,config,setOverrides,effect,projectile,actor,geometry,extent,range,preview};
+  return {marble,ready,assets,catalog,mapping,config,setOverrides,effect,projectile,actor,geometry,extent,range,preview};
 })();

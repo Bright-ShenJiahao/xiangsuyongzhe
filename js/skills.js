@@ -132,7 +132,7 @@ window.SKILLS = (A) => {
     blizzard(c) { const hold = c.L >= 5 ? 3.5 : 2.5, r = 70 * (c.L >= 3 ? 1.25 : 1) * area(); return { hold, move: 1, every: .15, snow: r,
       tick: () => { const h = H(), a = R(0, PI * 2), d = Math.sqrt(Math.random()) * r, p = P(h.x, h.y, a, d); staffFx(c,'ice_shard',{ k: 'icicle', x: p.x, y: p.y, t: 0, T: .3 }); hitAll(z => inCircle(z, p, 10), c.d, { sid: c.sid, kb: 2, slow: 1 }); },
       end: () => { if (c.L >= 7) for (const z of F()) if (z.cc && z.cc.k === 'freeze') { staffFx(c,'ice_break',{ k: 'frost', x: z.x, y: z.y, t: 0, T: .3, r: 14 }); A.hurt(z, c.d * 3, z, 6, c.sid, { dt: 'magic' }); } } }; },
-    abyss(c) { const p = dense(50) || H(), pr = 90 * (c.L >= 3 ? 1.3 : 1); return { hold: 4, move: 1, every: .3, gate: p,
+    abyss(c) { const p = dense(50) || H(), pr = 90 * (c.L >= 3 ? 1.3 : 1); return { hold: 4, move: 1, every: .3, gate: p, gateRadius: pr,
       tick: () => { for (const z of F()) if (D2(z, p) < pr && !z.T.boss) A.pull(z, p, z.tier ? 12 : 30, .3); const L = F().filter(z => D2(z, p) < 50); for (let i = 0; i < 3 && L.length; i++) { const z = L.splice(Math.random() * L.length | 0, 1)[0]; staffFx(c,'abyss_tentacle',{pts:[{ x: p.x, y: p.y }, { x: z.x, y: z.y - 10 * K }],t:0,T:.2}); A.hurt(z, c.d, p, 2, c.sid, { dt: 'magic', curse: c.L >= 5 }); } },
       end: () => { if (c.L >= 7) { staffFx(c,'dark_burst',{ k: 'boom', x: p.x, y: p.y, t: 0, T: .5, r: 60, col: 'dark' }); A.shake(.4); for (const z of F()) if (D2(z, p) < 60) { if (!z.tier && !z.T.boss && z.hp < z.maxHp * .15) A.hurt(z, 9999, p, 0, c.sid); else A.hurt(z, c.d * 5, p, 16, c.sid, { dt: 'magic' }); } } } }; },
   };
@@ -227,7 +227,7 @@ window.SKILLS = (A) => {
     tomeFx(c,'warning',{x:p.x,y:p.y,r:26*area(),t:0,T:delay});
     if(c.sid==='h_sword')tomeFx(c,'falling_sword',{x:p.x,y:p.y,t:0,T:delay});
     wait(delay, () => {
-      tomeFx(c,'pillar',{x:p.x,y:p.y,t:0,T:.35});
+      tomeFx(c,'pillar',{x:p.x,y:p.y,r:26*area(),t:0,T:.35});
       if(c.sid==='h_verdict')tomeFx(c,'verdict_burst',{x:p.x,y:p.y,r:26*area(),t:0,T:.3});
       hitAll(z => inCircle(z,p,26*area()), damage, { sid:c.sid, kb:5, ...opts });
     });
@@ -360,12 +360,12 @@ window.SKILLS = (A) => {
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
       else if(o.kind==='holy'&&window.TOME_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){}
       else if(o.kind==='holy'){ctx.strokeStyle='rgba(255,225,140,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||25)*u,(o.r||25)*u/YS,0,0,2*PI);ctx.stroke();}
-      else if(o.kind==='burger'){const b=o.eaten===5?1.5:1,fi=o.gulp>0?(o.gulp>.12?4:5):Math.floor(o.t*10)%4,I=BURGER[fi];ctx.save();ctx.translate(x,y);ctx.scale(b*(o.fl?-1:1),b);ctx.imageSmoothingEnabled=false;if(I.complete&&I.naturalWidth){const w=I.naturalWidth*u,hh=I.naturalHeight*u;ctx.drawImage(I,-w/2,6*u-hh,w,hh);}else{rect(-13*u,-13*u,26,7,'#bc7b38');rect(-14*u,-2*u,28,5,'#793e2e');}ctx.restore();}   /* 11/27 汉堡吞吞怪像素帧：4 帧咀嚼 + 2 帧吞下 */
+      else if(o.kind==='burger'){const b=(o.eaten===5?1.5:1)*2,fi=o.gulp>0?(o.gulp>.12?4:5):Math.floor(o.t*10)%4,I=BURGER[fi];ctx.save();ctx.translate(x,y);ctx.scale(b*(o.fl?-1:1),b);ctx.imageSmoothingEnabled=false;if(I.complete&&I.naturalWidth){const w=I.naturalWidth*u,hh=I.naturalHeight*u;ctx.drawImage(I,-w/2,6*u-hh,w,hh);}else{rect(-13*u,-13*u,26,7,'#bc7b38');rect(-14*u,-2*u,28,5,'#793e2e');}ctx.restore();}   /* 11/27 汉堡吞吞怪像素帧：4 帧咀嚼 + 2 帧吞下 */
       else if(o.kind==='tank'){gunImage(ctx,(Math.floor(o.t*2)%2?'tankfire':'tank')+(Math.floor(o.t*10)%2),x,y,u,o.a+PI/2);}
       else if(o.kind==='brick'){gunImage(ctx,'brick'+(o.hp<2?1:0),x,y,u);}
       else if(o.kind==='shield'){ctx.save();ctx.translate(x,y);ctx.rotate(o.a+PI/2);rect(-25*u,-3*u,50,7,'rgba(160,210,240,.35)');rect(-24*u,-3*u,48,1,'#c8e8f8');ctx.restore();}
       else if(o.kind==='bomb'){gunImage(ctx,'bomb'+(Math.floor(o.t*8)%2),x,y,u);}
-      else if(o.kind==='marble'){gunImage(ctx,'marble',x,y,u,Math.atan2(o.vy,o.vx));}
+      else if(o.kind==='marble'){window.HANDHELD_SKILL_FX.marble(ctx,x,y,u,Math.atan2(o.vy,o.vx));}
       else if(o.kind==='ko'){for(const [i,n] of ['ko_k','ko_dot','ko_o','ko_dot'].entries())gunImage(ctx,n,x+(i-1.5)*18*u,y-20*u*(1-Math.min(1,o.t/.3)),u);}
       else if(o.kind==='claw'){gunImage(ctx,'claw'+Math.min(2,Math.floor(o.t*5)),x,y-12*u,u);}
       else if(o.kind==='poison'||o.kind==='plague'){ctx.strokeStyle='rgba(130,210,80,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||28)*u,(o.r||28)*u/YS,0,0,2*PI);ctx.stroke();for(let j=0;j<5;j++)rect(x+Math.cos(j*1.4+o.t)*20*u,Y(o.y)+Math.sin(j*1.4+o.t)*10*u,1,2,'rgba(130,210,80,.35)');}
@@ -430,7 +430,7 @@ window.SKILLS = (A) => {
       for (let k = 0; k < 6; k++) { const aa = Math.random() * 7, rr = Math.random() * z.r; pix(X(z.x) + Math.round(Math.cos(aa) * rr * u), Y(z.y) + Math.round(Math.sin(aa) * rr * u / YS) - (z.look === 'rain' ? Math.round(Math.random() * 8 * u) : 0), `rgba(${col},.35)`, z.look === 'rain' ? 1 : 2); } }
     for (const m of marks) if (m.k === 'stuck') { if(window.SPEAR_SKILL_FX?.stuck(ctx,m,X(m.x),Y(m.y),u,YS))continue; const ca = Math.cos(m.a), sa = Math.sin(m.a) / YS; for (let j = 0; j < 12; j++) pix(X(m.x) - Math.round(ca * j * 1.5 * u), Y(m.y) - Math.round((sa * j * 1.5 + j * .6) * u), j < 3 ? '#e8ecf4' : '#a89a80'); }
     if (ch && ch.snow) { const h = H(); ctx.fillStyle = 'rgba(200,230,255,.10)'; ctx.beginPath(); ctx.ellipse(X(h.x), Y(h.y), ch.snow * u, ch.snow * u / YS, 0, 0, 7); ctx.fill(); }
-    for (const f of followers) { const id=f.cast?.sid, h=H();if(id==='moonshower')window.BOW_SKILL_FX?.effect(ctx,{bow:'moon',skill:id,r:9,t:f.elapsed%.6,T:.6},X(h.x),Y(h.y)-60*u,u,1);if(id==='abyss'&&f.gate)window.STAFF_SKILL_FX?.effect(ctx,{staff:'abyss_gate',skill:id,r:26,t:f.elapsed%.6,T:.6},X(f.gate.x),Y(f.gate.y),u,YS); if(id==='sworddomain')window.PIXEL_SKILL_FX?.domain(ctx,X(h.x),Y(h.y),44*f.scale,f.elapsed,u,YS); else if(id==='storm')window.PIXEL_SKILL_FX?.effect(ctx,{k:'swordArt',art:'storm',r:30*MR*f.scale,t:f.elapsed%.4,T:.4},X(h.x),Y(h.y),u,YS); }
+    for (const f of followers) { const id=f.cast?.sid, h=H();if(id==='moonshower')window.BOW_SKILL_FX?.effect(ctx,{bow:'moon',skill:id,r:9,t:f.elapsed%.6,T:.6},X(h.x),Y(h.y)-60*u,u,1);if(id==='abyss'&&f.gate)window.STAFF_SKILL_FX?.effect(ctx,{staff:'abyss_gate',skill:id,r:f.gateRadius || 90,t:f.elapsed%.6,T:.6},X(f.gate.x),Y(f.gate.y),u,YS); if(id==='sworddomain')window.PIXEL_SKILL_FX?.domain(ctx,X(h.x),Y(h.y),44*f.scale,f.elapsed,u,YS); else if(id==='storm')window.PIXEL_SKILL_FX?.effect(ctx,{k:'swordArt',art:'storm',r:30*MR*f.scale,t:f.elapsed%.4,T:.4},X(h.x),Y(h.y),u,YS); }
     if (ch && ch.gate) { const p = ch.gate; ctx.fillStyle = 'rgba(40,10,60,.55)'; ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), 26 * u, 26 * u / YS, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b07bff'; ctx.lineWidth = u; ctx.stroke(); }
   }
   function drawOver(ctx, X, Y, u) {

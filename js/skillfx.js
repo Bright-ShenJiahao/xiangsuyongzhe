@@ -49,15 +49,18 @@ window.PIXEL_SKILL_FX = (() => {
     const id=o.art==='storm'?'storm':'whirl',r=o.r*u,s=r/radius(id);
     scope(ctx,x,y,0,ys,{r},()=>art(ctx,id,phase(o.t,o.T),s,s,u,null,o.skill||id));return true;
   }
-  function domain(ctx,x,y,r,t,u,ys){const s=r*u/radius('sworddomain');scope(ctx,x,y,0,ys,{r:r*u},()=>art(ctx,'sworddomain',phase(t%.5,.5),s,s,u));}
+  function domain(ctx,x,y,r,t,u,ys){const s=r*u/radius('sworddomain');scope(ctx,x,y,0,ys,null,()=>{ctx.save();ctx.globalAlpha*=.3;PIXEL_FX_DRAW.ring(ctx,0,0,r*.96,u,'#cbd9ec',.18,2);ctx.restore();art(ctx,'sworddomain',phase(t%.5,.5),s,s,u);ctx.fillStyle='#e4ebfc';for(let i=0;i<48;i++){const a=i*Math.PI/24+t*.4;ctx.fillRect(Math.round(Math.cos(a)*r*.94)*u,Math.round(Math.sin(a)*r*.94)*u,2*u,2*u);}});}
   function sword(ctx,x,y,a,u,length=24,tip=false,id='guard',t=0){
-    const b=box(id),s=length*u/(b[2]-b[0]);
-    scope(ctx,x,y,a,1,null,()=>art(ctx,id,phase(t%.4,.4),s,s,u,tip?[56,32]:id==='huntingblade'?[34,32]:null));
+    const b=box(id),s=length*u/(b[2]-b[0])*(id==='guard'?2:1);
+    const draw=(xx,yy,aa,alpha=1)=>{ctx.save();ctx.globalAlpha*=alpha;scope(ctx,xx,yy,aa,1,null,()=>art(ctx,id,phase(t%.4,.4),s,s,u,tip?[56,32]:id==='huntingblade'?[34,32]:null));ctx.restore();};
+    if(id==='guard')for(let j=3;j>=1;j--){const ph=a-Math.PI/2;draw(x+(Math.cos(ph-j*.14)-Math.cos(ph))*40*u,y+(Math.sin(ph-j*.14)-Math.sin(ph))*40*u/1.35,a-j*.14,.42-j*.09);}
+    draw(x,y,a);
   }
   function projectile(ctx,p,x,y,u,ys=1.35){
-    const id=p.sid==='sworddomain'?'huntingblade':'wave',r=p.r*u,s=r/(id==='huntingblade'?22:radius(id));
-    scope(ctx,x,y,p.a,ys,{r},()=>art(ctx,id,phase((p.t||0)%.3,.3),s,s,u,id==='huntingblade'?[34,32]:[32,32],p.sid||id));return true;
+    const id=p.sid==='sworddomain'?'huntingblade':'wave',r=p.r*u,s=r/(id==='huntingblade'?22:radius(id)),boost=p.sid==='wave';
+    scope(ctx,x,y,p.a,ys,boost?null:{r},()=>{if(boost){ctx.save();ctx.translate(-Math.min(p.back?84:168,(p.turned?(p.t||0)-.35:(p.t||0))*240)*u,0);ctx.globalAlpha*=.09;PIXEL_FX_DRAW.beam(ctx,p.back?84:168,12,u,'#a2e4d5');ctx.globalAlpha*=2;PIXEL_FX_DRAW.beam(ctx,Math.min(p.back?84:168,(p.turned?(p.t||0)-.35:(p.t||0))*240),12,u,'#a2e4d5');ctx.restore();PIXEL_FX_DRAW.trail(ctx,8*u,0,()=>art(ctx,id,phase((p.t||0)%.3,.3),s*2,s*2,u,[32,32],p.sid));}else art(ctx,id,phase((p.t||0)%.3,.3),s,s,u,id==='huntingblade'?[34,32]:[32,32],p.sid||id);});return true;
   }
+
   function effect(ctx,o,x,y,u,ys){
     if(o.handheld)return window.HANDHELD_SKILL_FX?.effect(ctx,o,x,y,u,ys)||false;
     if(o.tome)return window.TOME_SKILL_FX?.effect(ctx,o,x,y,u,ys)||false;
@@ -71,10 +74,10 @@ window.PIXEL_SKILL_FX = (() => {
     const p=clamp(o.t/o.T,0,.999);
     if(o.art==='trail'){
       const b=box('phantom'),sx=o.L*u/(b[2]-b[0]),sy=o.w*u/(b[3]-b[1]);
-      scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:o.w*u},()=>art(ctx,'phantom',phase(o.t,o.T),sx,sy,u,[b[0],32]));
+      scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:Math.max(12,o.w)*u},()=>{ctx.save();ctx.globalAlpha*=.6;PIXEL_FX_DRAW.beam(ctx,o.L,Math.max(12,o.w),u,'#c7d9ef');ctx.restore();for(let d=0;d<o.L;d+=24){ctx.save();ctx.translate(d*u,0);art(ctx,'phantom',phase(o.t,o.T),u,u*2,u,[b[0],32]);ctx.restore();}});
     }else if(o.art==='hunt'){
-      const b=box('huntingblade'),s=24*u/(b[2]-b[0]);
-      scope(ctx,x,y,o.a,ys,null,()=>art(ctx,'huntingblade',phase(o.t,o.T),s,s,u,[b[2],32]));
+      const b=box('huntingblade'),s=24*u/(b[2]-b[0])*3;
+      scope(ctx,x,y,o.a,ys,null,()=>{art(ctx,'huntingblade',phase(o.t,o.T),s,s,u,[b[2],32]);PIXEL_FX_DRAW.cross(ctx,14,u,'#ffe4a1');});
     }else if(o.art==='fall'){
       const s=(o.big?56:38)*u/46;
       scope(ctx,x,y-(1-p)*66*u,0,1,null,()=>art(ctx,'holysword',p<.5?0:1,s,s,u,p<.5?[32,52]:[32,56]));
@@ -98,7 +101,7 @@ window.PIXEL_SKILL_FX = (() => {
     else circle(0,0,id==='storm'&&L>=7&&time>=3?60*A:z.r);
     ctx.stroke();ctx.restore();
   }
-  function extent(id,L=1,A=1){const z=geometry(id,L,A);if(!z)return 50;if(z.kind==='projectile')return z.travel+z.r;if(z.kind==='line')return z.L+z.ghostR;if(z.kind==='orbit')return z.orbit+z.r;if(z.kind==='rain')return 80+z.finalR;if(z.kind==='target')return 105;return id==='storm'&&L>=7?60*A+8:z.r+8;}
+  function extent(id,L=1,A=1){const z=geometry(id,L,A);if(!z)return 50;if(z.kind==='projectile')return z.travel+z.r;if(z.kind==='line')return z.L+z.ghostR;if(z.kind==='orbit')return z.orbit+z.r+36;if(z.kind==='rain')return 80+z.finalR;if(z.kind==='target')return 105;return id==='storm'&&L>=7?60*A+8:z.r+8;}
   function preview(ctx,{id,time,x,y,u=3,a=0,L=1,A=1,showRange=false,showFx=true,frame=-1}){
     const z=geometry(id,L,A);if(!z)return;forcedFrame=frame;
     try{
@@ -117,7 +120,7 @@ window.PIXEL_SKILL_FX = (() => {
         sword(ctx,x+Math.cos(time*4)*40*u,y+Math.sin(time*4)*40*u/1.35-14*u,time*4+Math.PI/2,u,24,false,'guard',time);
       }else if(id==='wave'){
         const back=L>=7&&time>.35,travel=(back?.7-time:time)*240;
-        for(let i=-1;i<=1;i++){const aa=a+i*.25;projectile(ctx,{sid:id,r:12,a:aa+(back?Math.PI:0),t:time},x+Math.cos(aa)*travel*u,y+Math.sin(aa)*travel*u/1.35,u);}
+        for(let i=-1;i<=1;i++){const aa=a+i*.25;projectile(ctx,{sid:id,r:12,a:aa+(back?Math.PI:0),t:time,back:L>=7,turned:back},x+Math.cos(aa)*travel*u,y+Math.sin(aa)*travel*u/1.35,u);}
       }else if(id==='phantom'){
         if(time<.25)effect(ctx,{k:'swordArt',art:'trail',a,L:120,w:12,t:time,T:.25},x,y-10*u,u,1.35);
         if(time>=.5&&time<.8){const q=point(120);ring(ctx,{r:34,t:time-.5,T:.3,skill:'phantom'},q[0],q[1],u,1.35);}

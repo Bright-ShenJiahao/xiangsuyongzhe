@@ -16,8 +16,8 @@ window.BOW_SKILL_FX=(()=>{
   function circle(g,id,x,y,r,t,T,u,ys,cal){const s=r*u/Math.max(...assets[id].extent.map(e=>e.radius));return scope(g,x,y,0,ys,{r:r*u},()=>art(g,id,t,T,s,s,u,cal));}
   function segment(g,id,x,y,x2,y2,t,T,u,cal){const b=box(id),L=Math.hypot(x2-x,y2-y),sx=L/Math.max(1,b[2]-b[0]);return scope(g,x,y,Math.atan2(y2-y,x2-x),1,null,()=>art(g,id,t,T,sx,Math.min(u,.8*u),u,cal,[b[0],assets[id].anchor[1]]));}
   function arrow(g,id,x,y,a,t,u,length,r,ys,cal){
-    const b=box(id),s=Math.min(length*u/(b[2]-b[0]),2*r*u/(b[3]-b[1]));
-    return scope(g,x,y,a,ys,null,()=>art(g,id,t%.32,.32,s,s,u,cal,[b[2]-1,32]));
+    const b=box(id),big=cal==='barrage'||cal==='pierce',s=Math.min(length*u/(b[2]-b[0]),2*r*u/(b[3]-b[1]))*(big?2:1);
+    return scope(g,x,y,a,ys,null,()=>big?PIXEL_FX_DRAW.trail(g,9*u,0,()=>art(g,id,t%.32,.32,s,s,u,cal,[b[2]-1,32])):art(g,id,t%.32,.32,s,s,u,cal,[b[2]-1,32]));
   }
   function projectile(g,p,x,y,u,ys){
     if(!mapping[p.sid]||!['arrow','bigarrow','feather','tornado'].includes(p.look))return false;
@@ -30,8 +30,8 @@ window.BOW_SKILL_FX=(()=>{
     return arrow(g,id,x,y,p.a,p.t,u,length,p.r,ys,p.sid);
   }
   function falling(g,id,x,y,t,T,u,length,cal,fall=true){
-    const b=box(id),s=length*u/(b[3]-b[1]),yy=y-(fall?(1-clamp(t/T,0,1))*80*u:0);
-    return scope(g,x,yy,0,1,null,()=>art(g,id,t%.32,.32,s,s,u,cal,[32,b[3]-1]));
+    const b=box(id),s=length*u/(b[3]-b[1])*(id==='star_arrow'||id==='moon_arrow'?2:1),yy=y-(fall?(1-clamp(t/T,0,1))*80*u:0);
+    return scope(g,x,yy,0,1,null,()=>id==='star_arrow'||id==='moon_arrow'?PIXEL_FX_DRAW.trail(g,0,8*u,()=>art(g,id,t%.32,.32,s,s,u,cal,[32,b[3]-1])):art(g,id,t%.32,.32,s,s,u,cal,[32,b[3]-1]));
   }
   function effect(g,o,x,y,u,ys){
     const id=o.bow;if(!assets[id])return false;const cal=o.skill||id;
@@ -40,10 +40,12 @@ window.BOW_SKILL_FX=(()=>{
       return falling(g,id,x,y,o.t,o.T,u,o.big?48:24,cal,o.fall!==false);
     }
     if(id==='falcon'){
-      const b=box(id),s=26*u/(b[2]-b[0]),p=clamp(o.t/o.T,0,1);
-      return scope(g,x+p*12*u,y+32*u+p*14*u,Math.PI/3,1,null,()=>art(g,id,o.t,o.T,s,s,u,cal));
+      const b=box(id),s=26*u/(b[2]-b[0])*2,p=clamp(o.t/o.T,0,1);
+      return scope(g,x+p*12*u,y+32*u+p*14*u,Math.PI/3,1,null,()=>PIXEL_FX_DRAW.trail(g,7*u,0,()=>art(g,id,o.t,o.T,s,s,u,cal)));
     }
-    return circle(g,id,x,y,o.r||16,o.t,o.T,u,ys,cal);
+    const result=circle(g,id,x,y,o.r||16,o.t,o.T,u,ys,cal);
+    if(id==='star_impact'||id==='moon_impact')scope(g,x,y,0,ys,null,()=>{g.globalAlpha*=.8;PIXEL_FX_DRAW.ring(g,0,0,(o.r||16)*(.4+.55*Math.min(1,o.t/o.T)),u,id==='star_impact'?'#ffe8b0':'#d5e9ff',.08,3);});
+    return result;
   }
   function zone(g,z,x,y,u,ys){
     if(z.sid==='starfall'&&z.look==='fire')return window.STAFF_SKILL_FX?.effect(g,{staff:'fire_ground',skill:z.sid,r:z.r,t:z.t%.6,T:.6},x,y,u,ys)||false;
@@ -69,7 +71,7 @@ window.BOW_SKILL_FX=(()=>{
       moonshower:{kind:'target',r:16,life:3.45}
     })[id]||null;
   }
-  function extent(id,L=1,A=1){const z=geometry(id,L,A);if(!z)return 60;if(z.kind==='target')return 80+z.r;if(id==='barrage'&&L>=7)return 610;return z.travel+z.r+12;}
+  function extent(id,L=1,A=1){const z=geometry(id,L,A);if(!z)return 60;if(z.kind==='target')return 80+Math.max(z.r,96);if(id==='barrage'&&L>=7)return 610;return z.travel+z.r+12;}
   function range(g,id,x,y,u,a=0,L=1,A=1,time=0){
     const z=geometry(id,L,A);if(!z)return;g.save();g.translate(x,y);g.scale(1,1/1.35);g.rotate(a);g.strokeStyle='#71ef96';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();
     const c=(xx,yy,r)=>{g.moveTo((xx+r)*u,yy*u);g.arc(xx*u,yy*u,r*u,0,Math.PI*2);};

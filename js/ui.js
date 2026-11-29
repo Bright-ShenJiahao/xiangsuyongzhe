@@ -425,17 +425,19 @@
     const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
     const id = P.sk ? SK2[P.weapon] : (DATA.weapons[P.weapon].start || P.weapon), key = P.hero + P.weapon + P.sk; if (DM.key !== key) { DM.key = key; DM.clock = 0; DM.casted = 0; DM.fx = []; DM.shots = []; }
     DM.clock += dt;
-    const u = Math.min(Math.max(2, Math.min(3, Math.floor(H / 70))), W/64), hx = W / 2, hy = H / 2 + 20 * u, F = SKF.get(id), CAST = 2.6, T = DM.clock % CAST;
+    const shared = ['h_pages','h_sword','g_fast','g_spread'].includes(id), demoFX=P.weapon==='tome'?window.TOME_SKILL_FX:window.HANDHELD_SKILL_FX;
+    const span=id==='h_pages'?450:id==='g_fast'?350:id==='g_spread'?220:220;
+    const u = shared ? Math.min(2,(W-20)/span,(H-24)/(id==='h_sword'?210:id==='g_spread'?160:100)) : Math.min(Math.max(2, Math.min(3, Math.floor(H / 70))), W/64), hx = shared ? (id==='h_sword'?W/2-40*u:36*u) : W / 2, hy = shared ? (id==='g_spread'?H/2+4*u:H-24-8*u) : H / 2 + 20 * u, F = SKF.get(id), CAST = 2.6, T = DM.clock % CAST;
     let n, i;
     if (T < .02) DM.casted = 0;
     if (T < .25) { const q = SKF.pick(F, 'wu', T); if (q) { n = q[0]; i = q[1]; } }
-    else if (T < .25 + F.hitT) { if (!DM.casted) { DM.casted = 1; demoCast(id, c, u, hx, hy); } const q = SKF.pick(F, 'hit', T - .25); if (q) { n = q[0]; i = q[1]; } }
+    else if (T < .25 + F.hitT) { if (!DM.casted) { DM.casted = 1; if(!shared)demoCast(id, c, u, hx, hy); } const q = SKF.pick(F, 'hit', T - .25); if (q) { n = q[0]; i = q[1]; } }
     else { const q = SKF.pick(F, 'rc', T - .25 - F.hitT); if (q) { n = q[0]; i = q[1]; } }
     const hs = SPR.heroSet(P.hero, P.weapon); if (!n) { n = 'idle'; i = Math.floor(DM.clock * 3) % Math.max(1, SPR.count(hs, P.weapon + '.idle') || (SPR.count(hs, P.weapon+'.idle') || SPR.count(hs, 'idle'))); }
     g.fillStyle = 'rgba(0,0,0,.12)';
     g.beginPath(); g.ellipse(hx, hy, u * 9, u * 3, 0, 0, 7); g.fill();
     SPR.drawHero(g, n, i, hx, hy, false, u, { w: P.weapon, c: P.hero });
-    demoFx(g, u, dt);
+    if(shared)demoFX.preview(g,{id,time:T-.25,x:hx,y:hy,u,L:1,A:1});else demoFx(g, u, dt);
   }
   function drawMenuBg(t) {   // 备战页背景：游戏里的打谷场，压暗
     const W = cv.width, H = cv.height; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#120c18'; ctx.fillRect(0, 0, W, H);

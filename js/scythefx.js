@@ -11,15 +11,15 @@ window.SCYTHE_SKILL_FX=(()=>{
   function art(g,id,t,T,sx,sy,u,cal,anchor){const m=assets[id],im=images[id];if(!m||!im?.naturalWidth)return false;const c=config(cal),p=anchor||m.anchor,f=forcedFrame>=0?forcedFrame:clamp(Math.floor(t/Math.max(T,.001)*4),0,3);g.save();g.imageSmoothingEnabled=false;g.shadowBlur=0;g.translate(Math.round(c.x*u),Math.round(c.y*u));g.drawImage(im,f*64,0,64,64,-p[0]*sx*c.scale,-p[1]*sy*c.scale,64*sx*c.scale,64*sy*c.scale);g.restore();return true;}
   function scope(g,x,y,a,ys,fn){g.save();g.translate(Math.round(x),Math.round(y));g.scale(1,1/ys);g.rotate(a||0);try{return fn();}finally{g.restore();}}
   function radial(g,id,x,y,r,t,T,u,ys,cal,a=0,half=0){const s=r*u/Math.max(...assets[id].extent.map(e=>e.radius));return scope(g,x,y,a,ys,()=>{g.beginPath();if(half){g.moveTo(0,0);g.arc(0,0,r*u,-half,half);g.closePath();}else g.arc(0,0,r*u,0,Math.PI*2);g.clip();return art(g,id,t,T,s,s,u,cal);});}
-  function link(g,id,x,y,x2,y2,t,T,u,cal){const L=Math.hypot(x2-x,y2-y);return scope(g,x,y,Math.atan2(y2-y,x2-x),1,()=>art(g,id,t,T,L/48,u,u,cal,[8,32]));}
+  function link(g,id,x,y,x2,y2,t,T,u,cal){const L=Math.hypot(x2-x,y2-y);return scope(g,x,y,Math.atan2(y2-y,x2-x),1,()=>{g.save();g.globalAlpha*=.4;PIXEL_FX_DRAW.beam(g,L/u,12,u,'#b990cc');g.restore();return art(g,id,t,T,L/48,3*u,u,cal,[8,32]);});}
   function effect(g,o,x,y,u,ys){const id=o.scythe;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3;
     if(o.pts?.length>=2){const [p,q]=o.pts,k=o.unit||1,dx=(q.x-p.x)/k*u,dy=(q.y-p.y)/k*u;
-      if(id==='soul'){const f=clamp(t/T,0,1);return scope(g,x+dx*f,y+dy*f,Math.atan2(dy,dx)+Math.PI,1,()=>art(g,id,t%.32,.32,.55*u,.55*u,u,cal));}
-      const ok=link(g,id,x,y,x+dx,y+dy,t,T,u,cal);if(id==='hook_link')scope(g,x+dx,y+dy,Math.atan2(dy,dx),1,()=>art(g,'hook_tip',t,T,.65*u,.65*u,u,cal));return ok;
+      if(id==='soul'){const f=clamp(t/T,0,1);scope(g,x,y,Math.atan2(dy,dx),1,()=>{g.globalAlpha*=.16;PIXEL_FX_DRAW.beam(g,Math.hypot(dx,dy)/u,12,u,'#b990d1');});return scope(g,x+dx*f,y+dy*f,Math.atan2(dy,dx)+Math.PI,1,()=>PIXEL_FX_DRAW.trail(g,-8*u,0,()=>art(g,id,t%.32,.32,1.1*u,1.1*u,u,cal)));}
+      const ok=link(g,id,x,y,x+dx,y+dy,t,T,u,cal);if(id==='hook_link')scope(g,x+dx,y+dy,Math.atan2(dy,dx),1,()=>art(g,'hook_tip',t,T,1.3*u,1.3*u,u,cal));return ok;
     }
     if(id==='return'){if(t<.08)scope(g,x,y,o.a||0,ys,()=>{g.fillStyle='#A47BC2';for(let d=0;d<(o.L||200);d+=6)g.fillRect(Math.round(d*u),-u/2,Math.min(4,(o.L||200)-d)*u,u);});const f=clamp(t/T,0,1),d=(o.back?1-f:f)*(o.L||200);return scope(g,x+Math.cos(o.a||0)*d*u,y+Math.sin(o.a||0)*d*u/ys,o.a||0,ys,()=>art(g,id,t%.24,.24,.75*u,.75*u,u,cal));}
     if(id==='grave'||id==='summon')return scope(g,x,y,0,1,()=>art(g,id,id==='grave'?t%.6:t,id==='grave'?.6:T,u,u,u,cal));
-    if(id==='curse'||id==='death_mark')return scope(g,x,y,0,1,()=>art(g,id,t%.6,.6,u*.8,u*.8,u,cal));
+    if(id==='curse'||id==='death_mark')return scope(g,x,y,0,1,()=>art(g,id,t%.6,.6,u*1.6,u*1.6,u,cal));
     return radial(g,id,x,y,o.r||20,t,T,u,ys,cal,o.a||0,id==='reap'||id==='blood_moon'?Math.PI/2:0);
   }
   function actor(g,o,x,y,u,ys){if(o.kind!=='grave')return false;return effect(g,{scythe:'grave',skill:'d_grave',t:o.t,T:o.T},x,y,u,ys);}
