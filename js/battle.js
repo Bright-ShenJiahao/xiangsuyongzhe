@@ -1306,6 +1306,7 @@
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
+    G.decor = (MAP.decor || []).map(([file,x,y,base]) => ({ file, x, y, base, alpha: 1, last: G.t, image: Object.assign(new Image(), { src: 'art/map/outpost_items/' + file }) }));
     G.birds = (MAP.birds || (G.st<=6 ? [[310,75],[600,95],[980,65],[1450,145]] : [])).map(([x,y],i)=>({x:x*q,y:y*q,t:1,fly:false,dir:i%2?1:-1,wait:i*2}));
     try { SEEN.add('place:' + G.st); } catch(e) {}
     G.cp = [];   // 飞行中的石头 / 箭 / 魔弹
@@ -1360,7 +1361,7 @@
     const live = G.waveOn && !G.fe && !G.over && !(G.ready > 0) && !hero.dead && !G.winT;
     if (live && G.propRespawn && !G.propRespawn.done && (G.stT || 0) >= G.propRespawn.at) { G.propRespawn.done = true; respawnProps(); }
     for (const c of G.cl || []) {
-      c.t += dt; c.f = hero.x < c.x;
+      c.t += dt; c.f = MAP.cliffScale != null ? c.x > MAPW / 2 : hero.x < c.x;
       if (c.st === 'idle') { if (live && (c.cd -= dt) <= 0) { c.st = 'wind'; c.t = 0; c.tx = hero.x; c.ty = hero.y; } }
       else if (c.st === 'wind') {
         const W = c.k === 'catapult' ? 1.2 : c.k === 'mage' ? 1.0 : .85;
@@ -1397,9 +1398,29 @@
       L.push({ y: p.y, d: () => { if (!p.brk) shadow(p.x, p.y, p.k === 'banner' || p.k === 'rack' ? 22 : 13);
       if (p.k === 'brazier') { im('brazier_b', p.x, p.y); const [sx, sy] = [X(p.x), Y(p.y) - 26 * u], r = (30 + 4 * Math.sin(G.t * 9 + p.x)) * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, 'rgba(255,170,70,.35)'); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r); ctx.restore(); }
       else im(p.brk ? p.k + '_b' : p.k, p.x, p.y, 1, fa); } }); }
+    // Decorative cutouts use image pixels and share the actors' foot-y sorting; no collision.
+    for (const d of G.decor || []) { const I = d.image, q = MAPW / 1672;
+      if (!okI(I)) continue;
+      const [hn, hi] = heroFrame(), wp0 = hero.cs ? hero.cs.S.w : (RUN.slots[0] && DATA.skills[RUN.slots[0].id]?.w) || HWPN[RUN.weapon] || 'sword';
+      const set = SPR.heroSet(RUN.hero, wp0), frames = SPR.sets[set].f;
+      const name = frames[wp0 + '.' + hn] ? wp0 + '.' + hn : frames[hn] ? hn : frames[wp0 + '.atk'] ? wp0 + '.atk' : 'atk';
+      const frame = SPR.frame(set, name, hi), scale = (SPR.sets[set].sk || 1) * K / q;
+      const hx = hero.x / q - (hero.f < 0 ? frame.w - frame.ax : frame.ax) * scale, hy = hero.y / q - frame.ay * scale;
+      const overlap = !hero.dead && hx + frame.w * scale > d.x && hx < d.x + I.naturalWidth && hy + frame.h * scale > d.y && hy < d.y + I.naturalHeight;
+      const dt = Math.max(0, G.t - d.last); d.last = G.t;
+      d.alpha = overlap ? .45 : Math.min(1, d.alpha + .55 * dt / .2);
+      L.push({ y: d.base * q, d: () => { ctx.save(); ctx.globalAlpha = d.alpha; ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(I, X(d.x * q), Y(d.y * q), I.naturalWidth * q * s, I.naturalHeight * q * s);
+        if (d.file === '3.png') { ctx.globalCompositeOperation = 'lighter';
+          for (const [gx,gy,r] of [[205,605,19],[230,593,11],[239,612,12],[204,621,9]]) { const x=X(gx*q), y=Y(gy*q), rad=r*q*s, glow=ctx.createRadialGradient(x,y,0,x,y,rad);
+            glow.addColorStop(0,`rgba(145,235,170,${.075 + .015 * Math.sin(G.t * Math.PI)})`); glow.addColorStop(1,'rgba(145,235,170,0)'); ctx.fillStyle=glow; ctx.fillRect(x-rad,y-rad,rad*2,rad*2); }
+        } ctx.restore(); } });
+    }
     for (const c of G.cl || []) L.push({ y: c.y, d: () => {
       if (c.k === 'catapult') { const f = c.st === 'wind' ? (c.t < .9 ? 1 : 1) : c.st === 'rec' ? (c.t < .18 ? 2 : 3) : 0; im('catapult' + f, c.x, c.y, 1); }
-      else { const ty = c.k === 'archer' ? 'gob_archer' : 'gob_mage', n = c.st === 'wind' ? (c.k === 'archer' ? 'draw' : 'windup') : 'idle' + (Math.floor(G.t * 2) % 2); SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y), !!c.f, u, {}); } } });
+      else { const ty = c.k === 'archer' ? 'gob_archer' : 'gob_mage', n = c.st === 'wind' ? (c.k === 'archer' ? 'draw' : 'windup') : 'idle' + (Math.floor(G.t * 2) % 2); ctx.save();
+        if (MAP.cliffClip != null) { const bottom = Y(MAP.cliffClip * MAPW / 1672); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, Math.max(0, bottom)); ctx.clip(); }
+        SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y), MAP.cliffScale != null ? c.x > MAPW / 2 : !!c.f, u * (MAP.cliffScale ?? 1), {}); ctx.restore(); } } });
     for (const o of G.cp || []) L.push({ y: 99999, d: () => {
       if (o.k === 'rock') { const p = o.t / o.T, x = o.sx + (o.x - o.sx) * p, y = o.sy + (o.y - o.sy) * p, ar = Math.sin(p * PI) * 150 * K; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(x), Y(o.sy + (o.y - o.sy) * p + 30 * K * (1 - p)), 8 * u, 4 * u, 0, 0, 7); ctx.fill(); const I = pim('rock1'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(X(x), Y(y) - ar * s); ctx.rotate(o.t * 9); ctx.drawImage(I, -I.naturalWidth * u / 2, -I.naturalHeight * u / 2, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
       else if (o.k === 'arrow') { ctx.save(); ctx.translate(X(o.x), Y(o.y)); ctx.rotate(Math.atan2(o.vy / YS, o.vx)); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(-8 * u, -u / 2, 14 * u, u); ctx.fillStyle = '#d8402a'; ctx.fillRect(-8 * u, -u, 3 * u, 2 * u); ctx.restore(); }
