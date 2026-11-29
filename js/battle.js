@@ -950,7 +950,15 @@
     for (const [x, y, w, h] of A.rays || []) { const [sx, sy] = P(x, y), L = h * q * s, Wd = w * q * s * .35; for (let i = 0; i < 3; i++) { const a = .12 + .05 * Math.sin(t * .6 + i * 2 + x), ox = (i - 1) * Wd * .7;
       const g = ctx.createLinearGradient(sx, sy, sx + L * .45, sy + L); g.addColorStop(0, `rgba(255,236,170,${a})`); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g;
       ctx.beginPath(); ctx.moveTo(sx + ox, sy); ctx.lineTo(sx + ox + Wd * .5, sy); ctx.lineTo(sx + ox + L * .45 + Wd, sy + L); ctx.lineTo(sx + ox + L * .45 - Wd * .2, sy + L); ctx.fill(); } }
-    for (const [x, y, k] of A.fires) { const [sx, sy] = P(x, y - 14 * k), r = (A.slowFire ? 26 + 1.5 * Math.sin(t * 1.8 + x) + .7 * Math.sin(t * 4 + y) : 26 + 4 * Math.sin(t * 9 + x) + 3 * Math.sin(t * 23 + y)) * k * s * q, g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
+    if (A.pixFire) for (const [x, y, k] of A.fires) {   // 11/30 第2站：硬边像素光斑 + 像素火舌（不叠平滑火焰素材）
+      const [gx, gy] = P(x, y + 4), fl = .85 + .15 * Math.sin(t * 7 + x) * Math.sin(t * 3.1), px = Math.max(1, u);
+      for (const [rr, a0] of [[58, .07], [40, .1], [24, .14]]) { const rx = Math.round(rr * k * q * s * fl / px) * px, ry = Math.max(px, Math.round(rx / 2.6 / px) * px);
+        ctx.fillStyle = `rgba(255,150,60,${a0})`; for (let yy = -ry; yy <= ry; yy += px) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (yy / ry) ** 2)) / px) * px; ctx.fillRect(gx - w, gy + yy, 2 * w, px); } }
+      const [fx0, fy0] = P(x, y - 6), S = 2 * px;
+      for (let i = 0; i < 5; i++) { const ox = (i - 2) * 3 * S, h = Math.max(1, Math.round((3 + 2 * Math.sin(t * 11 + i * 1.7) + (i === 2 ? 2 : 0)) * k)), wob = Math.round(Math.sin(t * 9 + i) * .6) * S;
+        for (let j = 0; j < h; j++) { ctx.fillStyle = j < h * .4 ? 'rgba(255,240,150,.55)' : j < h * .75 ? 'rgba(255,170,60,.5)' : 'rgba(255,90,30,.45)'; ctx.fillRect(fx0 + ox + (j > h / 2 ? wob : 0), fy0 - j * S, S, S); } }
+      if (Math.random() < dt * 5 * k) AMB.sparks.push({ x: x + R(-6, 6) * k, y: y - 14, vx: R(-5, 5), vy: R(-26, -14), t: 0, T: R(.4, .8) }); }
+    else for (const [x, y, k] of A.fires) { const [sx, sy] = P(x, y - 14 * k), r = (A.slowFire ? 26 + 1.5 * Math.sin(t * 1.8 + x) + .7 * Math.sin(t * 4 + y) : 26 + 4 * Math.sin(t * 9 + x) + 3 * Math.sin(t * 23 + y)) * k * s * q, g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r);
       g.addColorStop(0, 'rgba(255,190,90,.38)'); g.addColorStop(.5, 'rgba(255,120,40,.12)'); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r);
       if (Math.random() < dt * 7 * k) AMB.sparks.push({ x: x + R(-4, 4) * k, y: y - 4, vx: R(-6, 6), vy: R(-38, -20), t: 0, T: R(.6, 1.2) }); }
     // 裂缝沿原图石板缝叠加，仅视觉，不参与碰撞或伤害。
@@ -964,9 +972,9 @@
       if (Math.random() < dt * .45) { const [x, y] = points[Math.random() * points.length | 0]; AMB.sparks.push({ x, y, vx: R(-7, 7), vy: R(-22, -12), t: 0, T: R(.5, .9), red: true }); }
     }
     ctx.globalCompositeOperation = 'source-over';
-    for (const [x, y, k, kind, hh] of A.fires) { const im = fxi(kind); if (!okI(im)) continue; const fw = im.naturalWidth / 8, f = Math.floor(t * 12 + x) % 8, h = hh * q * s, w = h * fw / im.naturalHeight, [sx, sy] = P(x, y); ctx.drawImage(im, f * fw, 0, fw, im.naturalHeight, sx - w / 2, sy - h, w, h); }
+    if (!A.pixFire) for (const [x, y, k, kind, hh] of A.fires) { const im = fxi(kind); if (!okI(im)) continue; const fw = im.naturalWidth / 8, f = Math.floor(t * 12 + x) % 8, h = hh * q * s, w = h * fw / im.naturalHeight, [sx, sy] = P(x, y); ctx.drawImage(im, f * fw, 0, fw, im.naturalHeight, sx - w / 2, sy - h, w, h); }
     ctx.globalCompositeOperation = 'lighter';
-    for (const p of AMB.sparks) { p.t += dt; p.x += (p.vx + Math.sin(p.t * 6) * 8) * dt; p.y += p.vy * dt; const [sx, sy] = P(p.x, p.y), a = 1 - p.t / p.T; ctx.fillStyle = p.red ? `rgba(255,45,25,${a * .7})` : `rgba(255,${160 + 80 * a | 0},70,${a})`; ctx.fillRect(sx, sy, u, u); }
+    for (const p of AMB.sparks) { p.t += dt; p.x += (p.vx + Math.sin(p.t * 6) * 8) * dt; p.y += p.vy * dt; const [sx, sy] = P(p.x, p.y), a = 1 - p.t / p.T; ctx.fillStyle = p.red ? `rgba(255,45,25,${a * .7})` : `rgba(255,${160 + 80 * a | 0},70,${a})`; ctx.fillRect(Math.round(sx), Math.round(sy), A.pixFire ? 2 * u : u, A.pixFire ? 2 * u : u); }
     AMB.sparks = AMB.sparks.filter(p => p.t < p.T);
     if (AMB.flies.length < 16 && A.flies) { const [x0, y0, x1, y1] = A.flies[Math.random() * A.flies.length | 0]; AMB.flies.push({ x: R(x0, x1), y: R(y0, y1), ph: R(0, 7), t: 0, T: R(5, 9) }); }
     for (const f of AMB.flies) { f.t += dt; f.x += Math.sin(f.t * .8 + f.ph) * 10 * dt; f.y += Math.cos(f.t * .6 + f.ph * 2) * 7 * dt; const a = Math.min(1, f.t, f.T - f.t) * (.5 + .5 * Math.sin(f.t * 3 + f.ph)), [sx, sy] = P(f.x, f.y);
@@ -1263,7 +1271,7 @@
 
   // ---------- 11/26 场内可砸的物件 + 4–6 站高崖上的投石车 / 弓手 / 法师（够不着，只会放远程；位置都是地图像素 1672×941） ----------
   const PIMG = {}; const pim = n => PIMG[n] || (PIMG[n] = Object.assign(new Image(), { src: 'art/obj/' + n + '.png' }));
-  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99 };
+  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99, tower: 8 };
   const PDEF = {
     1: [['barrel', 520, 330], ['barrel', 548, 338], ['crate', 1130, 326]],
     2: [['barrel', 520, 330], ['barrel', 548, 338], ['barrel', 1160, 330], ['crate', 1130, 340], ['crate', 260, 520]],
@@ -1286,6 +1294,9 @@
   }
   function wildlifeDraw() {
     const q=MAPW/1672;
+    for (const b of G.sky || []) { const im = pim('crow' + (Math.floor(b.t * 8) % 2 + 1)); if (!im.complete || !im.naturalWidth) continue;
+      ctx.save(); ctx.globalAlpha = .8; ctx.imageSmoothingEnabled = false; ctx.translate(X(b.x), Y(b.y)); ctx.scale(b.dir, 1); const h = 32 * q * s * b.sc;
+      ctx.drawImage(im, -h * im.naturalWidth / im.naturalHeight / 2, -h, h * im.naturalWidth / im.naturalHeight, h); ctx.restore(); }
     for (const b of G.birds || []) {
       if (b.fly && b.t>3) continue;
       const im=pim((MAP.fauna||(G.st<=3?'crow':'bat')) + (b.fly ? Math.floor(b.t*10)%3 : 0));
@@ -1299,7 +1310,7 @@
     if (!warning) return;
     const pts=MAP.totem||(G.st<=3?[[220,130],[548,128],[768,120],[1022,126],[1226,145]]:[[120,350],[1560,350]]);
     ctx.save(); ctx.globalCompositeOperation='lighter';
-    for (const [x,y] of pts) { const r=65*q*s, g=ctx.createRadialGradient(X(x*q),Y(y*q),0,X(x*q),Y(y*q),r); g.addColorStop(0,'rgba(255,25,10,.65)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X(x*q)-r,Y(y*q)-r,r*2,r*2); }
+    for (const [x,y] of pts.filter((_, i) => !(MAP.towers && G.tw && G.tw[i] && G.tw[i].brk))) { const r=65*q*s, g=ctx.createRadialGradient(X(x*q),Y(y*q),0,X(x*q),Y(y*q),r); g.addColorStop(0,'rgba(255,25,10,.65)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X(x*q)-r,Y(y*q)-r,r*2,r*2); }
     ctx.restore();
   }
   function initProps() {
@@ -1308,6 +1319,9 @@
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
+    G.tw = (MAP.towers || []).map(([x, y, bx, by], i) => ({ i, x: x * (MAPW / 1672), y: y * (MAPW / 1672), bx, by, brk: 0, ft: -1, wood: Object.assign(new Image(), { src: 'art/map/outpost_tower/wood' + i + '.png' }), broken: Object.assign(new Image(), { src: 'art/map/outpost_tower/broken' + i + '.png' }) }));   // 11/30 可拆哨塔
+    for (const T of G.tw) G.props.push({ k: 'tower', tw: T, x: T.x, y: T.y, hp: PROP_HP.tower, brk: 0, hitT: 0 });
+    G.sky = []; G.skyT = R(4, 10); G.skyBoss = 0;
     G.xtal = MAP.xtal ? { x: MAP.xtal[0] * (MAPW / 1672), y: MAP.xtal[1] * (MAPW / 1672), c: 0, cd: 0, w: -1 } : null; G.horn = -1;   // 11/30 第2站：结界水晶 / 哨塔号角
     G.decor = (MAP.decor || []).map(([file,x,y,base]) => ({ file, x, y, base, alpha: 1, last: G.t, image: Object.assign(new Image(), { src: 'art/map/outpost_items/' + file }) }));
     G.birds = (MAP.birds || (G.st<=6 ? [[310,75],[600,95],[980,65],[1450,145]] : [])).map(([x,y],i)=>({x:x*q,y:y*q,t:1,fly:false,dir:i%2?1:-1,wait:i*2}));
@@ -1318,6 +1332,8 @@
     if (!G || !G.props) return;
     for (const p of G.props) { if (p.brk || p.hp > 50 || p.hitT > 0 || Math.hypot(p.x - x, (p.y - y) * YS) > r) continue; p.hitT = .25; if (--p.hp > 0) { G.shake = Math.max(G.shake, .08); continue; }
       p.brk = 1; p.bt = G.t; G.shake = Math.max(G.shake, .12); SFX.play('pon');
+      if (p.tw) { const T = p.tw; T.brk = 1; T.ft = 0; const c = (G.cl || [])[T.i]; if (c) c.dead = 1; G.shake = Math.max(G.shake, .3);   // 11/30 哨塔塌落：弓手与军旗一起掉
+        for (let i = 0; i < 24; i++) parts.push({ x: T.x + R(-50, 50) * K, y: T.y, vx: R(-80, 80) * K, vy: R(-120, -30) * K, t: 0, T: R(.5, 1.1), col: i % 3 ? '#9a8470' : '#c8a070', g: 160 * K }); }
       for (let i = 0; i < 12; i++) parts.push({ x: p.x, y: p.y, vx: R(-70, 70) * K, vy: R(-90, -20) * K, t: 0, T: R(.4, .8), col: i % 3 ? '#8a6038' : '#c8a070', g: 220 * K });
       const n = Math.round((p.k === 'barrel' ? 2 + G.st : p.k === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: p.x, y: p.y, t: 0 }); }
       if (Math.random() < (p.k === 'barrel' ? .7 : .85)) for (let i = 0, m = 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: p.x, y: p.y, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
@@ -1348,7 +1364,7 @@
   }
   function respawnProps() {
     if (!G || !G.props) return;
-    const baseKinds = [...new Set(G.props.map(p => p.k).filter(k => (PROP_HP[k] || 99) < 50))];
+    const baseKinds = [...new Set(G.props.map(p => p.k).filter(k => k !== 'tower' && (PROP_HP[k] || 99) < 50))];
     const kinds = baseKinds.length ? baseKinds : (G.st <= 3 ? ['barrel', 'crate'] : ['banner', 'rack']);
     const n = 2 + (Math.random() * 3 | 0);
     for (let i = 0; i < n; i++) {
@@ -1359,6 +1375,13 @@
     }
   }
   function outpostTick(dt) {   // 11/30 第2站：结界水晶（站 3 秒放冲击波、25 秒冷却）、号角计时
+    for (const T of G.tw || []) if (T.ft >= 0) { T.ft += dt; if (T.ft > 1.2) T.ft = -1; }
+    if (MAP.skyCrows) { const q = MAPW / 1672;
+      if ((G.skyT -= dt) <= 0) { G.skyT = R(15, 25); const dir = Math.random() < .5 ? 1 : -1, n = 2 + (Math.random() < .5), y0 = R(25, 70);
+        for (let i = 0; i < n; i++) G.sky.push({ x: (dir > 0 ? -40 - i * 30 : 1712 + i * 30) * q, y: (y0 + R(-10, 10)) * q, dir, sp: R(110, 150) * q, t: R(0, 1), sc: R(.5, .65) }); }
+      if (G.bossT > 0 && !G.skyBoss) { G.skyBoss = 1; for (let i = 0; i < 7; i++) { const dir = i % 2 ? 1 : -1; G.sky.push({ x: R(300, 1370) * q, y: R(40, 110) * q, dir, sp: R(170, 230) * q, t: R(0, 1), sc: R(.55, .75), up: 1 }); } }
+      for (const b of G.sky) { b.t += dt; b.x += b.dir * b.sp * dt; if (b.up) b.y -= 60 * q * dt; }
+      G.sky = G.sky.filter(b => b.x > -80 * q && b.x < 1760 * q && b.y > -60 * q); }
     if (G.horn >= 0) { if (G.horn === 0) { const q = MAPW / 1672; for (let i = 0; i < 18; i++) parts.push({ x: (MAP.gate[0] + R(-40, 40)) * q, y: MAP.gate[1] * q, vx: R(-60, 60) * K, vy: R(-50, -10) * K, t: 0, T: R(.6, 1.1), col: i % 2 ? '#8a7866' : '#b0a090', g: 60 * K }); }
       G.horn += dt; if (G.horn > 1.4) G.horn = -1; }
     const C = G.xtal; if (!C) return;
@@ -1377,10 +1400,10 @@
     ctx.fillStyle = '#fff0b0'; const k = Math.floor(G.t * 8) % 2; for (let i = 0; i < 2; i++) ctx.fillRect(x + (7 + i * 3) * p, y - (2 + k) * p + i * 2 * p, p, p); ctx.restore(); }
   function propsTick(dt) { runeTick(dt);
     if (!G.props) return;
-    for (const p of G.props) { if (p.hitT > 0) p.hitT -= dt; if (!p.brk && p.hp < 50 && hero.roll > 0 && Math.hypot(p.x - hero.x, (p.y - hero.y) * YS) < 26 * K) propHit(p.x, p.y, 9999); }
+    for (const p of G.props) { if (p.hitT > 0) p.hitT -= dt; if (!p.brk && p.hp < 50 && p.k !== 'tower' && hero.roll > 0 && Math.hypot(p.x - hero.x, (p.y - hero.y) * YS) < 26 * K) propHit(p.x, p.y, 9999); }
     const live = G.waveOn && !G.fe && !G.over && !(G.ready > 0) && !hero.dead && !G.winT;
     if (live && G.propRespawn && !G.propRespawn.done && (G.stT || 0) >= G.propRespawn.at) { G.propRespawn.done = true; respawnProps(); }
-    for (const c of G.cl || []) {
+    for (const c of G.cl || []) { if (c.dead) continue;
       c.t += dt; c.f = MAP.cliffScale != null ? c.x > MAPW / 2 : hero.x < c.x;
       if (c.st === 'idle') { if (live && (c.cd -= dt) <= 0) { c.st = 'wind'; c.t = 0; c.tx = hero.x; c.ty = hero.y; } }
       else if (c.st === 'wind') {
@@ -1403,11 +1426,15 @@
       else if (o.k === 'hit' || o.k === 'burst') { if (o.t >= o.T) G.cp.splice(i, 1); } }
   }
   function propsUnder() {   // 地上的预警圈 / 预警线（在角色下面）
+    for (const T of G.tw || []) { if (!T.brk) continue; const q = MAPW / 1672, ok = i => i.complete && i.naturalWidth;
+      if (ok(T.broken)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(T.broken, X(T.bx * q), Y(T.by * q), T.broken.naturalWidth * q * s, T.broken.naturalHeight * q * s); ctx.restore(); }
+      if (T.ft >= 0 && T.ft < 1.1 && ok(T.wood)) { const p = T.ft / 1.1, w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, dir = T.i ? 1 : -1;
+        ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1 - p * p; ctx.translate(X(T.bx * q) + w / 2, Y(T.by * q) + h * .9 + p * p * 90 * q * s); ctx.rotate(dir * p * p * .9); ctx.drawImage(T.wood, -w / 2, -h * .9, w, h); ctx.restore(); } }
     { const X0 = G.xtal; if (X0) { const R0 = 46 * K * s;
       if (X0.c > 0 && X0.cd <= 0) { ctx.strokeStyle = 'rgba(150,240,180,.35)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, 0, 7); ctx.stroke();
         ctx.strokeStyle = 'rgba(170,255,200,.9)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, -Math.PI / 2, -Math.PI / 2 + X0.c * Math.PI * 2); ctx.stroke(); }
       if (X0.w >= 0) { const p = X0.w / .45, r = (30 + 150 * p) * K * s; ctx.strokeStyle = `rgba(160,255,200,${.8 * (1 - p)})`; ctx.lineWidth = Math.max(2, Math.round(6 * (1 - p))) * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } }
-    for (const c of G.cl || []) if (c.st === 'wind') {
+    for (const c of G.cl || []) if (c.st === 'wind' && !c.dead) {
       if (c.k === 'archer') { ctx.strokeStyle = `rgba(216,64,42,${.3 + .4 * c.t})`; ctx.lineWidth = u; ctx.setLineDash([4 * u, 4 * u]); ctx.beginPath(); ctx.moveTo(X(c.x), Y(c.y)); ctx.lineTo(X(c.tx), Y(c.ty)); ctx.stroke(); ctx.setLineDash([]); }
       else { const R0 = (c.k === 'catapult' ? 62 : 40) * K * s, W = c.k === 'catapult' ? 1.2 : 1.0, p = Math.min(1, c.t / W);
         ctx.fillStyle = `rgba(216,64,42,${.12 + .18 * p})`; ctx.beginPath(); ctx.ellipse(X(c.tx), Y(c.ty), R0, R0 / YS, 0, 0, 7); ctx.fill();
@@ -1418,7 +1445,7 @@
     const L = [], im = (n, x, y, sc = 1, a = 1) => { const I = pim(n); if (!okI(I)) return; ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; const w = I.naturalWidth * u * sc, h = I.naturalHeight * u * sc; ctx.drawImage(I, rd(X(x) - w / 2), rd(Y(y) - h), w, h); ctx.restore(); };
     for (const r of G.runes || []) L.push({ y: r.y, d: () => { const x = X(r.x), y = Y(r.y) - (14 + 4 * Math.sin(G.t * 4 + r.x)) * u, a = r.t > 6 ? (Math.floor(r.t * 8) % 2 ? .4 : 1) : 1; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(x, y, 0, x, y, 14 * u); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, RUNE_C[r.k]); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 14 * u, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; const I = RIM(r.k); if (I.complete && I.naturalWidth) { const h = 22 * u, w = h * I.naturalWidth / I.naturalHeight; ctx.drawImage(I, x - w / 2, y - h / 2, w, h); } ctx.restore(); } });
     if (hero.rune && hero.rune.t > 0) L.push({ y: 99998, d: () => { const x = X(hero.x), y = Y(hero.y) - 62 * u, f = hero.rune.t / 10; if (hero.rune.t < 3 && Math.floor(G.t * 6) % 2) return; ctx.save(); ctx.strokeStyle = RUNE_C[hero.rune.k]; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.arc(x, y, 6 * u, -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI); ctx.stroke(); const I = RIM(hero.rune.k); if (I.complete && I.naturalWidth) ctx.drawImage(I, x - 5 * u, y - 5 * u, 10 * u, 10 * u); ctx.restore(); } });
-    for (const p of G.props || []) { const fa = p.brk ? Math.max(0, Math.min(1, 3 - (G.t - (p.bt || 0)))) : 1; if (!fa) continue;   /* 11/27 残骸 2 秒后 1 秒淡出消失 */
+    for (const p of G.props || []) { if (p.k === 'tower') continue; const fa = p.brk ? Math.max(0, Math.min(1, 3 - (G.t - (p.bt || 0)))) : 1; if (!fa) continue;   /* 11/27 残骸 2 秒后 1 秒淡出消失 */
       L.push({ y: p.y, d: () => { if (!p.brk) shadow(p.x, p.y, p.k === 'banner' || p.k === 'rack' ? 22 : 13);
       if (p.k === 'brazier') { im('brazier_b', p.x, p.y); const [sx, sy] = [X(p.x), Y(p.y) - 26 * u], r = (30 + 4 * Math.sin(G.t * 9 + p.x)) * u; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r); g.addColorStop(0, 'rgba(255,170,70,.35)'); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r); ctx.restore(); }
       else im(p.brk ? p.k + '_b' : p.k, p.x, p.y, 1, fa); } }); }
@@ -1443,7 +1470,7 @@
             glow.addColorStop(0,`rgba(145,235,170,${(G.xtal && G.xtal.cd > 0 ? .25 : 1 + 3 * (G.xtal ? G.xtal.c : 0)) * (.075 + .015 * Math.sin(G.t * Math.PI))})`); glow.addColorStop(1,'rgba(145,235,170,0)'); ctx.fillStyle=glow; ctx.fillRect(x-rad,y-rad,rad*2,rad*2); }
         } ctx.restore(); } });
     }
-    for (const c of G.cl || []) L.push({ y: c.y, d: () => {
+    for (const c of G.cl || []) if (!c.dead) L.push({ y: c.y, d: () => {
       if (c.k === 'catapult') { const f = c.st === 'wind' ? (c.t < .9 ? 1 : 1) : c.st === 'rec' ? (c.t < .18 ? 2 : 3) : 0; im('catapult' + f, c.x, c.y, 1); }
       else { const ty = c.k === 'archer' ? 'gob_archer' : 'gob_mage', n = c.st === 'wind' ? (c.k === 'archer' ? 'draw' : 'windup') : 'idle' + (Math.floor(G.t * 2) % 2); ctx.save();
         if (MAP.cliffClip != null) { const bottom = Y(MAP.cliffClip * MAPW / 1672); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, Math.max(0, bottom)); ctx.clip(); }
