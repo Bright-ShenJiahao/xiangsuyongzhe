@@ -34,6 +34,7 @@ window.SKILLS = (A) => {
 
   // ---------- 每本书出手 ----------
   // c = { S, sk, L(熟练度格数), d(本次伤害), a(朝向), sid }；返回 false = 场上没有敌人，不放
+  const scytheFx=(c,art,o)=>{const p=o.pts?.[0];A.fx({...o,scythe:art,skill:c.sid,unit:K,x:o.x??p?.x,y:o.y??p?.y});};
   const bowFx=(c,art,o)=>A.fx({...o,bow:art,skill:c.sid});
   const staffFx=(c,art,o)=>{const first=o.pts?.[0];A.fx({...o,staff:art,skill:c.sid,unit:K,x:o.x??first?.x,y:o.y??first?.y});};
   const spearFx = (c, art, o) => A.fx({...o, spear:art, skill:c.sid});
@@ -263,52 +264,52 @@ window.SKILLS = (A) => {
       wait(.4,()=>{puff(h,180,'rgba(255,225,140,.35)');hitAll(z=>inFan(z,h,a,260,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
     },
     d_reap(c) {
-      const h=H(); A.fx({k:'slash',x:h.x,y:h.y-12*K,a:c.a,t:0,T:.3,r:110*area(),half:PI/2});
+      const h=H(); scytheFx(c,'reap',{x:h.x,y:h.y,a:c.a,t:0,T:.3,r:110*area()});
       hitAll(z=>inFan(z,h,c.a,110*area(),PI/2),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
     },
     d_return(c) {
       const h={x:H().x,y:H().y};
-      A.fx({k:'line',x:h.x,y:h.y,a:c.a,L:200,w:25,t:0,T:.4,col:'#bd86da'});
+      scytheFx(c,'return',{x:h.x,y:h.y,a:c.a,L:200,t:0,T:.4});
       hitAll(z=>inLine(z,h,c.a,200,30),c.d,{sid:c.sid,kb:4});
-      wait(.4,()=>{A.fx({k:'line',x:h.x,y:h.y,a:c.a,L:200,w:25,t:0,T:.3,col:'#bd86da'});hitAll(z=>inLine(z,h,c.a,200,30),c.d,{sid:c.sid,kb:4});});
+      wait(.4,()=>{scytheFx(c,'return',{x:h.x,y:h.y,a:c.a,L:200,t:0,T:.3,back:true});hitAll(z=>inLine(z,h,c.a,200,30),c.d,{sid:c.sid,kb:4});});
     },
     d_curse(c) {
-      for(const z of F().filter(z=>D2(z,H())<200).slice(0,c.L>=3?5:3)){A.mark('curse',z,c);if(c.L>=7)z.curseSummon=true;puff(z,16,'#bd86da');}
+      for(const z of F().filter(z=>D2(z,H())<200).slice(0,c.L>=3?5:3)){A.mark('curse',z,c);if(c.L>=7)z.curseSummon=true;}
     },
     d_hook(c) {
       const z=eliteTarget();if(!z)return;
-      bolt([{x:H().x,y:H().y-12*K},{x:z.x,y:z.y-12*K}],'#bd86da');
+      scytheFx(c,'hook_link',{pts:[{x:H().x,y:H().y-12*K},{x:z.x,y:z.y-12*K}],t:0,T:.25});
       if(!z.T.boss){const p=P(H().x,H().y,c.a,90);const steps=Math.ceil(D2(z,p)/6);for(let i=0;i<steps;i++){const old={x:z.x,y:z.y};A.pull(z,p,360,.016);if(D2(old,z)<.1)break;}}
       A.hurt(z,c.d,H(),4,c.sid,{});
     },
     d_siphon(c) {
       const targets=F().filter(z=>D2(z,H())<150).slice(0,5);
       actor({kind:'siphon',sid:c.sid,x:H().x,y:H().y,T:1.5,every:.25,maxTicks:6,
-        tick:()=>{for(const z of targets)if(!z.dead&&D2(z,H())<180){bolt([{x:H().x,y:H().y-15*K},{x:z.x,y:z.y-12*K}],'#bd86da',.12);if(A.hurt(z,c.d,H(),0,c.sid,{})!==false&&!active.callbacks?.has(z)){active.callbacks ||= new Set();active.callbacks.add(z);cappedHeal(c,.0025);}}}});
+        tick:()=>{for(const z of targets)if(!z.dead&&D2(z,H())<180){scytheFx(c,'siphon',{pts:[{x:H().x,y:H().y-15*K},{x:z.x,y:z.y-12*K}],t:0,T:.2});if(A.hurt(z,c.d,H(),0,c.sid,{})!==false&&!active.callbacks?.has(z)){active.callbacks ||= new Set();active.callbacks.add(z);cappedHeal(c,.0025);}}}});
     },
     d_burst(c) {
-      for(const z of F().filter(z=>z.curseT>0&&D2(z,H())<200)){A.detonate('curse',z,c);puff(z,28,'#bd86da');A.hurt(z,c.d,H(),0,c.sid,{detonate:true});}
+      for(const z of F().filter(z=>z.curseT>0&&D2(z,H())<200)){A.detonate('curse',z,c);scytheFx(c,'curse_burst',{x:z.x,y:z.y,r:28,t:0,T:.3});A.hurt(z,c.d,H(),0,c.sid,{detonate:true});}
     },
     d_blood(c) {
       if(H().hp<H().maxHp*.3)return false;
       A.drain(H().hp*.03);
-      A.fx({k:'slash',x:H().x,y:H().y-12*K,a:c.a,t:0,T:.35,r:180,half:PI/2,gold:false});
+      scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:220,t:0,T:.35});
       hitAll(z=>inFan(z,H(),c.a,220,PI/2),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
     },
     d_death(c) {
       const z=eliteTarget();if(!z)return;
-      z.deathMarkT=3;z.vulnT=3;z.vulnN=Math.max(z.vulnN||0,4);puff(z,20,'#bd86da');
+      z.deathMarkT=3;z.vulnT=3;z.vulnN=Math.max(z.vulnN||0,4);
       if(z.T.boss)A.hurt(z,30*skillScale(c),H(),0,c.sid,{detonate:true});
       else if(z.tier&&z.hp<z.maxHp*.1)A.hurt(z,z.hp,H(),0,c.sid,{execute:true});
     },
     d_feast(c) {
       for(const z of F().filter(z=>z.curseT>0&&D2(z,H())<220)){
-        bolt([{x:z.x,y:z.y-12*K},{x:H().x,y:H().y-15*K}],'#bd86da');
+        scytheFx(c,'soul',{pts:[{x:z.x,y:z.y-12*K},{x:H().x,y:H().y-15*K}],t:0,T:.4});
         if(A.hurt(z,c.d,H(),0,c.sid,{})!==false){cappedHeal(c,.003);if(c.L>=7)A.summon(z);}
       }
     },
     d_harvest(c) {
-      const h=H();A.fx({k:'slash',x:h.x,y:h.y-12*K,a:c.a,t:0,T:.5,r:200,half:PI});
+      const h=H();scytheFx(c,'harvest',{x:h.x,y:h.y,a:c.a,r:200,t:0,T:.5});
       for(const z of F().filter(z=>D2(z,h)<200)){
         const execute=!z.tier&&!z.T.boss&&z.hp<z.maxHp*.25;
         if(A.hurt(z,execute?z.hp:c.d,h,8,c.sid,{execute})!==false){cappedHeal(c,.003);if(z.dead)A.summon(z);}
@@ -317,12 +318,13 @@ window.SKILLS = (A) => {
     d_grave(c) {
       const p=dense(50,220)||H();
       for(let i=0;i<3;i++){const q=P(p.x,p.y,i*2*PI/3,36);actor({kind:'grave',sid:c.sid,x:q.x,y:q.y,T:3,every:.5,maxTicks:6,
-        tick:o=>{puff(o,38,'rgba(170,110,215,.35)');for(const z of F())if(inCircle(z,o,38)&&!active.graveTargets?.has(z)){active.graveTargets ||= new Set();active.graveTargets.add(z);A.mark('curse',z,c);}}});}
+        tick:o=>{scytheFx(c,'grave_pulse',{x:o.x,y:o.y,r:38,t:0,T:.5});for(const z of F())if(inCircle(z,o,38)&&!active.graveTargets?.has(z)){active.graveTargets ||= new Set();active.graveTargets.add(z);A.mark('curse',z,c);}}});}
     },
   });
   function summonSkeleton(p, opts={}) {
     const minions=actors.filter(o=>o.kind==='skeleton'&&!o.dead);
     if(minions.length>=(opts.limit||4))return false;
+    A.fx({scythe:'summon',skill:'d_harvest',x:p.x,y:p.y,t:0,T:.35});
     actor({kind:'skeleton',sid:'_skeleton',x:p.x,y:p.y,T:2,every:.5,maxTicks:4,opts,
       update:(o,dt)=>{const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(distance>18){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
       tick:o=>{const z=nearOf(o,opts.ranged?220:28);if(!z)return;
@@ -350,7 +352,7 @@ window.SKILLS = (A) => {
       if(o.kind==='skeleton'){SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});}
       else if(o.kind==='cross'){gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
-      else if(o.kind==='grave'){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}
+      else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
       else if(o.kind==='holy'){ctx.strokeStyle='rgba(255,225,140,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||25)*u,(o.r||25)*u/YS,0,0,2*PI);ctx.stroke();}
       else if(o.kind==='burger'){const b=o.eaten===5?1.5:1,fi=o.gulp>0?(o.gulp>.12?4:5):Math.floor(o.t*10)%4,I=BURGER[fi];ctx.save();ctx.translate(x,y);ctx.scale(b*(o.fl?-1:1),b);ctx.imageSmoothingEnabled=false;if(I.complete&&I.naturalWidth){const w=I.naturalWidth*u,hh=I.naturalHeight*u;ctx.drawImage(I,-w/2,6*u-hh,w,hh);}else{rect(-13*u,-13*u,26,7,'#bc7b38');rect(-14*u,-2*u,28,5,'#793e2e');}ctx.restore();}   /* 11/27 汉堡吞吞怪像素帧：4 帧咀嚼 + 2 帧吞下 */
       else if(o.kind==='tank'){gunImage(ctx,(Math.floor(o.t*2)%2?'tankfire':'tank')+(Math.floor(o.t*10)%2),x,y,u,o.a+PI/2);}
@@ -425,6 +427,7 @@ window.SKILLS = (A) => {
     if (ch && ch.gate) { const p = ch.gate; ctx.fillStyle = 'rgba(40,10,60,.55)'; ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), 26 * u, 26 * u / YS, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b07bff'; ctx.lineWidth = u; ctx.stroke(); }
   }
   function drawOver(ctx, X, Y, u) {
+    window.SCYTHE_SKILL_FX?.statuses(ctx,F(),X,Y,u,A.now());
     for(const f of followers)if(f.cast?.sid==='mirrorbarrage'){const h=H();for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=.35;SPR.drawHero(ctx,'atk',Math.floor(f.elapsed*8)%2,X(h.x)+(i-1)*24*u,Y(h.y)-16*u,h.f<0,u,{w:'staff',c:A.character?.()||'m',white:.65,alpha:.35});ctx.restore();}}
     drawPool(ctx,X,Y,u);
     for (const f of followers) if (f.snow) { const h = H(); ctx.strokeStyle = 'rgba(200,230,255,.35)'; ctx.lineWidth = u; ctx.beginPath(); ctx.ellipse(X(h.x), Y(h.y), f.snow * u, f.snow * u / YS, 0, 0, 7); ctx.stroke(); }
