@@ -160,61 +160,61 @@ window.DATA = {
     u_wall: {"name": "盾墙", "brief": "正前方盾影1.5秒，阻挡并反弹投射物×2；自身直接伤害0。", "rg": 180, "sys": "通用", "w": "common", "pose": "sword", "tier": 3, "icon": "sword", "reuseIcon": "guard", "type": "str", "dt": "phys", "wu": 0.6, "rc": 0.6, "dmg": 0, "hitCap": 0, "tick": 0, "duration": 1.5, "poolV2": true, "desc": "正前方盾影1.5秒，阻挡并反弹投射物×2；自身直接伤害0。", "tags": ["斩"], "l3": "熟练度提升，保留同目标命中上限", "l5": "熟练度提升，保留共享命中计数", "l7": "满级，可用于转职；追加攻击不触发命中效果"},
     u_bulwark: {"name": "壁垒震击", "brief": "巨盾砸地25伤并推开，碰撞时追加6伤，每目标各1次。", "rg": 180, "sys": "通用", "w": "common", "pose": "sword", "tier": 4, "icon": "sword", "reuseIcon": "flash", "type": "str", "dt": "phys", "wu": 0.8, "rc": 0.8, "dmg": 25, "hitCap": 1, "tick": 0.12, "duration": 0.12, "poolV2": true, "desc": "巨盾砸地25伤并推开，碰撞时追加6伤，每目标各1次。", "tags": ["斩"], "l3": "熟练度提升，保留同目标命中上限", "l5": "熟练度提升，保留共享命中计数", "l7": "满级，可用于转职；追加攻击不触发命中效果", "finisherCap": 1},
     // ---- 剑（力量，物理）----
-    sword: { name: '新月斩', brief: '身前大扇面横扫', rg: 87, sys: '剑', w: 'sword', tier: 1, icon: 'sword', type: 'str', dt: 'phys', wu: .3, rc: .4, dmg: 6, desc: '身前 135° 大扇面一刀。', l3: '扇面扩大 +25%', l5: '反手再补一刀', l7: '斩完飞出一道新月风刃' },
+    sword: { name: '新月斩', brief: '身前大扇面横扫', rg: 87, sys: '剑', w: 'sword', tier: 1, icon: 'sword', type: 'str', dt: 'phys', wu: .3, rc: .4, dmg: 6, desc: "向身前约135°扇形挥斩。", l3: "斩击半径 +25%，扇角 +20%", l5: '反手再补一刀', l7: '斩完飞出一道新月风刃' },
     whirl: { name: '风刃环', brief: '原地转一圈', rg: 70, sys: '剑', w: 'sword', tier: 1, icon: 'sword', type: 'str', dt: 'phys', wu: .35, rc: .45, dmg: 6, desc: '原地转一圈，打身边一整圈。', l3: '打中的怪减速', l5: '连转两圈', l7: '转完留下小旋风' },
-    guard: { name: '守护之刃', brief: '召唤飞剑绕身转', rg: 90, sys: '剑', w: 'sword', tier: 1, icon: 'sword', type: 'str', dt: 'phys', wu: .5, rc: .3, dmg: 2, frame: 'big', desc: '每次召唤 1 把大飞剑绕身转（最多 2 把），碰 8 次才碎。', l3: '最多 3 把', l5: '碰到的怪流血', l7: '碎掉时飞向敌人' },
-    wave: { name: '裂风刃', brief: '飞出新月风刃', rg: 220, sys: '剑', w: 'sword', tier: 2, icon: 'sword', type: 'str', dt: 'phys', wu: .3, rc: .5, dmg: 7, desc: '朝最近的敌人射出新月风刃，穿透 3 只。', l3: '扇形 3 道', l5: '穿透不限', l7: '飞到尽头再飞回来' },
-    phantom: { name: '幻影斩击', brief: '风刃直线 + 留残影', rg: 130, sys: '剑', w: 'sword', tier: 2, icon: 'sword', type: 'str', dt: 'phys', wu: .35, rc: .5, dmg: 9, desc: '瞬间斩出一条直线，尽头留下残影转身斩一圈。', l3: '残影停留 2 秒，跟着你出剑招', l5: '直线留伤痕，怪流血', l7: '两端各留一个残影' },
+    guard: { name: '守护之刃', brief: "单把飞剑绕身守护", rg: 90, sys: '剑', w: 'sword', tier: 1, icon: 'sword', type: 'str', dt: 'phys', wu: .5, rc: .3, dmg: 2, frame: 'big', desc: "召唤1把飞剑绕身，最多持续6秒，接触敌人6次后消失；再次释放替换旧飞剑。同一目标每次释放最多受击6次。", l5: '碰到的怪流血', l7: "飞剑耗尽或到时，向附近敌人飞出一剑" },
+    wave: { name: '裂风刃', brief: "扇形三道新月风刃", rg: 220, sys: '剑', w: 'sword', tier: 2, icon: 'sword', type: 'str', dt: 'phys', wu: .3, rc: .5, dmg: 7, desc: "朝前方射出3道风刃，每道最多命中4名敌人；同一目标每次释放最多受击2次。", l5: "大幅提高每道风刃的穿透次数", l7: "飞出约一半时间后转向返回" },
+    phantom: { name: '幻影斩击', brief: '风刃直线 + 留残影', rg: 130, sys: '剑', w: 'sword', tier: 2, icon: 'sword', type: 'str', dt: 'phys', wu: .35, rc: .5, dmg: 9, desc: '瞬间斩出一条直线，尽头留下残影转身斩一圈。', l3: "残影停留2秒，随后剑系出手可触发残影旋斩", l5: "直线斩击可使目标流血", l7: '两端各留一个残影' },
     flash: { name: '断罪一击', brief: '蓄力挥出大半圆', rg: 110, sys: '剑', w: 'sword', tier: 3, icon: 'sword', type: 'str', dt: 'phys', wu: .8, rc: .5, dmg: 20, crit: .3, charge: true, desc: '蓄力后向前砍出一个大半圆，暴击率 +30%。蓄力时翻滚就作废。', l3: '蓄力缩短到 0.5 秒', l5: '半圆扩大 +30%', l7: '挥剑后飞出巨大剑芒' },
     storm: { name: '剑刃风暴', brief: '持续旋转的剑刃风暴', rg: 87, sys: '剑', w: 'sword', tier: 3, icon: 'sword', type: 'str', dt: 'phys', wu: .4, rc: .4, hold: 2, dmg: 3, desc: '旋转 2 秒一路割过去，能走，翻滚不取消。', l3: '旋转时移速 +30%', l5: '持续 3 秒', l7: '结束时爆开一圈风刃' },
-    holysword: { name: '圣剑审判', brief: '天降剑雨砸怪群', rg: 220, sys: '剑', w: 'sword', tier: 4, icon: 'sword', type: 'str', dt: 'phys', wu: 1, rc: .8, dmg: 12, frame: 'big', desc: '天上落下十几把剑砸向怪最多的地方。', l3: '剑数 +50%', l5: '剑插地形成剑阵', l7: '最后落下一把巨剑' },
+    holysword: { name: '圣剑审判', brief: '天降剑雨砸怪群', rg: 220, sys: '剑', w: 'sword', tier: 4, icon: 'sword', type: 'str', dt: 'phys', wu: 1, rc: .8, dmg: 12, frame: 'big', desc: "向敌群落下6把剑，随后落下1把巨剑；同一目标最多受击2次剑雨，巨剑独立结算1次。", l3: "剑雨增至9把" },
 
-    huntingblade: { name: '猎杀之刃', brief: '飞剑锁精英刺击3次，破绽使末刺额外+12伤。', rg: 220, sys: '剑', w: 'sword', pose: 'sword', tier: 3, icon: 'sword', type: 'str', dt: 'phys', wu: .6, rc: .6, dmg: 6, desc: '飞剑锁精英刺击3次，破绽使末刺额外+12伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果' },
-    sworddomain: { name: '剑刃领域', brief: '跟随领域持续3秒，内圈4伤、边缘2伤；结束发射12道7伤剑芒。', rg: 220, sys: '剑', w: 'sword', pose: 'sword', tier: 4, icon: 'sword', type: 'str', dt: 'phys', wu: .8, rc: .8, dmg: 4, desc: '跟随领域持续3秒，内圈4伤、边缘2伤；结束发射12道7伤剑芒。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 3, hitCap: 12, poolV2: true },
+    huntingblade: { name: '猎杀之刃', brief: '飞剑锁精英刺击3次，破绽使末刺额外+12伤。', rg: 220, sys: '剑', w: 'sword', pose: 'sword', tier: 3, icon: 'sword', type: 'str', dt: 'phys', wu: .6, rc: .6, dmg: 6, desc: '飞剑锁精英刺击3次，破绽使末刺额外+12伤。' },
+    sworddomain: { name: '剑刃领域', brief: "跟随剑域3秒，收尾放射12道剑芒", rg: 220, sys: '剑', w: 'sword', pose: 'sword', tier: 4, icon: 'sword', type: 'str', dt: 'phys', wu: .8, rc: .8, dmg: 4, desc: "领域跟随自身3秒，每0.25秒对圈内目标造成一次技能伤害，同一目标最多12次；结束放射12道基础7伤剑芒，与领域共享命中上限。", hold: 3, hitCap: 12, poolV2: true },
     // ---- 枪（力量，物理）----
     spear: { name: '疾风突刺', brief: '直线突刺穿透一排', rg: 130, sys: '枪', w: 'spear', tier: 1, icon: 'spear', type: 'str', dt: 'phys', wu: .25, rc: .45, dmg: 7, desc: '朝最近的敌人长直线突刺，穿透一排。', l3: '长度 +25%', l5: '连刺两下', l7: '枪芒继续往前飞' },
-    sweep: { name: '裂阵横扫', brief: '横扫击晕', rg: 81, sys: '枪', w: 'spear', tier: 1, icon: 'spear', type: 'str', dt: 'phys', wu: .35, rc: .4, dmg: 5, desc: '枪杆横扫身前 160°，把怪击晕 0.3 秒。', l3: '扇面扩大 +25%', l5: '眩晕加时到 0.6 秒', l7: '反手再扫回来' },
-    javelin: { name: '穿刺投枪', brief: '投枪钉地减速', rg: 240, sys: '枪', w: 'spear', tier: 1, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .4, dmg: 10, frame: 'big', desc: '把枪投向最近的敌人，穿透 2 只后钉在地上，钉中的怪减速。', l3: '穿透 4 只', l5: '钉地处炸开一圈', l7: '一次投 2 支' },
-    hundred: { name: '扇影连刺', brief: '扇形六道枪影', rg: 130, sys: '枪', w: 'spear', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .2, rc: .4, dmg: 3, desc: '原地朝前方快刺 6 下（占 1 秒，能慢慢走）。', l3: '刺 9 下', l5: '每下都穿透', l7: '最后一刺放出粗枪芒' },
+    sweep: { name: '裂阵横扫', brief: '横扫击晕', rg: 81, sys: '枪', w: 'spear', tier: 1, icon: 'spear', type: 'str', dt: 'phys', wu: .35, rc: .4, dmg: 5, desc: '枪杆横扫身前 160°，把怪击晕 0.3 秒。', l3: "横扫半径 +25%", l5: '眩晕加时到 0.6 秒', l7: '反手再扫回来' },
+    javelin: { name: '穿刺投枪', brief: '投枪穿透并减速', rg: 240, sys: '枪', w: 'spear', tier: 1, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .4, dmg: 10, frame: 'big', desc: "投枪最多命中3名敌人，命中施加50%减速2秒；飞行结束留下枪影。", l3: "每支投枪最多命中5名敌人", l5: '钉地处炸开一圈', l7: '一次投 2 支' },
+    hundred: { name: '扇影连刺', brief: '扇形六道枪影', rg: 130, sys: '枪', w: 'spear', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .2, rc: .4, dmg: 3, desc: "同时向身前约90°扇形刺出6道枪影，穿透沿线敌人；同一目标每次释放最多受击3次。" },
     rising: { name: '龙牙上挑', brief: '上挑浮空一排', rg: 116, sys: '枪', w: 'spear', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .3, rc: .45, dmg: 6, frame: 'big', desc: '向前上挑，前方一条宽直线的怪全部浮空 0.6 秒，落地再伤。', l3: '直线变长变宽 +25%', l5: '浮空的怪受伤 +30%', l7: '落地砸出冲击' },
     drill: { name: '螺旋贯穿', brief: '慢速钻头穿透', rg: 200, sys: '枪', w: 'spear', tier: 3, icon: 'spear', type: 'str', dt: 'phys', wu: .6, rc: .5, dmg: 3, desc: '刺出一道旋转枪芒缓慢向前，持续搅伤路上的怪。', l3: '枪芒变粗 +30%', l5: '两边的怪被吸向中线', l7: '走到尽头爆炸' },
-    leap: { name: '雷龙坠击', brief: '沿移动方向跳160格，落地22伤并降下8道4伤雷。', rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 4, icon: 'spear', type: 'str', dt: 'phys', wu: .8, rc: .8, dmg: 22, frame: 'big', desc: '沿移动方向跳160格，落地22伤并降下8道4伤雷。', l3: '范围扩大25%', l5: '强化落地无敌', l7: '额外落下4道雷', hitCap: 9, poolV2: true },
-    dragon: { name: '龙魂之枪', brief: '苍龙盘旋撞怪', rg: 220, sys: '枪', w: 'spear', tier: 4, icon: 'spear', type: 'str', dt: 'phys', wu: 1, rc: .8, hold: 4, dmg: 5, frame: 'big', desc: '枪化苍龙在场上盘旋 4 秒撞击怪。', l3: '龙更大', l5: '每秒喷龙息', l7: '结束时俯冲重击' },
+    leap: { name: '雷龙坠击', brief: "向前跃进，落地震击并放射雷芒", rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 4, icon: 'spear', type: 'str', dt: 'phys', wu: .8, rc: .8, dmg: 22, frame: 'big', desc: "沿移动方向跃进160格，无移动输入时沿朝向；获得至少0.5秒无敌，落地基础22伤并向四周放射8道基础4伤雷芒。", l7: "雷芒由8道增至12道", hitCap: 9, poolV2: true },
+    dragon: { name: '龙魂之枪', brief: '苍龙盘旋撞怪', rg: 220, sys: '枪', w: 'spear', tier: 4, icon: 'spear', type: 'str', dt: 'phys', wu: 1, rc: .8, hold: 4, dmg: 5, frame: 'big', desc: "龙魂绕自身盘旋3秒，每0.5秒攻击一次，同一目标最多命中6次。", l3: "龙魂命中半径由16增至22格", l7: "结束在敌群处追加重击，基础伤害为本技能的80%" },
 
-    meteorjavelins: { name: '流星枪雨', brief: '远处落下一排5支投枪，每支4伤，同目标最多2支。', rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: '远处落下5支投枪，每支4伤，同目标最多2支。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hitCap: 2 },
-    returningthrust: { name: '回马枪', brief: '沿移动方向冲刺100格，回身枪芒造成12伤。', rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .5, dmg: 12, desc: '沿移动方向冲刺100格，回身枪芒造成12伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果' },
-    knightcharge: { name: '骑士冲锋', brief: '沿移动方向冲锋140格，撞击5伤并以18伤重刺；挂失衡。', rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 3, icon: 'spear', type: 'str', dt: 'phys', wu: .6, rc: .6, dmg: 5, desc: '沿移动方向冲锋140格，撞击5伤并以18伤重刺；挂失衡。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hitCap: 1 },
+    meteorjavelins: { name: '流星枪雨', brief: "敌群附近落下5支投枪", rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: "在敌群附近落下5支投枪，每支造成技能伤害，同一目标最多命中2支。", hitCap: 2 },
+    returningthrust: { name: '回马枪', brief: "前冲后回身刺击", rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 2, icon: 'spear', type: 'str', dt: 'phys', wu: .4, rc: .5, dmg: 12, desc: "沿移动方向冲刺100格；无移动输入时朝最近敌人冲刺。0.2秒后从终点向后刺出70格枪芒，造成技能伤害。" },
+    knightcharge: { name: '骑士冲锋', brief: '沿移动方向冲锋140格，撞击5伤并以18伤重刺；挂失衡。', rg: 220, sys: '枪', w: 'spear', pose: 'sword', tier: 3, icon: 'spear', type: 'str', dt: 'phys', wu: .6, rc: .6, dmg: 5, desc: '沿移动方向冲锋140格，撞击5伤并以18伤重刺；挂失衡。', hitCap: 1 },
 
     // ---- 弓（敏捷，物理）----
-    bow: { name: '速射', brief: '射最近的怪', rg: 207, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .2, rc: .35, dmg: 4, desc: '射最近的敌人，能穿过 1 只。出手最快。', l3: '穿透 +1', l5: '一次射 2 支', l7: '命中后分裂 3 支小箭' },
-    fan: { name: '扇射', brief: '扇形射 5 箭', rg: 108, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .3, rc: .4, dmg: 5, desc: '朝前方扇形射出 5 支短程箭，近身伤害高。', l3: '7 支', l5: '击退', l7: '0.3 秒后再补一轮' },
-    homing: { name: '精灵追踪箭', brief: '追踪羽箭会弹射', rg: 234, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .3, rc: .4, dmg: 4, desc: '射出 3 支会追踪的羽箭，命中后弹到下一只怪。', l3: '5 支', l5: '命中减速', l7: '弹 2 次' },
+    bow: { name: '速射', brief: '射最近的怪', rg: 207, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .2, rc: .35, dmg: 4, desc: '射最近的敌人，能穿过 1 只。出手最快。', l3: '穿透 +1', l5: '一次射 2 支', l7: "首次有效命中后向后分裂3支半伤小箭" },
+    fan: { name: '扇射', brief: '扇形射 5 箭', rg: 108, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .3, rc: .4, dmg: 5, desc: '朝前方扇形射出5支短程箭；同一目标每次释放最多命中2箭，追加一轮也共享此上限。', l3: '7 支', l5: '击退', l7: '0.3 秒后再补一轮' },
+    homing: { name: '精灵追踪箭', brief: '追踪羽箭会弹射', rg: 234, sys: '弓', w: 'bow', tier: 1, icon: 'bow', type: 'agi', dt: 'phys', wu: .3, rc: .4, dmg: 4, desc: "射出3支追踪羽箭，命中后可寻找附近其他敌人弹射；每次弹射后伤害降为前一跳的60%。", l3: '5 支', l5: '命中减速', l7: '弹 2 次' },
     rain: { name: '箭雨', brief: '怪最密处落箭雨', rg: 216, sys: '弓', w: 'bow', tier: 2, icon: 'bow', type: 'agi', dt: 'phys', wu: .45, rc: .45, dmg: 3, frame: 'big', desc: '朝天一箭，0.6 秒后在怪最密处落下箭雨 1.5 秒。', l3: '范围 +25%', l5: '持续 2.5 秒且减速', l7: '同时落两片' },
-    barrage: { name: '连射', brief: '连射精英和首领', rg: 216, sys: '弓', w: 'bow', tier: 2, icon: 'bow', type: 'agi', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: '锁定一只（优先精英），0.8 秒连射 5 箭。', l3: '7 箭', l5: '每箭叠易伤', l7: '最后一箭贯穿全屏' },
-    pierce: { name: '穿甲重矢', brief: '蓄力贯穿一条线', rg: 234, sys: '弓', w: 'bow', tier: 3, icon: 'bow', type: 'agi', dt: 'phys', wu: .7, rc: .5, dmg: 22, charge: true, desc: '蓄力后射出贯穿全屏的巨箭，推开沿途的怪。', l3: '蓄力缩短到 0.45 秒', l5: '箭变粗 +50%', l7: '沿途接连爆炸' },
+    barrage: { name: '连射', brief: '连射精英和首领', rg: 216, sys: '弓', w: 'bow', tier: 2, icon: 'bow', type: 'agi', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: '锁定一只（优先精英），0.8 秒连射 5 箭。', l3: '7 箭', l5: "每次释放首次命中目标时施加易伤", l7: "最后一箭改为高速直线穿透重箭" },
+    pierce: { name: '穿甲重矢', brief: '蓄力贯穿一条线', rg: 234, sys: '弓', w: 'bow', tier: 3, icon: 'bow', type: 'agi', dt: 'phys', wu: .7, rc: .5, dmg: 22, charge: true, desc: "蓄力后射出长距离穿透巨箭，飞行约540格，击退沿途敌人。", l3: '蓄力缩短到 0.45 秒', l5: '箭变粗 +50%', l7: '沿途接连爆炸' },
     cyclone: { name: '旋风箭', brief: '慢速龙卷风', rg: 180, sys: '弓', w: 'bow', tier: 3, icon: 'bow', type: 'agi', dt: 'phys', wu: .5, rc: .5, dmg: 2, desc: '射出缓慢的旋风箭，把沿途的怪卷着往前带。', l3: '旋风变大', l5: '尽头炸开', l7: '同时两道' },
-    starfall: { name: '星陨之弓', brief: '流星群砸怪', rg: 234, sys: '弓', w: 'bow', tier: 4, icon: 'bow', type: 'agi', dt: 'phys', wu: 1, rc: .8, hold: 3, dmg: 10, frame: 'big', desc: '光箭化作流星群，3 秒内砸向怪群。', l3: '流星 +50%', l5: '落点留火坑', l7: '最后落下巨大陨星' },
+    starfall: { name: '星陨之弓', brief: '流星群砸怪', rg: 234, sys: '弓', w: 'bow', tier: 4, icon: 'bow', type: 'agi', dt: 'phys', wu: 1, rc: .8, hold: 3, dmg: 10, frame: 'big', desc: '光箭化作流星群，3 秒内砸向怪群。', l3: "落星间隔由0.2秒缩短为0.13秒", l5: '落点留火坑', l7: '最后落下巨大陨星' },
 
-    falcondive: { name: '猎鹰', brief: '猎鹰直线俯冲穿梭3次，每次4伤。', rg: 220, sys: '弓', w: 'bow', pose: 'bow', tier: 2, icon: 'bow', type: 'agi', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: '猎鹰直线俯冲穿梭3次，每次4伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果' },
-    moonshower: { name: '月华流星', brief: '月亮跟随3秒，每0.5秒落月光箭，最后3支齐落。', rg: 220, sys: '弓', w: 'bow', pose: 'bow', tier: 4, icon: 'bow', type: 'agi', dt: 'phys', wu: .8, rc: .8, dmg: 4, desc: '月亮跟随3秒，每0.5秒落月光箭，最后3支齐落。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 3, hitCap: 6, poolV2: true },
+    falcondive: { name: '猎鹰', brief: "猎鹰分3次俯冲标记目标", rg: 220, sys: '弓', w: 'bow', pose: 'bow', tier: 2, icon: 'bow', type: 'agi', dt: 'phys', wu: .4, rc: .5, dmg: 4, desc: "每隔0.5秒选择一名尚未选中的近处敌人，最多俯冲3次；每次仅命中选中的目标并施加猎物标记。" },
+    moonshower: { name: '月华流星', brief: '月亮跟随3秒，每0.5秒落月光箭，最后3支齐落。', rg: 220, sys: '弓', w: 'bow', pose: 'bow', tier: 4, icon: 'bow', type: 'agi', dt: 'phys', wu: .8, rc: .8, dmg: 4, desc: "月亮跟随3秒，每0.5秒向最近敌人附近落下月光箭；最后3支齐落并结算一次3倍伤害。同一目标每次释放合计最多受击6次。", hold: 3, hitCap: 6, poolV2: true },
     // ---- 法杖（智力，法术）----
     staff: { name: '火球术', brief: '火球落地爆炸', rg: 198, sys: '法杖', w: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 9, desc: '砸向怪最密处爆炸，点燃。', l3: '爆炸范围 +25%', l5: '留下火海 2 秒', l7: '一次砸 2 颗' },
     nova: { name: '霜冻新星', brief: '身边炸开寒气', rg: 52, sys: '法杖', w: 'staff', tier: 1, icon: 'nova', type: 'int', dt: 'magic', wu: .3, rc: .45, dmg: 8, frame: 'big', desc: '以自己为中心炸开寒气，叠 1 层缓滞（叠满 4 层冻结）。', l3: '范围 +25%', l5: '一次叠 2 层', l7: '飞出 8 根冰刺' },
-    chain: { name: '闪电链', brief: '闪电链弹射', rg: 180, sys: '法杖', w: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 6, desc: '劈中最近的怪再弹 3 只，打缓滞的怪伤害翻倍。', l3: '弹 5 只', l5: '弹跳不衰减', l7: '同时两道' },
-    pillar: { name: '圣光惩戒', brief: '圣光柱砸目标', rg: 216, sys: '法杖', w: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 12, desc: '0.5 秒后在怪脚下降下光柱。', l3: '同时 2 道', l5: '光柱停留 1.5 秒', l7: '打中回复生命' },
-    orbs: { name: '暗影黑雾', brief: '怪堆里放黑雾', rg: 198, sys: '法杖', w: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .3, rc: .3, dmg: 4, desc: '在怪最密的地方放一团黑雾 5 秒（最多 2 团），雾里的怪每 0.5 秒受魔法伤害并减速。', l3: '黑雾变大 +25%', l5: '雾里的怪被诅咒', l7: '雾散时炸开' },
-    thunder: { name: '雷霆之怒', brief: '连劈 4 道落雷', rg: 216, sys: '法杖', w: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .5, dmg: 6, frame: 'big', desc: '依次劈下 4 道落雷，打缓滞的怪伤害翻倍。', l3: '覆盖范围扩大', l5: '留下雷区', l7: '最后一道巨大天雷' },
+    chain: { name: '闪电链', brief: '闪电链弹射', rg: 180, sys: '法杖', w: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 6, desc: "命中最近敌人后继续寻找附近目标，最多再弹3名；每跳伤害衰减15%，对缓滞目标每层额外 +15%。", l3: '弹 5 只', l5: '弹跳不衰减', l7: '同时两道' },
+    pillar: { name: '圣光惩戒', brief: '圣光柱砸目标', rg: 216, sys: '法杖', w: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 12, desc: '0.5 秒后在怪脚下降下光柱。', l3: '同时 2 道', l5: "落点留下1.5秒圣光区，持续造成30%技能伤害" },
+    orbs: { name: '暗影黑雾', brief: '怪堆里放黑雾', rg: 198, sys: '法杖', w: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .3, rc: .3, dmg: 4, desc: "在敌群处放置黑雾5秒，最多同时2团；雾内每0.5秒造成魔法伤害，首次有效命中施加30%减速。", l3: '黑雾变大 +25%', l5: '雾里的怪被诅咒', l7: '雾散时炸开' },
+    thunder: { name: '雷霆之怒', brief: '连劈 4 道落雷', rg: 216, sys: '法杖', w: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .5, dmg: 6, frame: 'big', desc: "在敌群附近依次落下最多4道雷；同一目标最多受击4次。对缓滞目标，每次释放的首次有效雷击伤害 +30%。", l5: "落雷处留下1.5秒雷区，与落雷共享命中上限", l7: '最后一道巨大天雷' },
     blizzard: { name: '暴风雪', brief: '跟着走的暴风雪', rg: 80, sys: '法杖', w: 'staff', tier: 3, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .4, hold: 2.5, dmg: 4, frame: 'big', desc: '2.5 秒内周围不断落下冰锥叠缓滞，跟着你走。', l3: '范围 +25%', l5: '持续 3.5 秒', l7: '结束时冻住的怪碎裂' },
     abyss: { name: '深渊之门', brief: '深渊之门吸怪', rg: 216, sys: '法杖', w: 'staff', tier: 4, icon: 'nova', type: 'int', dt: 'magic', wu: 1, rc: .8, hold: 4, dmg: 6, frame: 'big', desc: '打开深渊之门 4 秒，吸怪并用触手抽打。', l3: '吸引范围 +30%', l5: '周围的怪被诅咒', l7: '关门大爆炸' },
 
-    magicmissiles: { name: '魔法飞弹', brief: '连续发射4枚2伤魔弹，同目标最多4次。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 2, desc: '连续发射4枚2伤魔弹，同目标最多4次。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hitCap: 4 },
-    fireburst: { name: '炎爆术', brief: '凝聚0.6秒后对目标造成18点火焰伤害。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .3, dmg: 18, desc: '凝聚0.6秒后对目标造成18点火焰伤害。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果' },
-    icewall: { name: '冰川之墙', brief: '横墙持续2秒并叠寒滞，碎裂造成8伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 0, desc: '横墙持续2秒并叠寒滞，碎裂造成8伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 2, hitCap: 1 },
-    balllightning: { name: '球状闪电', brief: '电网持续2秒，每0.25秒造成2伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 2, desc: '电网持续2秒，每0.25秒造成2伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 2, hitCap: 8 },
-    arcaneorb: { name: '奥术光球', brief: '奥术球持续1.8秒，每0.3秒造成3伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 3, desc: '奥术球持续1.8秒，每0.3秒造成3伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 1.8, hitCap: 6 },
-    firestorm: { name: '烈焰风暴', brief: '向敌群吹出4段火浪，每段6伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .6, dmg: 6, desc: '向敌群吹出4段火浪，每段6伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hitCap: 4 },
-    gravitywell: { name: '重力漩涡', brief: '漩涡持续2秒，每0.25秒3伤，结束额外12伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 3, icon: 'nova', type: 'int', dt: 'magic', wu: .6, rc: .6, dmg: 3, desc: '漩涡持续2秒，每0.25秒3伤，结束额外12伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 2, hitCap: 8 },
-    mirrorbarrage: { name: '镜影弹幕', brief: '三分身持续3秒发射弹幕，弹幕约36发×2伤、收尾18伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 4, icon: 'nova', type: 'int', dt: 'magic', wu: .8, rc: .8, dmg: 2, desc: '三分身持续3秒发射弹幕，弹幕约36发×2伤、收尾18伤。', l3: '范围提升25%', l5: '效果强化', l7: '强化追加效果', hold: 3, hitCap: 36, finisherCap: 3, poolV2: true },
+    magicmissiles: { name: '魔法飞弹', brief: '连续发射4枚2伤魔弹，同目标最多4次。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 2, desc: '连续发射4枚2伤魔弹，同目标最多4次。', hitCap: 4 },
+    fireburst: { name: '炎爆术', brief: "预告后在敌群处炎爆", rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .3, dmg: 18, desc: "出手后再预告0.6秒，在落点引发半径36格的炎爆，造成技能伤害并点燃。" },
+    icewall: { name: '冰川之墙', brief: '冰墙叠缓滞，结束碎裂', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 0, desc: "前方冰墙持续2秒；首次有效命中叠1层缓滞，结束碎裂造成基础8伤。两阶段共享同目标1次命中上限。", hold: 2, hitCap: 1 },
+    balllightning: { name: '球状闪电', brief: '电网持续2秒，每0.25秒造成2伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 2, desc: '电网持续2秒，每0.25秒造成2伤。', hold: 2, hitCap: 8 },
+    arcaneorb: { name: '奥术光球', brief: '奥术球持续1.8秒，每0.3秒造成3伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 3, desc: "奥术球在目标落点附近随机闪现，持续1.8秒，每0.3秒对光球附近造成技能伤害，同一目标最多6次。", hold: 1.8, hitCap: 6 },
+    firestorm: { name: '烈焰风暴', brief: '向敌群吹出4段火浪，每段6伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .6, dmg: 6, desc: '向敌群吹出4段火浪，每段6伤。', hitCap: 4 },
+    gravitywell: { name: '重力漩涡', brief: '引力漩涡持续吸引并伤害敌人', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 3, icon: 'nova', type: 'int', dt: 'magic', wu: .6, rc: .6, dmg: 3, desc: "漩涡持续2秒，每0.25秒吸引附近敌人并造成技能伤害；结束追加基础12伤，与持续伤害共享同目标8次命中上限。", hold: 2, hitCap: 8 },
+    mirrorbarrage: { name: '镜影弹幕', brief: '三道镜影弹幕，结束爆发', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 4, icon: 'nova', type: 'int', dt: 'magic', wu: .8, rc: .8, dmg: 2, desc: "三道镜影随自身持续3秒，每0.25秒发射3枚魔弹，约36发；结束在敌群处结算一次基础18伤爆发，与弹幕共享同目标36次命中上限。", hold: 3, hitCap: 36, finisherCap: 3, poolV2: true },
   },
   prof: [8, 20, 36, 56, 80, 110, 150],   // 熟练度：每格要的累计出手次数（7 格）
   tierName: ['', '初阶', '中阶', '高阶', '宗师'], tierPrice: [0, 22, 34, 52, 80],
@@ -480,13 +480,13 @@ DATA.stations.forEach((st, i) => {
 });
 
 // v2 单次释放的同目标命中上限；投射物/延迟攻击共享计数。
-Object.assign(DATA.skills.guard, { hitCap: 6, desc: '飞剑绕身，共享6次命中，每次2；重放替换。' });
-Object.assign(DATA.skills.fan, { hitCap: 2, desc: '扇形5箭，同目标最多2箭，每箭5。' });
-Object.assign(DATA.skills.hundred, { hitCap: 3, desc: '扇形6道枪影，同目标最多3道。' });
-Object.assign(DATA.skills.wave, { hitCap: 2, desc: '三道风刃，同目标最多2道；每次释放同目标最多触发一次效果。' });
-Object.assign(DATA.skills.thunder, { hitCap: 4, desc: '四雷各6，寒滞加成整次只算一次。' });
-Object.assign(DATA.skills.dragon, { hitCap: 6, hold: 3, desc: '盘旋3秒，每0.5秒一跳，每跳5，同目标最多6跳；Lv7收尾4。' });
-Object.assign(DATA.skills.holysword, { hitCap: 2, desc: '天降剑雨，同目标最多2剑×12，末击12。' });
+Object.assign(DATA.skills.guard, { hitCap: 6 });
+Object.assign(DATA.skills.fan, { hitCap: 2 });
+Object.assign(DATA.skills.hundred, { hitCap: 3 });
+Object.assign(DATA.skills.wave, { hitCap: 2 });
+Object.assign(DATA.skills.thunder, { hitCap: 4 });
+Object.assign(DATA.skills.dragon, { hitCap: 6, hold: 3 });
+Object.assign(DATA.skills.holysword, { hitCap: 2 });
 
 DATA.oaths.erduan.retired = true; DATA.oaths.jinghua.retired = true;
 DATA.oathPool = w => Object.keys(DATA.oaths).filter(id => !DATA.oaths[id].retired && id !== 'traveler' && (!DATA.oaths[id].w || DATA.oaths[id].w === w));
@@ -610,3 +610,5 @@ for (const [id,s] of Object.entries(DATA.skills)) if(!s.tags) {
 
 Object.assign(DATA.skills.h_smite,{healCap:.005});Object.assign(DATA.skills.h_verdict,{healCap:.015});Object.assign(DATA.skills.d_reap,{healCap:.01});Object.assign(DATA.skills.d_siphon,{healCap:.015});Object.assign(DATA.skills.d_feast,{healCap:.02});Object.assign(DATA.skills.d_harvest,{healCap:.02});
 
+// 各技能共用的熟练度成长；独有效果只列实际存在的等级分支。
+DATA.skillGrowthText = '通用熟练度：第2、4、6格各增加10%基础伤害；第7格前摇、后摇各缩短0.05秒（受攻速影响）。伤害还受属性、装备与敌方防御影响。';
