@@ -1,0 +1,51 @@
+[
+  {
+    "weapon": "hero:sword.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.827
+  },
+  {
+    "weapon": "hero:spear.idle",
+    "imageBodyDx": 3,
+    "anchorDx": 3,
+    "screenBodyDx": 0,
+    "matchScore": 0.814
+  },
+  {
+    "weapon": "hero:bow.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.818
+  },
+  {
+    "weapon": "hero:staff.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.821
+  },
+  {
+    "weapon": "hero:tome.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.812
+  },
+  {
+    "weapon": "hero:gun.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.819
+  },
+  {
+    "weapon": "hero:scythe.idle",
+    "imageBodyDx": 2,
+    "anchorDx": 2,
+    "screenBodyDx": 0,
+    "matchScore": 0.815
+  }
+]

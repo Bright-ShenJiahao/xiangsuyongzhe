@@ -1,0 +1,770 @@
+{
+  "moon_impact": {
+    "file": "moon_impact.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      51.25
+    ],
+    "extent": [
+      {
+        "bbox": [
+          27,
+          48,
+          37,
+          54
+        ],
+        "radius": 5.963
+      },
+      {
+        "bbox": [
+          19,
+          35,
+          45,
+          54
+        ],
+        "radius": 20.81
+      },
+      {
+        "bbox": [
+          17,
+          33,
+          48,
+          54
+        ],
+        "radius": 24.271
+      },
+      {
+        "bbox": [
+          22,
+          34,
+          46,
+          49
+        ],
+        "radius": 22.216
+      }
+    ],
+    "palette": "moon"
+  },
+  "moon_arrow": {
+    "file": "moon_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          29,
+          18,
+          37,
+          52
+        ],
+        "radius": 20.616
+      },
+      {
+        "bbox": [
+          29,
+          18,
+          35,
+          52
+        ],
+        "radius": 20.224
+      },
+      {
+        "bbox": [
+          29,
+          15,
+          37,
+          52
+        ],
+        "radius": 20.616
+      },
+      {
+        "bbox": [
+          29,
+          13,
+          37,
+          52
+        ],
+        "radius": 20.616
+      }
+    ],
+    "palette": "moon"
+  },
+  "moon": {
+    "file": "moon.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          23,
+          23,
+          41,
+          41
+        ],
+        "radius": 12.728
+      },
+      {
+        "bbox": [
+          23,
+          23,
+          41,
+          41
+        ],
+        "radius": 12.728
+      },
+      {
+        "bbox": [
+          23,
+          23,
+          41,
+          41
+        ],
+        "radius": 12.728
+      },
+      {
+        "bbox": [
+          23,
+          23,
+          41,
+          41
+        ],
+        "radius": 12.728
+      }
+    ],
+    "palette": "moon"
+  },
+  "falcon": {
+    "file": "falcon.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          18,
+          23,
+          46,
+          40
+        ],
+        "radius": 16.643
+      },
+      {
+        "bbox": [
+          18,
+          22,
+          46,
+          40
+        ],
+        "radius": 17.205
+      },
+      {
+        "bbox": [
+          18,
+          21,
+          46,
+          40
+        ],
+        "radius": 17.804
+      },
+      {
+        "bbox": [
+          17,
+          23,
+          46,
+          40
+        ],
+        "radius": 17.493
+      }
+    ],
+    "palette": "falcon"
+  },
+  "star_impact": {
+    "file": "star_impact.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      51.25
+    ],
+    "extent": [
+      {
+        "bbox": [
+          26,
+          42,
+          38,
+          53
+        ],
+        "radius": 11.026
+      },
+      {
+        "bbox": [
+          18,
+          31,
+          45,
+          53
+        ],
+        "radius": 24.618
+      },
+      {
+        "bbox": [
+          15,
+          24,
+          47,
+          51
+        ],
+        "radius": 32.118
+      },
+      {
+        "bbox": [
+          17,
+          27,
+          42,
+          47
+        ],
+        "radius": 28.514
+      }
+    ],
+    "palette": "star"
+  },
+  "star_arrow": {
+    "file": "star_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          29,
+          13,
+          35,
+          52
+        ],
+        "radius": 20.224
+      },
+      {
+        "bbox": [
+          29,
+          10,
+          35,
+          52
+        ],
+        "radius": 22.204
+      },
+      {
+        "bbox": [
+          29,
+          11,
+          35,
+          52
+        ],
+        "radius": 21.213
+      },
+      {
+        "bbox": [
+          29,
+          10,
+          35,
+          52
+        ],
+        "radius": 22.204
+      }
+    ],
+    "palette": "star"
+  },
+  "wind_burst": {
+    "file": "wind_burst.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          26,
+          25,
+          39,
+          38
+        ],
+        "radius": 9.899
+      },
+      {
+        "bbox": [
+          20,
+          19,
+          45,
+          45
+        ],
+        "radius": 18.385
+      },
+      {
+        "bbox": [
+          13,
+          13,
+          51,
+          51
+        ],
+        "radius": 26.87
+      },
+      {
+        "bbox": [
+          14,
+          14,
+          50,
+          50
+        ],
+        "radius": 25.456
+      }
+    ],
+    "palette": "wind"
+  },
+  "cyclone": {
+    "file": "cyclone.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      51.25
+    ],
+    "extent": [
+      {
+        "bbox": [
+          18,
+          21,
+          46,
+          53
+        ],
+        "radius": 33.333
+      },
+      {
+        "bbox": [
+          18,
+          20,
+          47,
+          53
+        ],
+        "radius": 34.664
+      },
+      {
+        "bbox": [
+          17,
+          21,
+          46,
+          53
+        ],
+        "radius": 33.765
+      },
+      {
+        "bbox": [
+          17,
+          21,
+          46,
+          53
+        ],
+        "radius": 33.765
+      }
+    ],
+    "palette": "wind"
+  },
+  "pierce_impact": {
+    "file": "pierce_impact.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          25,
+          27,
+          35,
+          35
+        ],
+        "radius": 8.602
+      },
+      {
+        "bbox": [
+          19,
+          24,
+          45,
+          39
+        ],
+        "radius": 15.264
+      },
+      {
+        "bbox": [
+          12,
+          22,
+          51,
+          42
+        ],
+        "radius": 22.361
+      },
+      {
+        "bbox": [
+          14,
+          21,
+          49,
+          43
+        ],
+        "radius": 21.095
+      }
+    ],
+    "palette": "heavy"
+  },
+  "charge": {
+    "file": "charge.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          25,
+          31,
+          39,
+          32
+        ],
+        "radius": 7.071
+      },
+      {
+        "bbox": [
+          27,
+          27,
+          36,
+          36
+        ],
+        "radius": 7.071
+      },
+      {
+        "bbox": [
+          29,
+          29,
+          35,
+          35
+        ],
+        "radius": 4.243
+      },
+      {
+        "bbox": [
+          27,
+          27,
+          37,
+          37
+        ],
+        "radius": 7.071
+      }
+    ],
+    "palette": "heavy"
+  },
+  "heavy_arrow": {
+    "file": "heavy_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          11,
+          27,
+          56,
+          37
+        ],
+        "radius": 24.515
+      },
+      {
+        "bbox": [
+          8,
+          27,
+          56,
+          37
+        ],
+        "radius": 24.515
+      },
+      {
+        "bbox": [
+          8,
+          27,
+          56,
+          37
+        ],
+        "radius": 24.515
+      },
+      {
+        "bbox": [
+          7,
+          27,
+          56,
+          37
+        ],
+        "radius": 25.495
+      }
+    ],
+    "palette": "heavy"
+  },
+  "rain_arrow": {
+    "file": "rain_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          29,
+          12,
+          35,
+          49
+        ],
+        "radius": 20.224
+      },
+      {
+        "bbox": [
+          29,
+          13,
+          35,
+          49
+        ],
+        "radius": 19.235
+      },
+      {
+        "bbox": [
+          29,
+          12,
+          35,
+          49
+        ],
+        "radius": 20.224
+      },
+      {
+        "bbox": [
+          29,
+          12,
+          35,
+          49
+        ],
+        "radius": 20.224
+      }
+    ],
+    "palette": "arrow"
+  },
+  "elf_arrow": {
+    "file": "elf_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          10,
+          26,
+          49,
+          36
+        ],
+        "radius": 22.804
+      },
+      {
+        "bbox": [
+          15,
+          28,
+          49,
+          37
+        ],
+        "radius": 17.72
+      },
+      {
+        "bbox": [
+          11,
+          28,
+          49,
+          36
+        ],
+        "radius": 21.378
+      },
+      {
+        "bbox": [
+          15,
+          25,
+          49,
+          36
+        ],
+        "radius": 18.385
+      }
+    ],
+    "palette": "elf"
+  },
+  "split_arrow": {
+    "file": "split_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          23,
+          29,
+          41,
+          35
+        ],
+        "radius": 9.487
+      },
+      {
+        "bbox": [
+          23,
+          29,
+          41,
+          35
+        ],
+        "radius": 9.487
+      },
+      {
+        "bbox": [
+          23,
+          29,
+          41,
+          35
+        ],
+        "radius": 9.487
+      },
+      {
+        "bbox": [
+          24,
+          29,
+          41,
+          35
+        ],
+        "radius": 9.487
+      }
+    ],
+    "palette": "arrow"
+  },
+  "short_arrow": {
+    "file": "short_arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          18,
+          29,
+          46,
+          35
+        ],
+        "radius": 14.318
+      },
+      {
+        "bbox": [
+          17,
+          29,
+          46,
+          35
+        ],
+        "radius": 15.297
+      },
+      {
+        "bbox": [
+          16,
+          29,
+          46,
+          35
+        ],
+        "radius": 16.279
+      },
+      {
+        "bbox": [
+          15,
+          29,
+          46,
+          35
+        ],
+        "radius": 17.263
+      }
+    ],
+    "palette": "arrow"
+  },
+  "arrow": {
+    "file": "arrow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32.0,
+      32.0
+    ],
+    "extent": [
+      {
+        "bbox": [
+          13,
+          29,
+          48,
+          35
+        ],
+        "radius": 19.235
+      },
+      {
+        "bbox": [
+          10,
+          29,
+          48,
+          35
+        ],
+        "radius": 22.204
+      },
+      {
+        "bbox": [
+          14,
+          29,
+          48,
+          35
+        ],
+        "radius": 18.248
+      },
+      {
+        "bbox": [
+          13,
+          29,
+          48,
+          35
+        ],
+        "radius": 19.235
+      }
+    ],
+    "palette": "arrow"
+  }
+}
