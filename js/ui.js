@@ -373,7 +373,7 @@
   const DPI = Math.PI, DYS = 1.35;
   function demoCast(id, c, u, hx, hy) {
     const y = hy - 14 * u;
-    if(id==='g_fast'||id==='g_spread'){for(let j=0;j<(id==='g_fast'?6:8);j++)DM.shots.push({k:'arrow',x:hx,y,vx:320*u,vy:id==='g_spread'?(j-3.5)*25*u:0,t:-j*.04,T:.6});}
+    if(id==='g_fast'||id==='g_spread'){for(let j=0;j<(id==='g_fast'?9:8);j++){const a=id==='g_spread'?(j-3.5)*.15:0;DM.shots.push({k:'handheld',sid:id,x:hx,y,vx:320*u*Math.cos(a),vy:320*u*Math.sin(a)/DYS,a,t:id==='g_fast'?-j*.05:0,T:id==='g_fast'?.9:.5});}}
     else if(id==='h_pages'){for(let i=0;i<6;i++)DM.shots.push({k:'tomepage',sid:id,x:hx,y,vx:220*u,t:-i*.1,T:1.2,a:0});}
     else if(id==='h_sword'){const xx=hx+Math.min(80*u,c.width*.3);DM.fx.push({tome:'warning',skill:id,x:xx,y:hy,r:26,t:0,T:1},{tome:'falling_sword',skill:id,x:xx,y:hy,t:0,T:1},{tome:'pillar',skill:id,x:xx,y:hy,t:-1,T:.35});}
     else if(id==='d_reap')DM.fx.push({scythe:'reap',skill:id,x:hx,y:hy,a:0,r:110,t:0,T:.3});
@@ -400,7 +400,8 @@
     DM.fx = DM.fx.filter(o => o.t < o.T);
     for (const o of DM.shots) {
       o.t += dt;
-      if(o.k==='tomepage'){if(o.t<0)continue;o.x+=o.vx*dt;window.TOME_SKILL_FX?.projectile(g,o,o.x,o.y,u,DYS);}
+      if(o.k==='handheld'){if(o.t<0)continue;o.x+=o.vx*dt;o.y+=o.vy*dt;window.HANDHELD_SKILL_FX?.projectile(g,o,o.x,o.y,u,DYS);}
+      else if(o.k==='tomepage'){if(o.t<0)continue;o.x+=o.vx*dt;window.TOME_SKILL_FX?.projectile(g,o,o.x,o.y,u,DYS);}
       else if (o.k === 'arrow') { o.x += o.vx * dt; o.y += o.vy * dt; if(window.BOW_SKILL_FX?.projectile(g,{...o,a:Math.atan2(o.vy*DYS,o.vx)},o.x,o.y,u,DYS))continue; const S = SPR.sets.gob_archer, f = SPR.frame('gob_archer', 'arrow'); if (f && S) { g.save(); g.translate(o.x, o.y); g.rotate(Math.atan2(o.vy, o.vx)); const q = u * .5 * (S.sk || 1); g.drawImage(S.base, f.x, f.y, f.w, f.h, -f.w * q / 2, -f.h * q / 2, f.w * q, f.h * q); g.restore(); } else { g.fillStyle = '#8a5a2a'; g.fillRect(o.x, o.y, 6 * u, u); } }
       else if(o.k==='fire'&&o.staff){window.STAFF_SKILL_FX?.effect(g,o,o.x,o.y,u,DYS);if(o.t>=o.T&&o.boom){o.boom=0;DM.fx.push({staff:'fire_impact',skill:'staff',k:'boom',x:o.x,y:o.y,t:0,T:.35,r:o.r});}}
       else if (o.k === 'fire') { const p = o.t / o.T, hh = (1 - p) * Math.min(120, o.y / u - 12); for (let j = 0; j < 5; j++) { g.fillStyle = ['#fff6c0', '#ffd060', '#ff8a30', '#e04a20', '#902a10'][j]; const q = (5 - j) * u; g.fillRect(o.x - q / 2 - rd(j * 3 * u * (1 - p)), o.y - rd((hh + j * 7) * u) - q / 2, q, q); } if (o.t >= o.T && o.boom) { o.boom = 0; DM.fx.push({ k: 'boom', x: o.x, y: o.y, t: 0, T: .35, r: o.r }); } }

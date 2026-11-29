@@ -34,6 +34,7 @@ window.SKILLS = (A) => {
 
   // ---------- 每本书出手 ----------
   // c = { S, sk, L(熟练度格数), d(本次伤害), a(朝向), sid }；返回 false = 场上没有敌人，不放
+  const handheldFx=(sid,art,o)=>A.fx({...o,handheld:art,skill:typeof sid==='string'?sid:sid.sid});
   const tomeFx=(c,art,o)=>A.fx({...o,tome:art,skill:c.sid});
   const scytheFx=(c,art,o)=>{const p=o.pts?.[0];A.fx({...o,scythe:art,skill:c.sid,unit:K,x:o.x??p?.x,y:o.y??p?.y});};
   const bowFx=(c,art,o)=>A.fx({...o,bow:art,skill:c.sid});
@@ -179,19 +180,20 @@ window.SKILLS = (A) => {
     g_fast(c) { for(let i=0;i<9;i++)wait(i*.05,()=>{const z=near();packet(c,z?A.ang(H(),z):c.a,c.d);}); },
     g_spread(c) { for(let i=0;i<8;i++)packet(c,c.a+(i-3.5)*.15,c.d,{life:.5}); },
     g_bomb(c) { for(let i=0;i<3;i++)wait(i*.3,()=>actor({kind:'bomb',sid:c.sid,x:H().x,y:H().y,T:1.5,d:c.d,end:o=>explodeBomb(o)})); },
-    g_head(c) { const z=eliteTarget(),a=z?A.ang(H(),z):c.a,h=H(); A.fx({k:'line',x:h.x,y:h.y-12*K,a,L:1200,w:12,t:0,T:.2,col:'#fff6a0'});hitAll(q=>inLine(q,h,a,1200,18),c.d,{sid:c.sid,forceCrit:true,kb:8}); },
-    g_clear(c) { for(let i=0;i<4;i++)actor({kind:'block',x:H().x+Math.cos(c.a)*i*20*K,y:H().y+Math.sin(c.a)*i*20*K/YS,T:.8,frame:i});const h={x:H().x,y:H().y},p=dense(40,220)||h;for(let i=0;i<4;i++)wait(i*.1,()=>{const q=P(h.x,h.y,c.a+PI/2,(i-1.5)*8);A.fx({k:'line',x:q.x,y:q.y,a:c.a,L:220,w:32,t:0,T:.16,col:'#80d8f0'});hitAll(z=>inLine(z,q,c.a,220,44),c.d,{sid:c.sid,kb:2});});wait(.4,()=>{puff(p,60,'#ffe08a');hitAll(z=>inCircle(z,p,60),c.d*1.5,{sid:c.sid,finisher:true,kb:8});}); },
+    g_head(c) { const z=eliteTarget(),a=z?A.ang(H(),z):c.a,h=H(); handheldFx(c,'head_line',{x:h.x,y:h.y-12*K,a,L:1200,w:18,t:0,T:.2});hitAll(q=>inLine(q,h,a,1200,18),c.d,{sid:c.sid,forceCrit:true,kb:8,on:z=>handheldFx(c,'head_hit',{x:z.x,y:z.y-12*K,r:16,t:0,T:.25})}); },
+    g_clear(c) { for(let i=0;i<4;i++)actor({kind:'block',x:H().x+Math.cos(c.a)*i*20*K,y:H().y+Math.sin(c.a)*i*20*K/YS,T:.8,frame:i});const h={x:H().x,y:H().y},p=dense(40,220)||h;for(let i=0;i<4;i++)wait(i*.1,()=>{const q=P(h.x,h.y,c.a+PI/2,(i-1.5)*8);handheldFx(c,'clear_line',{x:q.x,y:q.y,a:c.a,L:220,w:44,t:0,T:.16});hitAll(z=>inLine(z,q,c.a,220,44),c.d,{sid:c.sid,kb:2});});wait(.4,()=>{handheldFx(c,'clear_burst',{x:p.x,y:p.y,r:60,t:0,T:.3});hitAll(z=>inCircle(z,p,60),c.d*1.5,{sid:c.sid,finisher:true,kb:8});}); },
     g_chomp(c) { const h={x:H().x,y:H().y};actor({kind:'burger',sid:c.sid,x:h.x,y:h.y,T:3,eaten:0,r:18,
-      update:(o,dt)=>{if(o.gulp>0)o.gulp-=dt;o.fl=Math.cos(c.a)*Math.cos(o.t*PI/1.5)<0;const d=Math.sin(o.t*PI/1.5)*95;o.x=h.x+Math.cos(c.a)*d*K;o.y=h.y+Math.sin(c.a)*d*K/YS;A.clamp(o);for(const z of F())if(o.eaten<5&&!z.tier&&!z.T.boss&&inCircle(z,o,o.r)){A.hurt(z,z.hp,o,0,c.sid,{execute:true,maxHits:5,hitGroup:'swallow'});o.eaten++;o.gulp=.25;if(o.eaten===5)o.r=28;}},}); },
-    g_missile(c) { const z=eliteTarget();packet(c,z?A.ang(H(),z):c.a,c.d,{home:z,v:170,r:10,life:2,look:'gunmissile',onHit:(p,target)=>{const q={x:target.x,y:target.y};puff(q,42,'#ffb060');hitAll(t=>t!==target&&inCircle(t,q,42),c.d,{sid:c.sid,extra:true,kb:0});}}); },
-    g_claw(c) { const p=dense(80,240)||H(),hit=[];actor({kind:'claw',sid:c.sid,x:p.x,y:p.y,T:.6,r:80});hitAll(z=>inCircle(z,p,80),c.d,{sid:c.sid,cc:['air',.4],kb:0,on:z=>hit.push(z)});wait(.4,()=>{puff(p,80,'#e8c8a0');for(const z of hit)if(!z.dead)A.hurt(z,c.d*8/15,p,8,c.sid,{finisher:true});}); },
+      update:(o,dt)=>{if(o.gulp>0)o.gulp-=dt;o.fl=Math.cos(c.a)*Math.cos(o.t*PI/1.5)<0;const d=Math.sin(o.t*PI/1.5)*95;o.x=h.x+Math.cos(c.a)*d*K;o.y=h.y+Math.sin(c.a)*d*K/YS;A.clamp(o);for(const z of F())if(o.eaten<5&&!z.tier&&!z.T.boss&&inCircle(z,o,o.r)){A.hurt(z,z.hp,o,0,c.sid,{execute:true,maxHits:5,hitGroup:'swallow'});o.eaten++;o.gulp=.25;handheldFx(c,'swallow',{x:o.x,y:o.y-8*K,a:o.fl?Math.PI:0,t:0,T:.25});if(o.eaten===5)o.r=28;}},}); },
+    g_missile(c) { const z=eliteTarget();packet(c,z?A.ang(H(),z):c.a,c.d,{home:z,v:170,r:10,life:2,look:'gunmissile',onHit:(p,target)=>{const q={x:target.x,y:target.y};handheldFx(c,'missile_burst',{x:q.x,y:q.y,r:42,t:0,T:.35});hitAll(t=>t!==target&&inCircle(t,q,42),c.d,{sid:c.sid,extra:true,kb:0});}}); },
+    g_claw(c) { const p=dense(80,240)||H(),hit=[];actor({kind:'claw',sid:c.sid,x:p.x,y:p.y,T:.6,r:80});hitAll(z=>inCircle(z,p,80),c.d,{sid:c.sid,cc:['air',.4],kb:0,on:z=>hit.push(z)});wait(.4,()=>{handheldFx(c,'claw_impact',{x:p.x,y:p.y,r:80,t:0,T:.35});for(const z of hit)if(!z.dead)A.hurt(z,c.d*8/15,p,8,c.sid,{finisher:true});}); },
     g_tank(c) { const p={x:H().x,y:H().y};actor({kind:'tank',a:c.a,sid:c.sid,x:p.x,y:p.y,origin:p,T:3,every:.5,maxTicks:6,
       update:o=>{const d=40*Math.sin(o.t*PI/1.5);o.x=p.x+Math.cos(c.a)*d*K;o.y=p.y+Math.sin(c.a)*d*K/YS;A.clamp(o);for(const z of F())if(inCircle(z,o,20))A.hurt(z,c.d,o,4,c.sid,{hitGroup:'body',maxHits:1});},
-      tick:o=>{for(let i=0;i<4;i++)shoot({x:o.x,y:o.y-12*K,a:i*PI/2,v:220,life:1,r:8,pierce:0,d:c.d*1.5,sid:c.sid,look:'gunshell',o:{hitGroup:'shell',maxHits:3}});}});
+      tick:o=>{for(let i=0;i<4;i++){const a=i*PI/2;handheldFx(c,'tank_muzzle',{x:o.x+Math.cos(a)*10*K,y:o.y-12*K+Math.sin(a)*10*K/YS,a,t:0,T:.12});shoot({x:o.x,y:o.y-12*K,a:i*PI/2,v:220,life:1,r:8,pierce:0,d:c.d*1.5,sid:c.sid,look:'gunshell',o:{hitGroup:'shell',maxHits:3}});}}});
       for(let i=0;i<4;i++){const q=P(p.x,p.y,i*PI/2,58);actor({kind:'brick',sid:c.sid,x:q.x,y:q.y,T:3,hp:4,contact:new Set(),update:(o,dt)=>{for(const z of F())if(!z.tier&&!z.T.boss&&inCircle(z,o,17)){A.push(z,A.ang(o,z),4);o.hp-=dt;if(o.hp<=0){o.dead=true;puff(o,16,'#c88c58');}}}});} },
-    g_ko(c) { const p=dense(65,240)||H();actor({kind:'ko',sid:c.sid,x:p.x,y:p.y,T:.65});A.tele({k:'circle',x:p.x,y:p.y,r:70,t:0,T:.3});wait(.3,()=>{puff(p,70,'#ffe08a');hitAll(z=>inCircle(z,p,70),c.d,{sid:c.sid,kb:12});}); },
+    g_ko(c) { const p=dense(65,240)||H();actor({kind:'ko',sid:c.sid,x:p.x,y:p.y,T:.65});A.tele({k:'circle',x:p.x,y:p.y,r:70,t:0,T:.3});wait(.3,()=>{handheldFx(c,'ko_impact',{x:p.x,y:p.y,r:70,t:0,T:.35});hitAll(z=>inCircle(z,p,70),c.d,{sid:c.sid,kb:12});}); },
     g_marble(c) { const token=active;token.marbleHit=new Map();const add=(a,small=false)=>actor({kind:'marble',sid:c.sid,x:H().x,y:H().y,T:3,rx:0,ry:0,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:small?5:11,small,
       update:(o,dt)=>{o.rx+=o.vx*dt;o.ry+=o.vy*dt;let bounce=false;if(Math.abs(o.rx)>90){o.rx=Math.sign(o.rx)*90;o.vx*=-1.05;bounce=true;}if(Math.abs(o.ry)>90){o.ry=Math.sign(o.ry)*90;o.vy*=-1.05;bounce=true;}o.vx=Math.max(-350,Math.min(350,o.vx));o.vy=Math.max(-350,Math.min(350,o.vy));o.x=H().x+o.rx*K;o.y=H().y+o.ry*K/YS;
+        if(bounce)handheldFx(c,'marble_bounce',{x:o.x,y:o.y,a:Math.atan2(o.vy,o.vx),t:0,T:.25});
         if(bounce&&c.L>=5&&!small&&(token.smallMarbles||0)<4){token.smallMarbles=(token.smallMarbles||0)+1;const q=add(Math.atan2(o.vy,o.vx)+.8,true);q.rx=o.rx;q.ry=o.ry;q.T=Math.max(.1,3-o.t);}
         for(const z of F())if(inCircle(z,o,o.r)&&A.now()-(token.marbleHit.get(z)??-99)>=.5){const ok=A.hurt(z,c.d*(small?.5:1),o,0,c.sid,{extra:small});if(ok!==false)token.marbleHit.set(z,A.now());}}});add(c.a); },
     u_palm(c) { const h=H(),L=145*area();A.fx({k:'line',x:h.x,y:h.y,a:c.a,L,w:40,t:0,T:.3,col:'#bfe8ff'});hitAll(z=>inLine(z,h,c.a,L,45),c.d,{sid:c.sid,kb:28}); },
@@ -353,7 +355,7 @@ window.SKILLS = (A) => {
     const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,w*u),Math.max(1,h*u));};
     const tokenBoxes=new Set();for(const o of actors){if(o.dead)continue;const x=X(o.x),y=Y(o.y)-8*u;
       if(o.kind==='skeleton'){SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});}
-      else if(o.kind==='cross'){gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
+      else if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
       else if(o.kind==='holy'&&window.TOME_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){}
@@ -443,7 +445,8 @@ window.SKILLS = (A) => {
     if(windup?.sk.id==='pierce'&&windup.ph==='wu')window.BOW_SKILL_FX?.effect(ctx,{bow:'charge',skill:'pierce',r:10,t:windup.t,T:windup.dur},X(H().x)+H().f*14*u,Y(H().y)-24*u,u,1);
     for (const o of orbs) { const x = X(o.x), y = Y(o.y); ctx.fillStyle = 'rgba(120,60,200,.35)'; ctx.beginPath(); ctx.arc(x, y, 6 * u, 0, 7); ctx.fill(); pix(x - 2 * u, y - 2 * u, '#2a0a40', 4); pix(x - u, y - u, '#c8a0ff', 2); }
     for (const p of projs) { const x = X(p.x), y = Y(p.y), ca = Math.cos(p.a), sa = Math.sin(p.a) / YS, b = p.big || 1, career=p.cast?.career;if(p.sid&&career?.color&&!p.o?.extra){ctx.save();ctx.shadowColor=career.color;ctx.shadowBlur=7*u;}
-      if(window.TOME_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
+      if(window.HANDHELD_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
+      else if(window.TOME_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.BOW_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.STAFF_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.SPEAR_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}

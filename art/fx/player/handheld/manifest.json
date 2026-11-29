@@ -1,0 +1,613 @@
+{
+  "bullet": {
+    "file": "bullet.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          27,
+          29,
+          37,
+          35
+        ],
+        "radius": 5.831
+      },
+      {
+        "bbox": [
+          27,
+          29,
+          37,
+          35
+        ],
+        "radius": 5.831
+      },
+      {
+        "bbox": [
+          27,
+          29,
+          37,
+          35
+        ],
+        "radius": 5.831
+      },
+      {
+        "bbox": [
+          27,
+          29,
+          37,
+          35
+        ],
+        "radius": 5.831
+      }
+    ]
+  },
+  "cross_arm": {
+    "file": "cross_arm.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      8,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          8,
+          27,
+          27,
+          38
+        ],
+        "radius": 19.925
+      },
+      {
+        "bbox": [
+          8,
+          24,
+          57,
+          41
+        ],
+        "radius": 49.82
+      },
+      {
+        "bbox": [
+          9,
+          25,
+          56,
+          40
+        ],
+        "radius": 48.662
+      },
+      {
+        "bbox": [
+          11,
+          27,
+          54,
+          37
+        ],
+        "radius": 46.271
+      }
+    ]
+  },
+  "head_line": {
+    "file": "head_line.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      8,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          8,
+          26,
+          28,
+          36
+        ],
+        "radius": 20.881
+      },
+      {
+        "bbox": [
+          8,
+          25,
+          57,
+          40
+        ],
+        "radius": 49.649
+      },
+      {
+        "bbox": [
+          9,
+          25,
+          56,
+          40
+        ],
+        "radius": 48.662
+      },
+      {
+        "bbox": [
+          9,
+          26,
+          56,
+          39
+        ],
+        "radius": 48.508
+      }
+    ]
+  },
+  "head_hit": {
+    "file": "head_hit.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          26,
+          26,
+          39,
+          39
+        ],
+        "radius": 9.899
+      },
+      {
+        "bbox": [
+          16,
+          22,
+          49,
+          43
+        ],
+        "radius": 20.248
+      },
+      {
+        "bbox": [
+          18,
+          23,
+          47,
+          42
+        ],
+        "radius": 18.028
+      },
+      {
+        "bbox": [
+          17,
+          21,
+          48,
+          44
+        ],
+        "radius": 20.0
+      }
+    ]
+  },
+  "clear_line": {
+    "file": "clear_line.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      8,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          8,
+          29,
+          55,
+          36
+        ],
+        "radius": 47.17
+      },
+      {
+        "bbox": [
+          8,
+          28,
+          55,
+          37
+        ],
+        "radius": 47.265
+      },
+      {
+        "bbox": [
+          8,
+          26,
+          55,
+          38
+        ],
+        "radius": 47.381
+      },
+      {
+        "bbox": [
+          9,
+          27,
+          54,
+          38
+        ],
+        "radius": 46.39
+      }
+    ]
+  },
+  "clear_burst": {
+    "file": "clear_burst.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          22,
+          22,
+          42,
+          42
+        ],
+        "radius": 14.142
+      },
+      {
+        "bbox": [
+          9,
+          9,
+          55,
+          55
+        ],
+        "radius": 32.527
+      },
+      {
+        "bbox": [
+          11,
+          11,
+          54,
+          54
+        ],
+        "radius": 31.113
+      },
+      {
+        "bbox": [
+          13,
+          13,
+          52,
+          52
+        ],
+        "radius": 28.284
+      }
+    ]
+  },
+  "swallow": {
+    "file": "swallow.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      24,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          23,
+          24,
+          47,
+          40
+        ],
+        "radius": 24.352
+      },
+      {
+        "bbox": [
+          23,
+          26,
+          45,
+          38
+        ],
+        "radius": 21.84
+      },
+      {
+        "bbox": [
+          23,
+          29,
+          37,
+          36
+        ],
+        "radius": 13.601
+      },
+      {
+        "bbox": [
+          21,
+          29,
+          28,
+          36
+        ],
+        "radius": 5.657
+      }
+    ]
+  },
+  "missile_trail": {
+    "file": "missile_trail.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      44,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          17,
+          28,
+          45,
+          36
+        ],
+        "radius": 27.295
+      },
+      {
+        "bbox": [
+          14,
+          28,
+          45,
+          36
+        ],
+        "radius": 30.265
+      },
+      {
+        "bbox": [
+          16,
+          29,
+          45,
+          36
+        ],
+        "radius": 28.284
+      },
+      {
+        "bbox": [
+          14,
+          29,
+          45,
+          37
+        ],
+        "radius": 30.414
+      }
+    ]
+  },
+  "missile_burst": {
+    "file": "missile_burst.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          25,
+          25,
+          40,
+          40
+        ],
+        "radius": 11.314
+      },
+      {
+        "bbox": [
+          15,
+          15,
+          50,
+          50
+        ],
+        "radius": 25.456
+      },
+      {
+        "bbox": [
+          11,
+          14,
+          54,
+          51
+        ],
+        "radius": 29.069
+      },
+      {
+        "bbox": [
+          13,
+          15,
+          52,
+          51
+        ],
+        "radius": 27.586
+      }
+    ]
+  },
+  "claw_impact": {
+    "file": "claw_impact.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      50
+    ],
+    "extent": [
+      {
+        "bbox": [
+          26,
+          47,
+          39,
+          54
+        ],
+        "radius": 8.062
+      },
+      {
+        "bbox": [
+          13,
+          39,
+          52,
+          54
+        ],
+        "radius": 22.825
+      },
+      {
+        "bbox": [
+          10,
+          44,
+          55,
+          53
+        ],
+        "radius": 23.77
+      },
+      {
+        "bbox": [
+          9,
+          46,
+          57,
+          54
+        ],
+        "radius": 25.318
+      }
+    ]
+  },
+  "tank_muzzle": {
+    "file": "tank_muzzle.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      12,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          12,
+          29,
+          18,
+          36
+        ],
+        "radius": 7.211
+      },
+      {
+        "bbox": [
+          12,
+          26,
+          30,
+          38
+        ],
+        "radius": 18.974
+      },
+      {
+        "bbox": [
+          17,
+          28,
+          28,
+          36
+        ],
+        "radius": 16.492
+      },
+      {
+        "bbox": [
+          22,
+          30,
+          30,
+          36
+        ],
+        "radius": 18.439
+      }
+    ]
+  },
+  "ko_impact": {
+    "file": "ko_impact.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      32,
+      50
+    ],
+    "extent": [
+      {
+        "bbox": [
+          22,
+          48,
+          43,
+          53
+        ],
+        "radius": 11.402
+      },
+      {
+        "bbox": [
+          8,
+          39,
+          56,
+          55
+        ],
+        "radius": 26.401
+      },
+      {
+        "bbox": [
+          8,
+          43,
+          55,
+          52
+        ],
+        "radius": 25.0
+      },
+      {
+        "bbox": [
+          9,
+          47,
+          55,
+          53
+        ],
+        "radius": 23.195
+      }
+    ]
+  },
+  "marble_bounce": {
+    "file": "marble_bounce.png",
+    "size": 64,
+    "frames": 4,
+    "anchor": [
+      24,
+      32
+    ],
+    "extent": [
+      {
+        "bbox": [
+          23,
+          30,
+          28,
+          35
+        ],
+        "radius": 5.0
+      },
+      {
+        "bbox": [
+          23,
+          23,
+          36,
+          42
+        ],
+        "radius": 15.62
+      },
+      {
+        "bbox": [
+          28,
+          23,
+          36,
+          42
+        ],
+        "radius": 15.62
+      },
+      {
+        "bbox": [
+          33,
+          23,
+          36,
+          42
+        ],
+        "radius": 15.62
+      }
+    ]
+  }
+}
