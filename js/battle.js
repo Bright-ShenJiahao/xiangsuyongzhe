@@ -554,7 +554,9 @@
   // 出怪前地上先亮一个圈（0.55 秒），离勇者 135–190 格
   const warns = [];
   const warnDuration = w => (w.tier || DATA.enemies[w.type].boss ? 1.5 : .55);
-  function warnSpawn(o) { const p = spawnPos(); warns.push(Object.assign({ x: p.x, y: p.y, t: 0 }, o)); }
+  function warnSpawn(o) { let p = spawnPos();
+    if (MAP.gate && o.tier) { const q = MAPW / 1672; p = { x: (MAP.gate[0] + R(-30, 30)) * q, y: MAP.gate[1] * q }; if ((G.cl || []).some(c => !c.dead)) G.horn = 0; }   // 11/30 焦土前哨：精英从大门缺口走出，塔上吹号
+    warns.push(Object.assign({ x: p.x, y: p.y, t: 0 }, o)); }
   function warnTick(dt) {
     for (let i = warns.length - 1; i >= 0; i--) { const w = warns[i]; w.t += dt; if (w.t >= warnDuration(w)) { warns.splice(i, 1); const z = spawn(w.type, w, w.tier); if (w.routeElite) z.routeElite = true; if (!w.tier && !DATA.enemies[w.type].boss && Math.random() < .15 * HT('mob')) spawn(w.type);   /* 热度：怪物数量 +15%/级 */ } }
   }
@@ -1038,7 +1040,7 @@
       z.x += z.kbx * dt * 8; z.y += z.kby * dt * 8; z.kbx *= .8; z.kby *= .8; clampG(z, 4 * K);
     }
     if (ESK) ESK.tick(dt, foes);
-    if (MECH && MECH.on() && !G.over) MECH.tick(dt); if (!G.over) { propsTick(dt); wildlifeTick(dt); }
+    if (MECH && MECH.on() && !G.over) MECH.tick(dt); if (!G.over) { propsTick(dt); wildlifeTick(dt); outpostTick(dt); }
     const L = foes.filter(z => !z.dead && !z.T.ghost), m0 = 9 * K;   // 互相推开，别叠成一坨
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = b.x - a.x, dy = (b.y - a.y) * YS, d = Math.hypot(dx, dy), m = a.T.boss || b.T.boss ? m0 * 2.2 : m0; if (d > 0 && d < m) { const p = (m - d) / 2 / d; if (!a.T.boss) { a.x -= dx * p; a.y -= dy * p / YS; } if (!b.T.boss) { b.x += dx * p; b.y += dy * p / YS; } } }
     for (let i = foes.length - 1; i >= 0; i--) { const z = foes[i]; if ((z.dead && z.deadT > (z.T.boss ? 3 : 1.3)) || (z.flee && (z.fleeT = (z.fleeT || 0) + dt) > 1.6)) foes.splice(i, 1); }
@@ -1306,6 +1308,7 @@
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
+    G.xtal = MAP.xtal ? { x: MAP.xtal[0] * (MAPW / 1672), y: MAP.xtal[1] * (MAPW / 1672), c: 0, cd: 0, w: -1 } : null; G.horn = -1;   // 11/30 第2站：结界水晶 / 哨塔号角
     G.decor = (MAP.decor || []).map(([file,x,y,base]) => ({ file, x, y, base, alpha: 1, last: G.t, image: Object.assign(new Image(), { src: 'art/map/outpost_items/' + file }) }));
     G.birds = (MAP.birds || (G.st<=6 ? [[310,75],[600,95],[980,65],[1450,145]] : [])).map(([x,y],i)=>({x:x*q,y:y*q,t:1,fly:false,dir:i%2?1:-1,wait:i*2}));
     try { SEEN.add('place:' + G.st); } catch(e) {}
@@ -1355,6 +1358,23 @@
       for (let j = 0; j < 8; j++) parts.push({ x: pos.x, y: pos.y, vx: R(-40, 40) * K, vy: R(-60, -15) * K, t: 0, T: R(.35, .65), col: j % 2 ? '#e8d8a8' : '#b89058', g: 140 * K });
     }
   }
+  function outpostTick(dt) {   // 11/30 第2站：结界水晶（站 3 秒放冲击波、25 秒冷却）、号角计时
+    if (G.horn >= 0) { if (G.horn === 0) { const q = MAPW / 1672; for (let i = 0; i < 18; i++) parts.push({ x: (MAP.gate[0] + R(-40, 40)) * q, y: MAP.gate[1] * q, vx: R(-60, 60) * K, vy: R(-50, -10) * K, t: 0, T: R(.6, 1.1), col: i % 2 ? '#8a7866' : '#b0a090', g: 60 * K }); }
+      G.horn += dt; if (G.horn > 1.4) G.horn = -1; }
+    const C = G.xtal; if (!C) return;
+    if (C.w >= 0 && (C.w += dt) > .45) C.w = -1;
+    if (C.cd > 0) { C.cd -= dt; C.c = 0; return; }
+    const near = !hero.dead && Math.hypot(hero.x - C.x, (hero.y - C.y) * YS) < 46 * K;
+    C.c = near ? C.c + dt / 3 : Math.max(0, C.c - dt / 6);
+    if (C.c >= 1) { C.c = 0; C.cd = 25; C.w = 0; SFX.play('lv'); G.shake = Math.max(G.shake, .1);
+      for (const z of foes) { if (z.dead || z.T.boss) continue; const d = Math.hypot(z.x - C.x, (z.y - C.y) * YS); if (d > 180 * K) continue;
+        const a = Math.atan2((z.y - C.y) * YS, z.x - C.x), f = 1 - d / (180 * K) * .5; z.kbx = Math.cos(a) * 70 * f * K; z.kby = Math.sin(a) * 70 * f * K / YS; z.kbT = .35; if (z.st === 'run') { z.st = 'hurt'; z.t = 0; } }
+      for (let i = 0; i < 16; i++) { const a = i / 16 * 7; parts.push({ x: C.x, y: C.y, vx: Math.cos(a) * 140 * K, vy: Math.sin(a) * 70 * K, t: 0, T: .5, col: i % 2 ? '#a8ffd0' : '#6ad8b0', g: 0 }); } }
+  }
+  function hornIcon(x, y) {   // 代码像素小号角
+    const p = Math.max(1, u); ctx.save(); ctx.fillStyle = '#3a2416'; ctx.fillRect(x - 6 * p, y - 3 * p, 12 * p, 6 * p);
+    ctx.fillStyle = '#d8b060'; ctx.fillRect(x - 5 * p, y - 2 * p, 4 * p, 3 * p); ctx.fillRect(x - 1 * p, y - 2 * p, 3 * p, 4 * p); ctx.fillRect(x + 2 * p, y - 3 * p, 3 * p, 6 * p);
+    ctx.fillStyle = '#fff0b0'; const k = Math.floor(G.t * 8) % 2; for (let i = 0; i < 2; i++) ctx.fillRect(x + (7 + i * 3) * p, y - (2 + k) * p + i * 2 * p, p, p); ctx.restore(); }
   function propsTick(dt) { runeTick(dt);
     if (!G.props) return;
     for (const p of G.props) { if (p.hitT > 0) p.hitT -= dt; if (!p.brk && p.hp < 50 && hero.roll > 0 && Math.hypot(p.x - hero.x, (p.y - hero.y) * YS) < 26 * K) propHit(p.x, p.y, 9999); }
@@ -1383,6 +1403,10 @@
       else if (o.k === 'hit' || o.k === 'burst') { if (o.t >= o.T) G.cp.splice(i, 1); } }
   }
   function propsUnder() {   // 地上的预警圈 / 预警线（在角色下面）
+    { const X0 = G.xtal; if (X0) { const R0 = 46 * K * s;
+      if (X0.c > 0 && X0.cd <= 0) { ctx.strokeStyle = 'rgba(150,240,180,.35)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, 0, 7); ctx.stroke();
+        ctx.strokeStyle = 'rgba(170,255,200,.9)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, -Math.PI / 2, -Math.PI / 2 + X0.c * Math.PI * 2); ctx.stroke(); }
+      if (X0.w >= 0) { const p = X0.w / .45, r = (30 + 150 * p) * K * s; ctx.strokeStyle = `rgba(160,255,200,${.8 * (1 - p)})`; ctx.lineWidth = Math.max(2, Math.round(6 * (1 - p))) * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } }
     for (const c of G.cl || []) if (c.st === 'wind') {
       if (c.k === 'archer') { ctx.strokeStyle = `rgba(216,64,42,${.3 + .4 * c.t})`; ctx.lineWidth = u; ctx.setLineDash([4 * u, 4 * u]); ctx.beginPath(); ctx.moveTo(X(c.x), Y(c.y)); ctx.lineTo(X(c.tx), Y(c.ty)); ctx.stroke(); ctx.setLineDash([]); }
       else { const R0 = (c.k === 'catapult' ? 62 : 40) * K * s, W = c.k === 'catapult' ? 1.2 : 1.0, p = Math.min(1, c.t / W);
@@ -1408,19 +1432,23 @@
       const hx = hero.x / q - (hero.f < 0 ? frame.w - frame.ax : frame.ax) * scale, hy = hero.y / q - frame.ay * scale;
       const overlap = !hero.dead && hx + frame.w * scale > d.x && hx < d.x + I.naturalWidth && hy + frame.h * scale > d.y && hy < d.y + I.naturalHeight;
       const dt = Math.max(0, G.t - d.last); d.last = G.t;
+      if (overlap && !d.touched && d.file !== '3.png') { d.touched = 1; const cx = (d.x + I.naturalWidth / 2) * q, cy = d.base * q;   // 11/30 走过半埋装备：扬灰，25% 出铜钱
+        for (let i = 0; i < 10; i++) parts.push({ x: cx + R(-20, 20) * K, y: cy, vx: R(-50, 50) * K, vy: R(-70, -15) * K, t: 0, T: R(.35, .7), col: i % 2 ? '#7a6250' : '#a08a74', g: 200 * K });
+        if (Math.random() < .25) { G.gc.push({ x: cx, y: cy, v: 1 + G.st, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K }); SFX.play('coin'); } }
       d.alpha = overlap ? .45 : Math.min(1, d.alpha + .55 * dt / .2);
       L.push({ y: d.base * q, d: () => { ctx.save(); ctx.globalAlpha = d.alpha; ctx.imageSmoothingEnabled = false;
         ctx.drawImage(I, X(d.x * q), Y(d.y * q), I.naturalWidth * q * s, I.naturalHeight * q * s);
         if (d.file === '3.png') { ctx.globalCompositeOperation = 'lighter';
           for (const [gx,gy,r] of [[205,605,19],[230,593,11],[239,612,12],[204,621,9]]) { const x=X(gx*q), y=Y(gy*q), rad=r*q*s, glow=ctx.createRadialGradient(x,y,0,x,y,rad);
-            glow.addColorStop(0,`rgba(145,235,170,${.075 + .015 * Math.sin(G.t * Math.PI)})`); glow.addColorStop(1,'rgba(145,235,170,0)'); ctx.fillStyle=glow; ctx.fillRect(x-rad,y-rad,rad*2,rad*2); }
+            glow.addColorStop(0,`rgba(145,235,170,${(G.xtal && G.xtal.cd > 0 ? .25 : 1 + 3 * (G.xtal ? G.xtal.c : 0)) * (.075 + .015 * Math.sin(G.t * Math.PI))})`); glow.addColorStop(1,'rgba(145,235,170,0)'); ctx.fillStyle=glow; ctx.fillRect(x-rad,y-rad,rad*2,rad*2); }
         } ctx.restore(); } });
     }
     for (const c of G.cl || []) L.push({ y: c.y, d: () => {
       if (c.k === 'catapult') { const f = c.st === 'wind' ? (c.t < .9 ? 1 : 1) : c.st === 'rec' ? (c.t < .18 ? 2 : 3) : 0; im('catapult' + f, c.x, c.y, 1); }
       else { const ty = c.k === 'archer' ? 'gob_archer' : 'gob_mage', n = c.st === 'wind' ? (c.k === 'archer' ? 'draw' : 'windup') : 'idle' + (Math.floor(G.t * 2) % 2); ctx.save();
         if (MAP.cliffClip != null) { const bottom = Y(MAP.cliffClip * MAPW / 1672); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, Math.max(0, bottom)); ctx.clip(); }
-        SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y), MAP.cliffScale != null ? c.x > MAPW / 2 : !!c.f, u * (MAP.cliffScale ?? 1), {}); ctx.restore(); } } });
+        SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y), MAP.cliffScale != null ? c.x > MAPW / 2 : !!c.f, u * (MAP.cliffScale ?? 1), {}); ctx.restore(); }
+      if (G.horn >= 0 && G.horn < 1.4 && c.k === 'archer' && !c.dead) hornIcon(X(c.x), Y(c.y) - 40 * u * (MAP.cliffScale ?? 1)); } });
     for (const o of G.cp || []) L.push({ y: 99999, d: () => {
       if (o.k === 'rock') { const p = o.t / o.T, x = o.sx + (o.x - o.sx) * p, y = o.sy + (o.y - o.sy) * p, ar = Math.sin(p * PI) * 150 * K; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(x), Y(o.sy + (o.y - o.sy) * p + 30 * K * (1 - p)), 8 * u, 4 * u, 0, 0, 7); ctx.fill(); const I = pim('rock1'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(X(x), Y(y) - ar * s); ctx.rotate(o.t * 9); ctx.drawImage(I, -I.naturalWidth * u / 2, -I.naturalHeight * u / 2, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
       else if (o.k === 'arrow') { ctx.save(); ctx.translate(X(o.x), Y(o.y)); ctx.rotate(Math.atan2(o.vy / YS, o.vx)); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(-8 * u, -u / 2, 14 * u, u); ctx.fillStyle = '#d8402a'; ctx.fillRect(-8 * u, -u, 3 * u, 2 * u); ctx.restore(); }
