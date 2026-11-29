@@ -1427,7 +1427,6 @@
   }
   function propsUnder() {   // 地上的预警圈 / 预警线（在角色下面）
     for (const T of G.tw || []) { if (T.brk) continue; const q = MAPW / 1672, ok = i => i.complete && i.naturalWidth, mx = PROP_HP.tower, hp = T.p.hp, dmg = mx - hp;
-      const st = G.t - T.t0; if (st < 8) { const a = .45 * Math.max(0, Math.sin(st * 4)) * (1 - st / 8); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,240,200,${a})`; ctx.beginPath(); ctx.ellipse(X(T.x), Y(T.y), 34 * K * s, 12 * K * s, 0, 0, 7); ctx.fill(); ctx.restore(); }   // 开场提示：塔脚能打
       if (!dmg || !ok(T.wood) || !ok(T.broken)) continue;
       const w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, low = hp <= 2, wob = (T.hit > 0 ? Math.sin(T.hit * 80) * (2 + 3 * dmg / mx) : 0) * q * s, tilt = (low ? .035 + .01 * Math.sin(G.t * 9) : 0) * (T.i ? 1 : -1);
       ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(T.broken, X(T.bx * q), Y(T.by * q), T.broken.naturalWidth * q * s, T.broken.naturalHeight * q * s);
