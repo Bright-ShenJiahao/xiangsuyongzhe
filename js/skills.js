@@ -34,6 +34,7 @@ window.SKILLS = (A) => {
 
   // ---------- 每本书出手 ----------
   // c = { S, sk, L(熟练度格数), d(本次伤害), a(朝向), sid }；返回 false = 场上没有敌人，不放
+  const tomeFx=(c,art,o)=>A.fx({...o,tome:art,skill:c.sid});
   const scytheFx=(c,art,o)=>{const p=o.pts?.[0];A.fx({...o,scythe:art,skill:c.sid,unit:K,x:o.x??p?.x,y:o.y??p?.y});};
   const bowFx=(c,art,o)=>A.fx({...o,bow:art,skill:c.sid});
   const staffFx=(c,art,o)=>{const first=o.pts?.[0];A.fx({...o,staff:art,skill:c.sid,unit:K,x:o.x??first?.x,y:o.y??first?.y});};
@@ -218,12 +219,14 @@ window.SKILLS = (A) => {
     const cap = c.S.healCap || ratio;
     const request = Math.min(ratio, Math.max(0, cap - used));
     if (active) active.healed = used + request;
-    if (request > 0) A.heal(H().maxHp * request);
+    if (request > 0) { const healed=A.heal(H().maxHp * request);if(healed>0&&c.S.w==='tome')tomeFx(c,'cleanse',{x:H().x,y:H().y-20*K,t:0,T:.3}); }
   }
   function holyPillar(c, p, delay, damage, opts = {}) {
-    A.tele({ k:'circle', x:p.x, y:p.y, r:26, t:0, T:delay });
+    tomeFx(c,'warning',{x:p.x,y:p.y,r:26*area(),t:0,T:delay});
+    if(c.sid==='h_sword')tomeFx(c,'falling_sword',{x:p.x,y:p.y,t:0,T:delay});
     wait(delay, () => {
-      A.fx({ k:'pillar', x:p.x, y:p.y, t:0, T:.35, r:16, col:'#fff0b0' });
+      tomeFx(c,'pillar',{x:p.x,y:p.y,t:0,T:.35});
+      if(c.sid==='h_verdict')tomeFx(c,'verdict_burst',{x:p.x,y:p.y,r:26*area(),t:0,T:.3});
       hitAll(z => inCircle(z,p,26*area()), damage, { sid:c.sid, kb:5, ...opts });
     });
   }
@@ -240,17 +243,17 @@ window.SKILLS = (A) => {
       const p=eliteTarget(); if(!p)return;
       holyPillar(c,{x:p.x,y:p.y},.15,c.d,{on:()=>{if(c.L>=7)cappedHeal(c,.005);}});
     },
-    h_shield(c) { A.shield(H().maxHp*.06,2);puff(H(),28,'#fff0b0'); },
+    h_shield(c) { A.shield(H().maxHp*.06,2); },
     h_water(c) {
       const p=dense(35,200)||H();
       actor({kind:'holy',sid:c.sid,x:p.x,y:p.y,r:50*area(),T:3,every:.5,maxTicks:6,
-        update:o=>{if(inCircle(H(),o,o.r))A.cleanse();},
-        tick:o=>{puff(o,o.r,'rgba(255,225,140,.35)');hitAll(z=>inCircle(z,o,o.r),c.d,{sid:c.sid,kb:0});}});
+        update:o=>{const inside=inCircle(H(),o,o.r);if(inside){A.cleanse();if(!o.holyInside)tomeFx(c,'cleanse',{x:H().x,y:H().y-20*K,t:0,T:.3});}o.holyInside=inside;},
+        tick:o=>{hitAll(z=>inCircle(z,o,o.r),c.d,{sid:c.sid,kb:0});}});
     },
     h_beam(c) {
       const origin={x:H().x,y:H().y};
       actor({kind:'holy',sid:c.sid,x:origin.x,y:origin.y,T:1.5,every:.25,maxTicks:6,
-        tick:o=>{const a=c.a-.5+o.ticks/6;A.fx({k:'line',x:o.x,y:o.y,a,L:240,w:24,t:0,T:.18,col:'#fff0b0'});hitAll(z=>inLine(z,o,a,240,35),c.d,{sid:c.sid,kb:0});}});
+        tick:o=>{const a=c.a-.5+o.ticks/6;tomeFx(c,'beam',{x:o.x,y:o.y,a,L:240,w:35,t:0,T:.18});hitAll(z=>inLine(z,o,a,240,35),c.d,{sid:c.sid,kb:0});}});
     },
     h_verdict(c) {
       const targets=F().filter(z=>z.judgmentT>0&&D2(z,H())<=260).slice(0,6);
@@ -259,9 +262,9 @@ window.SKILLS = (A) => {
     },
     h_seraph(c) {
       const h={x:H().x,y:H().y},a=c.a;
-      A.fx({k:'slash',x:h.x,y:h.y-12*K,a,t:0,T:.55,r:220,half:PI/2,gold:true});
+      tomeFx(c,'seraph_sweep',{x:h.x,y:h.y,a,t:0,T:.55,r:260});
       hitAll(z=>inFan(z,h,a,260,PI/2),c.d,{sid:c.sid,kb:10});
-      wait(.4,()=>{puff(h,180,'rgba(255,225,140,.35)');hitAll(z=>inFan(z,h,a,260,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
+      wait(.4,()=>{tomeFx(c,'holy_ground',{x:h.x,y:h.y,a,half:PI/2,r:260,t:0,T:.35});hitAll(z=>inFan(z,h,a,260,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
     },
     d_reap(c) {
       const h=H(); scytheFx(c,'reap',{x:h.x,y:h.y,a:c.a,t:0,T:.3,r:110*area()});
@@ -353,6 +356,7 @@ window.SKILLS = (A) => {
       else if(o.kind==='cross'){gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
+      else if(o.kind==='holy'&&window.TOME_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){}
       else if(o.kind==='holy'){ctx.strokeStyle='rgba(255,225,140,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||25)*u,(o.r||25)*u/YS,0,0,2*PI);ctx.stroke();}
       else if(o.kind==='burger'){const b=o.eaten===5?1.5:1,fi=o.gulp>0?(o.gulp>.12?4:5):Math.floor(o.t*10)%4,I=BURGER[fi];ctx.save();ctx.translate(x,y);ctx.scale(b*(o.fl?-1:1),b);ctx.imageSmoothingEnabled=false;if(I.complete&&I.naturalWidth){const w=I.naturalWidth*u,hh=I.naturalHeight*u;ctx.drawImage(I,-w/2,6*u-hh,w,hh);}else{rect(-13*u,-13*u,26,7,'#bc7b38');rect(-14*u,-2*u,28,5,'#793e2e');}ctx.restore();}   /* 11/27 汉堡吞吞怪像素帧：4 帧咀嚼 + 2 帧吞下 */
       else if(o.kind==='tank'){gunImage(ctx,(Math.floor(o.t*2)%2?'tankfire':'tank')+(Math.floor(o.t*10)%2),x,y,u,o.a+PI/2);}
@@ -428,6 +432,7 @@ window.SKILLS = (A) => {
   }
   function drawOver(ctx, X, Y, u) {
     window.SCYTHE_SKILL_FX?.statuses(ctx,F(),X,Y,u,A.now());
+    window.TOME_SKILL_FX?.statuses(ctx,F(),X,Y,u,A.now());
     for(const f of followers)if(f.cast?.sid==='mirrorbarrage'){const h=H();for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=.35;SPR.drawHero(ctx,'atk',Math.floor(f.elapsed*8)%2,X(h.x)+(i-1)*24*u,Y(h.y)-16*u,h.f<0,u,{w:'staff',c:A.character?.()||'m',white:.65,alpha:.35});ctx.restore();}}
     drawPool(ctx,X,Y,u);
     for (const f of followers) if (f.snow) { const h = H(); ctx.strokeStyle = 'rgba(200,230,255,.35)'; ctx.lineWidth = u; ctx.beginPath(); ctx.ellipse(X(h.x), Y(h.y), f.snow * u, f.snow * u / YS, 0, 0, 7); ctx.stroke(); }
@@ -438,7 +443,8 @@ window.SKILLS = (A) => {
     if(windup?.sk.id==='pierce'&&windup.ph==='wu')window.BOW_SKILL_FX?.effect(ctx,{bow:'charge',skill:'pierce',r:10,t:windup.t,T:windup.dur},X(H().x)+H().f*14*u,Y(H().y)-24*u,u,1);
     for (const o of orbs) { const x = X(o.x), y = Y(o.y); ctx.fillStyle = 'rgba(120,60,200,.35)'; ctx.beginPath(); ctx.arc(x, y, 6 * u, 0, 7); ctx.fill(); pix(x - 2 * u, y - 2 * u, '#2a0a40', 4); pix(x - u, y - u, '#c8a0ff', 2); }
     for (const p of projs) { const x = X(p.x), y = Y(p.y), ca = Math.cos(p.a), sa = Math.sin(p.a) / YS, b = p.big || 1, career=p.cast?.career;if(p.sid&&career?.color&&!p.o?.extra){ctx.save();ctx.shadowColor=career.color;ctx.shadowBlur=7*u;}
-      if(window.BOW_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
+      if(window.TOME_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
+      else if(window.BOW_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.STAFF_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.SPEAR_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(DATA.skills[p.sid]?.sys==='剑'&&p.look==='crescent'&&window.PIXEL_SKILL_FX?.projectile(ctx,p,x,y,u)){}
