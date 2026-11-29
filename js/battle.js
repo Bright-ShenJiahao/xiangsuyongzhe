@@ -50,7 +50,33 @@
   // ---------- 场地 ----------
   // 可走地面：y0–y1 之间，每一行的左右边界按 pts 表插值
   function ground(y) { if (MECH && MECH.on()) return MECH.bounds(y); const P = MAP.ground.pts; if (y <= P[0][0]) return [P[0][1], P[0][2]]; for (let i = 1; i < P.length; i++) if (y <= P[i][0]) { const a = P[i - 1], b = P[i], t = (y - a[0]) / (b[0] - a[0] || 1); return [a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; } const q = P.at(-1); return [q[1], q[2]]; }
+  const isBarracks = () => MAP?.id === 'logyard';
+  function mudMul(o) { const q=MAPW/1672;return (MAP.mud||[]).some(([x,y,rx,ry])=>((o.x/q-x)/rx)**2+((o.y/q-y)/ry)**2<1)?.6:1; }
+  function targetFoot(o,pad) { if(!isBarracks()||o.propRef)return;const q=MAPW/1672;
+    for(const p of G.props||[]){if(p.k!=='target'||p.brk)continue;const rx=15*q+Math.min(pad,4*K),ry=6*q+Math.min(pad,2*K),cy=p.y-2*q,dx=(o.x-p.x)/rx,dy=(o.y-cy)/ry,d=Math.hypot(dx,dy);
+      if(d<1){const f=1/(d||1);o.x=p.x+(d?dx*f:1)*rx;o.y=cy+(d?dy*f:0)*ry;}
+    }
+  }
+  function propDust(p) {for(let j=0;j<8;j++)parts.push({x:p.x,y:p.y,vx:R(-40,40)*K,vy:R(-60,-15)*K,t:0,T:R(.35,.65),col:j%2?'#e8d8a8':'#b89058',g:140*K});}
+  function barracksDrum() {const b=G.barracks;if(!b||b.phase==='done')return;b.drum=.35;const q=MAPW/1672;ESK.impact('horn_wave',565*q,110*q,{scale:.7});}
+  function barracksTick(dt) {
+    if(MAP.mud){const wet=mudMul(hero)<1;if(G.inMud!=null&&wet!==G.inMud){for(let i=0,n=3+(Math.random()<.5);i<n;i++)parts.push({x:hero.x+R(-8,8)*K,y:hero.y,vx:R(-20,20)*K,vy:R(-32,-12)*K,t:0,T:.3,col:i%2?'#72503a':'#987052',g:180*K,sz:1});}G.inMud=wet;}
+    const b=G.barracks;if(!b||b.phase==='done')return;b.roar=Math.max(0,b.roar-dt);b.drum=Math.max(0,b.drum-dt);
+    if(b.phase==='watch'){b.next-=dt;if(b.next<=0){b.next=R(6,9);b.roar=.8;}return;}
+    b.t+=dt;if(b.phase==='wind'&&b.t>=.6){b.phase='jump';b.t-=.6;}
+    if(b.phase==='jump'&&b.t>=.7){const q=MAPW/1672,x=640*q,y=320*q;const z=spawn('gob_chief',{x,y},'mini');if(b.order?.routeElite)z.routeElite=true;b.phase='done';
+      ESK.impact('quake_ring',x,y,{r:80*q/(K/2),grow:true});ESK.impact('rock_hit',x,y,{r:40*q/(K/2)});G.shake=Math.max(G.shake,.18);
+      for(const f of foes)if(!f.dead&&!f.tier&&!f.T.boss&&Math.hypot(f.x-x,(f.y-y)*YS)<80*q){const a=Math.atan2((f.y-y)*YS,f.x-x);f.kbx+=Math.cos(a)*18*K;f.kby+=Math.sin(a)*18*K/YS;f.kbT=.2;}
+    }
+  }
+  function barracksEntry() {const b=G.barracks;if(!b||b.phase==='done')return null;const q=MAPW/1672,p=b.phase==='jump'?Math.min(1,b.t/.7):0,y=(150+170*p)*q,air=b.phase==='jump'?4*p*(1-p)*60*q:0;
+    return {y,d:()=>{const frame=b.phase==='jump'?'strike':b.phase==='wind'?'windup':b.drum>0?'strike':b.roar>0?'windup':'idle'+(Math.floor(G.t*2)%2),x=X(640*q),sy=Y(y-air);
+      SPR.draw(ctx,'gob_chief',frame,0,x,sy,b.phase==='watch'&&b.drum>0?true:hero.x<640*q,u,{k:(DATA.enemies.gob_chief.k||1)*DATA.tiers.mini.size});
+      if(b.phase==='wind'||b.roar>0){const py=sy-60*u,k=Math.max(1,u);ctx.save();ctx.fillStyle='#f26442';for(const [xx,yy,w,h]of [[-6,-5,4,2],[-6,-5,2,4],[3,-5,4,2],[5,-5,2,4],[-6,2,2,4],[-6,4,4,2],[5,2,2,4],[3,4,4,2]])ctx.fillRect(Math.round(x+xx*k),Math.round(py+yy*k),w*k,h*k);ctx.restore();}
+    }};
+  }
   function clampG(o, pad = 0) {
+    targetFoot(o,pad);
     if (MECH && MECH.on()) { const hh = o === hero; let ok = MECH.walk(o.x, o.y, hh) || (!hh && !(o.T && o.T.boss) && !o.tier && MECH.walk(o.x, o.y, true));   // 普通怪被推进坑里就掉下去
       if (ok) { o.lx = o.x; o.ly = o.y; return; } if (o.lx != null) { if (MECH.walk(o.x, o.ly, hh)) { o.y = o.ly; o.lx = o.x; return; } if (MECH.walk(o.lx, o.y, hh)) { o.x = o.lx; o.ly = o.y; return; } o.x = o.lx; o.y = o.ly; return; }
       const [sx, sy] = MECH.snap(o.x, o.y, hh); o.x = sx; o.y = sy; o.lx = sx; o.ly = sy; return; }
@@ -91,7 +117,7 @@
     recompute(); RUN.coins = DATA.econ.startCoin + (hero.fx.coin || 0) + 20 * ML('coin') + (+localStorage.getItem('xsyz-bonusCoin') || 0); localStorage.removeItem('xsyz-bonusCoin');   /* 11/25 彩蛋铜钱：下一局开局带上，一次性 */ RUN.lives = 2 + ML('life'); RUN.livesUsed = 0;
     jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; fx = []; parts = []; nums = []; tele = []; burns = []; pend = []; warns.length = 0;
     if (!SK) SK = SKILLS(API); if (!JC) JC = JOBS.combat(JOB_API); SK.reset(); hero.cs = null;
-    if (!ESK) ESK = ESKILL({ K, YS, hero: () => hero, spawn: (t, at) => spawn(t, at), clamp: o => clampG(o), hurt: (d, src) => { damageHero.src = src || null; damageHero(d, 'phys'); }, hurtFoe: (z,d) => { if(z.dead)return; z.hp-=d;z.flash=.12;nums.push({x:z.x,y:z.y-40*K,v:rd(d),t:0,col:'#c87aff'});if(z.hp<=0)kill(z); }, foes: () => foes,
+    if (!ESK) ESK = ESKILL({ K, YS, moveMul:mudMul, hero: () => hero, spawn: (t, at) => spawn(t, at), clamp: o => clampG(o), hurt: (d, src) => { damageHero.src = src || null; damageHero(d, 'phys'); }, hurtFoe: (z,d) => { if(z.dead)return; z.hp-=d;z.flash=.12;nums.push({x:z.x,y:z.y-40*K,v:rd(d),t:0,col:'#c87aff'});if(z.hp<=0)kill(z); }, foes: () => foes,
       say: txt => nums.push({ x: hero.x, y: hero.y - 60 * K, txt, t: 0, col: '#ffb84a' }), num: (o, txt, col) => nums.push({ x: o.x, y: o.y - 40 * K, txt, t: 0, col }),
       boom: (x, y, r) => fx.push({ k: 'boom', x, y, t: 0, T: .45, r }), slash: z => { for (let i = 0; i < 5; i++) parts.push({ x: z.x, y: z.y - 14 * K, vx: R(-60, 60) * K, vy: R(-60, 0) * K, t: 0, T: .3, col: '#fff', g: 0 }); } });
     ESK.reset();
@@ -592,7 +618,9 @@
   const warns = [];
   const warnDuration = w => (w.tier || DATA.enemies[w.type].boss ? 1.5 : .55);
   function warnSpawn(o) { let p = spawnPos();
-    if (MAP.gate && o.tier) { const q = MAPW / 1672; p = { x: (MAP.gate[0] + R(-30, 30)) * q, y: MAP.gate[1] * q }; if ((G.cl || []).some(c => !c.dead)) G.horn = 0; }   // 11/30 焦土前哨：精英从大门缺口走出，塔上吹号
+    if(isBarracks()&&o.tier)barracksDrum();
+    const b=G.barracks;if(b&&b.phase==='watch'&&G.wi===STN().waves.length-1&&o.tier==='mini'&&o.type==='gob_chief') {b.phase='wind';b.t=0;b.roar=.8;b.order={...o};return;}
+    if (MAP.gate && o.tier) { const q = MAPW / 1672; p = { x: (MAP.gate[0] + R(-30, 30)) * q, y: MAP.gate[1] * q }; if (!isBarracks()&&(G.cl || []).some(c => !c.dead)) G.horn = 0; }
     warns.push(Object.assign({ x: p.x, y: p.y, t: 0 }, o)); }
   function warnTick(dt) {
     for (let i = warns.length - 1; i >= 0; i--) { const w = warns[i]; w.t += dt; if (w.t >= warnDuration(w)) { warns.splice(i, 1); const z = spawn(w.type, w, w.tier); if (w.routeElite) z.routeElite = true; if (!w.tier && !DATA.enemies[w.type].boss && Math.random() < .15 * HT('mob')) spawn(w.type);   /* 热度：怪物数量 +15%/级 */ } }
@@ -623,9 +651,9 @@
   // ---------- 11/22 站末在战场上结算（哈迪斯式）：掉落在地上走过去捡；公主在中间，靠近她跳 3 个修炼光球 + 1 颗刷新水晶；地精商人；三扇门 ----------
   const IMG = {}; const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'art/ui2/' + n + '.png' }));
   // 11/25 站末自动掉装备 / 附魔石（直接进装备栏的物品栏，弹提示）
-  function gearDrop() { gs(); const st = G.st, tier = st <= 3 ? 1 : st <= 6 ? 2 : 3, got = [], P = a => a[Math.random() * a.length | 0], stone = t => { RUN.stones[t]++; got.push(DATA.stoneNames[t] + '附魔石'); };
-    if (Math.random() < .6) stone(1); if (st >= 3 && Math.random() < .35) stone(2); if (st >= 6 && Math.random() < .25) stone(3);
-    if (Math.random() < .5 && RUN.gbag.length < 16) {
+  function gearDrop(one=false) { gs(); const st = G.st, tier = st <= 3 ? 1 : st <= 6 ? 2 : 3, got = [], P = a => a[Math.random() * a.length | 0], stone = t => { RUN.stones[t]++; got.push(DATA.stoneNames[t] + '附魔石'); };
+    if(!one){if (Math.random() < .6) stone(1); if (st >= 3 && Math.random() < .35) stone(2); if (st >= 6 && Math.random() < .25) stone(3);}
+    if ((one || Math.random() < .5) && RUN.gbag.length < 16) {
       const best = Math.max(RUN.eq.main.t || 1, ...RUN.gbag.filter(x => x.k === 'w').map(x => x.t));
       if (tier > best && Math.random() < .35) { RUN.gbag.push(DATA.makeWeapon(RUN,tier)); got.push(DATA.weaponNames[RUN.weapon][tier - 1]); }
       else { const id = P(Object.keys(DATA.gear).filter(k => !(DATA.gear[k].sword && RUN.weapon !== 'sword'))), t = Math.max(1, tier - (Math.random() < .5 ? 1 : 0)); RUN.gbag.push({ k: 'g', id, t }); got.push(DATA.gear[id].names[t - 1]); } }
@@ -1070,7 +1098,7 @@
       if (hero.roll > 0 && OB('zhendi') && hero.rollFull) for (const z of foes) if (!z.dead && !z.flee && !hero.pushed.has(z) && dist(z, hero) < 26) { hero.pushed.add(z); const a = Math.atan2(z.y - hero.y, z.x - hero.x); z.kbx += Math.cos(a) * 26 * K; z.kby += Math.sin(a) * 26 * K; }   // 震地步：路上的怪被推开
       if (hero.roll > 0) { hero.roll -= dt; hero.x += hero.rvx * 240 * K * dt * (hero.rollMul || 1); hero.y += hero.rvy * 182 * K * dt * (hero.rollMul || 1); if (Math.random() < .7) parts.push({ x: hero.x, y: hero.y, vx: R(-10, 10) * K, vy: R(-10, 0) * K, t: 0, T: .3, col: '#e6dcb4', g: 0 }); }
       else { const c = hero.cs, root = hero.rootT > 0, mm = !c ? 1 : c.ph === 'wu' ? (c.S.charge ? .5 : 1) : c.ph === 'hold' ? c.move : (!c.move && c.t < SKF.get(c.sk.id).hitT) ? 1 : .4;   // 11/22：出手那一下不减速，之后的后摇 40% 慢走（翻滚取消）
-        const [dx, dy] = root ? [0, 0] : moveDir(), d = Math.hypot(dx, dy); hero.moving = d > .1; if (hero.moving) { hero.mvx = (hero.mvx || 0) * .9 + dx / (d || 1) * .1; hero.mvy = (hero.mvy || 0) * .9 + dy / (d || 1) * .1; hero.mvT = (hero.mvT || 0) + dt; } else hero.mvT = 0; if (hero.moving) { const k = Math.min(1, d), v = 80 * hero.m.move * mm * K * (ESK ? ESK.slow() : 1) * (hero.featherT>0?1.15:1)*(hero.cloakT>0?1.2:1) * (hero.shadowT > 0 ? 1.3 : 1); hero.x += dx / (d || 1) * k * v * dt; hero.y += dy / (d || 1) * k * v * .76 * dt; if (!c || c.ph !== 'hold') hero.f = dx < -.1 ? -1 : dx > .1 ? 1 : hero.f; } }
+        const [dx, dy] = root ? [0, 0] : moveDir(), d = Math.hypot(dx, dy); hero.moving = d > .1; if (hero.moving) { hero.mvx = (hero.mvx || 0) * .9 + dx / (d || 1) * .1; hero.mvy = (hero.mvy || 0) * .9 + dy / (d || 1) * .1; hero.mvT = (hero.mvT || 0) + dt; } else hero.mvT = 0; if (hero.moving) { const k = Math.min(1, d), v = mudMul(hero) * 80 * hero.m.move * mm * K * (ESK ? ESK.slow() : 1) * (hero.featherT>0?1.15:1)*(hero.cloakT>0?1.2:1) * (hero.shadowT > 0 ? 1.3 : 1); hero.x += dx / (d || 1) * k * v * dt; hero.y += dy / (d || 1) * k * v * .76 * dt; if (!c || c.ph !== 'hold') hero.f = dx < -.1 ? -1 : dx > .1 ? 1 : hero.f; } }
       clampG(hero, 8 * K); weapon(dt);
     }
     if (!hero.dead) { SK.tick(dt);
@@ -1080,12 +1108,14 @@
       if (z.dead) { z.deadT += dt; continue; }
       z.flash -= dt; z.jit = (z.jit || 0) - dt; z.kbT -= dt; z.brk = (z.brk || 0) - dt; statusTick(z, dt); if (z.dead) continue;
       const dc = G.decoy; let hx0, hy0; if (dc) { hx0 = hero.x; hy0 = hero.y; hero.x = dc.x; hero.y = dc.y; G.decoyOn = 1; }   // 暗影步假身：这段时间怪把假身当成勇者
+      const mx=z.x,my=z.y,mm=mudMul(z);
       if (z.cc) z.moving = false; else if (z.eLock) z.moving = false; else if (z.T.boss || z.T.ai === 'boss') bossAI(z, dt); else soldierAI(z, dt);
+      if(mm<1){const dx=(z.x-mx)*(1-mm),dy=(z.y-my)*(1-mm);z.x-=dx;z.y-=dy;if(z.st==='dash'&&z.x0!=null){z.x0-=dx;z.y0-=dy;}}
       if (dc) { hero.x = hx0; hero.y = hy0; G.decoyOn = 0; }
       z.x += z.kbx * dt * 8; z.y += z.kby * dt * 8; z.kbx *= .8; z.kby *= .8; clampG(z, 4 * K);
     }
     if (ESK) ESK.tick(dt, foes);
-    if (MECH && MECH.on() && !G.over) MECH.tick(dt); if (!G.over) { propsTick(dt); wildlifeTick(dt); outpostTick(dt); }
+    if (MECH && MECH.on() && !G.over) MECH.tick(dt); if (!G.over) { propsTick(dt); wildlifeTick(dt); outpostTick(dt); barracksTick(dt); }
     const L = foes.filter(z => !z.dead && !z.T.ghost), m0 = 9 * K;   // 互相推开，别叠成一坨
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = b.x - a.x, dy = (b.y - a.y) * YS, d = Math.hypot(dx, dy), m = a.T.boss || b.T.boss ? m0 * 2.2 : m0; if (d > 0 && d < m) { const p = (m - d) / 2 / d; if (!a.T.boss) { a.x -= dx * p; a.y -= dy * p / YS; } if (!b.T.boss) { b.x += dx * p; b.y += dy * p / YS; } } }
     for (let i = foes.length - 1; i >= 0; i--) { const z = foes[i]; if ((z.dead && z.deadT > (z.T.boss ? 3 : 1.3)) || (z.flee && (z.fleeT = (z.fleeT || 0) + dt) > 1.6)) foes.splice(i, 1); }
@@ -1182,7 +1212,7 @@
       list.push({ y: P.y, d: () => { shadow(P.x, P.y, 26); SPR.drawHero(ctx, P.orbs ? 'big' : 'idle', Math.floor(G.t * 3) % 2, X(P.x), Y(P.y), P.x > hero.x, u, { w: 'staff', c: 'p' }); } });
       list.push({ y: M.y, d: () => { shadow(M.x, M.y, 30); SPR.draw(ctx, 'gob_merchant', merFrame(M), 0, X(M.x), Y(M.y), false, u, {}); } }); }
     if (MECH && MECH.on()) list.push(...MECH.entries(ctx, X, Y, s));
-    list.push(...propsEntries());
+    list.push(...propsEntries());const commander=barracksEntry();if(commander)list.push(commander);
     list.sort((a, b) => a.y - b.y);
     for (const o of list) {
       if (o.d) { o.d(); continue; }
@@ -1309,7 +1339,7 @@
 
   // ---------- 11/26 场内可砸的物件 + 4–6 站高崖上的投石车 / 弓手 / 法师（够不着，只会放远程；位置都是地图像素 1672×941） ----------
   const PIMG = {}; const pim = n => PIMG[n] || (PIMG[n] = Object.assign(new Image(), { src: 'art/obj/' + n + '.png' }));
-  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99, tower: 8 };
+  const PROP_HP = { barrel: 1, crate: 1, banner: 3, rack: 3, brazier: 99, tower: 8, dummy:1, target:4 };
   const PDEF = {
     1: [['barrel', 520, 330], ['barrel', 548, 338], ['crate', 1130, 326]],
     2: [['barrel', 520, 330], ['barrel', 548, 338], ['barrel', 1160, 330], ['crate', 1130, 340], ['crate', 260, 520]],
@@ -1344,7 +1374,7 @@
       ctx.translate(X(x),Y(y)); ctx.scale(b.dir,1); const h=32*q*s;
       ctx.drawImage(im,-h*im.naturalWidth/im.naturalHeight/2,-h,h*im.naturalWidth/im.naturalHeight,h); ctx.restore();
     }
-    const warning=warns.some(w => w.tier || DATA.enemies[w.type].boss) || (G.bossT>0 && G.bossT<=1.5);
+    const warning=warns.some(w => w.tier || DATA.enemies[w.type].boss) || G.barracks?.phase==='wind' || (G.bossT>0 && G.bossT<=1.5);
     if (!warning) return;
     const pts=MAP.totem||(G.st<=3?[[220,130],[548,128],[768,120],[1022,126],[1226,145]]:[[120,350],[1560,350]]);
     ctx.save(); ctx.globalCompositeOperation='lighter';
@@ -1355,6 +1385,7 @@
     const q = MAPW / 1672, deep = !!MAP.zone;
     const own = !!MAP.props;   // 11/26 新地图自带摆设 / 鸟 / 图腾坐标（地图像素 1672×941）；没写的走旧的按站号规则
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
+    G.barracks = isBarracks()?{phase:'watch',t:0,next:R(6,9),roar:0,drum:0}:null;G.inMud=null;
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
     G.tw = (MAP.towers || []).map(([x, y, bx, by], i) => ({ i, x: x * (MAPW / 1672), y: y * (MAPW / 1672), bx, by, brk: 0, ft: -1, wood: Object.assign(new Image(), { src: 'art/map/outpost_tower/wood' + i + '.png' }), broken: Object.assign(new Image(), { src: 'art/map/outpost_tower/broken' + i + '.png' }) }));   // 11/30 可拆哨塔
@@ -1373,8 +1404,9 @@
       if (p.tw) { const T = p.tw; T.brk = 1; T.ft = 0; const c = (G.cl || [])[T.i]; if (c) c.dead = 1; G.shake = Math.max(G.shake, .3);   // 11/30 哨塔塌落：弓手与军旗一起掉
         for (let i = 0; i < 24; i++) parts.push({ x: T.x + R(-50, 50) * K, y: T.y, vx: R(-80, 80) * K, vy: R(-120, -30) * K, t: 0, T: R(.5, 1.1), col: i % 3 ? '#9a8470' : '#c8a070', g: 160 * K }); }
       for (let i = 0; i < 12; i++) parts.push({ x: p.x, y: p.y, vx: R(-70, 70) * K, vy: R(-90, -20) * K, t: 0, T: R(.4, .8), col: i % 3 ? '#8a6038' : '#c8a070', g: 220 * K });
-      const n = Math.round((p.k === 'barrel' ? 2 + G.st : p.k === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: p.x, y: p.y, t: 0 }); }
-      if (Math.random() < (p.k === 'barrel' ? .7 : .85)) for (let i = 0, m = 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: p.x, y: p.y, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
+      const coinKind=p.k==='dummy'?'barrel':p.k==='target'?'crate':p.k;const n = Math.round((coinKind === 'barrel' ? 2 + G.st : coinKind === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: p.x, y: p.y, t: 0 }); }
+      if (Math.random() < (p.k==='target'?1:coinKind === 'barrel' ? .7 : .85)) for (let i = 0, m = 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: p.x, y: p.y, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
+      if(p.k==='target'&&Math.random()<.35)gearDrop(true);if(p.k==='dummy'||p.k==='target')continue;
       { const rr = p.k === 'barrel' ? .08 : p.k === 'crate' ? .15 : .40; G.runes = G.runes || []; if (Math.random() < rr) G.runes.push({ k: RUNES[Math.random() * RUNES.length | 0], x: p.x + R(-14, 14) * K, y: p.y + R(-6, 6) * K, t: 0 });   // 11/27 符文掉落
         if (Math.random() < (p.k === 'barrel' ? .02 : p.k === 'crate' ? .03 : .06)) G.gi.push({ kind: 'book', x: p.x, y: p.y, t: 0 }); } }
   }
@@ -1394,6 +1426,7 @@
       if (r - l < pad * 2.5) continue;
       const x = R(l + pad, r - pad);
       if (MECH && MECH.on() && !MECH.walk(x, y, false)) continue;
+      if(isBarracks()&&Math.hypot(x-640*(MAPW/1672),y-320*(MAPW/1672))<40*(MAPW/1672))continue;
       if (hero && Math.hypot(x - hero.x, (y - hero.y) * YS) < 60 * K) continue;
       if ((G.props || []).some(p => !p.brk && Math.hypot(x - p.x, (y - p.y) * YS) < 32 * K)) continue;
       return { x, y };
@@ -1403,7 +1436,7 @@
   function respawnProps() {
     if (!G || !G.props) return;
     const baseKinds = [...new Set(G.props.map(p => p.k).filter(k => k !== 'tower' && (PROP_HP[k] || 99) < 50))];
-    const kinds = baseKinds.length ? baseKinds : (G.st <= 3 ? ['barrel', 'crate'] : ['banner', 'rack']);
+    const kinds = isBarracks()?['target','dummy']:baseKinds.length ? baseKinds : (G.st <= 3 ? ['barrel', 'crate'] : ['banner', 'rack']);
     const n = 2 + (Math.random() * 3 | 0);
     for (let i = 0; i < n; i++) {
       const pos = randPropPos(); if (!pos) continue;
@@ -1439,6 +1472,7 @@
   function propsTick(dt) { runeTick(dt);
     if (!G.props) return;
     for (const p of G.props) { if (p.hitT > 0) p.hitT -= dt; if (!p.brk && p.hp < 50 && p.k !== 'tower' && hero.roll > 0 && Math.hypot(p.x - hero.x, (p.y - hero.y) * YS) < 26 * K) propHit(p.x, p.y, 9999); }
+    if(isBarracks())for(const p of G.props)if(p.brk&&['dummy','target'].includes(p.k)&&G.t-p.bt>=25){p.brk=0;p.hp=PROP_HP[p.k];p.hitT=0;delete p.bt;propDust(p);}
     const live = G.waveOn && !G.fe && !G.over && !(G.ready > 0) && !hero.dead && !G.winT;
     if (live && G.propRespawn && !G.propRespawn.done && (G.stT || 0) >= G.propRespawn.at) { G.propRespawn.done = true; respawnProps(); }
     for (const c of G.cl || []) { if (c.dead) continue;

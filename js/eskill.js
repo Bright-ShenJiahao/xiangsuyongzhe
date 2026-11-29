@@ -62,7 +62,7 @@ window.ESKILL = function (A) {
         if (!z.es) { if (z.ecd == null) z.ecd = R(1.5, 2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1); begin(z, L[Math.random() * L.length | 0]); } continue; } }
       if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= WARN[E.k]) { E.fired = 1; E.ft = E.t; fire(z); }
-        if (E.dash) { const D = E.dash; D.t += dt; dust(z, D.a, dt); z.x += Math.cos(D.a) * 420 * C * dt; z.y += Math.sin(D.a) * 420 * C * dt / YS; const o = { x: z.x, y: z.y }; A.clamp(o); const wall = o.x !== z.x || o.y !== z.y; z.x = o.x; z.y = o.y; z.moving = true; if (!D.hd && dist(z, h) < 20) { D.hd = 1; A.hurt(dmg(z, 1.5), z); } if (D.t > .9 || wall) E.dash = null; }
+        if (E.dash) { const D = E.dash; D.t += dt; dust(z, D.a, dt); const mv=A.moveMul?A.moveMul(z):1;z.x += Math.cos(D.a) * 420 * C * dt * mv; z.y += Math.sin(D.a) * 420 * C * dt * mv / YS; const o = { x: z.x, y: z.y }; A.clamp(o); const wall = o.x !== z.x || o.y !== z.y; z.x = o.x; z.y = o.y; z.moving = true; if (!D.hd && dist(z, h) < 20) { D.hd = 1; A.hurt(dmg(z, 1.5), z); } if (D.t > .9 || wall) E.dash = null; }
         if (E.spin > 0) { E.spin -= dt; E.sa += dt * 2.6; E.sc = (E.sc || 0) - dt; if (E.sc <= 0) { E.sc = .12; for (let i = 0; i < 3; i++) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: E.sa + i * PI * 2 / 3, v: 85 * C, t: 0, r: 7, d: dmg(z, .6) }); } }
         if (E.fired && !E.dash && !(E.spin > 0) && E.t - E.ft > .6) { z.es = null; z.eLock = 0; z.st = 'run'; z.t = 0; } continue; }
       if (z.dead || z.tier !== 'elite' || z.cc || z.flee) { if (z.es && (z.dead || z.cc)) { z.es = null; z.eLock = 0; z.hideT = 0; } continue; }
@@ -99,7 +99,7 @@ window.ESKILL = function (A) {
       if (e.k === 'mine') { if (e.t > 3 && hit(e.x, e.y, 20)) { e.dead = 1; A.boom(e.x, e.y, 40); A.hurt(e.d); } if (e.t > 25) e.dead = 1; }
       if (e.k === 'quake') { e.r += 150 * C * dt; const d = Math.hypot(h.x - e.x, (h.y - e.y) * YS); if (!e.hd && Math.abs(d - e.r) < 12 * C) { e.hd = 1; A.hurt(e.d); } if (e.r > 600 * C) e.dead = 1; }
       if (e.k === 'crack') { e.len = Math.min(460 * C, e.t * 420 * C); const px = e.x + Math.cos(e.a) * e.len, py = e.y + Math.sin(e.a) * e.len / YS; if (!e.hd && hit(px, py, 26)) { e.hd = 1; A.hurt(e.d); } if (e.t > 2.4) e.dead = 1; }
-      if (e.k === 'roll') { e.x += e.vx * dt; e.y += e.vy * dt; const o = { x: e.x, y: e.y }; A.clamp(o); if (o.x !== e.x || o.y !== e.y) play('rock_hit', o.x, o.y, { r: 32 }); if (o.x !== e.x) e.vx *= -1; if (o.y !== e.y) e.vy *= -1; e.x = o.x; e.y = o.y; e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, 26)) { e.cd = .8; A.hurt(e.d); } if (e.t > 3.5) e.dead = 1; }
+      if (e.k === 'roll') { const mv=A.moveMul?A.moveMul(e):1;e.x += e.vx * dt * mv; e.y += e.vy * dt * mv; const o = { x: e.x, y: e.y }; A.clamp(o); if (o.x !== e.x || o.y !== e.y) play('rock_hit', o.x, o.y, { r: 32 }); if (o.x !== e.x) e.vx *= -1; if (o.y !== e.y) e.vy *= -1; e.x = o.x; e.y = o.y; e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, 26)) { e.cd = .8; A.hurt(e.d); } if (e.t > 3.5) e.dead = 1; }
       if (e.k === 'delay' && e.t >= 0) { e.dead = 1; e.fn(); }
       if (e.k === 'firez') { e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, e.r)) { e.cd = .5; A.hurt(e.d); } if (e.t > 4) e.dead = 1; } }
     ents = ents.filter(e => !e.dead);
