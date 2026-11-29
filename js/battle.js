@@ -115,11 +115,12 @@
 
   // ---------- 输入 ----------
   function bindInput() {
-    addEventListener('keydown', e => { keys[e.code] = 1; if (!G || G.over) return; if (e.code === 'KeyE' && G.fe?.careerGlyph && CAMP?.careerReady?.() && SKUL(G.fe.careerGlyph,28)) { CAMP.openCareer?.(); e.preventDefault(); } if (e.code === 'Space') { roll(); e.preventDefault(); } if (e.code === 'KeyP' || e.code === 'Escape') UI.togglePause(); });
+    addEventListener('keydown', e => { if(e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;keys[e.code] = 1; if (!G || G.over) return; if (e.code === 'KeyE' && G.fe?.careerGlyph && CAMP?.careerReady?.() && SKUL(G.fe.careerGlyph,28)) { CAMP.openCareer?.(); e.preventDefault(); } if (e.code === 'Space') { roll(); e.preventDefault(); } if (!e.repeat&&(e.code === 'KeyP' || e.code === 'Escape')) UI.togglePause(); });
     addEventListener('keyup', e => { keys[e.code] = 0; });
     cv.addEventListener('pointerdown', e => { if (!running()) return; const cg=G.fe?.careerGlyph,rect=cv.getBoundingClientRect(); if(cg&&CAMP?.careerReady?.()&&SKUL(cg,34)&&Math.hypot(e.clientX-(rect.left+X(cg.x)*rect.width/W),e.clientY-(rect.top+Y(cg.y)*rect.height/H))<32*u){CAMP.openCareer?.();return;} joy.on = true; joy.id = e.pointerId; joy.sx = joy.x = e.clientX; joy.sy = joy.y = e.clientY; });
     addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
     const up = e => { if (e.pointerId === joy.id) joy.on = false; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('resize',()=>{for(const k in keys)keys[k]=0;joy.on=false;joy.id=null;});
     addEventListener('blur', () => { if (running()) UI.softPause(); for (const k in keys) keys[k] = 0; joy.on = false; });
   }
   const running = () => G && !G.over && !G.paused;
@@ -1445,7 +1446,7 @@
     exportChapter() { saveRun(); try { localStorage.setItem('pxyz.chapterBuild', JSON.stringify({ RUN, hp: hero.hp / hero.maxHp, chapter: (RUN.chapter || 1) + 1 })); } catch (e) {} },
     continueChapter() { const data = JSON.parse(localStorage.getItem('pxyz.chapterBuild') || 'null'); if (!data) return false; start({ weapon: data.RUN.weapon, map: 'field', resume: { RUN: { ...data.RUN, chapter: data.chapter }, G: { st: 1, wi: -1, kills: 0, t: 0, xp: 0, lv: 1 }, hp: data.hp } }); return true; },
     spawnDbg(t, tier) { const z = spawn(t, { x: hero.x + R(-160, 160) * K, y: hero.y + R(-60, 60) * K }, tier); clampG(z); return !!z; },   // 调试：在勇者旁边放一只
-    pause(v) { if (G && !G.over) G.paused = v; }, get paused() { return !!(G && G.paused); }, active: () => !!G && !G.over,
+    pause(v) { if (G && !G.over) {G.paused = v;if(v){for(const k in keys)keys[k]=0;joy.on=false;joy.id=null;}} }, get paused() { return !!(G && G.paused); }, active: () => !!G && !G.over,
     stop() { G = null; }, g: () => G, saveNow: () => G && saveRun(), loadSave, clearSave, addCrystal: n => G && addCrystal(n, hero.x, hero.y),
     run: () => RUN, recompute: () => G && recompute(), trainAll: () => trainAll(), nextWave: () => G && nextWave(), hero: () => hero, lv: () => G ? G.lv : 1, xpFrac: () => G ? Math.min(1, G.xp / need()) : 0, xpTxt: () => G ? `${Math.floor(G.xp)} / ${need()}` : '', st: () => G ? G.st : 1,
     skillInfo: sk => { if (sk.job) { const parts = JOBS.leaves(sk).map(x => BATTLE.skillInfo(x)); return { dmg: parts.reduce((n,x) => n+x.dmg,0), wu: parts.reduce((n,x) => n+x.wu,0), rc: parts.reduce((n,x) => n+x.rc,0), cd: parts.reduce((n,x) => n+x.cd,0), L: null, xp: sk.job.progress, next: sk.job.final ? null : JOBS.PROGRESS_MAX }; } const S = DATA.skills[sk.id], L = profL(sk), T = G ? skillT(S, sk) : { wu: S.wu, rc: S.rc }; return { dmg: G ? skillDmg(S, sk) : S.dmg, wu: T.wu, rc: T.rc, cd: T.wu + T.rc, L, xp: sk.xp || 0, next: DATA.prof[L] || null }; }, profL,

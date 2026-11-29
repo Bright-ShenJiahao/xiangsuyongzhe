@@ -1,0 +1,915 @@
+{
+  "rows": [
+    {
+      "label": "prep-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "scroll": 1066,
+          "client": 844,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": [
+        {
+          "id": "",
+          "text": "星铠机兵基础属性"
+        },
+        {
+          "id": "",
+          "text": "银发魔女基础属性"
+        },
+        {
+          "id": "",
+          "text": "白衣巫女基础属性"
+        },
+        {
+          "id": "",
+          "text": "月冠公主基础属性"
+        },
+        {
+          "id": "",
+          "text": "猫族寻宝客吸取铜钱范围 "
+        },
+        {
+          "id": "",
+          "text": "女骑士物防 +4"
+        }
+      ]
+    },
+    {
+      "label": "codex-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "scroll": 1066,
+          "client": 844,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 832,
+          "scroll": 804,
+          "client": 804,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "set-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "scroll": 1066,
+          "client": 844,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 832,
+          "scroll": 804,
+          "client": 804,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "help-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844,
+          "scroll": 1066,
+          "client": 844,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 832,
+          "scroll": 804,
+          "client": 804,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "pause-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "panel cbox",
+          "x": 0,
+          "y": 25,
+          "w": 390,
+          "h": 828,
+          "scroll": 800,
+          "client": 800,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "reward-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 29,
+          "y": 215,
+          "w": 333,
+          "h": 414,
+          "scroll": 386,
+          "client": 386,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "route-390",
+      "W": 390,
+      "H": 844,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 12,
+          "y": 264,
+          "w": 367,
+          "h": 317,
+          "scroll": 289,
+          "client": 289,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "prep-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568,
+          "scroll": 994,
+          "client": 568,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": [
+        {
+          "id": "",
+          "text": "骷髅法师范围 +8%"
+        },
+        {
+          "id": "",
+          "text": "星铠机兵基础属性"
+        },
+        {
+          "id": "",
+          "text": "银发魔女基础属性"
+        },
+        {
+          "id": "",
+          "text": "白衣巫女基础属性"
+        },
+        {
+          "id": "",
+          "text": "月冠公主基础属性"
+        },
+        {
+          "id": "",
+          "text": "猫族寻宝客吸取铜钱范围 "
+        },
+        {
+          "id": "",
+          "text": "女骑士物防 +4"
+        }
+      ]
+    },
+    {
+      "label": "codex-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568,
+          "scroll": 994,
+          "client": 568,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 13,
+          "y": 6,
+          "w": 294,
+          "h": 556,
+          "scroll": 528,
+          "client": 528,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "set-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568,
+          "scroll": 994,
+          "client": 568,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 13,
+          "y": 6,
+          "w": 294,
+          "h": 556,
+          "scroll": 528,
+          "client": 528,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "help-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 568,
+          "scroll": 994,
+          "client": 568,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 13,
+          "y": 6,
+          "w": 294,
+          "h": 556,
+          "scroll": 528,
+          "client": 528,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "pause-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "panel cbox",
+          "x": 0,
+          "y": 18,
+          "w": 320,
+          "h": 552,
+          "scroll": 524,
+          "client": 524,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "reward-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 19,
+          "y": 77,
+          "w": 282,
+          "h": 414,
+          "scroll": 386,
+          "client": 386,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "route-320",
+      "W": 320,
+      "H": 568,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 10,
+          "y": 126,
+          "w": 301,
+          "h": 317,
+          "scroll": 289,
+          "client": 289,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "prep-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 17,
+          "y": 0,
+          "w": 810,
+          "h": 390,
+          "scroll": 914,
+          "client": 390,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": [
+        {
+          "id": "",
+          "text": "白衣巫女基础属性"
+        },
+        {
+          "id": "",
+          "text": "月冠公主基础属性"
+        },
+        {
+          "id": "",
+          "text": "猫族寻宝客吸取铜钱范围 "
+        },
+        {
+          "id": "",
+          "text": "女骑士物防 +4"
+        }
+      ]
+    },
+    {
+      "label": "codex-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 17,
+          "y": 0,
+          "w": 810,
+          "h": 390,
+          "scroll": 914,
+          "client": 390,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 34,
+          "y": 27,
+          "w": 776,
+          "h": 335,
+          "scroll": 317,
+          "client": 295,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "set-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 17,
+          "y": 0,
+          "w": 810,
+          "h": 390,
+          "scroll": 914,
+          "client": 390,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 34,
+          "y": 27,
+          "w": 776,
+          "h": 335,
+          "scroll": 295,
+          "client": 295,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "help-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 17,
+          "y": 0,
+          "w": 810,
+          "h": 390,
+          "scroll": 914,
+          "client": 390,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 34,
+          "y": 27,
+          "w": 776,
+          "h": 335,
+          "scroll": 295,
+          "client": 295,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "pause-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "panel cbox",
+          "x": 17,
+          "y": 12,
+          "w": 810,
+          "h": 374,
+          "scroll": 334,
+          "client": 334,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "reward-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 89,
+          "y": 60,
+          "w": 666,
+          "h": 271,
+          "scroll": 231,
+          "client": 231,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "route-844",
+      "W": 844,
+      "H": 390,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 42,
+          "y": 20,
+          "w": 760,
+          "h": 351,
+          "scroll": 361,
+          "client": 311,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "prep-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 400,
+          "scroll": 950,
+          "client": 400,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": [
+        {
+          "id": "",
+          "text": "星铠机兵基础属性"
+        },
+        {
+          "id": "",
+          "text": "银发魔女基础属性"
+        },
+        {
+          "id": "",
+          "text": "白衣巫女基础属性"
+        },
+        {
+          "id": "",
+          "text": "月冠公主基础属性"
+        },
+        {
+          "id": "",
+          "text": "猫族寻宝客吸取铜钱范围 "
+        },
+        {
+          "id": "",
+          "text": "女骑士物防 +4"
+        }
+      ]
+    },
+    {
+      "label": "codex-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 400,
+          "scroll": 950,
+          "client": 400,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 388,
+          "scroll": 360,
+          "client": 360,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "set-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 400,
+          "scroll": 950,
+          "client": 400,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 388,
+          "scroll": 360,
+          "client": 360,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "help-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 400,
+          "scroll": 950,
+          "client": 400,
+          "overflow": "auto"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 16,
+          "y": 6,
+          "w": 359,
+          "h": 388,
+          "scroll": 360,
+          "client": 360,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "pause-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "panel cbox",
+          "x": 0,
+          "y": 16,
+          "w": 390,
+          "h": 384,
+          "scroll": 356,
+          "client": 356,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "reward-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 29,
+          "y": 20,
+          "w": 333,
+          "h": 360,
+          "scroll": 386,
+          "client": 332,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "route-390",
+      "W": 390,
+      "H": 400,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 12,
+          "y": 42,
+          "w": 367,
+          "h": 317,
+          "scroll": 289,
+          "client": 289,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "prep-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 26,
+          "y": 22,
+          "w": 1229,
+          "h": 677,
+          "scroll": 799,
+          "client": 677,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": [
+        {
+          "id": "",
+          "text": "猫族寻宝客吸取铜钱范围 "
+        },
+        {
+          "id": "",
+          "text": "女骑士物防 +4"
+        }
+      ]
+    },
+    {
+      "label": "codex-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 26,
+          "y": 22,
+          "w": 1229,
+          "h": 677,
+          "scroll": 799,
+          "client": 677,
+          "overflow": "visible"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 140,
+          "y": 50,
+          "w": 1000,
+          "h": 619,
+          "scroll": 579,
+          "client": 579,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "set-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 26,
+          "y": 22,
+          "w": 1229,
+          "h": 677,
+          "scroll": 799,
+          "client": 677,
+          "overflow": "visible"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 140,
+          "y": 50,
+          "w": 1000,
+          "h": 619,
+          "scroll": 579,
+          "client": 579,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "help-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "pnew",
+          "x": 26,
+          "y": 22,
+          "w": 1229,
+          "h": 677,
+          "scroll": 799,
+          "client": 677,
+          "overflow": "visible"
+        },
+        {
+          "cls": "panel box wide",
+          "x": 140,
+          "y": 50,
+          "w": 1000,
+          "h": 619,
+          "scroll": 579,
+          "client": 579,
+          "overflow": "hidden"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "pause-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "panel cbox",
+          "x": 128,
+          "y": 32,
+          "w": 1024,
+          "h": 655,
+          "scroll": 601,
+          "client": 601,
+          "overflow": "visible"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "reward-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 307,
+          "y": 225,
+          "w": 666,
+          "h": 271,
+          "scroll": 231,
+          "client": 231,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    },
+    {
+      "label": "route-1280",
+      "W": 1280,
+      "H": 720,
+      "panels": [
+        {
+          "cls": "panel box",
+          "x": 260,
+          "y": 160,
+          "w": 760,
+          "h": 401,
+          "scroll": 361,
+          "client": 361,
+          "overflow": "auto"
+        }
+      ],
+      "offscreen": []
+    }
+  ],
+  "races": {
+    "reward": 1,
+    "route": 1
+  },
+  "events": {
+    "picked": 1,
+    "back": 1
+  },
+  "checks": [
+    "No page errors",
+    "All selectable hero identities retained in saves and cartridges",
+    "Event option and return execute once",
+    "Manual pause clears background pause overlay",
+    "Pause clears held movement input",
+    "Confirmation keeps battle paused",
+    "Camp continue executes once",
+    "Knight identity retained in battle save",
+    "Cancelled cartridge drag removes ghost",
+    "Cancelled save login cannot launch delayed story",
+    "Codex controls remain inside viewport 390x844",
+    "Codex controls remain inside viewport 320x568",
+    "Codex controls remain inside viewport 844x390",
+    "Codex controls remain inside viewport 390x400",
+    "Codex controls remain inside viewport 1280x720"
+  ],
+  "errors": []
+}

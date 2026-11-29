@@ -47,8 +47,8 @@
   // 11/24 存档界面：先输入名字（和口令），再点存档就进游戏。空存档 = 新建，旧存档 = 核对名字和口令
   const pinHash = async (name, pin) => { if (!pin) return ''; try { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('xsyz|' + name + '|' + pin)); return [...new Uint8Array(buf)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (e) { return pin; } };
   // 11/24 存档：点一下或拖进游戏机 = 插入卡带。已经输了名字就直接进；还没输就停在「已插入」，输完按 Enter
-  let slotIns = null;
-  function slotPick() { $('slotT').textContent = '选择存档'; $('sErr').textContent = ''; $('sErr').className = 'slotErr'; const cw = $('sCon').parentNode; cw.classList.remove('on'); cw.querySelectorAll('.slotClip').forEach(x => x.remove()); slotIns = null; $('sOk').hidden = true; $('sHint').hidden = false; const row = $('slotRow'); row.innerHTML = '';
+  let slotIns = null,slotVersion=0;
+  function slotPick() { slotVersion++;goBusy=0;$('slotT').textContent = '选择存档'; $('sErr').textContent = ''; $('sErr').className = 'slotErr'; const cw = $('sCon').parentNode; cw.classList.remove('on'); cw.querySelectorAll('.slotClip').forEach(x => x.remove()); slotIns = null; $('sOk').hidden = true; $('sHint').hidden = false; const row = $('slotRow'); row.innerHTML = '';
     for (let n = 1; n <= SLOT.N; n++) { const has = SLOT.has(n), I = SLOT.info(n), b = document.createElement('button'); b.className = 'cart'; b.dataset.n = n;
       const T = has && DATA.titles.find(t => t.id === I.title), best = I.best >= 99 ? '通关' : I.best ? '第' + I.best + '站' : '—';
       b.innerHTML = `<div class="cbody"><img src="art/ui2/save/${has ? 'cart_gold' : 'cart'}.png" alt="" draggable="false"><div class="lab">${has ? `<canvas class="av" data-h="${I.hero}" data-w="${I.weapon}"></canvas><b>${I.name.replace(/[<>&]/g, '')}</b><span>${T ? '「' + T.name + '」' : '无称号'}</span>` : '<span class="no">空存档</span>'}</div>${has && I.run ? '<i class="rled"></i>' : ''}</div><span class="tag">存档${n}${has ? `　💎${I.cry}　最远${best}` : ''}</span>${has && I.run ? `<span class="tag run">▶ 第${I.runSt}站 · 剩${I.runLife}命</span>` : ''}${has ? '<span class="del">删除</span>' : ''}`;
@@ -57,10 +57,10 @@
       // 拖进游戏机
       b.onpointerdown = e => { if (e.target.classList.contains('del')) return; const r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let gh = null;
         const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!gh && Math.hypot(dx, dy) < 10) return; if (!gh) { gh = b.querySelector('.cbody').cloneNode(true); copyCv(b, gh); gh.className = 'cbody dragGhost'; const ri = b.querySelector('.cbody img').getBoundingClientRect(); Object.assign(gh.style, { left: ri.left + 'px', top: ri.top + 'px', width: ri.width + 'px', height: ri.height + 'px', overflow: 'hidden' }); gh.querySelector('img').style.cssText = 'width:100%;height:100%;display:block'; document.body.appendChild(gh); b.style.opacity = .35; } gh.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-8, Math.min(8, dx / 20))}deg)`; };
-        const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (!gh) return; b.dragged = 1; gh.remove(); b.style.opacity = ''; const c = $('sCon').getBoundingClientRect(); if (ev.clientX > c.left && ev.clientX < c.right && ev.clientY > c.top - 60 && ev.clientY < c.bottom) insertCart(b, n, has); };
-        addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+        const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);removeEventListener('pointercancel',up); if (!gh) return; b.dragged = 1; gh.remove(); b.style.opacity = ''; const c = $('sCon').getBoundingClientRect(); if (ev.type!=='pointercancel'&&ev.clientX > c.left && ev.clientX < c.right && ev.clientY > c.top - 60 && ev.clientY < c.bottom) insertCart(b, n, has); };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up);addEventListener('pointercancel',up); };
       row.appendChild(b); }
-    overlay('slotScr', true); setTimeout(() => $('sName').focus(), 80);
+    overlay('slotScr', true); if(!touch)setTimeout(() => $('sName').focus(), 80);
     for (const c of row.querySelectorAll('canvas.av')) { const d = Math.min(3, devicePixelRatio || 1), S = Math.round(c.getBoundingClientRect().width * d) || 64; c.width = c.height = S; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       try { const u = Math.max(1, Math.floor(S * .85 / 48)); SPR.drawHero(g, 'idle', 0, S / 2, S * .95, false, u, { w: c.dataset.w, c: c.dataset.h }); } catch (e) {} } }
   const copyCv = (from, to) => { const A = from.querySelectorAll('canvas'), B = to.querySelectorAll('canvas'); A.forEach((c, i) => { if (!B[i]) return; B[i].width = c.width; B[i].height = c.height; B[i].getContext('2d').drawImage(c, 0, 0); }); };
@@ -68,21 +68,23 @@
   function insertCart(b, n, has) { const cw = $('sCon').parentNode; if (slotIns && slotIns.n === n) return slotGo();
     if (slotIns) { slotIns.b.style.visibility = ''; cw.querySelectorAll('.slotClip').forEach(x => x.remove()); cw.classList.remove('on'); }
     const clip = document.createElement('div'); clip.className = 'slotClip'; const body = b.querySelector('.cbody').cloneNode(true); copyCv(b, body); body.classList.add('ins'); body.style.width = '46%'; clip.appendChild(body); cw.appendChild(clip);
-    b.style.visibility = 'hidden'; slotIns = { n, has, b }; void body.offsetWidth; setTimeout(() => body.classList.add('in'), 20);
-    setTimeout(() => { cw.classList.add('on', 'bump'); try { SFX.play('pick'); } catch (e) {} setTimeout(() => cw.classList.remove('bump'), 160);
+    slotVersion++;b.style.visibility = 'hidden'; const inserted=slotIns = { n, has, b }; void body.offsetWidth; setTimeout(() => body.classList.add('in'), 20);
+    setTimeout(() => { if(slotIns!==inserted||!$('slotScr').classList.contains('on'))return;cw.classList.add('on', 'bump'); try { SFX.play('pick'); } catch (e) {} setTimeout(() => cw.classList.remove('bump'), 160);
       const e = $('sErr'), named = !!$('sName').value.trim(); e.className = 'slotErr ok'; e.textContent = named ? `已插入存档 ${n}` : `已插入存档 ${n}，请输入${has ? '这个存档的' : '勇者的'}名字`; $('sOk').hidden = false; $('sHint').hidden = true; (named ? $('sOk') : $('sName')).focus(); }, 520); }   // 11/24 插入后不自动进：点「开始游戏」/ Enter / 电源确认
   let goBusy = 0;
-  async function slotGo() { if (!slotIns || goBusy) return; const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
+  async function slotGo() { if (!slotIns || goBusy) return; const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { goBusy=0; $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
     if (!name) return err('先输入勇者的名字');
+    const version=slotVersion;goBusy=1;
     const h = await pinHash(name, pin);
+    if(version!==slotVersion)return;if(!$('slotScr').classList.contains('on')){goBusy=0;return;}
     if (has) { const raw = k => localStorage.getItem('xsyz-s' + n + '-' + k), nm = raw('name'), ph = raw('pin') || ''; if (nm && nm !== name) return err(`存档 ${n} 的名字不对`); if (ph && ph !== h) return err('口令不对'); }
-    goBusy = 1; setTimeout(() => { goBusy = 0; overlay('slotScr', false); SLOT.use(n);
+    setTimeout(() => { if(version!==slotVersion)return;if(!$('slotScr').classList.contains('on')){goBusy=0;return;}goBusy = 0; overlay('slotScr', false); SLOT.use(n);
       if (!has) { SLOT.wipe(n); store.set('name', name); store.set('pin', h); return tvOff(() => playStory(() => openPrep(true))); }   /* 11/25 新存档：电视开机 → 剧情故事书 → 选人 → 像素化 → 塔顶召唤 */
       if (!localStorage.getItem('xsyz-s' + n + '-name')) store.set('name', name);
       tvOff(() => { const s = BATTLE.loadSave(); openHub('', () => { if (s) { lastBuild = s.opt.build || lastBuild; mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); } else { openPrep(true); startBattle(build()); } }); }); }, 450); }
   for (const id of ['sName', 'sPin']) $(id).onkeydown = e => { if (e.key === 'Enter') { if (slotIns) slotGo(); else { $('sErr').className = 'slotErr ok'; $('sErr').textContent = '先点一个存档，或者把它拖进游戏机'; } } };
   $('sOk').onclick = () => slotGo(); $('sCon').onclick = () => { if (slotIns) slotGo(); };
-  $('slotX').onclick = () => overlay('slotScr', false);
+  $('slotX').onclick = () => {slotVersion++;goBusy=0;overlay('slotScr', false);};
   $('bStart').onclick = () => slotPick();   // 11/24 只留「进入游戏」：旧卡带=直接开始，空卡带=起名字从零开始
   const contShow = () => { $('bCont').hidden = true; $('bStart').querySelector('span').textContent = '进入游戏'; };
   // 11/22 图鉴展示用小人（art/figure/<key>/0..3.png，比战斗小人大、更精细），有就替换图鉴里的那一个
@@ -170,7 +172,7 @@
       const show = e => { const side = document.querySelector('.cxside'); if (!e || !side) return; d.querySelectorAll('.fig.sel').forEach(x => x.classList.remove('sel')); e.classList.add('sel');
         if (e.classList.contains('lock')) { side.innerHTML = '<div class="cxbig"></div><b>？？？</b><p>还没遇到过这个敌人。</p>'; return; } const k = e.dataset.k, T = DATA.enemies[k], H = DATA.heroes.find(h => h.id === k), cv = e.querySelector('canvas');
         side.innerHTML = `<div class="cxbig"></div><b>${e.querySelector('b').textContent}</b>` + (H ? `<p>${H.desc || ''}</p><p class="g">◆ ${H.perk}</p>` : T ? `<p>${T.boss ? '首领' : T.ranged ? '远程' : '近战'} · ${T.dtype === 'magic' ? '魔法' : '物理'}伤害</p><div class="st"><span>生命 <i>${T.hp}</i></span><span>伤害 <i>${T.dmg}</i></span><span>移速 <i>${T.spd}</i></span><span>物防 <i>${T.pdef || 0}</i></span><span>魔防 <i>${T.mdef || 0}</i></span></div>` : `<p>${INFO[k] || ''}</p>`);
-        if (cv) { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.style.height = Math.min(150, parseFloat(cv.style.height) * 1.5) + 'px'; side.querySelector('.cxbig').appendChild(c2); const a = anims.find(x => x.c === cv); if (a) anims.push({ c: c2, fr: a.fr, i: a.i, below: a.below }); } };
+        if (cv) { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.style.height = Math.min(150, parseFloat(cv.style.height) * 1.5) + 'px'; side.querySelector('.cxbig').appendChild(c2); const a = anims.find(x => x.c === cv); for(let i=anims.length-1;i>=0;i--)if(!anims[i].c.isConnected)anims.splice(i,1); if (a) {const preview={ c: c2, fr: a.fr, i: a.i, below: a.below };anims.push(preview);draw(preview);} } };
       d.addEventListener('click', ev => show(ev.target.closest('.fig')));
       for (const [k, n, note] of [['gob_thief', '小咕噜', '小偷'], ['gob_merchant', '矮人商人', '商人'], ['guard', '王国卫兵', '守卫'], ['wizard', '大法师', '王国'], ['minister', '大臣', '王国']]) add(null, [], n, note, 'blue', note, k);   // 11/24 底座：勇者金、NPC 蓝、怪物灰   // 11/23 NPC 也进图鉴
       { // 11/23 阵营分类：页签 + 「全部」里分组小标题
@@ -344,10 +346,12 @@
   $('aReset').onclick = () => { P.free = {}; renderPrep(); };
   $('pBack').onclick = () => show('title');
   const introSeen = () => store.get('introSeen') === '1';
+  let frameListener=null;
+  function bindFrameMessage(f,on){if(frameListener)removeEventListener('message',frameListener);frameListener=on;addEventListener('message',on);}
   function playIntro(go, hub) { const f = $('introF'), first = !introSeen(); f.src = 'demo/intro.html?game' + (hub ? '&hub' : '') + '&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + (first ? '&first' : '') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
-    const on = e => { if (e.data !== 'introDone') return; removeEventListener('message', on); store.set('introSeen', '1'); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; addEventListener('message', on); }
+    const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data !== 'introDone') return; removeEventListener('message', on); store.set('introSeen', '1'); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
   function playStory(go) { const f = $('introF'); f.src = 'demo/intro.html?game&hub&first&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
-    const on = e => { if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; addEventListener('message', on); }
+    const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
   /* 选人页点出发：整个界面（真的 DOM）被 SVG 滤镜越变越大的像素吃掉，塔顶已经在底下，然后勇者由像素聚拢召唤出来 */
   function pixelOut(done) { const pr = $('prep'); let svg = document.getElementById('pixF'); if (!svg) { document.body.insertAdjacentHTML('beforeend', '<svg id="pixF" width="0" height="0" style="position:absolute"><filter id="pixelate" filterUnits="userSpaceOnUse" x="0" y="0" width="4000" height="4000" color-interpolation-filters="sRGB"><feFlood id="pfF" x="0" y="0" width="1" height="1"/><feComposite id="pfC" width="1" height="1"/><feTile result="a"/><feComposite in="SourceGraphic" in2="a" operator="in"/><feMorphology id="pfM" operator="dilate" radius="0"/></filter></svg>'); svg = document.getElementById('pixF'); }
     const F = $('pfF') || document.getElementById('pfF'), C = document.getElementById('pfC'), M = document.getElementById('pfM'), t0 = performance.now(), D = 1100; pr.style.zIndex = 95; pr.style.filter = 'url(#pixelate)';
@@ -356,8 +360,8 @@
   function playSummon(b, go) { const f = $('introF'); try { BGM.play(null, 150); } catch (e) {}   /* 首次召唤：圣咏戛然而止，安静地上战场 */ f.src = 'demo/intro.html?game&tw&first&h=' + (b.hero || 'm') + '&w=' + (b.weapon || 'sword') + '&v=' + Date.now(); f.style.display = 'block'; $('prep').style.zIndex = 95; let ready = false, started = false;
     const kick = () => { if (started || !ready) return; started = true; pixelOut(() => { try { f.contentWindow.postMessage('summon', '*'); } catch (e) {} }); };
     f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} ready = true; setTimeout(kick, 400); };
-    const on = e => { if (e.data !== 'introDone') return; removeEventListener('message', on); store.set('introSeen', '1'); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; addEventListener('message', on); }
-  $('pGo').onclick = () => { const b = build(); if (!introSeen()) playSummon(b, () => startBattle(b)); else openHub('', () => startBattle(b)); };   // 11/24 选人只在新存档出现：塔顶开场 → 开打
+    const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data !== 'introDone') return; removeEventListener('message', on); store.set('introSeen', '1'); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
+  $('pGo').onclick = () => { if($('introF').style.display==='block'||$('wmap').classList.contains('on'))return;const b = build(); if (!introSeen()) playSummon(b, () => startBattle(b)); else openHub('', () => startBattle(b)); };   // 11/24 选人只在新存档出现：塔顶开场 → 开打
   let heroSwing = 0;
   function drawHeroPreview(t, dt) {
     const c = $('heroCv'), r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
@@ -496,19 +500,22 @@
     set('tip', 'text', tipT > 0 ? (touch ? '按住屏幕拖动走位 · 右下角翻滚 · 技能自动出手' : 'WASD / 方向键移动 · 空格翻滚 · 技能自动出手 · P 暂停') : '');
   }
   function levelUp(list, done) {
+    let settled=false;
     $('luTitle').textContent = '升级！'; const box = $('ups'); box.innerHTML = '';
-    for (const o of list) { const d = document.createElement('div'); d.className = 'up'; d.innerHTML = `<b>${o.name}</b><span>${o.desc}</span>`; d.onclick = () => { overlay('levelup', false); done(o.id); }; box.appendChild(d); }
+    for (const o of list) { const d = document.createElement('div'); d.className = 'up'; d.innerHTML = `<b>${o.name}</b><span>${o.desc}</span>`; d.onclick = () => { if(settled||!d.isConnected||!$('levelup').classList.contains('on'))return;settled=true;overlay('levelup', false); done(o.id); }; box.appendChild(d); }
     overlay('levelup', true);
   }
   function togglePause(force) {
     if (screen !== 'battle' || !BATTLE.active() || $('levelup').classList.contains('on') || $('route').classList.contains('on') || (window.CAMP && CAMP.isOpen())) return;
+    if(['tpanel','confirm'].some(id=>$(id).classList.contains('on'))||$('introF').style.display==='block')return;
+    $('autoP').classList.remove('on');
     const P = $('pause'), on = force != null ? force : !P.classList.contains('on'); if (P.classList.contains('closing')) return; if (!on) CAMP.commit(); BATTLE.pause(on);
     if (on) { P.classList.add('fresh'); overlay('pause', true); CAMP.pauseOpen(); setTimeout(() => P.classList.remove('fresh'), 900); }
     else if (P.classList.contains('on')) { document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); P.classList.add('closing'); setTimeout(() => { P.classList.remove('closing'); overlay('pause', false); }, 200); }
   }
   $('bPause').onclick = () => togglePause(); $('pRes').onclick = () => { CAMP.commit(); togglePause(false); };
   function confirmBox(t, m, yes, red, go) { $('cfT').textContent = t; $('cfM').textContent = m; const y = $('cfYes'); y.textContent = yes; y.classList.toggle('red', !!red); const close = () => { overlay('confirm', false); removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
-    $('cfNo').onclick = close; y.onclick = () => { close(); go(); }; $('confirm').onclick = e => { if (e.target.id === 'confirm') close(); }; addEventListener('keydown', esc, true); overlay('confirm', true); $('cfNo').focus(); }
+    $('cfNo').onclick = close; y.onclick = () => { if(!$('confirm').classList.contains('on'))return;close(); go(); }; $('confirm').onclick = e => { if (e.target.id === 'confirm') close(); }; addEventListener('keydown', esc, true); overlay('confirm', true); $('cfNo').focus(); }
   $('pRe').onclick = () => confirmBox('重新开始？', '当前这局冒险会被放弃，无法恢复。', '重新开始', 1, () => startBattle(lastBuild));
   $('pHome').onclick = () => confirmBox('回到主界面？', '进度保存在「本站开始时」，这一站获得的经验、铜钱和物品会丢失。', '回主界面', 0, () => { BATTLE.stop(); overlay('pause', false); show('title'); });
   const waveEnd = r => CAMP.open(r);
@@ -517,18 +524,20 @@
     if (c.av) { const cr = SPR.crop(c.av, 'idle0') || SPR.crop(c.av, 'walk0'); if (cr) { const k = Math.min(2.4, 64 / cr.c.height, 84 / cr.c.width); cr.c.style.width = cr.c.width * k + 'px'; cr.c.style.height = cr.c.height * k + 'px'; w.appendChild(cr.c); } }
     else w.appendChild(pi(c.icon, 3)); return w; }
   function route(o, done) {
+    let settled=false;
     $('rtTitle').innerHTML = `选择第 ${o.st} 站${o.rests != null ? ` <small>休整还剩 ${o.rests} 次</small>` : ''}`; const box = $('rtCards'); box.innerHTML = ''; box.className = 'rcards';
     for (const c of o.cards) { const d = document.createElement('div'); d.className = 'rcard k-' + c.k + (c.rest ? ' rest' : '');
       d.innerHTML = `<b>${c.name}</b><small>${c.sub || ''}</small>`; d.appendChild(avatar(c)); d.insertAdjacentHTML('beforeend', `<p>${c.desc}</p><button class="btn mini gold">${c.btn || '前往'}</button>`);
-      d.onclick = () => { overlay('route', false); done(c); }; box.appendChild(d); }
+      d.onclick = () => { if(settled||!d.isConnected||!$('route').classList.contains('on'))return;settled=true;overlay('route', false); done(c); }; box.appendChild(d); }
     overlay('route', true);
   }
   // 奇遇：描述 + 两个选项；选完显示结果，点继续回到选站
   function event(E, pickFn, back, title) {
+    let settled=false;
     $('rtTitle').innerHTML = title || '奇遇'; const box = $('rtCards'); box.innerHTML = ''; box.className = 'rcards ev';
     const d = document.createElement('div'); d.className = 'evbox'; d.innerHTML = `<b>${E.name}</b><p>${E.desc}</p>`; const ops = document.createElement('div'); ops.className = 'evops'; d.appendChild(ops);
     E.opts.forEach(([label, hint], i) => { const b = document.createElement('button'); b.className = 'btn gold'; b.innerHTML = `${label}<small>${hint}</small>`;
-      b.onclick = () => { const res = pickFn(i); ops.innerHTML = `<p class="evres">${res}</p>`; const go = document.createElement('button'); go.className = 'btn gold'; go.textContent = '继续 ▶'; go.onclick = () => { overlay('route', false); back(); }; ops.appendChild(go); }; ops.appendChild(b); });
+      b.onclick = () => { if(settled||!b.isConnected)return;settled=true;const res = pickFn(i); ops.innerHTML = `<p class="evres">${res}</p>`; const go = document.createElement('button'); go.className = 'btn gold'; go.textContent = '继续 ▶'; go.onclick = () => { if(!go.isConnected||!$('route').classList.contains('on'))return;overlay('route', false); back(); }; ops.appendChild(go); }; ops.appendChild(b); });
     box.appendChild(d); overlay('route', true);
   }
   // 11/23 左下角播报：一条条往上滚，4.5 秒后淡出
@@ -597,11 +606,11 @@
   // 11/24 从 iframe（塔顶 / 宫殿）回来：把键盘焦点拿回主页面，不然方向键没反应
   function refocus() { try { document.activeElement && document.activeElement.blur(); } catch (e) {} try { window.focus(); document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); } catch (e) {} }
   /* 11/25 传送阵：宫殿 ⇄ 高塔（同一个 iframe 换页面）；introDone 才是真正出发 */
-  function hubMsgs(f, go) { const on = e => { if (e.data === 'toTower') { f.src = 'demo/intro.html?game&visit&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); return; }
+  function hubMsgs(f, go) { const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data === 'toTower') { f.src = 'demo/intro.html?game&visit&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); return; }
       if (e.data === 'toPalace') { f.src = f.dataset.pal + '&v=' + Date.now(); return; }
       if (typeof e.data === 'string' && e.data.startsWith('panel:')) { const b = document.querySelector(`[data-panel="${e.data.slice(6)}"]`); if (b) b.click(); return; }   // 11/27 宫殿菜单：设置/帮助/图鉴
       if (e.data === 'toTitle') { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); show('title'); return; }
-      if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; addEventListener('message', on); }
+      if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
   // 11/27 调试：带着当前存档进宫殿（和「继续游戏」同一流程）
   function enterHub() { try { BATTLE.saveNow(); BATTLE.stop(); } catch (e) {} for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); const s = BATTLE.loadSave(); openHub('', () => { if (s) { lastBuild = s.opt.build || lastBuild; mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); } else { openPrep(true); startBattle(build()); } }); }
   function openHub(qs, go) { const f = $('introF'); try { BGM.play('k1'); } catch (e) {} f.src = 'demo/palace.html?game&h=' + (store.get('hero') || 'm') + qs + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
@@ -612,7 +621,7 @@
     const say = [].concat(...L.map(l => l.say), sl), f = $('introF'); try { BGM.play('k1'); } catch (e) {}
     f.src = 'demo/palace.html?game&cry=' + (r.cry || 0) + '&cont=' + (r.cont || 0) + '&h=' + (store.get('hero') || 'm') + '&L=' + encodeURIComponent(JSON.stringify(say)) + '&v=' + Date.now();   /* 11/24 死后回宫殿（塔顶开场只在第一次） */ f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
     f.dataset.pal = f.src.replace(/&v=\d+$/, ''); hubMsgs(f, go); }
-  $('rAgain').onclick = () => { BATTLE.stop(); overlay('result', false); const r = lastRes || {};
+  $('rAgain').onclick = () => { if(!$('result').classList.contains('on'))return;BATTLE.stop(); overlay('result', false); const r = lastRes || {};
     if (!r.cont) return playTower(r, () => { openPrep(true); startBattle(build()); });   // 11/24 这局结束：回宫殿（男女已经跟着存档定了）
     playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(lastBuild); }); };   // 11/24 有命：续关回本站开头；没命：新的一局
   $('rWep').onclick = () => { BATTLE.stop(); overlay('result', false); openPrep(false); };

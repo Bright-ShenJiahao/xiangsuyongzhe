@@ -218,7 +218,7 @@
         removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (!gh) return; gh.remove(); el.classList.remove('dragging');
         const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest('[data-t]');
-        if (c && c !== el && box.contains(c)) { sel = p; pick({ t: c.dataset.t, i: +c.dataset.i }, box); } else loadout(box);
+        if (ev.type!=='pointercancel'&&c && c !== el && box.contains(c)) { sel = p; pick({ t: c.dataset.t, i: +c.dataset.i }, box); } else loadout(box);
         setTimeout(() => { dragged = false; }, 0);
       };
       addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -334,6 +334,7 @@
     return L;
   }
   $('cGo').onclick = () => {
+    if(!$('camp').classList.contains('on'))return;
     commit(); const r = R(); loot = [];   // 11/25 没处理的直接丢掉（不再自动卖）
     $('camp').classList.remove('on'); document.body.classList.remove('shopOn'); if (rep.after) rep.after(); else B().nextWave();
   };
@@ -424,10 +425,10 @@
     for (const e of box.querySelectorAll('[data-m]')) e.onclick = () => { const t = +e.dataset.m; if (r.stones[t] < 2) return; r.stones[t] -= 2; r.stones[t + 1]++; redo(`合成了 1 颗${DATA.stoneNames[t + 1]}附魔石。`); };
     // 石头：按住拖到主手武器上（手机手指也行）；不拖动就是选中，再点主手
     for (const e of box.querySelectorAll('.eqS')) { const t = +e.dataset.st; e.onpointerdown = ev => { const sx = ev.clientX, sy = ev.clientY; let gh = null, moved = 0;
-        const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) > 6) { moved = 1; gh = document.createElement('div'); gh.className = 'dragghost'; gh.innerHTML = e.innerHTML; gh.style.cssText += ';position:fixed;z-index:200;pointer-events:none;width:48px;height:48px;opacity:.9'; document.body.appendChild(gh); } if (gh) { gh.style.left = m.clientX - 24 + 'px'; gh.style.top = m.clientY - 24 + 'px'; box.querySelector('.eqD .slot[data-s=main]').classList.toggle('dro', !!(document.elementFromPoint(m.clientX, m.clientY) || {}).closest && !!document.elementFromPoint(m.clientX, m.clientY).closest('.slot[data-s=main]')); } };
-        const up = m => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); if (gh) gh.remove(); const ms = box.querySelector('.eqD .slot[data-s=main]'); if (ms) ms.classList.remove('dro');
-          if (moved) { const el = document.elementFromPoint(m.clientX, m.clientY); if (el && el.closest('.slot[data-s=main]')) enc(t); } else { eqSel = eqSel === t ? 0 : t; equipPanel(box); } };
-        addEventListener('pointermove', mv); addEventListener('pointerup', up); }; e.ondragstart = ev => ev.preventDefault(); }
+        const mv = m => { if (!moved && Math.hypot(m.clientX - sx, m.clientY - sy) > 6) { moved = 1; gh = document.createElement('div'); gh.className = 'dragghost'; gh.innerHTML = e.innerHTML; gh.style.cssText += ';position:fixed;z-index:200;pointer-events:none;width:48px;height:48px;opacity:.9'; document.body.appendChild(gh); } if (gh) { gh.style.left = m.clientX - 24 + 'px'; gh.style.top = m.clientY - 24 + 'px'; box.querySelector('.eqD .slot[data-s=main]')?.classList.toggle('dro', !!(document.elementFromPoint(m.clientX, m.clientY) || {}).closest && !!document.elementFromPoint(m.clientX, m.clientY).closest('.slot[data-s=main]')); } };
+        const up = m => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);removeEventListener('pointercancel',up); if (gh) gh.remove(); const ms = box.querySelector('.eqD .slot[data-s=main]'); if (ms) ms.classList.remove('dro');
+          if(m.type==='pointercancel')return;if (moved) { const el = document.elementFromPoint(m.clientX, m.clientY); if (el && el.closest('.slot[data-s=main]')) enc(t); } else { eqSel = eqSel === t ? 0 : t; equipPanel(box); } };
+        addEventListener('pointermove', mv); addEventListener('pointerup', up);addEventListener('pointercancel',up); }; e.ondragstart = ev => ev.preventDefault(); }
   }
   let eqSel = 0;
   function giveGear() { const r = GS(); r.stones = { 1: 5, 2: 3, 3: 1 }; r.gbag = [DATA.makeWeapon(r,2), DATA.makeWeapon(r,3), ...Object.keys(DATA.gear).filter(k => !(DATA.gear[k].sword && r.weapon !== 'sword')).map(id => ({ k: 'g', id, t: 1 + Math.floor(Math.random() * 3) }))].slice(0, 16); B().recompute(); if ($('pause').classList.contains('on') && ptab === 'zhuang') pauseRender(); }
