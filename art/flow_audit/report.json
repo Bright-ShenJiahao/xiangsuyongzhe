@@ -1,0 +1,44 @@
+{
+  "checks": [
+    "New cartridge and first story reach preparation",
+    "Preparation selected knight",
+    "Tower keeps selected knight art",
+    "Walk through tower portal reaches battle with knight",
+    "Real upgrade increases level without blocking battle",
+    "Station settlement returns to field with route doors",
+    "Station settlement does not repeat while idle",
+    "Field route door advances to station 2 once",
+    "Reload opens palace with knight",
+    "Palace portal restores station and loadout",
+    "Death continue restores knight and consumes one life",
+    "Final life opens defeat result and removes expired run save",
+    "Restart enters palace once despite repeated button click",
+    "No script errors"
+  ],
+  "states": [
+    {
+      "phase": "station2",
+      "hero": "k",
+      "station": 2,
+      "gear": [
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "slots": [
+        {
+          "id": "sword",
+          "lv": 1,
+          "xp": 1.1
+        },
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "errors": []
+}

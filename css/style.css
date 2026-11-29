@@ -1720,3 +1720,8 @@ html body .oathrow .oic { border-radius: 50%; }
   #tpanel .cxside { display:none; }
   #tpanel .cxtop button { min-height:34px; }
 }
+/* Keep save inputs and the exit reachable when a mobile keyboard reduces the view. */
+#slotScr .slotBox { scroll-padding-block:56px 16px; }
+#slotScr .slotBox > * { flex-shrink:0; }
+#slotScr .slotX { position:sticky; top:0; align-self:flex-end; min-width:44px; min-height:44px; margin-bottom:-44px; }
+#slotScr .slotForm input { scroll-margin-block:12px; }

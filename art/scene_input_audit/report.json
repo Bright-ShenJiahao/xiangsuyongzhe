@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "Tower pointer identity, cancellation, blur and rotation clear input",
+    "Palace touch cancellation, blur and rotation clear input",
+    "Password field reachable in short mobile viewport",
+    "Short viewport save dialog can close",
+    "No script errors"
+  ],
+  "errors": []
+}
