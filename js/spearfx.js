@@ -83,10 +83,10 @@ window.SPEAR_SKILL_FX = (() => {
   function extent(id,L=1,A=1) {
     const z=geometry(id,L,A);if(!z)return 50;
     if(id==='spear'&&L>=7)return z.L*.8+120+10;
-    if(id==='returningthrust')return 100;
+    if(id==='returningthrust')return 200;
     if(id==='javelin')return z.travel+30;
     if(id==='drill')return z.travel+(L>=7?40:z.r);
-    if(id==='leap')return 130;
+    if(id==='leap')return 290;
     if(id==='dragon')return z.orbit+z.r;
     if(id==='meteorjavelins')return 135;
     return (z.L||z.r)+8;
@@ -98,7 +98,7 @@ window.SPEAR_SKILL_FX = (() => {
     if(z.kind==='line')ctx.rect(0,-z.w*u/2,z.L*u,z.w*u);
     else if(z.kind==='fan'){ctx.moveTo(0,0);ctx.arc(0,0,z.r*u,-z.half,z.half);ctx.closePath();}
     else if(z.kind==='fanLines'){for(let i=0;i<z.n;i++){ctx.save();ctx.rotate((i-(z.n-1)/2)*Math.PI/2/(z.n-1));ctx.rect(0,-z.w*u/2,z.L*u,z.w*u);ctx.restore();}}
-    else if(z.kind==='rays'){circle(0,0,z.r);for(let i=0;i<z.n;i++){ctx.save();ctx.rotate(i/z.n*Math.PI*2);ctx.rect(0,-z.w*u/2,z.L*u,z.w*u);ctx.restore();}}
+    else if(z.kind==='rays'){ctx.translate(160*u,0);circle(0,0,z.r);for(let i=0;i<z.n;i++){ctx.save();ctx.rotate(i/z.n*Math.PI*2);ctx.rect(0,-z.w*u/2,z.L*u,z.w*u);ctx.restore();}}
     else if(z.kind==='projectile'){
       const d=Math.min(time*z.v,z.travel),n=z.n||1;
       for(let i=0;i<n;i++){const aa=(i-(n-1)/2)*.12;circle(Math.cos(aa)*d,Math.sin(aa)*d,z.r);}
@@ -132,8 +132,9 @@ window.SPEAR_SKILL_FX = (() => {
           else {if(id==='javelin')stuck(ctx,{a:aa},...p,u,1.35);if((id==='javelin'&&L>=5||id==='drill'&&L>=7)&&time<life+.4)draw({spear:'impact',skill:id,r:id==='javelin'?30:40,t:time-life,T:.35},...p);}
         }
       }else if(id==='leap'){
-        draw({spear:'leap_impact',skill:id,r:z.r,t:time,T:.4});
-        if(time<.35)for(let i=0;i<z.n;i++)draw({spear:'thunder_ray',skill:id,L:130,w:12,a:a+i/z.n*Math.PI*2,t:time,T:.35});
+        const landing=pt(160);
+        draw({spear:'leap_impact',skill:id,r:z.r,t:time,T:.4},...landing);
+        if(time<.35)for(let i=0;i<z.n;i++)draw({spear:'thunder_ray',skill:id,L:130,w:12,a:a+i/z.n*Math.PI*2,t:time,T:.35},...landing);
       }else if(id==='dragon'){
         const tick=Math.floor(time/.5),t=time%.5,p=pt(70,a+(tick+1)*.35);
         if(time<3&&t<.25)draw({spear:'dragon_soul',skill:id,r:L>=3?14:10,a:a+(tick+1)*.35+Math.PI/2,t,T:.25},p[0],p[1]-14*u);

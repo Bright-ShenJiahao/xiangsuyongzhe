@@ -1,0 +1,362 @@
+{
+  "render": {
+    "skills": 77,
+    "stageChecks": 1232,
+    "resourceLoads": 120,
+    "allLoaded": true,
+    "canvasBalanced": true,
+    "rows": [
+      {
+        "id": "sword",
+        "draws": 26
+      },
+      {
+        "id": "whirl",
+        "draws": 28
+      },
+      {
+        "id": "guard",
+        "draws": 24
+      },
+      {
+        "id": "wave",
+        "draws": 72
+      },
+      {
+        "id": "phantom",
+        "draws": 18
+      },
+      {
+        "id": "flash",
+        "draws": 26
+      },
+      {
+        "id": "storm",
+        "draws": 24
+      },
+      {
+        "id": "huntingblade",
+        "draws": 20
+      },
+      {
+        "id": "holysword",
+        "draws": 166
+      },
+      {
+        "id": "sworddomain",
+        "draws": 68
+      },
+      {
+        "id": "spear",
+        "draws": 26
+      },
+      {
+        "id": "sweep",
+        "draws": 18
+      },
+      {
+        "id": "javelin",
+        "draws": 36
+      },
+      {
+        "id": "hundred",
+        "draws": 96
+      },
+      {
+        "id": "rising",
+        "draws": 18
+      },
+      {
+        "id": "drill",
+        "draws": 24
+      },
+      {
+        "id": "leap",
+        "draws": 180
+      },
+      {
+        "id": "dragon",
+        "draws": 18
+      },
+      {
+        "id": "meteorjavelins",
+        "draws": 100
+      },
+      {
+        "id": "returningthrust",
+        "draws": 20
+      },
+      {
+        "id": "knightcharge",
+        "draws": 20
+      },
+      {
+        "id": "bow",
+        "draws": 22
+      },
+      {
+        "id": "fan",
+        "draws": 120
+      },
+      {
+        "id": "homing",
+        "draws": 96
+      },
+      {
+        "id": "rain",
+        "draws": 40
+      },
+      {
+        "id": "barrage",
+        "draws": 46
+      },
+      {
+        "id": "pierce",
+        "draws": 22
+      },
+      {
+        "id": "cyclone",
+        "draws": 36
+      },
+      {
+        "id": "starfall",
+        "draws": 26
+      },
+      {
+        "id": "falcondive",
+        "draws": 16
+      },
+      {
+        "id": "moonshower",
+        "draws": 28
+      },
+      {
+        "id": "staff",
+        "draws": 26
+      },
+      {
+        "id": "nova",
+        "draws": 100
+      },
+      {
+        "id": "chain",
+        "draws": 32
+      },
+      {
+        "id": "pillar",
+        "draws": 12
+      },
+      {
+        "id": "orbs",
+        "draws": 24
+      },
+      {
+        "id": "thunder",
+        "draws": 24
+      },
+      {
+        "id": "blizzard",
+        "draws": 120
+      },
+      {
+        "id": "abyss",
+        "draws": 46
+      },
+      {
+        "id": "magicmissiles",
+        "draws": 48
+      },
+      {
+        "id": "fireburst",
+        "draws": 24
+      },
+      {
+        "id": "icewall",
+        "draws": 96
+      },
+      {
+        "id": "balllightning",
+        "draws": 24
+      },
+      {
+        "id": "arcaneorb",
+        "draws": 24
+      },
+      {
+        "id": "firestorm",
+        "draws": 24
+      },
+      {
+        "id": "gravitywell",
+        "draws": 24
+      },
+      {
+        "id": "mirrorbarrage",
+        "draws": 48
+      },
+      {
+        "id": "d_reap",
+        "draws": 20
+      },
+      {
+        "id": "d_return",
+        "draws": 24
+      },
+      {
+        "id": "d_curse",
+        "draws": 24
+      },
+      {
+        "id": "d_hook",
+        "draws": 32
+      },
+      {
+        "id": "d_siphon",
+        "draws": 72
+      },
+      {
+        "id": "d_burst",
+        "draws": 20
+      },
+      {
+        "id": "d_blood",
+        "draws": 20
+      },
+      {
+        "id": "d_death",
+        "draws": 24
+      },
+      {
+        "id": "d_feast",
+        "draws": 20
+      },
+      {
+        "id": "d_harvest",
+        "draws": 20
+      },
+      {
+        "id": "d_grave",
+        "draws": 144
+      },
+      {
+        "id": "h_pages",
+        "draws": 52
+      },
+      {
+        "id": "h_sword",
+        "draws": 44
+      },
+      {
+        "id": "h_smite",
+        "draws": 20
+      },
+      {
+        "id": "h_shield",
+        "draws": 24
+      },
+      {
+        "id": "h_water",
+        "draws": 24
+      },
+      {
+        "id": "h_beam",
+        "draws": 16
+      },
+      {
+        "id": "h_verdict",
+        "draws": 28
+      },
+      {
+        "id": "h_seraph",
+        "draws": 24
+      },
+      {
+        "id": "g_fast",
+        "draws": 92
+      },
+      {
+        "id": "g_spread",
+        "draws": 160
+      },
+      {
+        "id": "g_bomb",
+        "draws": 48
+      },
+      {
+        "id": "g_head",
+        "draws": 28
+      },
+      {
+        "id": "g_clear",
+        "draws": 24
+      },
+      {
+        "id": "g_chomp",
+        "draws": 44
+      },
+      {
+        "id": "g_missile",
+        "draws": 44
+      },
+      {
+        "id": "g_claw",
+        "draws": 24
+      },
+      {
+        "id": "g_tank",
+        "draws": 120
+      },
+      {
+        "id": "g_ko",
+        "draws": 88
+      },
+      {
+        "id": "g_marble",
+        "draws": 36
+      }
+    ]
+  },
+  "replay": {
+    "before": {
+      "legacyRectCalls": 174,
+      "spriteCalls": 5,
+      "leakedSaves": 5
+    },
+    "after": {
+      "legacyRectCalls": 0,
+      "spriteCalls": 5,
+      "leakedSaves": 0
+    }
+  },
+  "scenes": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "frames": 330,
+      "p50Ms": 6.1,
+      "p95Ms": 6.6,
+      "over50Ms": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "frames": 330,
+      "p50Ms": 6.1,
+      "p95Ms": 6.4,
+      "over50Ms": 0
+    }
+  ],
+  "overview": "实际显示 0.25×像素（全范围缩略） · 素材4帧 · {\"kind\":\"line\",\"L\":1200,\"w\":18,\"life\":0.25}",
+  "scriptErrors": [],
+  "missingVfx": [],
+  "scope": "77 skill render previews; two brief mixed-combat scenes; headless Chrome mobile viewport, not physical phone performance; no balance test",
+  "combatCodeUnchanged": {
+    "battleOutsideDraw": true,
+    "skillCastAndTick": true,
+    "dataTable": true
+  }
+}

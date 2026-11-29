@@ -17,7 +17,7 @@ window.SCYTHE_SKILL_FX=(()=>{
       if(id==='soul'){const f=clamp(t/T,0,1);return scope(g,x+dx*f,y+dy*f,Math.atan2(dy,dx)+Math.PI,1,()=>art(g,id,t%.32,.32,.55*u,.55*u,u,cal));}
       const ok=link(g,id,x,y,x+dx,y+dy,t,T,u,cal);if(id==='hook_link')scope(g,x+dx,y+dy,Math.atan2(dy,dx),1,()=>art(g,'hook_tip',t,T,.65*u,.65*u,u,cal));return ok;
     }
-    if(id==='return'){const f=clamp(t/T,0,1),d=(o.back?1-f:f)*(o.L||200);return scope(g,x+Math.cos(o.a||0)*d*u,y+Math.sin(o.a||0)*d*u/ys,o.a||0,ys,()=>art(g,id,t%.24,.24,.75*u,.75*u,u,cal));}
+    if(id==='return'){if(t<.08)scope(g,x,y,o.a||0,ys,()=>{g.fillStyle='#A47BC2';for(let d=0;d<(o.L||200);d+=6)g.fillRect(Math.round(d*u),-u/2,Math.min(4,(o.L||200)-d)*u,u);});const f=clamp(t/T,0,1),d=(o.back?1-f:f)*(o.L||200);return scope(g,x+Math.cos(o.a||0)*d*u,y+Math.sin(o.a||0)*d*u/ys,o.a||0,ys,()=>art(g,id,t%.24,.24,.75*u,.75*u,u,cal));}
     if(id==='grave'||id==='summon')return scope(g,x,y,0,1,()=>art(g,id,id==='grave'?t%.6:t,id==='grave'?.6:T,u,u,u,cal));
     if(id==='curse'||id==='death_mark')return scope(g,x,y,0,1,()=>art(g,id,t%.6,.6,u*.8,u*.8,u,cal));
     return radial(g,id,x,y,o.r||20,t,T,u,ys,cal,o.a||0,id==='reap'||id==='blood_moon'?Math.PI/2:0);

@@ -353,7 +353,7 @@ window.SKILLS = (A) => {
   }
   function drawPool(ctx,X,Y,u) {
     const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,w*u),Math.max(1,h*u));};
-    const tokenBoxes=new Set();for(const o of actors){if(o.dead)continue;const x=X(o.x),y=Y(o.y)-8*u;
+    const tokenBoxes=new Set();for(const o of actors){if(o.dead||o.kind==='cross'||o.kind==='holy'&&o.sid==='h_water')continue;const x=X(o.x),y=Y(o.y)-8*u;
       if(o.kind==='skeleton'){SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});}
       else if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
@@ -417,6 +417,7 @@ window.SKILLS = (A) => {
 
   // ---------- 画 ----------
   function drawUnder(ctx, X, Y, u) {
+    for(const o of actors)if(!o.dead){if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,X(o.x),Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),X(o.x),Y(o.y)-8*u,u);}else if(o.kind==='holy'&&o.sid==='h_water'&&!window.TOME_SKILL_FX?.actor(ctx,o,X(o.x),Y(o.y),u,YS)){ctx.save();ctx.strokeStyle='rgba(255,225,140,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(X(o.x),Y(o.y),o.r*u,o.r*u/YS,0,0,2*PI);ctx.stroke();ctx.restore();}}
     const pix = (x, y, c, q = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, q * u, q * u); };
     for (const z of zones) { if(window.BOW_SKILL_FX?.zone(ctx,z,X(z.x),Y(z.y),u,YS))continue; if(window.STAFF_SKILL_FX?.zone(ctx,z,X(z.x),Y(z.y),u,YS))continue; const a = 1 - z.t / z.T;
       if (z.look === 'fog') { const k = Math.min(1, z.t * 4, (z.T - z.t) * 2), x = X(z.x), y = Y(z.y);   // 黑雾：深紫底 + 翻滚的暗紫颗粒
