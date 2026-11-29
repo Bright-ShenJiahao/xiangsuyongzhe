@@ -7,6 +7,43 @@
   const R = (a, b) => a + Math.random() * (b - a), rd = Math.round, PI = Math.PI;
   let cv, ctx, W = 0, H = 0, u = 2, s = 1, cam = { x: 0, y: 0 };
   let MAP, MIMG, RUN, opt, G, hero, foes, shots, fx, parts, nums, tele, burns, MECH = null;
+  // Ordinary enemy attacks: visual state never participates in collision or damage.
+  let enemyFx = [], enemySparkAt = -1;
+  const ENEMY_ART = Object.fromEntries('club claw bolt_mage bolt_shaman bolt_necro rock hit_spark arrow'.split(' ').map(n=>[n,Object.assign(new Image(),{src:'art/fx/enemy/'+n+'.png'})]));
+  const ENEMY_MELEE = {goblin:'club',gob_drum:'club',skeleton:'club',gob_shield:'club',wolf_free:'claw',gob_kid:'claw',gob_wolf:'claw',gob_boar:'claw'};
+  function enemyArt(name,frame,x,y,scale=u/2,a=0,flip=false,anchor) {
+    const I=ENEMY_ART[name];if(!I?.naturalWidth)return;const fw=I.naturalWidth/4,fh=I.naturalHeight,p=anchor||[fw/2,fh/2];
+    ctx.save();ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;ctx.translate(rd(x),rd(y));if(a)ctx.rotate(a);if(flip)ctx.scale(-1,1);
+    ctx.drawImage(I,Math.min(3,Math.max(0,frame))*fw,0,fw,fh,-p[0]*scale,-p[1]*scale,fw*scale,fh*scale);ctx.restore();
+  }
+  function enemyPlay(name,x,y,o={}) { enemyFx.push({name,x,y,t:0,T:.25,...o}); }
+  function enemySwing(z) { const name=ENEMY_MELEE[z.type];if(!name)return;const a=z.aim,screenA=Math.atan2(Math.sin(a)/YS,Math.cos(a)),flip=Math.cos(a)<0;
+    enemyPlay(name,z.x+Math.cos(a)*14*K,z.y-18*K+Math.sin(a)*14*K/YS,{a:screenA-(flip?PI:0),flip});
+  }
+  const enemyBolt = o => o.from?.type==='gob_necro'?'bolt_necro':o.from?.type==='gob_shaman'?'bolt_shaman':'bolt_mage';
+  function enemyShotEnd(o,missed) {
+    if(o.look==='rock')ESK.impact('rock_hit',o.x,o.gy,{scale:.5});
+    else if(o.look==='bolt')enemyPlay(enemyBolt(o),o.x,o.y,{first:2,frames:2,T:.25,a:Math.atan2(o.vy,o.vx)});
+    else if(missed)enemyPlay('arrow',o.x,o.gy??o.y,{stuck:true,T:.85,a:0,flip:o.vx<0});
+  }
+  function enemyArrow(o,x,y) { const a=Math.atan2(o.vy,o.vx),frame=Math.floor(o.t*10)%2;
+    for(let i=3;i>=1;i--){ctx.save();ctx.globalAlpha*=.42-i*.09;enemyArt('arrow',frame,x-Math.cos(a)*i*6*u,y-Math.sin(a)*i*6*u,u/2,a);ctx.restore();}
+    enemyArt('arrow',frame,x,y,u/2,a);
+  }
+  function enemyDashes(x,y,x2,y2,alpha=.65) {const dx=x2-x,dy=y2-y,L=Math.hypot(dx,dy),step=Math.max(3,rd(6*u)),size=Math.max(1,rd(u));
+    ctx.save();ctx.fillStyle=`rgba(216,64,42,${alpha})`;for(let d=0;d<L;d+=step){for(let j=0;j<3;j++)ctx.fillRect(rd(x+dx*(d+j*size)/(L||1)),rd(y+dy*(d+j*size)/(L||1)),size,size);}ctx.restore();
+  }
+  function enemyVisualTick(dt) {
+    for(let i=enemyFx.length-1;i>=0;i--){enemyFx[i].t+=dt;if(enemyFx[i].t>=enemyFx[i].T)enemyFx.splice(i,1);}
+    for(const z of foes)if(!z.dead&&z.type==='gob_bomb'&&z.moving&&z.st==='run'){
+      z.fuseV=(z.fuseV||0)-dt;if(z.fuseV<=0){z.fuseV+=.1;const n=1+(Math.floor(G.t*10+z.x)%2);for(let i=0;i<n;i++)parts.push({x:z.x-z.f*5*K,y:z.y-36*K,vx:Math.sin(G.t*17+i)*8*K,vy:-(14+i*6)*K,t:0,T:.25,col:i?'#ffe684':'#ffad39',g:15*K,sz:1});}
+    }
+  }
+  function enemyDrawFx(under) {for(const f of enemyFx){if(!!f.stuck!==under)continue;ctx.save();let frame=f.first||0;
+    if(f.stuck){frame=f.t<.5?2:3;if(f.t>=.5)ctx.globalAlpha*=Math.max(0,1-(f.t-.5)/.35);}
+    else frame+=Math.min((f.frames||4)-1,Math.floor(f.t/f.T*(f.frames||4)));
+    const x=f.followHero?hero.x:f.x,y=f.followHero?hero.y-20*K:f.y;enemyArt(f.name,frame,X(x),Y(y),u/2*(f.scale||1),f.a||0,!!f.flip,f.stuck?[72,70]:null);ctx.restore();
+  }}
   const keys = {};
   const joy = { on: false, id: null, sx: 0, sy: 0, x: 0, y: 0 };
 
@@ -52,7 +89,7 @@
     RUN.heat = HEATLS(); if (!ML('oath')) RUN.heat = {}; RUN.hpCut = .1 * (RUN.heat.life || 0);careerColorSync();   /* 誓约石热度（要先解锁） */
     if (ML('step') && !o.resume) setTimeout(() => { if (!G || G.over) return; const L = shuffle(DATA.oathPool(RUN).filter(k => DATA.oaths[k].mv)).slice(0, 3); G.paused = true; CAMP.open({ title: '选择身法（3选1）', st: G.st, tab: 'shi', loot: L.map(id => ({ kind: 'oath', id })), pickOne: true, stepChoice: true, after: () => { G.paused = false; } }); }, 0);   /* 11/25 局外「身法」：开局随机带 1 个身法 */
     recompute(); RUN.coins = DATA.econ.startCoin + (hero.fx.coin || 0) + 20 * ML('coin') + (+localStorage.getItem('xsyz-bonusCoin') || 0); localStorage.removeItem('xsyz-bonusCoin');   /* 11/25 彩蛋铜钱：下一局开局带上，一次性 */ RUN.lives = 2 + ML('life'); RUN.livesUsed = 0;
-    jobTraces.length = 0; foes = []; shots = []; fx = []; parts = []; nums = []; tele = []; burns = []; pend = []; warns.length = 0;
+    jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; fx = []; parts = []; nums = []; tele = []; burns = []; pend = []; warns.length = 0;
     if (!SK) SK = SKILLS(API); if (!JC) JC = JOBS.combat(JOB_API); SK.reset(); hero.cs = null;
     if (!ESK) ESK = ESKILL({ K, YS, hero: () => hero, spawn: (t, at) => spawn(t, at), clamp: o => clampG(o), hurt: (d, src) => { damageHero.src = src || null; damageHero(d, 'phys'); }, hurtFoe: (z,d) => { if(z.dead)return; z.hp-=d;z.flash=.12;nums.push({x:z.x,y:z.y-40*K,v:rd(d),t:0,col:'#c87aff'});if(z.hp<=0)kill(z); }, foes: () => foes,
       say: txt => nums.push({ x: hero.x, y: hero.y - 60 * K, txt, t: 0, col: '#ffb84a' }), num: (o, txt, col) => nums.push({ x: o.x, y: o.y - 40 * K, txt, t: 0, col }),
@@ -272,7 +309,7 @@
     if (Math.random() < (hero.eva || 0) + (hero.cyT > 0 ? .15 * OB('canying') : 0)) { nums.push({ x: hero.x, y: hero.y - 44 * K, txt: 'MISS', t: 0, col: '#ffffff' }); if(hero.fx.dodgeMove)hero.cloakT=1.5; return; }   // 11/24 闪避
     if (hero.cyT > 0) { d *= 1 - .2 * OB('canying'); hero.cyT = 0; }   // 残影步：下一次受击减伤
     d *= dtype === 'magic' ? hero.mIn : hero.pIn; { const now = G.t; hero.hitBy = (hero.hitBy || []).filter(h => now - h.t < 1); const src = damageHero.src; if (src && !hero.hitBy.some(h => h.z === src)) hero.hitBy.push({ z: src, t: now }); d *= 1 + .25 * Math.max(0, hero.hitBy.length - 1); }   /* 11/23 被围：1 秒内每多一只不同的怪打到 +25% */ if (hero.cyT > 0) { d *= 1 - .2 * OB('canying'); hero.cyT = 0; } d *= 1 + Math.max(-.3, ((hero.fx && hero.fx.take) || 0)-.08*OB('stone')); if(hero.sacredShield>0){const ab=Math.min(hero.sacredShield,d);hero.sacredShield-=ab;d-=ab;} if (hero.mShield > 0 && d > 0) { const ab = Math.min(hero.mShield, d); hero.mShield -= ab; d -= ab; nums.push({ x: hero.x, y: hero.y - 52 * K, txt: '护盾', t: 0, col: '#9fdcff' }); }   /* 开局护盾 */
-    if(d<=0)return; if (JC && d > 0) JC.damaged(); hero.hp -= d; G.taken = (G.taken || 0) + d; hero.inv = .45 + .1 * ML('grit');   /* 韧性 */ hero.hurtT = .25; { const big = d >= hero.maxHp * .15; if (big) G.shake = Math.max(G.shake, .25); UI.FX.hit(big); } nums.push({ x: hero.x, y: hero.y - 44 * K, v: rd(d), t: 0, col: '#ff6a5a' });
+    if(d<=0)return; if (JC && d > 0) JC.damaged(); hero.hp -= d; G.taken = (G.taken || 0) + d; hero.inv = .45 + .1 * ML('grit');   /* 韧性 */ hero.hurtT = .25; if(enemySparkAt!==G.t){enemySparkAt=G.t;enemyPlay('hit_spark',hero.x,hero.y-20*K,{T:.2,followHero:true});} { const big = d >= hero.maxHp * .15; if (big) G.shake = Math.max(G.shake, .25); UI.FX.hit(big); } nums.push({ x: hero.x, y: hero.y - 44 * K, v: rd(d), t: 0, col: '#ff6a5a' });
     if(d>0&&hero.fx.thorn&&G.t-(hero.thornAt??-99)>=3){hero.thornAt=G.t;const w=DATA.weapons[RUN.weapon],sk={id:w.start||RUN.weapon,xp:0};const power=skillDmg(DATA.skills[sk.id],sk)*1.5;for(const z of foes)if(!z.dead&&dist(z,hero)<50)hurt(z,power,hero,0,sk.id,{extra:true});fx.push({k:'ring',x:hero.x,y:hero.y,t:0,T:.3,r:50});}
     if(hero.hp<=0&&hero.fx.doll&&(RUN.dollUsed||0)<2){RUN.dollUsed=(RUN.dollUsed||0)+1;hero.hp=Math.min(hero.maxHp,10);hero.inv=.5;if(RUN.dollUsed>=2){RUN.gear=RUN.gear.map(o=>o?.id==='doll'?null:o);recompute();}saveRun();UI.feed(RUN.dollUsed>=2?'替身木偶破碎了':'替身木偶挡下致命一击');return;}
     SFX.play("hurt");
@@ -294,8 +331,9 @@
       if (!z.hitD && dist(z, hero) < 20) { z.hitD = true; damageHero(T.dmg * 1.2 * z.dmgMul, T.dtype); } if (Math.random() < .6) parts.push({ x: z.x, y: z.y, vx: R(-20, 20) * K, vy: R(-20, 0) * K, t: 0, T: .35, col: '#d8c08a', g: 0 });
       if (p >= 1) { z.st = 'rec'; z.t = -.3; } return; }
     if (z.st === 'wind') { if (z.t > T.wind + z.windAdd) { z.st = 'strike'; z.t = 0;
-        if (T.bomb) { G.shake = Math.max(G.shake, .2); fx.push({ k: 'boom', x: z.x, y: z.y, t: 0, T: .45, r: T.bomb }); if (d < T.bomb) damageHero(T.dmg * z.dmgMul, T.dtype); z.hp = 0; kill(z); return; }   // 炸弹兵：自爆
-        if (T.ranged) shots.push({ k: 'arrow', from: z, look: T.shot, x: z.x + z.f * 8 * K, y: z.y - 18 * K, gy: z.y, vx: Math.cos(z.aim) * T.arrow * K, vy: Math.sin(z.aim) * T.arrow * K / YS, a: z.aim, t: 0, dmg: T.dmg * z.dmgMul, dtype: T.dtype });
+        if (T.bomb) { G.shake = Math.max(G.shake, .2); ESK.impact('fire_hit',z.x,z.y,{scale:2,T:.35}); if (d < T.bomb) damageHero(T.dmg * z.dmgMul, T.dtype); z.hp = 0; kill(z); return; }   // 炸弹兵：自爆
+        enemySwing(z);
+        if (T.ranged) shots.push({ k: 'arrow', from: z, look: T.shot, x: z.x + z.f * 8 * K, y: z.y - 18 * K, gy: z.y, vx: Math.cos(z.aim) * T.arrow * K, vy: Math.sin(z.aim) * T.arrow * K / YS, a: z.aim, t: 0, life:z.type==='gob_archer'?2.4*130/105:2.4, dmg: T.dmg * z.dmgMul, dtype: T.dtype });
         else { const r = T.r * z.reachMul, da = Math.abs(((ang(z, hero) - z.aim + PI * 3) % (PI * 2)) - PI); if (d < r + 6 && da < T.arc * PI / 360 + .15) damageHero(T.dmg * z.dmgMul, T.dtype); } } return; }
     if (z.st === 'strike') { if (z.t > .22) { z.st = 'rec'; z.t = 0; } return; }
     if (z.st === 'rec') { if (z.t > .25) { z.st = 'run'; z.t = 0; z.cd = T.cool * R(.85, 1.15); } return; }
@@ -437,8 +475,8 @@
       const o = shots[i]; o.t += dt;
       if (SK.interceptShot(o,dt)) { shots.splice(i,1); continue; }
       if (o.k === 'arrow') { o.x += o.vx * dt; o.y += o.vy * dt; o.gy += o.vy * dt;
-        if (Math.hypot(hero.x - o.x, (hero.y - o.gy) * YS) / K < 9) { damageHero.src = o.from || null; damageHero(o.dmg, o.dtype); shots.splice(i, 1); continue; }
-        if (o.t > 2.4) shots.splice(i, 1); continue; }
+        if (Math.hypot(hero.x - o.x, (hero.y - o.gy) * YS) / K < 9) { damageHero.src = o.from || null; damageHero(o.dmg, o.dtype); enemyShotEnd(o,false); shots.splice(i, 1); continue; }
+        if (o.t > (o.life||2.4)) {enemyShotEnd(o,true);shots.splice(i, 1);} continue; }
       if (o.k === 'harrow') {   // 勇者的箭
         o.x += o.vx * dt; o.y += o.vy * dt; o.gy += o.vy * dt;
         for (const z of foes) if (!z.dead && !o.hit.has(z) && Math.hypot(z.x - o.x, (z.y - o.gy) * YS) / K < 10) { o.hit.add(z); hurt(z, o.dmg, { x: o.x - o.vx * .05, y: o.gy - o.vy * .05 }, 10, o.sid); if (--o.left <= 0) break; }
@@ -1052,6 +1090,7 @@
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = b.x - a.x, dy = (b.y - a.y) * YS, d = Math.hypot(dx, dy), m = a.T.boss || b.T.boss ? m0 * 2.2 : m0; if (d > 0 && d < m) { const p = (m - d) / 2 / d; if (!a.T.boss) { a.x -= dx * p; a.y -= dy * p / YS; } if (!b.T.boss) { b.x += dx * p; b.y += dy * p / YS; } } }
     for (let i = foes.length - 1; i >= 0; i--) { const z = foes[i]; if ((z.dead && z.deadT > (z.T.boss ? 3 : 1.3)) || (z.flee && (z.fleeT = (z.fleeT || 0) + dt) > 1.6)) foes.splice(i, 1); }
     teleTick(dt); shotTick(dt);
+    enemyVisualTick(dt);
     for (const a of [fx, parts, nums, burns]) for (let i = a.length - 1; i >= 0; i--) { const o = a[i]; o.t += dt; if (o.vx != null) { o.x += o.vx * dt; o.y += o.vy * dt; o.vy += (o.g || 0) * dt; } if (o.t >= (o.T || (o.txt ? 1.4 : .75))) a.splice(i, 1); }
   }
   /* 11/25 战斗中也检查称号：每站结算 / 击败首领时（累计战绩 + 本局进度），达成就在左下角报一次 */
@@ -1133,7 +1172,7 @@
     }
     const handledFx = new Set();
     for (const o of fx) if (o.tome==='holy_ground'||o.scythe==='grave_pulse') { if(window.PIXEL_SKILL_FX?.effect(ctx,o,X(o.x),Y(o.y),u,YS))handledFx.add(o); }
-    SK.drawUnder(ctx, X, Y, u); ESK && ESK.drawUnder(ctx, X, Y, u, G.t); chargePreview(); coinDraw(); princessDraw(); fieldDraw(); MECH && MECH.drawUnder(ctx, X, Y, s, G.t); propsUnder();   // 11/23 地上的光球、掉落、门画在人物下面
+    enemyDrawFx(true); SK.drawUnder(ctx, X, Y, u); ESK && ESK.drawUnder(ctx, X, Y, u, G.t); chargePreview(); coinDraw(); princessDraw(); fieldDraw(); MECH && MECH.drawUnder(ctx, X, Y, s, G.t); propsUnder();   // 11/23 地上的光球、掉落、门画在人物下面
     for (const o of shots) if (o.k === 'fire') {   // 火球落点：地上的影子越来越大
       const p = o.t / o.T, r = o.r * u * (.3 + .7 * p); ctx.fillStyle = `rgba(255,90,30,${.15 + .2 * p})`; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r, r / YS * .8, 0, 0, 7); ctx.fill();
     }
@@ -1188,15 +1227,15 @@
       }
     }
     for (const o of shots) {
-      if (o.k === 'arrow' && o.look === 'rock') { const x = X(o.x), y = Y(o.y); ctx.fillStyle = '#3a2a20'; ctx.fillRect(x - 3 * u, y - 3 * u, 6 * u, 6 * u); ctx.fillStyle = '#9a9088'; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); ctx.fillStyle = '#c8c0b8'; ctx.fillRect(x - 2 * u, y - 2 * u, 2 * u, u); }
-      else if (o.k === 'arrow' && o.look === 'bolt') { const x = X(o.x), y = Y(o.y); ctx.fillStyle = 'rgba(170,90,255,.35)'; ctx.beginPath(); ctx.arc(x, y, 6 * u, 0, 7); ctx.fill(); ctx.fillStyle = '#c890ff'; ctx.fillRect(x - 2 * u, y - 2 * u, 4 * u, 4 * u); ctx.fillStyle = '#fff'; ctx.fillRect(x - u, y - u, u, u); }
-      else if (o.k === 'arrow') { const f = SPR.frame('gob_archer', 'arrow'); if (f) { ctx.save(); ctx.translate(X(o.x), Y(o.y)); ctx.rotate(Math.atan2(o.vy, o.vx)); const q = u * (SPR.sets.gob_archer.sk || 1); ctx.drawImage(SPR.sets.gob_archer.base, f.x, f.y, f.w, f.h, -f.w * q / 2, -f.h * q / 2, f.w * q, f.h * q); ctx.restore(); } }
+      if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
+      else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
+      else if (o.k === 'arrow') enemyArrow(o,X(o.x),Y(o.y));
       else if (o.k === 'axe') drawAxe(X(o.cx), Y(o.cy), o.t * 14);
       else if (o.k === 'harrow') { const a = Math.atan2(o.vy, o.vx); for (let j = 0; j < 9; j++) { ctx.fillStyle = j < 2 ? '#e8ecf4' : j > 6 ? '#e8e0c8' : '#8a5a2a'; ctx.fillRect(X(o.x) - rd(Math.cos(a) * j * 1.6 * u), Y(o.y) - rd(Math.sin(a) * j * 1.6 * u), u + 1, u + 1); } }
       else if (o.k === 'fire'&&o.staff&&window.STAFF_SKILL_FX?.effect(ctx,o,X(o.x),Y(o.y),u,YS)) {}
       else if (o.k === 'fire') { const p = o.t / o.T, hy = (1 - p) * 120; for (let j = 0; j < 5; j++) { ctx.fillStyle = ['#fff6c0', '#ffd060', '#ff8a30', '#e04a20', '#902a10'][j]; const q = (5 - j) * u; ctx.fillRect(X(o.x) - q / 2 - rd(j * 3 * u * (1 - p)), Y(o.y) - rd((hy + j * 7) * u) - q / 2, q, q); } }
     }
-    MECH && MECH.drawOver(ctx, G.t); SK.drawOver(ctx, X, Y, u); ESK && ESK.drawOver(ctx, X, Y, u, G.t); { const n = performance.now(), adt = Math.min(.1, (n - (AMB.tm || n)) / 1000); AMB.tm = n; ambDraw(G.paused ? 0 : adt); }
+    MECH && MECH.drawOver(ctx, G.t); SK.drawOver(ctx, X, Y, u); ESK && ESK.drawOver(ctx, X, Y, u, G.t); enemyDrawFx(false); { const n = performance.now(), adt = Math.min(.1, (n - (AMB.tm || n)) / 1000); AMB.tm = n; ambDraw(G.paused ? 0 : adt); }
     if (G.lvUpT > 1.3 && !hero.dead) { const t = 2.2 - G.lvUpT, hgt = Math.min(1, t / .27) * 150 * u, a = t < .27 ? 1 : 1 - (t - .27) / .63, bw = 16 * u, bx = X(hero.x), by = Y(hero.y); ctx.save(); ctx.globalAlpha = Math.max(0, a) * .85; const gr = ctx.createLinearGradient(0, by - hgt, 0, by); gr.addColorStop(0, 'rgba(255,230,140,0)'); gr.addColorStop(1, 'rgba(255,230,140,.9)'); ctx.fillStyle = gr; ctx.fillRect(rd(bx - bw / 2), by - hgt, rd(bw), hgt); ctx.restore(); }
     if (G.lvUpT > 0 && !hero.dead) {   // 11/22：升级字跳在勇者头上（跟着人走，弹两下再慢慢淡出）
       const t = 2.2 - G.lvUpT, hop = t < .6 ? Math.abs(Math.sin(t / .6 * PI * 2)) * 10 : 0, a = Math.min(1, G.lvUpT / .5), x = X(hero.x), y = Y(hero.y) - (44 + hop + Math.min(t, .3) * 8) * u;
@@ -1412,19 +1451,21 @@
         if (c.t >= W) { c.st = 'rec'; c.t = 0; c.cd = c.k === 'catapult' ? 7 - G.st * .4 : c.k === 'mage' ? 5.5 : 3.4;
           const a = Math.atan2((c.ty - c.y) * 1, c.tx - c.x), d = Math.hypot(c.tx - c.x, c.ty - c.y);
           if (c.k === 'catapult') G.cp.push({ k: 'rock', sx: c.x, sy: c.y - 30 * K, x: c.tx, y: c.ty, t: 0, T: .9, dmg: 7 + 3 * G.st });
-          else if (c.k === 'archer') G.cp.push({ k: 'arrow', x: c.x, y: c.y, vx: Math.cos(a) * 300 * K, vy: Math.sin(a) * 300 * K, a, t: 0, T: Math.min(3, d / (300 * K) + .5), dmg: 4 + 2 * G.st });
+          else if (c.k === 'archer') G.cp.push({ k: 'arrow', x: c.x, y: c.y, vx: Math.cos(a) * 150 * K, vy: Math.sin(a) * 150 * K, a, t: 0, T: Math.min(3, d / (300 * K) + .5)*2, dmg: 4 + 2 * G.st });
           else G.cp.push({ k: 'orb', x: c.tx, y: c.ty, t: 0, T: .45, dmg: 6 + 3 * G.st }); } }
       else if (c.st === 'rec' && c.t > .5) c.st = 'idle';
     }
     for (let i = G.cp.length - 1; i >= 0; i--) { const o = G.cp[i]; o.t += dt;
-      if (o.k === 'arrow') { o.x += o.vx * dt; o.y += o.vy * dt; if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 14 * K) { damageHero(o.dmg, 'phys'); G.cp.splice(i, 1); continue; } if (o.t >= o.T) G.cp.splice(i, 1); }
+      if (o.k === 'arrow') { o.x += o.vx * dt; o.y += o.vy * dt; if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 14 * K) { damageHero(o.dmg, 'phys'); G.cp.splice(i, 1); continue; } if (o.t >= o.T) {enemyShotEnd(o,true);G.cp.splice(i, 1);} }
       else if (o.t >= o.T) {
         if (o.k === 'rock') { G.shake = Math.max(G.shake, .35); propHit(o.x, o.y, 70 * K); for (let j = 0; j < 14; j++) parts.push({ x: o.x, y: o.y, vx: R(-90, 90) * K, vy: R(-110, -20) * K, t: 0, T: R(.4, .8), col: j % 2 ? '#8a8a92' : '#b8b8c0', g: 240 * K }); if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 62 * K) damageHero(o.dmg, 'phys'); G.cp.push({ k: 'hit', x: o.x, y: o.y, t: 0, T: .45 }); }
         else if (o.k === 'orb') { if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 40 * K) damageHero(o.dmg, 'magic'); G.cp.push({ k: 'burst', x: o.x, y: o.y, t: 0, T: .35 }); }
         G.cp.splice(i, 1); }
-      else if (o.k === 'hit' || o.k === 'burst') { if (o.t >= o.T) G.cp.splice(i, 1); } }
+      else if (o.k === 'hit' || o.k === 'burst') { if (o.t >= o.T) {enemyShotEnd(o,true);G.cp.splice(i, 1);} } }
   }
-  function propsUnder() {   // 地上的预警圈 / 预警线（在角色下面）
+  function propsUnder() {
+    for(const z of foes)if(!z.dead&&z.type==='gob_archer'&&z.st==='wind'&&z.T.wind+z.windAdd-z.t<=.4){const range=130*2.4*K,px=z.x+z.f*8*K,py=z.y-18*K;enemyDashes(X(px),Y(py),X(px+Math.cos(z.aim)*range),Y(py+Math.sin(z.aim)*range/YS));}
+   // 地上的预警圈 / 预警线（在角色下面）
     for (const T of G.tw || []) { if (T.brk) continue; const q = MAPW / 1672, ok = i => i.complete && i.naturalWidth, mx = PROP_HP.tower, hp = T.p.hp, dmg = mx - hp;
       if (!dmg || !ok(T.wood) || !ok(T.broken)) continue;
       const w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, low = hp <= 2, wob = (T.hit > 0 ? Math.sin(T.hit * 80) * (2 + 3 * dmg / mx) : 0) * q * s, tilt = (low ? .035 + .01 * Math.sin(G.t * 9) : 0) * (T.i ? 1 : -1);
@@ -1445,7 +1486,7 @@
         ctx.strokeStyle = 'rgba(170,255,200,.9)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, -Math.PI / 2, -Math.PI / 2 + X0.c * Math.PI * 2); ctx.stroke(); }
       if (X0.w >= 0) { const p = X0.w / .45, r = (30 + 150 * p) * K * s; ctx.strokeStyle = `rgba(160,255,200,${.8 * (1 - p)})`; ctx.lineWidth = Math.max(2, Math.round(6 * (1 - p))) * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } }
     for (const c of G.cl || []) if (c.st === 'wind' && !c.dead) {
-      if (c.k === 'archer') { ctx.strokeStyle = `rgba(216,64,42,${.3 + .4 * c.t})`; ctx.lineWidth = u; ctx.setLineDash([4 * u, 4 * u]); ctx.beginPath(); ctx.moveTo(X(c.x), Y(c.y)); ctx.lineTo(X(c.tx), Y(c.ty)); ctx.stroke(); ctx.setLineDash([]); }
+      if (c.k === 'archer') enemyDashes(X(c.x),Y(c.y),X(c.tx),Y(c.ty),.3+.4*c.t);
       else { const R0 = (c.k === 'catapult' ? 62 : 40) * K * s, W = c.k === 'catapult' ? 1.2 : 1.0, p = Math.min(1, c.t / W);
         ctx.fillStyle = `rgba(216,64,42,${.12 + .18 * p})`; ctx.beginPath(); ctx.ellipse(X(c.tx), Y(c.ty), R0, R0 / YS, 0, 0, 7); ctx.fill();
         ctx.strokeStyle = c.k === 'mage' ? '#a070ff' : '#d8402a'; ctx.lineWidth = u; ctx.beginPath(); ctx.ellipse(X(c.tx), Y(c.ty), R0, R0 / YS, 0, 0, 7); ctx.stroke();
@@ -1488,7 +1529,7 @@
       if (G.horn >= 0 && G.horn < 1.4 && c.k === 'archer' && !c.dead) hornIcon(X(c.x), Y(c.y) - 40 * u * (MAP.cliffScale ?? 1)); } });
     for (const o of G.cp || []) L.push({ y: 99999, d: () => {
       if (o.k === 'rock') { const p = o.t / o.T, x = o.sx + (o.x - o.sx) * p, y = o.sy + (o.y - o.sy) * p, ar = Math.sin(p * PI) * 150 * K; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(x), Y(o.sy + (o.y - o.sy) * p + 30 * K * (1 - p)), 8 * u, 4 * u, 0, 0, 7); ctx.fill(); const I = pim('rock1'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(X(x), Y(y) - ar * s); ctx.rotate(o.t * 9); ctx.drawImage(I, -I.naturalWidth * u / 2, -I.naturalHeight * u / 2, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
-      else if (o.k === 'arrow') { ctx.save(); ctx.translate(X(o.x), Y(o.y)); ctx.rotate(Math.atan2(o.vy / YS, o.vx)); ctx.fillStyle = '#d8c8a0'; ctx.fillRect(-8 * u, -u / 2, 14 * u, u); ctx.fillStyle = '#d8402a'; ctx.fillRect(-8 * u, -u, 3 * u, 2 * u); ctx.restore(); }
+      else if (o.k === 'arrow') enemyArrow(o,X(o.x),Y(o.y));
       else if (o.k === 'orb') { /* 落点在预警圈里，不单独画 */ }
       else if (o.k === 'hit') { const I = pim('rockhit'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1 - o.t / o.T; ctx.drawImage(I, X(o.x) - I.naturalWidth * u / 2, Y(o.y) - I.naturalHeight * u, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
       else if (o.k === 'burst') { const p = o.t / o.T, r = (14 + 34 * p) * K * s; ctx.strokeStyle = `rgba(190,150,255,${1 - p})`; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } });
@@ -1496,7 +1537,7 @@
   }
   function applyStationMap(force) {   // 11/25 第 4–6 站换成森林深处
     const id = (DATA.stationMap || {})[G.st] || 'field', m = DATA.maps.find(x => x.id === id) || DATA.maps[0], chg = force || m !== MAP;
-    if (chg) { MAP = m; SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img; fit(); cam.snap = true; jobTraces.length = 0; foes = []; shots = []; warns.length = 0; }
+    if (chg) { MAP = m; SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img; fit(); cam.snap = true; jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; warns.length = 0; }
     if (MAP.zone) { const q = MAPW / 1672; MECH.setMap(MAP.zone, q, G.st); hero.x = MAP.zone.start[0] * q; hero.y = MAP.zone.start[1] * q; hero.lx = hero.ly = null; hero.rootT = 0; cam.snap = true; }
     else { MECH.off(); if (chg) { const g = MAP.ground; hero.x = MAPW / 2; hero.y = (g.y0 + g.y1) / 2; hero.lx = hero.ly = null; } }
     initProps();
