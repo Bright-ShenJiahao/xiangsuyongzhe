@@ -6,7 +6,7 @@
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: WenKai, serif; user-select: none; -webkit-user-select: none; }
 .pg { position: fixed; inset: 0; opacity: 0; transition: opacity 1s; overflow: hidden; }
 .pg.on { opacity: 1; }
-.pg img { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; image-rendering: pixelated; transition: transform 9s linear; transform: translate(-50%, -50%) scale(1.04); }
+.pg img { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; image-rendering: pixelated; transform: translate(-50%, -50%); }
 .pg .tint { position: absolute; inset: 0; pointer-events: none; }
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
 #beam { position: fixed; left: 50%; top: -5%; width: 9vw; height: 70%; transform: translateX(-50%); opacity: 0; z-index: 2; pointer-events: none;
@@ -62,7 +62,6 @@ async function hold(ms, id) { const t0 = performance.now(); $('tap').classList.a
 async function play() { const id = ++RUN;
   $('ttl').classList.add('on'); await wait(1800); $('ttl').classList.remove('on'); await wait(700);
   for (const [pg, end, lines, m] of P) { if (id !== RUN) return; document.querySelectorAll('.pg').forEach(e => e.classList.remove('on')); const el = $(pg); el.classList.add('on'); mode = m;
-    const img = el.querySelector('img'); requestAnimationFrame(() => { img.style.transform = end; });
     if (m === 'beam') { await wait(500); $('beam').classList.add('on'); }
     for (const l of lines) { if (id !== RUN) return; await type(l, id); await hold(1700, id); }
     if (m === 'beam') { const h = $('hero'); h.style.opacity = 1; await wait(50); h.style.top = '62%'; await wait(2200); } }
