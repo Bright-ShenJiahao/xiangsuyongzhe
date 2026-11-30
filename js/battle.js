@@ -537,8 +537,8 @@
     const tip=document.createElement('small');tip.textContent=phone?'点右上角暂停，点「转职」':'按 P 打开备战页，点「转职」';
     card.append(img,title,desc,tip);img.onerror=()=>img.remove();card.onclick=()=>card.remove();document.body.appendChild(card);setTimeout(()=>card.remove(),3000);
   }
-  const ENTER = { 1: '到处都是哥布林……这森林被它们占了。', 2: '这片焦土，以前是一道防线吧。', 3: '它们在这里练兵……是正规军。', 4: '好多狼……那间小屋门上好像刻着字。' };
-  const ENTER_E = { 1: '我回来了……可这里，已经不是我们的森林。', 2: '这里，是我倒下的地方。', 3: '它们在砍我们的树，造它们的营房。', 4: '小屋上有字……他们还活着，在圣树林。' };
+  const ENTER = { 1: '到处都是哥布林……这森林被它们占了。', 2: '这片焦土，以前是一道防线吧。', 3: '它们在这里练兵……是正规军。', 4: '好多狼……小屋门上刻着字：「我们去圣树下了。」' };
+  const ENTER_E = { 1: '我回来了……可这里，已经不是我们的森林。', 2: '这里，是我倒下的地方。', 3: '它们在砍我们的树，造它们的营房。', 4: '门上是族人的字……「我们去圣树下了。」他们最后去了那里。' };
   function nextWave() {   // 进下一站（第 1 段）；站打完 → 路线卡
     RUN.dmgW = {};
     if (G.wi >= STN().waves.length - 1) return stationEnd();
