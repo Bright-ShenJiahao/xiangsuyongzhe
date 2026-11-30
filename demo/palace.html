@@ -2,7 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>局外 · 宫殿据点灰盒</title>
 <style>
-@font-face { font-family: WenKai; src: url(art/font/kai.woff2?v=15); }
+@font-face { font-family: WenKai; src: url(art/font/kai.woff2?v=16); }
 #bub { position: fixed; z-index: 7; display: none; transform: translate(-50%, -100%); background: rgba(250,244,230,.96); border: 3px solid #3a2814; color: #3a2814; font: clamp(15px, 2vw, 22px) WenKai, serif; padding: 4px 12px; white-space: nowrap; pointer-events: none; }
 #bub::after { content: ''; position: absolute; left: 50%; top: 100%; width: 10px; height: 8px; margin-left: -5px; background: #3a2814; }
 #panel, #panel * { font-family: WenKai, serif; }
@@ -213,6 +213,13 @@ function saveRun() { try { const S = JSON.parse(localStorage.getItem('pxyz.save1
 function careerReady(r) { try { if (!r || !window.JOBS) return null; const bs = JOBS.books(r); if (!r.finalCareer) { const f = bs.filter(b => b.job && !b.job.final && (b.job.progress || 0) >= JOBS.PROGRESS_MAX); if (f.length >= 2) return '两本职业书都练满了，可以最终转职'; } for (const a of bs) for (const b of bs) if (a !== b && !a.job && !b.job && JOBS.level(a) >= 7 && JOBS.canPair(r, a, b)) return `『${DATA.skills[a.id].name}』+『${DATA.skills[b.id].name}』可以转职`; } catch (e) {} return null; }
 function mirrorPanel() { const r = saveRun(), L = $('pl'); $('pt').textContent = '勇者之镜'; L.innerHTML = '';
   const add = (h, t) => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = h; L.appendChild(d); const p = document.createElement('div'); p.style.cssText = 'margin:4px 0 10px;line-height:1.7;font-size:15px'; p.innerHTML = t; L.appendChild(p); };
+  { const d = document.createElement('div'); d.className = 'sec'; d.textContent = '勇者配色'; L.appendChild(d); const row = document.createElement('div'); row.style.cssText = 'margin:6px 0 12px;display:flex;flex-wrap:wrap;gap:8px';
+    let cry = 0; try { cry = Number(localStorage.getItem('xsyz-crystal') || 0); } catch (e) {}
+    for (const pl of COSMETICS.dyes) { const own = COSMETICS.available(HS, pl.id), cur = COSMETICS.current(HS) === pl.id, b = document.createElement('button');
+      b.textContent = pl.name + (own ? (cur ? ' ✓' : '') : pl.win ? ' · 通关解锁' : ' · ' + pl.cost + ' 水晶'); b.disabled = !own && (pl.win || cry < pl.cost);
+      b.style.cssText = 'font:inherit;font-size:15px;padding:6px 12px;border:2px solid #5a3a14;background:' + (cur ? '#e8b84a' : '#f0e0b8') + ';color:#3a2410;cursor:pointer;opacity:' + (b.disabled ? .5 : 1);
+      b.onclick = () => { if (COSMETICS.select(HS, pl.id)) mirrorPanel(); }; row.appendChild(b); }
+    L.appendChild(row); }
   if (!r) { add('', '还没有出发，镜子里什么也没有。'); $('panel').style.display = 'flex'; return; }
   const cr = careerReady(r); if (cr) add('✦ 转职', `<b style="color:#c07a00">${cr}！</b><br>回到战场按 P（手机点右上角暂停），点「转职」。`);
   const sk = s => { if (!s) return '<span style="opacity:.5">空</span>'; if (s.job) { let n = ''; try { n = JOBS.name(s); } catch (e) {} const kids = (s.job.children || []).map(c => (DATA.skills[c.id] || {}).name).join(' + '); return `<b>${n}</b>（${kids}）` + (s.job.final ? ' · 最终职业' : ` · 职业进度 ${Math.min(s.job.progress || 0, JOBS.PROGRESS_MAX)}/${JOBS.PROGRESS_MAX}`); } const S = DATA.skills[s.id] || {}; return `${S.name || s.id} Lv${s.lv || 1}`; };

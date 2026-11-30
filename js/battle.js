@@ -1478,7 +1478,8 @@
         nums.push({ x: hero.x, y: hero.y - 70 * K, txt: RUNE_N[r.k], t: 0, col: RUNE_C[r.k] }); } }
     G.runes = G.runes.filter(r => !r.got && (r.sp || r.t < 8)); }
   function spiritRunes(n, src) { const q = MAPW / 1672, S = (src || MAP.spirits).slice().sort(() => Math.random() - .5).slice(0, n || 2), K2 = RUNES.slice().sort(() => Math.random() - .5);   // 每波 2 个，种类不重复
-    G.runes = (G.runes || []).filter(r => !r.sp); S.forEach((s, i) => G.runes.push({ k: K2[i % K2.length], x: s[0] * q, y: s[1] * q, t: 0, sp: 1 })); }
+    G.runes = (G.runes || []).filter(r => !r.sp); S.forEach((s, i) => { let x = s[0] * q, y = s[1] * q; try { const g = MAP.ground; if (g) { y = Math.min(g.y1 - 12 * K, Math.max(g.y0 + 14 * K, y)); const [l, r] = ground(y); x = Math.min(r - 18 * K, Math.max(l + 18 * K, x)); } } catch (e) {}   // 夹进能走到的范围，免得符文落在够不着的地方
+      G.runes.push({ k: K2[i % K2.length], x, y, t: 0, sp: 1 }); }); }
   function randPropPos() {
     const g = MAP.ground, pad = 28 * K;
     for (let i = 0; i < 30; i++) {

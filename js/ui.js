@@ -292,7 +292,7 @@
   $('tpX').onclick = () => $('tpClose').click(); $('tpClose').onclick = () => { overlay('tpanel', false); document.querySelectorAll('.cxtabs, .cxpop, .cxtop').forEach(x => x.remove()); { const r = document.querySelector('.cxrow'); if (r) { r.parentNode.insertBefore($('tpBody'), r); r.remove(); } } };
 
   // ================= 备战页 =================
-  const SK2 = { tome: 'h_sword', scythe: 'd_return', gun: 'g_spread', sword: 'whirl', spear: 'sweep', bow: 'fan', staff: 'nova' }, P = { hero: 'm', weapon: 'sword', sk: 0, free: {}, habit: null, item: null, habitOpts: [], itemOpts: [], tab: 'w' };
+  const SK2 = { common: 'u_knives', tome: 'h_sword', scythe: 'd_return', gun: 'g_spread', sword: 'whirl', spear: 'sweep', bow: 'fan', staff: 'nova' }, P = { hero: 'm', weapon: 'sword', sk: 0, free: {}, habit: null, item: null, habitOpts: [], itemOpts: [], tab: 'w' };
   const attrsOf = () => { const o = {}; for (const a of DATA.attrs) o[a.id] = DATA.attrBase + (P.free[a.id] || 0); return o; };
   const used = () => Object.values(P.free).reduce((s, v) => s + v, 0);
   const build = () => ({ book1: store.get('book1') || null, book2: store.get('book2') || null, title: store.get('title') || null, hero: P.hero, weapon: P.weapon, skill: P.sk ? SK2[P.weapon] : (DATA.weapons[P.weapon].start || P.weapon), attrs: attrsOf(), item: store.get('item') || P.item, habit: P.habit, pts: Math.max(0, DATA.attrFree - used()) });   // 没加完的点带进游戏，营地里再加
@@ -313,7 +313,6 @@
     const cs = $('cSel'); cs.innerHTML = '';
     for (const h of DATA.heroes.filter(x => !x.locked)) { const b = document.createElement('button'); b.className = h.id === P.hero ? 'on' : ''; const cr = SPR.crop(SPR.heroSet(h.id, P.weapon), P.weapon + '.idle', 0); if (cr) {COSMETICS.preview(cr.c,h.id);b.appendChild(cr.c);}
       b.insertAdjacentHTML('beforeend', `<span${h.name.length > 3 ? ' style="font-size:.8em;letter-spacing:-.05em"' : ''}>${h.name}</span><small>${h.perk}</small>`); b.onclick = () => { P.hero = h.id; store.set('hero', h.id); renderPrep(); }; cs.appendChild(b); }
-    let dye=document.getElementById('dyePicker');if(!dye){dye=document.createElement('div');dye.id='dyePicker';dye.className='dyePicker';document.querySelector('#prep .pnPick').after(dye);}dye.replaceChildren();const dyeLabel=document.createElement('span');dyeLabel.textContent='勇者配色';dye.appendChild(dyeLabel);for(const palette of COSMETICS.dyes){const own=COSMETICS.available(P.hero,palette.id),b=document.createElement('button');b.className='btn mini';b.textContent=palette.name+(own?'':palette.win?' · 通关解锁':' · '+palette.cost+' 水晶');b.setAttribute('aria-pressed',String(COSMETICS.current(P.hero)===palette.id));b.disabled=!own&&(palette.win||Number(store.get('crystal')||0)<palette.cost);b.onclick=()=>{if(COSMETICS.select(P.hero,palette.id))renderPrep();};dye.appendChild(b);}
     { const h = DATA.heroes.find(x => x.id === P.hero), c0 = DATA.calc(build()), W0 = DATA.weapons[P.weapon];   // 11/22 角色卡（铃兰式：人物 + 属性 + 兵器槽）
       $('pPort').src = `art/portrait/${P.hero}.webp`;
       const PL = (ic, n, v) => `<div><span>${piH(ic, 1)}${n}</span><b>${v}</b></div>`, dmgA = W0.type === 'agi' ? 'agi' : W0.type === 'int' ? 'int' : 'str';
