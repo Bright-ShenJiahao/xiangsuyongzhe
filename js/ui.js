@@ -140,7 +140,7 @@
       const fh = (st, n) => { const f = st && SPR.sets[st] && SPR.frame(st, n); return f ? f.h * (SPR.sets[st].sk || 1) : 0; }, GREF = fh('goblin', 'idle0') || 40;
       const gameH = (set, k) => { const h = k === 'm' || k === 'f' || k === 'p' || k === 'e' || k === 'v' || k === 's' || (['k', 'c', 'r', 'w', 'q', 'j'].includes(k)) ? fh(SPR.heroSet(k, k === 'p' ? 'staff' : 'sword'), (k === 'p' ? 'staff' : 'sword') + '.idle') : fh(set || k, 'idle0'); return h ? h / GREF : 1; };
       const add = (set, names, name, note, tier, lab, figK) => { const e = document.createElement('div'); e.className = 'fig ' + tier; e.dataset.k = figK; e.dataset.sprite = set || 'figure'; const st = document.createElement('div'); st.className = 'fst';
-        const figure = DATA.heroes.some(h => h.id === figK) ? null : FIG[figK];
+        const figure = FIG[figK];   // 12/1 有手办图就用（玩家人物也恢复），没有的继续用战斗小人
         const fr = figure && figure.every(x => x.c.complete && x.c.naturalWidth) ? figure : (set ? names.map(n => Array.isArray(n) ? SPR.crop(set, n[0], n[1]) : SPR.crop(set, n)).filter(Boolean) : []); if (fr === figure) e.classList.add('big');
 
         // 11/22 按实际像素找脚：每帧最低的不透明行 = 脚底；第 1 帧脚底几行的中点 = 站位中心，其余帧按原锚点差值跟随（保留呼吸位移）
