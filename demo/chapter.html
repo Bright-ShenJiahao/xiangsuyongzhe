@@ -2,7 +2,7 @@
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>第一章 精灵森林·哥布林杀手</title>
 <style>
-@font-face { font-family: WenKai; src: url(../art/font/kai.woff2?v=14) format('woff2'); font-display: block; }
+@font-face { font-family: WenKai; src: url(../art/font/kai.woff2?v=15) format('woff2'); font-display: block; }
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-family: WenKai, serif; user-select: none; -webkit-user-select: none; }
 .pg { position: fixed; inset: 0; opacity: 0; transition: opacity 1s; overflow: hidden; }
 .pg.on { opacity: 1; }
@@ -25,20 +25,19 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font-f
 @media (orientation: portrait) { #cap { bottom: 12vh; font-size: 17px; } #beam { width: 18vw; } }
 </style></head>
 <body>
-<div class="pg" id="p1"><img src="../art/map/hunt_s4.webp" alt=""><div class="tint" style="background:radial-gradient(ellipse at 60% 30%, rgba(255,240,180,.18), rgba(0,0,0,.15))"></div></div>
-<div class="pg" id="p2"><img src="../art/map/outpost_s2.webp" alt=""><div class="tint" style="background:linear-gradient(to top, rgba(120,20,0,.55), rgba(40,0,0,.65)); mix-blend-mode:multiply"></div><div class="tint" style="background:radial-gradient(ellipse at 50% 20%, rgba(255,110,30,.35), transparent 60%)"></div></div>
-<div class="pg" id="p3"><img src="../art/map/forest_sun.webp" alt="" style="filter:saturate(.55) brightness(.8)"><div class="tint" style="background:rgba(40,40,50,.25)"></div></div>
-<div class="pg" id="p4"><img src="../art/map/forest_sun.webp" alt="" style="filter:saturate(.45) brightness(.45)"><div class="tint" style="background:linear-gradient(to bottom, rgba(20,10,40,.55), rgba(0,0,0,.2))"></div></div>
+<div class="pg" id="p1"><img src="../art/story/ch1_p1.webp" alt=""></div>
+<div class="pg" id="p2"><img src="../art/story/ch1_p2.webp" alt=""></div>
+<div class="pg" id="p3"><img src="../art/story/ch1_p3.webp" alt=""></div>
+<div class="pg" id="p4"><img src="../art/story/ch1_p4.webp" alt=""></div>
 <div class="pg" id="p5"><img src="../art/map/forest_hall.webp" alt="" style="filter:saturate(.7) brightness(.7)"><div class="tint" style="background:radial-gradient(ellipse at 50% 28%, rgba(190,150,255,.28), rgba(0,0,0,.35))"></div></div>
 <div id="beam"></div><div id="hero"></div>
 <canvas id="fx"></canvas>
 <div id="ttl">第一章<br>精灵森林·哥布林杀手</div>
 <div id="cap"></div>
-<div id="tag">占位图</div>
 <div id="skip"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="8" fill="none" stroke="#5a4028" stroke-width="3"/><circle id="skc" cx="10" cy="10" r="8" fill="none" stroke="#f0c070" stroke-width="3" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90 10 10)"/></svg><span id="skt">长按跳过</span></div>
 <div id="tap">点击继续</div>
 <script>
-// 第一章故事（11/30 占位版）：每次进第一章都播，可长按跳过；点一下跳到本句末/下一句。图片为现有地图占位，等正式插图替换 p1~p4 的 src。
+// 第一章故事（11/30 占位版）：每次进第一章都播，可长按跳过；点一下跳到本句末/下一句。插图为 art/story/ch1_p1~p4.webp。
 const $ = id => document.getElementById(id), QS = new URLSearchParams(location.search), PRINCE = QS.get('h') === 'e';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let RUN = 0, nudge = null, done = false;
@@ -46,7 +45,7 @@ const P = [
   ['p1', 'translate(-50%,-50%) scale(1.16)', ['很久以前，这片古树林是精灵的家园。', '溪水绕着白石的屋子流过，孩子们在树下追着光跑。', '年轻的王子戈拉斯尔，常在林边的石墙上守望。'], 'calm'],
   ['p2', 'translate(-48%,-47%) scale(1.2)', ['烧录之后，哥布林从裂缝里涌了出来。', '它们烧了林子，撞开了精灵的第一道石墙。', PRINCE ? '我带着弓手守到了最后……然后，一切都黑了。' : '王子带着弓手守到最后一刻——再也没有回来。'], 'fire'],
   ['p3', 'translate(-52%,-50%) scale(1.14)', ['如今，林子里到处是哥布林的帐篷和炊烟。', '它们砍倒古树，用精灵的石头盖起兵营。', '精灵一个接一个，倒在了圣树下。'], 'ash'],
-  ['p4', 'translate(-50%,-53%) scale(1.1)', ['直到这一天，天空裂开了一道光——', PRINCE ? '神明把我的魂魄，送回了这片森林。' : '有人从屏幕的另一边，掉进了这个世界。'], 'beam']];
+  ['p4', 'translate(-50%,-53%) scale(1.1)', ['直到这一天，天空裂开了一道光——', PRINCE ? '神明把我的魂魄，送回了这片森林。' : '有人从屏幕的另一边，掉进了这个世界。'], 'calm']];
 // 粒子：火星 / 灰烬 / 光点
 const cv = $('fx'), g = cv.getContext('2d'); let mode = '', parts = [];
 function fit() { cv.width = innerWidth; cv.height = innerHeight; } fit(); addEventListener('resize', fit);
@@ -62,7 +61,7 @@ async function type(s, id) { const el = $('cap'); el.textContent = ''; for (let 
 async function hold(ms, id) { const t0 = performance.now(); $('tap').classList.add('on'); while (performance.now() - t0 < ms) { if (id !== RUN) return; if (nudge) { nudge = null; break; } await wait(30); } $('tap').classList.remove('on'); }
 const END = QS.has('end'), PE = [['p5', 'translate(-50%,-50%) scale(1.1)', ['王座空了，裂缝在紫光里合上。', '王子的魂魄看着空荡的大殿，轻轻说了一声谢谢。', '他指向森林更深的地方——那里，还有没熄灭的火。'], 'calm']];
 async function play() { const id = ++RUN;
-  if (!END) { $('ttl').classList.add('on'); await wait(1800); $('ttl').classList.remove('on'); await wait(700); } else { $('tag').style.display = 'none'; await wait(600); }
+  if (!END) { $('ttl').classList.add('on'); await wait(1800); $('ttl').classList.remove('on'); await wait(700); } else { await wait(600); }
   for (const [pg, end, lines, m] of (END ? PE : P)) { if (id !== RUN) return; document.querySelectorAll('.pg').forEach(e => e.classList.remove('on')); const el = $(pg); el.classList.add('on'); mode = m;
     if (m === 'beam') { await wait(500); $('beam').classList.add('on'); }
     for (const l of lines) { if (id !== RUN) return; await type(l, id); await hold(1700, id); }
