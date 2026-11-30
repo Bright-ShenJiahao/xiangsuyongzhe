@@ -457,6 +457,9 @@
   const readySlot = () => { const t = nearest(); if (!t) return -1; const d = dist(t, hero), n = RUN.slots.slice(0, RUN.open).filter(Boolean).length;
     for (let k = 0; k < RUN.open; k++) { const i = (RUN.si + k) % RUN.open, sk = RUN.slots[i]; if (!sk || !DATA.canEquipCommon(RUN.slots,sk,i) || d > reach(DATA.skills[JOBS.leaves(sk)[0].id])) continue;
       if (n > 1 && i === hero.lastI && G.t - (hero.lastT || 0) < .5) return -1; return i; } return -1; };
+  // 通用技能没有自己的武器动作：沿用上一次出招的武器（还没出过招就用起手武器）
+  function heroW() { const c = hero.cs; if (c && c.S.w && c.S.w !== 'common') hero.lastW = c.S.w; if (c) return hero.lastW || (c.S.w !== 'common' ? c.S.w : (HWPN[RUN.weapon] || 'sword'));
+    if (hero.lastW) return hero.lastW; const f = RUN.slots[0] && DATA.skills[RUN.slots[0].id] && DATA.skills[RUN.slots[0].id].w; return (f && f !== 'common' ? f : HWPN[RUN.weapon]) || 'sword'; }
   const HWPN = { sword: 'sword', spear: 'spear', bow: 'bow', staff: 'staff', gun: 'bow', common: 'sword', tome:'staff', scythe:'sword' };
   // 技能栏 1→2→3 严格轮流（空格子跳过），没有各自冷却：前摇（能走；翻滚 = 这招作废）→ 出手 → 占时型持续 → 后摇（站定；翻滚取消）
   // 11/21：够不着的招跳过（readySlot）；两招之间空 0.18 秒（hero.gap），这段时间正常跑
@@ -1286,14 +1289,14 @@
         shadow(hero.x, hero.y, 26);
         if (hero.inv > 0 && hero.roll <= 0 && hero.hurtT <= 0 && !hero.dead && !(hero.shadowT > 0) && Math.floor(G.t * 20) % 2) continue;
         if (G.drop && G.drop.t < DROP_T) { const k = G.drop.t / DROP_T; ctx.fillStyle = `rgba(0,0,0,${.12 + .3 * k})`; ctx.beginPath(); ctx.ellipse(X(hero.x), Y(hero.y), (3 + 11 * k) * u, (1.5 + 4 * k) * u, 0, 0, 7); ctx.fill(); }   /* 影子越来越大 */
-        const [n, i, st, lg] = heroFrame(), wp = hero.cs ? hero.cs.S.w : (RUN.slots[0] && DATA.skills[RUN.slots[0].id] && DATA.skills[RUN.slots[0].id].w) || HWPN[RUN.weapon] || 'sword';
+        const [n, i, st, lg] = heroFrame(), wp = heroW();
         if (G.decoy) { ctx.save(); ctx.globalAlpha = .45 + .15 * Math.sin(G.t * 10); SPR.drawHero(ctx, 'idle', 0, X(G.decoy.x), Y(G.decoy.y), hero.f < 0, u, { white: .5, w: wp, c: RUN.hero }); ctx.restore(); }   // 暗影步假身
         if (hero.shadowT > 0) { ctx.save(); ctx.globalAlpha = .55; ctx.filter = 'brightness(.15) sepia(1) hue-rotate(220deg) saturate(3)'; SPR.drawHero(ctx, n, i, X(hero.x), Y(hero.y), hero.f < 0, u, { w: wp, c: RUN.hero }); ctx.restore();
           if (Math.random() < .6) parts.push({ x: hero.x + R(-12, 12) * K, y: hero.y - R(0, 40) * K, vx: 0, vy: -20 * K, t: 0, T: .5, col: '#6a4aa8', g: 0 }); continue; }   // 暗影步：黑影
         const sacredDrawn=window.TOME_SKILL_FX?.shield(ctx,hero,X,Y,u,G.t);
         if (hero.rShield || (hero.sacredShield>0&&!sacredDrawn)) { const r = 22 * u, a0 = G.t * 2; ctx.fillStyle = 'rgba(159,220,255,.8)'; for (let a = 0; a < PI * 2; a += .12) ctx.fillRect(X(hero.x) + Math.cos(a + a0) * r, Y(hero.y) - 14 * u + Math.sin(a + a0) * r * .9, u * ((a * 10 | 0) % 3 ? 1 : 2), u); }   // 二段滚护盾
         const bob = G.drop && G.drop.t < DROP_T ? -(1 - Math.pow(G.drop.t / DROP_T, 2)) * (Y(hero.y) + 70 * u) : 0, lunge = st === 'strike' ? hero.f * (lg || 0) * u : st === 'hurt' ? -hero.f * 2 * u : 0;
-        SPR.drawHero(ctx, n, i, X(hero.x) + lunge, Y(hero.y) + bob, hero.f < 0, u, { white: hero.dead && (G.deadR || 0) < .14 ? 1 : 0, w: hero.cs ? hero.cs.S.w : (RUN.slots[0] && DATA.skills[RUN.slots[0].id] && DATA.skills[RUN.slots[0].id].w) || HWPN[RUN.weapon] || 'sword', c: RUN.hero, careerColor:hero.jobColor });
+        SPR.drawHero(ctx, n, i, X(hero.x) + lunge, Y(hero.y) + bob, hero.f < 0, u, { white: hero.dead && (G.deadR || 0) < .14 ? 1 : 0, w: heroW(), c: RUN.hero, careerColor:hero.jobColor });
       } else {
         if (o.z.hideT > 0) continue;
         const z = o.z, B = z.T.boss || z.T.ai === 'boss', [n0, st] = foeFrame(z), n = z.noShield && SPR.frame(z.type, 'n_' + n0) ? 'n_' + n0 : n0;
@@ -1596,7 +1599,7 @@
     // Decorative cutouts use image pixels and share the actors' foot-y sorting; no collision.
     for (const d of G.decor || []) { const I = d.image, q = MAPW / 1672;
       if (!okI(I)) continue;
-      const [hn, hi] = heroFrame(), wp0 = hero.cs ? hero.cs.S.w : (RUN.slots[0] && DATA.skills[RUN.slots[0].id]?.w) || HWPN[RUN.weapon] || 'sword';
+      const [hn, hi] = heroFrame(), wp0 = heroW();
       const set = SPR.heroSet(RUN.hero, wp0), frames = SPR.sets[set].f;
       const name = frames[wp0 + '.' + hn] ? wp0 + '.' + hn : frames[hn] ? hn : frames[wp0 + '.atk'] ? wp0 + '.atk' : 'atk';
       const frame = SPR.frame(set, name, hi), scale = (SPR.sets[set].sk || 1) * K / q;
