@@ -536,10 +536,14 @@
     const title=document.createElement('b');title.textContent='✦ 可以转职了！✦';const desc=document.createElement('div');desc.textContent=info.label;desc.style.cssText='margin:8px 0;color:#ffe08a';
     const tip=document.createElement('small');tip.textContent=phone?'点右上角暂停，点「转职」':'按 P 打开备战页，点「转职」';
     card.append(img,title,desc,tip);img.onerror=()=>img.remove();card.onclick=()=>card.remove();document.body.appendChild(card);setTimeout(()=>card.remove(),3000);
-  }  function nextWave() {   // 进下一站（第 1 段）；站打完 → 路线卡
+  }
+  const ENTER = { 1: '到处都是哥布林……这森林被它们占了。', 2: '这片焦土，以前是一道防线吧。', 3: '它们在这里练兵……是正规军。', 4: '好多狼……那间小屋门上好像刻着字。' };
+  const ENTER_E = { 1: '我回来了……可这里，已经不是我们的森林。', 2: '这里，是我倒下的地方。', 3: '它们在砍我们的树，造它们的营房。', 4: '小屋上有字……他们还活着，在圣树林。' };
+  function nextWave() {   // 进下一站（第 1 段）；站打完 → 路线卡
     RUN.dmgW = {};
     if (G.wi >= STN().waves.length - 1) return stationEnd();
-    applyStationMap(); G.wi = -1; Object.assign(G, { firstArm: true, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false });
+    applyStationMap(); { const L = (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L } : null; }   // 11/30 进站台词（头顶气泡）
+    G.wi = -1; Object.assign(G, { firstArm: true, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false });
     if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun();   /* 每站只给一次，续关 / 重进不重复给 */ nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${MAP.wx ? ' · ' + MAP.wx : ''}`, 2); G.paused = false;   // 11/25 开战前 2 秒准备：不刷怪、不出招
   }
   // 11/22 一站内换段：不停顿、不结算，只换一批怪并加压（击杀 / 经验 / 掉落一直累计到站末）
@@ -1263,6 +1267,7 @@
         if (B && z.st === 'wind' && Math.floor(z.t * 12) % 2) SPR.draw(ctx, z.type, n, 0, X(z.x), Y(z.y), z.f < 0, u, { white: .35 });
       }
     }
+    if (G.enter && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.4) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else G.enter = null; }   // 进站台词
     for (const o of shots) {
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
