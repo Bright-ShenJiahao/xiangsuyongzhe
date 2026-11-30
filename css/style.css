@@ -1758,3 +1758,41 @@ html body #pause .oathwrap .bag.oathrow:not(.mvrow){grid-template-columns:repeat
 html body #pause .bag.mvsolo{grid-template-columns:80px !important}
 @media (orientation:portrait),(max-width:760px){html body #pause .oathline{gap:10px}html body #pause .oathline .mvcol{padding-left:10px}html body #pause .oathline>div:first-child{flex:4}html body #pause .oathline .mvcol{flex:1.1}
 html body #pause .oathwrap .bag.oathrow:not(.mvrow){grid-template-columns:repeat(4,minmax(0,1fr)) !important}html body #pause .bag.mvsolo{grid-template-columns:minmax(0,1fr) !important}}
+
+/* 12/1 结算页（像素风） */
+#result .box.rNew{width:min(960px,96vw);max-height:94vh;overflow:auto;background:#24180f;border:0;border-radius:0;box-shadow:0 0 0 3px #0e0905,0 0 0 6px #c89a3c,0 0 0 9px #0e0905;padding:16px 18px;color:#f0dfb8;text-align:left}
+#result .rLose{box-shadow:0 0 0 3px #0e0905,0 0 0 6px #7a7266,0 0 0 9px #0e0905!important;background:#1c1714!important}
+#result .rsp{display:inline-block;image-rendering:auto;flex:none}
+#result .rHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#result .rHead h2{margin:0;font:48px WenKai,serif;color:#ffd45a;letter-spacing:6px;text-shadow:3px 3px 0 #6a3a10,-1px -1px 0 #0e0905}
+#result .rLose .rHead h2{color:#d8d0c4;text-shadow:3px 3px 0 #3a3430}
+#result .rTag{font-size:14px;color:#c8a870;padding:4px 10px;background:#3a2a1b;box-shadow:inset 0 0 0 2px #0e0905}
+#result .rRank{margin-left:auto;display:flex;flex-direction:column;align-items:center}
+#result .rRank b{font:18px WenKai,serif;color:#ffe9a8;margin-top:-4px}
+#result #rMsg{margin:4px 0 10px;color:#d8c49a;font-size:15px}
+#result .rGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,2fr);gap:8px}
+#result .rGrid>div,#result .rBox,#result .rGot{background:#3a2a1b;box-shadow:inset 0 0 0 2px #0e0905,inset 0 0 0 4px #8a6a32;padding:8px 10px;min-width:0}
+#result .rLose .rGrid>div,#result .rLose .rBox,#result .rLose .rGot{box-shadow:inset 0 0 0 2px #0e0905,inset 0 0 0 4px #5a544c;background:#2e2722}
+#result small{display:block;font-size:12px;color:#c8a870}
+#result .rGrid b{font:22px WenKai,serif;color:#ffe9a8}
+#result .rProg i,#result .rBar i{display:block;position:relative;height:14px;background:#0e0905;box-shadow:inset 0 0 0 2px #5a4020;margin-top:6px}
+#result .rProg em,#result .rBar em{display:block;height:100%;background:#ffc23a}
+#result .rLose em{background:#a8a090!important}
+#result .rProg span{font-size:12px;color:#c8a870}
+#result .rCols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+#result .rBox h4{margin:0 0 6px;font:17px WenKai,serif;color:#ffe9a8}
+#result .rRow{display:flex;align-items:center;gap:8px;margin:4px 0}#result .rRow small{width:34px;flex:none}
+#result .rRow>span{display:flex;gap:4px;flex-wrap:wrap}
+#result .rSlot{position:relative;width:34px;height:34px;background:#24180f;box-shadow:inset 0 0 0 2px #0e0905;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#result .rSlot img,#result .rSlot canvas,#result .rSlot .ic,#result .rIc img{width:30px;height:30px;image-rendering:pixelated}
+#result .rSlot>b{position:absolute;right:1px;bottom:0;font-size:11px;color:#fff;text-shadow:1px 1px 0 #000}
+#result .rAt{font-size:13px;color:#d8c49a;margin-top:6px}
+#result .rBar{display:flex;align-items:center;gap:6px;margin:5px 0}
+#result .rIc{width:28px;height:28px;flex:none;overflow:hidden}#result .rIc img{width:28px;height:28px}
+#result .rBar i{flex:1;margin:0;height:18px}
+#result .rBar i span{position:absolute;left:6px;top:0;font-size:12px;line-height:18px;color:#1a0e04;font-style:normal}
+#result .rBar b{width:78px;text-align:right;font-size:13px;color:#ffe9a8}
+#result .rTot{text-align:right;font-size:13px;color:#c8a870;margin-top:4px}#result .rTot b{color:#ffe9a8;font-size:15px}
+#result .rFoot{display:grid;grid-template-columns:minmax(0,2fr) auto auto;gap:10px;margin-top:10px;align-items:center}
+#result .rGot span{font-size:14px}
+@media (max-width:760px),(orientation:portrait){#result .box.rNew{padding:10px}#result .rHead h2{font-size:30px;letter-spacing:2px}#result .rGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#result .rProg{grid-column:1/-1}#result .rCols{grid-template-columns:minmax(0,1fr)}#result .rFoot{grid-template-columns:1fr 1fr}#result .rGot{grid-column:1/-1}#result .rRank{margin-left:0}}

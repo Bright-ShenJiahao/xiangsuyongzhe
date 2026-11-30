@@ -611,19 +611,31 @@
   }
   function nextChapter() { BATTLE.exportChapter(); const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:95;opacity:0;transition:opacity .4s'; document.body.appendChild(w); requestAnimationFrame(() => w.style.opacity = 1);
     setTimeout(() => { worldMap(() => { BATTLE.stop(); overlay('wmap', false); show('title'); }, true); w.style.opacity = 0; setTimeout(() => w.remove(), 450); }, 450); }
+  // 12/1 结算页（像素风，胜利 / 败北共用）：标题 + 火漆封印 + 评级徽章 + 数据格 + 构筑 + 伤害统计 + 两个按钮
+  const RSH = { rank0: [0, 0, 126, 128], rank1: [128, 0, 126, 128], rank2: [256, 0, 103, 128], rank3: [361, 0, 125, 128], seal_win: [488, 0, 123, 150], seal_lose: [613, 0, 122, 150] };
+  const rspr = (k, h) => { const [x, y, w, hh] = RSH[k], sc = h / hh; return `<span class="rsp" style="width:${Math.round(w * sc)}px;height:${h}px;background:url(art/ui2/result_sheet.png?v=1) -${Math.round(x * sc)}px -${Math.round(y * sc)}px/${Math.round(735 * sc)}px ${h}px no-repeat"></span>`; };
   function result(r) { lastRes = r; if (r.cont && !r.win) return again();   // 11/24 还有命：不出结算页，直接回宫殿续关
-  $('rAgain').textContent = r.challenge?'再次挑战 ▶':'再来一局 ▶';
     if (r.win && !r.mapShown) return worldMap(() => result(Object.assign({}, r, { mapShown: true })));
-    $('rTitle').textContent = r.win ? '胜利！' : '败北……';
-    setTimeout(() => { if (r.cry) $('rMsg').textContent += `　这一局带回 ${r.cry} 水晶。`; if (r.newT && r.newT.length) { $('rMsg').textContent += `　获得新称号：${r.newT.join('、')}！`; try { let b = $('rTtl'); if (!b) { b = document.createElement('div'); b.id = 'rTtl'; $('rMsg').insertAdjacentElement('afterend', b); } b.innerHTML = r.newT.map(n => `<div class="ttBan"><small>获 得 新 称 号</small><b>${n}</b></div>`).join(''); EGG.chime(); } catch (e) {} } else { const b = $('rTtl'); if (b) b.innerHTML = ''; } }, 0);
-    $('rMsg').textContent = r.win ? '哥布林王倒下了，屏幕那头好像传来了「下一关」的音乐。' : '眼前一黑……再按一次开始键吧。';
-    const best = Object.entries(r.dmg || {}).sort((a, b) => b[1] - a[1])[0];
-    $('rStats').innerHTML = `<span>打到</span><b>${r.win ? '通关' : r.boss ? '首领战' : `第 ${r.st} 站 第 ${Math.max(0, r.wi) + 1} 波`}</b><span>用时</span><b>${mmss(r.time)}</b><span>击倒</span><b>${r.kills}</b><span>等级</span><b>Lv ${r.lv}</b>${best ? `<span>主力</span><b>${DATA.skills[best[0]].name}</b>` : ''}`;
-    const R0 = $('result'), bx = R0.querySelector('.box'); bx.querySelectorAll('.stamp').forEach(e => e.remove()); overlay('result', true);
-    if (r.win) { const st = document.createElement('div'); st.className = 'stamp'; st.textContent = '通关'; bx.appendChild(st);
-      const bs = [...$('rStats').querySelectorAll('b')], vals = bs.map(b => b.textContent); bs.forEach(b => b.style.visibility = 'hidden');
-      (async () => { for (let i = 0; i < bs.length; i++) { const b = bs[i], v = vals[i], m = v.match(/^(\D*)(\d+)(\D*)$/); b.style.visibility = ''; if (m) { const n = +m[2], t0 = performance.now(); await new Promise(res => (function f() { const k = Math.min(1, (performance.now() - t0) / 500); b.textContent = m[1] + Math.round(n * (1 - (1 - k) ** 3)) + m[3]; k < 1 ? requestAnimationFrame(f) : res(); })()); } await new Promise(r => setTimeout(r, 120)); }
-        await new Promise(r => setTimeout(r, 200)); st.classList.add('on'); await new Promise(r => setTimeout(r, 180)); R0.classList.remove('shake'); void R0.offsetWidth; R0.classList.add('shake'); })(); }
+    const R0 = $('result'), bx = R0.querySelector('.box'); bx.querySelectorAll('.stamp').forEach(e => e.remove());
+    const S = r.snap || {}, H = DATA.heroes.find(h => h.id === S.hero), W = DATA.weapons[r.weapon] || {}, fmt = n => Math.round(n).toLocaleString('en-US');
+    const rank = r.win ? (r.time < 900 ? 3 : r.time < 1500 ? 2 : 1) : (r.st >= 6 ? 1 : 0), RN = ['见习', '勇者', '英雄', '传说'][rank];
+    const prog = r.win ? 1 : Math.min(.98, ((r.st || 1) - 1 + Math.max(0, r.wi || 0) / 4) / 9), pTxt = r.win ? '第一章 · 通关' : r.boss ? '首领战' : `第 ${r.st} 站 第 ${Math.max(0, r.wi) + 1} 波`;
+    const D = Object.entries(r.dmg || {}).filter(([k, v]) => v > 0 && DATA.skills[k]).sort((a, b) => b[1] - a[1]), tot = D.reduce((a, b) => a + b[1], 0) || 1;
+    const AT = Object.entries(S.attrs || {}).map(([k, v]) => `${(DATA.attrs.find(a => a.id === k) || {}).name || k} ${v}`).join('　');
+    bx.classList.toggle('rLose', !r.win); bx.classList.add('rNew');
+    bx.innerHTML = `<div class="rHead"><h2 id="rTitle">${r.challenge ? '挑战结束' : r.win ? '精灵拯救者' : '勇者倒下了'}</h2>${rspr(r.win ? 'seal_win' : 'seal_lose', 64)}<div class="rTag">${H ? H.name : ''} · ${W.name || ''}${r.challenge ? ' · 挑战' : ' · 第一章'}</div><div class="rRank">${rspr('rank' + rank, 76)}<b>${RN}</b></div></div>
+      <p id="rMsg">${r.win ? '哥布林王倒下了，精灵森林重新安静下来。' : '眼前一黑……回到皇宫，变强之后再来。'}</p>
+      <div class="rGrid"><div><small>用时</small><b>${mmss(r.time)}</b></div><div><small>击倒</small><b>${fmt(r.kills || 0)}</b></div><div><small>铜钱</small><b>${fmt(S.coins || 0)}</b></div><div><small>水晶</small><b>+${r.cry || 0}</b></div><div><small>等级</small><b>Lv ${r.lv || 1}</b></div><div class="rProg"><small>进度</small><i><em style="width:${Math.round(prog * 100)}%"></em></i><span>${pTxt}</span></div></div>
+      <div class="rCols"><div class="rBox"><h4>构筑详情</h4><div class="rRow"><small>技能</small><span id="rSk"></span></div><div class="rRow"><small>印记</small><span id="rOa"></span></div><div class="rRow"><small>身法</small><span id="rMv"></span></div><div class="rRow"><small>宝物</small><span id="rIt"></span></div><div class="rAt">${AT}</div></div>
+        <div class="rBox"><h4>伤害统计</h4><div id="rDmg">${D.slice(0, 6).map(([k, v]) => `<div class="rBar"><span class="rIc" data-sk="${k}"></span><i><em style="width:${Math.max(2, Math.round(v / D[0][1] * 100))}%"></em><span>${Math.round(v / tot * 100)}%</span></i><b>${fmt(v)}</b></div>`).join('') || '<p class="dim">这一局没有记录到伤害</p>'}</div><div class="rTot">总计 <b>${fmt(D.length ? tot : 0)}</b></div></div></div>
+      <div class="rFoot"><div class="rGot"><small>本局收获</small><span>${(r.newT && r.newT.length ? r.newT.map(n => `新称号「${n}」`).join('、') : '') + (r.cry ? `${r.newT && r.newT.length ? '　' : ''}带回 ${r.cry} 水晶` : '') || '本局没有新收获'}</span></div>
+        <button class="btn" id="rHome">退出到主界面</button><button class="btn gold" id="rAgain">${r.challenge ? '再次挑战 ▶' : '继续游戏 ▶'}</button></div>`;
+    const put = (id, arr, n) => { const el = $(id); for (let i = 0; i < n; i++) { const o = arr[i], c = document.createElement('span'); c.className = 'rSlot'; if (o) { const ic = o.kind === 'book' || (!o.kind && DATA.skills[o.id]) ? skIcon(o.id) : window.CAMP?.iconOf(o.kind ? o : { kind: 'oath', ...o }); if (ic) c.appendChild(ic); if (o.lv) c.insertAdjacentHTML('beforeend', `<b>${o.lv}</b>`); } el.appendChild(c); } };
+    try { put('rSk', (S.slots || []).map(s => s && { ...s, kind: 'book' }), Math.max(3, (S.slots || []).length)); put('rOa', (S.oath || []).map(o => o && { kind: 'oath', ...o }), 4); put('rMv', (S.mv || []).map(o => o && { kind: 'oath', ...o }), 1); put('rIt', S.items || [], Math.max(1, (S.items || []).length)); } catch (e) {}
+    for (const e of bx.querySelectorAll('.rIc')) e.appendChild(skIcon(e.dataset.sk));
+    $('rAgain').onclick = () => { if ($('result').classList.contains('on')) again(); }; $('rHome').onclick = () => { BATTLE.stop(); overlay('result', false); show('title'); };
+    overlay('result', true);
+    if (r.newT && r.newT.length) try { EGG.chime(); } catch (e) {}
   }
   // 11/24 回到塔顶再来一次：GAME OVER → 塔顶（公主 / 法师 / 士兵说几句）→ 走进传送门开新局
   let lastRes = null, pendRes = null;   // pendRes：上一局真正结束的结果，等选完人进宫殿时再说台词
@@ -652,9 +664,6 @@
     if(r.challenge)return startBattle({hero:'m',weapon:'sword',book1:DATA.weapons.sword.start||'sword',challenge:r.challenge},true,true);
     if (!r.cont) return playTower(r, () => { openPrep(true); startBattle(build()); });   // 11/24 这局结束：回宫殿（男女已经跟着存档定了）
     playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(lastBuild); }); }   // 11/24 有命：续关回本站开头；没命：新的一局
-  $('rAgain').onclick=()=>{if($('result').classList.contains('on'))again();};
-  $('rWep').onclick = () => { BATTLE.stop(); overlay('result', false); openPrep(false); };
-  $('rHome').onclick = () => { BATTLE.stop(); overlay('result', false); show('title'); };
   // 11/22 切走自动暂停：只在正中间显示一个暂停图标（点一下 / 按任意键继续）；按 P 或点右上角才进备战页
   function softPause() { if (screen !== 'battle' || !BATTLE.active() || BATTLE.paused) return; BATTLE.pause(true); $('autoP').classList.add('on'); }
   function softResume() { if (!$('autoP').classList.contains('on')) return; $('autoP').classList.remove('on'); BATTLE.pause(false); }
