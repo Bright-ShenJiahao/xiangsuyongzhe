@@ -332,7 +332,7 @@ window.DATA = {
   },
   meleeBooks: ['sword', 'whirl', 'spear', 'sweep', 'storm', 'leap', 'rising', 'hundred', 'flash'],
   // 地图：第一版只开打谷场
-  stationMap: { 2: 'ford', 3: 'logyard', 4: 'deep4', 5: 'moonbay', 6: 'village', 7: 'stable', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
+  stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'moonbay', 6: 'village', 7: 'stable', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
     { id: 'field', name: '哥布林森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
@@ -363,6 +363,11 @@ window.DATA = {
       gate:[950,240],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,totem:[[565,110]],
       props:[['target',75,380],['target',75,550],['target',75,720],['dummy',260,770],['dummy',1250,770]],
       mud:[[290,490,85,30],[1110,565,105,35]],fauna:'crow' },
+    { id: 'hunt', name: '精灵猎场', wx: '黄昏', img: 'art/map/hunt_s4.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,   // 11/30 第4站：精灵猎场（狼窝出怪、笼中狼）
+      foes: ['goblin','gob_blade','gob_archer'], desc: '精灵的猎场被哥布林改成了驯狼的地方，兵营的狼骑兵都从这里来。', grade: [['saturate',.94]],
+      ground: { y0:300,y1:1290,pts:[[300,45,2463],[1290,45,2463]] },
+      zone: { simple:true,start:[836,560],main:[[60,330],[250,235],[560,215],[900,205],[1300,195],[1520,260],[1600,400],[1540,520],[1400,620],[1290,760],[900,860],[700,860],[380,790],[150,660],[50,500]] },
+      gate:[220,262],cages:[[430,228],[585,228]],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,props:[],fauna:'crow' },
     { id: 'moonbay', name: '退水月湾', wx: '雨后', img: 'art/map/forest_moon.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '精灵圣泉被抽干，只剩一片泥滩。', grade: [['saturate', .94]],
       ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },

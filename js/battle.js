@@ -619,6 +619,9 @@
   const warnDuration = w => (w.tier || DATA.enemies[w.type].boss ? 1.5 : .55);
   function warnSpawn(o) { let p = spawnPos();
     if(isBarracks()&&o.tier)barracksDrum();
+    if(o.tier&&G.cages){const c=G.cages.find(c=>!c.open);if(c){c.open=1;c.t=0;SFX.play('pon');G.shake=Math.max(G.shake,.08);
+      for(let i=0;i<12;i++)parts.push({x:c.x+R(-40,40)*K,y:c.y,vx:R(-60,60)*K,vy:R(-70,-15)*K,t:0,T:R(.4,.8),col:i%2?'#8a7058':'#b09a80',g:160*K});
+      spawn('wolf_free',{x:c.x,y:c.y+28*(MAPW/1672)});}}
     const b=G.barracks;if(b&&b.phase==='watch'&&G.wi===STN().waves.length-1&&o.tier==='mini'&&o.type==='gob_chief') {b.phase='wind';b.t=0;b.roar=.8;b.order={...o};return;}
     if (MAP.gate && o.tier) { const q = MAPW / 1672; p = { x: (MAP.gate[0] + R(-30, 30)) * q, y: MAP.gate[1] * q }; if (!isBarracks()&&(G.cl || []).some(c => !c.dead)) G.horn = 0; }
     warns.push(Object.assign({ x: p.x, y: p.y, t: 0 }, o)); }
@@ -1213,6 +1216,10 @@
       list.push({ y: M.y, d: () => { shadow(M.x, M.y, 30); SPR.draw(ctx, 'gob_merchant', merFrame(M), 0, X(M.x), Y(M.y), false, u, {}); } }); }
     if (MECH && MECH.on()) list.push(...MECH.entries(ctx, X, Y, s));
     list.push(...propsEntries());const commander=barracksEntry();if(commander)list.push(commander);
+    for(const c of G.cages||[])list.push({y:c.y,d:()=>{const k=DATA.enemies.wolf_free.k||1,ww=73*u*k*1.55,im=pim(c.open?'cage_open':'cage'),ok=im.complete&&im.naturalWidth;
+      const base=pim('cage'),bw=base.naturalWidth||150,sc=ww/bw,x0=X(c.x)-ww/2,y0=Y(c.y);
+      if(!c.open)SPR.draw(ctx,'wolf_free','idle'+(Math.floor(G.t*2+c.x)%2),0,X(c.x),y0-6*u,c.x>MAPW/2,u,{k});
+      if(ok){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,Math.round(x0),Math.round(y0-im.naturalHeight*sc),im.naturalWidth*sc,im.naturalHeight*sc);ctx.restore();}}});
     list.sort((a, b) => a.y - b.y);
     for (const o of list) {
       if (o.d) { o.d(); continue; }
@@ -1385,7 +1392,7 @@
     const q = MAPW / 1672, deep = !!MAP.zone;
     const own = !!MAP.props;   // 11/26 新地图自带摆设 / 鸟 / 图腾坐标（地图像素 1672×941）；没写的走旧的按站号规则
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
-    G.barracks = isBarracks()?{phase:'watch',t:0,next:R(6,9),roar:0,drum:0}:null;G.inMud=null;
+    G.barracks = isBarracks()?{phase:'watch',t:0,next:R(6,9),roar:0,drum:0}:null;G.cages=(MAP.cages||[]).map(([x,y])=>({x:x*(MAPW/1672),y:y*(MAPW/1672),open:0,t:0}));   // 11/30 第4站：笼中狼G.inMud=null;
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
     G.tw = (MAP.towers || []).map(([x, y, bx, by], i) => ({ i, x: x * (MAPW / 1672), y: y * (MAPW / 1672), bx, by, brk: 0, ft: -1, wood: Object.assign(new Image(), { src: 'art/map/outpost_tower/wood' + i + '.png' }), broken: Object.assign(new Image(), { src: 'art/map/outpost_tower/broken' + i + '.png' }) }));   // 11/30 可拆哨塔

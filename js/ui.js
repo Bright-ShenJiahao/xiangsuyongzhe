@@ -111,7 +111,7 @@
     if (k === 'place') for (let n=1;n<=9;n++) {
       const m=DATA.maps.find(m=>m.id===((DATA.stationMap||{})[n]||'field')), has=SEEN.has('place:'+n);
       const im=new Image(); if(has) im.src=m.img; im.style.cssText='width:100%;height:100%;object-fit:cover';
-      card(has,has?im:null,m.name,'第 '+n+' 站'+(has?' · '+m.wx:''),['阳光照亮森林外围的营地。','精灵的第一道防线被烧成焦土，哥布林在残垣上搭起了哨塔。','哥布林在林边盖起了兵营，操练场上画着列队的旧白线。','黄昏照进森林深处的空地。','精灵的圣泉被抽干，只剩泥滩。','精灵村落被烧成废墟，月光漏下来。','精灵的草场成了哥布林的驯兽场。','精灵森林里冒起了哥布林的炉烟。','精灵王宫的大殿，王座上坐着哥布林。'][n-1]);
+      card(has,has?im:null,m.name,'第 '+n+' 站'+(has?' · '+m.wx:''),['阳光照亮森林外围的营地。','精灵的第一道防线被烧成焦土，哥布林在残垣上搭起了哨塔。','哥布林在林边盖起了兵营，操练场上画着列队的旧白线。','精灵的猎场被改成了驯狼场，地上都是狼的脚印。','精灵的圣泉被抽干，只剩泥滩。','精灵村落被烧成废墟，月光漏下来。','精灵的草场成了哥布林的驯兽场。','精灵森林里冒起了哥布林的炉烟。','精灵王宫的大殿，王座上坐着哥布林。'][n-1]);
       if(!has) g.lastChild.querySelector('.ic').textContent='？';
     }
     if (k === 'book') { const note=document.createElement('div');note.className='cxh';note.textContent=DATA.skillGrowthText;g.appendChild(note); }
