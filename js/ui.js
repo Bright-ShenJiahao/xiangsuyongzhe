@@ -454,7 +454,11 @@
     try { SPR.drawHero(g, 'idle', 0, 48, 88, false, 2, { w: b.weapon || 'sword', c: b.hero || 'm' }); } catch (e) {} wm.appendChild(cv);
     setTimeout(() => { const p = document.createElement('div'); p.className = 'wmPuff'; p.style.left = cv.style.left; p.style.top = cv.style.top; wm.appendChild(p); try { SFX.play('thud'); } catch (e) {} }, 1500); setTimeout(() => { try { SFX.play('fall'); } catch (e) {} }, 250);   /* 坠落带回声，1.5 秒落地闷响 */
     setTimeout(() => { cv.remove(); wm.querySelectorAll('.wmPuff').forEach(x => x.remove()); $('wmap').classList.remove('fall'); overlay('wmap', false); go(); }, 2300); }
-  function startBattle(b, noFall) { b = b || lastBuild || build(); if (!noFall && !(window.location.search.includes('nofall'))) return mapFall(b, () => startBattle(b, true));
+  function playChapter(go) { const f = $('introF'); f.src = 'demo/chapter.html?h=' + (store.get('hero') || 'm') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };   // 11/30 第一章故事：每次进第一章都播，可长按跳过
+    const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f, on); }
+  function startBattle(b, noFall, noStory) { b = b || lastBuild || build();
+    if (!noFall && !noStory && !/nostory|nofall/.test(window.location.search)) return playChapter(() => startBattle(b, false, true));
+    if (!noFall && !(window.location.search.includes('nofall'))) return mapFall(b, () => startBattle(b, true));
     lastBuild = b; HC = {};
     BATTLE.start({ weapon: lastBuild.weapon, map: 'field', build: lastBuild }); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); tipT = 6;
   }
