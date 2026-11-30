@@ -1,6 +1,6 @@
 // 11/24 时空门（塔顶和宫殿共用）：红色裂缝漩涡
 const PCV = document.createElement('canvas'); PCV.width = 40; PCV.height = 52; let ARC = { t: 0, L: [] };
-function gamePortal(ctx, x, footY, T, open, label) { /* label：门上的字，默认「哥布林森林」；数组 = 多行 */ const [r0, g0, b0] = [255, 90, 50], C = a => `rgba(${r0},${g0},${b0},${a})`, PW = 40, PH = 52, g = PCV.getContext('2d'), im = g.createImageData(PW, PH), D = im.data, t = T * 1.4, R = (a, b) => a + Math.random() * (b - a);
+function gamePortal(ctx, x, footY, T, open, label) { /* label：门上的字，默认「精灵森林」；数组 = 多行 */ const [r0, g0, b0] = [255, 90, 50], C = a => `rgba(${r0},${g0},${b0},${a})`, PW = 40, PH = 52, g = PCV.getContext('2d'), im = g.createImageData(PW, PH), D = im.data, t = T * 1.4, R = (a, b) => a + Math.random() * (b - a);
   const hi = [Math.min(255, r0 * .4 + 160), Math.min(255, g0 * .4 + 160), Math.min(255, b0 * .4 + 170)];
   for (let py = 0; py < PH; py++) for (let px = 0; px < PW; px++) { const nx = (px + .5 - PW / 2) / (PW / 2), ny = (py + .5 - PH / 2) / (PH / 2), rr = Math.hypot(nx, ny), a = Math.atan2(ny, nx);
     const wob = .035 * Math.sin(4 * a + t * 1.3) + .025 * Math.sin(7 * a - t * 2.1) + .012 * Math.sin(13 * a + t * 3.7), hole = .6 + wob, edge = rr - hole, k = (py * PW + px) * 4;

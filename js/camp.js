@@ -366,8 +366,8 @@
   const statTxt = (D, t) => Object.entries(D.st[t - 1]).map(([k, v]) => `${DATA.statLabel[k]} +${k.startsWith('dmg') ? Math.round(v * 100) + '%' : v}`);
   function equipPanel(box) {
     const r = GS(), wp = r.weapon || 'sword', W = DATA.weapons[wp], E = r.eq, mt = E.main.t || 1, affMax = mt === 3 ? 2 : 1;
-    const HINT = { main: '本局拿的兵器，局内换不了系，只能升阶。', off: '盾牌；只有拿剑才能装。', helm: '头部防具。', armor: '身体防具。', belt: '腰带。', boots: '鞋子。', acc: '戒指、护符等配饰。' };
-    const SN = { main: '主手', off: '副手', helm: '头盔', armor: '铠甲', belt: '腰带', boots: '鞋子', acc: '配饰' };
+    const HINT = { main: '本局拿的兵器，局内换不了系，只能升阶。', helm: '头部防具。', armor: '身体防具。', belt: '腰带。', boots: '鞋子。', acc: '戒指、护符等配饰。' };
+    const SN = { main: '主手', helm: '头盔', armor: '铠甲', belt: '腰带', boots: '鞋子', acc: '配饰' };
     const cellOf = (key, label, area) => {
       let inner = `<canvas class="sil" data-sil="${key}" width="16" height="16"></canvas>`, cls = 'slot', nm = label, em = ' em';
       if (key === 'main') { cls += ' has full'; inner = wIcon(wp, mt); nm = WN(wp, mt); em = ' tr' + mt; }

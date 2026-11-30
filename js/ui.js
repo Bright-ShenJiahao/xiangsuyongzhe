@@ -39,7 +39,6 @@
   function careerIcon(book) { if (!book?.job) return skIcon(book.id); const w = document.createElement('span'); w.className = `careerIcon ${book.job.final?'final':''}`; w.title = JOBS.name(book); const fam=book.job.families,img=new Image();img.className='careerEmblem';img.alt=JOBS.name(book);img.src='art/jobs/'+(book.job.final?JOBS.key(fam).replace('|','-'):fam[0])+'.png';w.appendChild(img); /* 11/27 正式职业纹章 */ if(!book.job.final){const bar=document.createElement('i');bar.className='careerProgress';bar.style.setProperty('--p',`${Math.max(0,Math.min(100,100*(book.job.progress||0)/JOBS.PROGRESS_MAX))}%`);w.appendChild(bar);}return w; }
 
   function iconCanvas(name) { return pi(BOOK[name] || name); }
-  function iconCanvasOld(name) { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); (ICON[name] || ICON.sword).forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); } })); return c; }
 
   // ================= 主界面 =================
   const tvOff = go => { if (window.TV) { TV.on(go); return; } const t = $('title'); if (t.classList.contains('tvoff')) return; t.classList.add('tvoff'); document.body.classList.add('tvbg'); setTimeout(() => { t.classList.remove('tvoff'); document.body.classList.remove('tvbg'); go(); }, 560); };
@@ -372,8 +371,6 @@
   const introSeen = () => store.get('introSeen') === '1';
   let frameListener=null;
   function bindFrameMessage(f,on){if(frameListener)removeEventListener('message',frameListener);frameListener=on;addEventListener('message',on);}
-  function playIntro(go, hub) { const f = $('introF'), first = !introSeen(); f.src = 'demo/intro.html?game' + (hub ? '&hub' : '') + '&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + (first ? '&first' : '') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
-    const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data !== 'introDone') return; removeEventListener('message', on); store.set('introSeen', '1'); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
   function playStory(go) { const f = $('introF'); f.src = 'demo/intro.html?game&hub&first&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
     const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
   /* 选人页点出发：整个界面（真的 DOM）被 SVG 滤镜越变越大的像素吃掉，塔顶已经在底下，然后勇者由像素聚拢召唤出来 */
@@ -465,7 +462,7 @@
 
   // ================= 战斗 =================
   let lastBuild = null, tipT = 0, HC = {};
-  // 11/24 过场：世界地图上，勇者从高空转着圈掉进哥布林森林（然后战斗里再从森林上空掉下来）
+  // 11/24 过场：世界地图上，勇者从高空转着圈掉进精灵森林（然后战斗里再从森林上空掉下来）
   function mapFall(b, go) { const c = DATA.chapters[0]; worldMap(() => {}); $('wmap').classList.add('fall'); $('wmTitle').textContent = ''; $('wmHint').textContent = '';
     const wm = document.querySelector('#wmap .wm'), sc = $('wmScroll'); sc.scrollLeft = Math.max(0, c.x * sc.scrollWidth - sc.clientWidth / 2);
     const cv = document.createElement('canvas'); cv.className = 'wmFall'; cv.width = cv.height = 96; cv.style.left = c.x * 100 + '%'; cv.style.top = c.y * 100 + '%'; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;

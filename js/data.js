@@ -309,7 +309,7 @@ window.DATA = {
     gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 44, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
     gob_king: { name: '哥布林王', pdef: 30, mdef: 20, hp: 600, spd: 30, reach: 30, dmg: 14, wind: .9, boss: true, dtype: 'phys' },
   },
-  // 11/24 称号（哥布林森林篇）：解锁后永久，选人界面佩戴 1 个，一加一减。need(rec, run) 判定解锁
+  // 11/24 称号（精灵森林篇）：解锁后永久，选人界面佩戴 1 个，一加一减。need(rec, run) 判定解锁
   titles: [
     { id: 'collector', name: '万象收藏家', how: '图鉴全部收集完成', fx: {}, d: '全图鉴收集纪念，纯外观称号', need: R => !!R.codex && R.codex.tot > 0 && R.codex.got === R.codex.tot },
     { id: 'rookie', name: '初出茅庐', how: '第一次打完一局', fx: { hp: .05, dmg: -.03 }, d: '生命上限 +5%<br><span class="bad">伤害 −3%</span>', need: (R) => (R.runs || 0) >= 1 },
@@ -329,12 +329,16 @@ window.DATA = {
     '枪': [[2, { hp: .08, pdef: 10 }, '生命 +8%，物防 +10'], [4, { hp: .18, pdef: 25 }, '生命 +18%，物防 +25']],
     '弓': [[2, { sspd_bow: .08, srng_bow: .15 }, '弓系出手快 8%，射程 +15%'], [4, { sspd_bow: .18, srng_bow: .30 }, '弓系出手快 18%，射程 +30%']],
     '法杖': [[2, { sdmg_staff: .08, mdef: 10 }, '法杖伤害 +8%，魔防 +10'], [4, { sdmg_staff: .18, mdef: 25 }, '法杖伤害 +18%，魔防 +25']],
+    '圣典': [[2, { sdmg_tome: .08, mdef: 10 }, '圣典伤害 +8%，魔防 +10'], [4, { sdmg_tome: .18, mdef: 25 }, '圣典伤害 +18%，魔防 +25']],   // 12/01 补齐其余流派
+    '镰刀': [[2, { hp: .08, sdmg_scythe: .06 }, '生命 +8%，镰刀伤害 +6%'], [4, { hp: .18, sdmg_scythe: .15 }, '生命 +18%，镰刀伤害 +15%']],
+    '掌机': [[2, { sspd_gun: .08, srng_gun: .12 }, '掌机出手快 8%，射程 +12%'], [4, { sspd_gun: .18, srng_gun: .25 }, '掌机出手快 18%，射程 +25%']],
+    '通用': [[2, { hp: .05, dmg: .04 }, '百艺：生命 +5%，伤害 +4%'], [4, { hp: .12, dmg: .10 }, '百艺：生命 +12%，伤害 +10%']],
   },
   meleeBooks: ['sword', 'whirl', 'spear', 'sweep', 'storm', 'leap', 'rising', 'hundred', 'flash'],
   // 地图：第一版只开打谷场
   stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'altar', 8: 'palace', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
-    { id: 'field', name: '精灵森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
+    { id: 'field', name: '精灵森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 精灵森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
       // 11/23 地图氛围（原图像素）：火 = 营火锅 + 两支火把；光 = 左上林间光柱；叶 = 从树冠带落下；萤 = 两侧草丛和底部灌木
       amb: { fires: [[903, 184, 1.4, 'fire', 30], [60, 793, 1, 'torch', 62], [1612, 793, 1, 'torch', 62]], rays: [[150, 20, 300, 360], [470, 40, 240, 300]], leaf: [0, 1672, 0, 160], flies: [[0, 240, 300, 600], [1380, 240, 1672, 600], [0, 820, 1672, 941]] },
@@ -425,7 +429,7 @@ window.DATA = {
       entries: [[175, 520], [1500, 520], [520, 835], [1150, 835]],   // 12/1 第9站：左右立柱缺口 + 下方两侧入口
       bossSpirits: [[520, 430], [1150, 430], [520, 720], [1150, 720]] },   // 12/1 王残血时精灵魂魄放出的符文位置
   ],
-  // 骑兵素材的沙盒板块（11/21 对比后定了勇者画风，先从地图选择里拿掉；代码 js/cav.js 和素材 art/cav/ 留着，以后当别的世界还能用）
+  // 骑兵素材的沙盒板块（11/21 对比后定了勇者画风，先从地图选择里拿掉；代码（js/cav.js 已删）和素材 art/cav/ 留着，以后当别的世界还能用）
   sandbox: [
     { id: 'cav', mode: 'cav', feel: 'horse', name: '骑兵战场 · 原版手感', img: 'art/cav/cover.jpg', open: true, time: 120,
       foesImg: ['spara', 'immortal', 'pcav8'], bossName: '敌将',
