@@ -1459,6 +1459,7 @@
     try { SEEN.add('place:' + G.st); } catch(e) {}
     G.cp = [];   // 飞行中的石头 / 箭 / 魔弹
   }
+  function walkPt(x, y) { try { const g = MAP.ground; y = Math.min(g.y1 - 14 * K, Math.max(g.y0 + 16 * K, y)); const [l, r] = ground(y); x = Math.min(r - 20 * K, Math.max(l + 20 * K, x)); } catch (e) {} return { x, y }; }
   function propHit(x, y, r) {
     if (!G || !G.props) return;
     for (const p of G.props) { if (p.brk || p.hp > 50 || p.hitT > 0 || Math.hypot(p.x - x, (p.y - y) * YS) > r) continue; p.hitT = .25; if (p.tw) { p.tw.hit = .12; SFX.play('pon'); for (let i = 0; i < 6; i++) parts.push({ x: p.x + R(-18, 18) * K, y: p.y - R(20, 60) * K, vx: R(-70, 70) * K, vy: R(-90, -30) * K, t: 0, T: R(.3, .6), col: i % 2 ? '#c8a060' : '#8a6038', g: 260 * K }); } if (--p.hp > 0) { G.shake = Math.max(G.shake, .08); continue; }
@@ -1466,10 +1467,11 @@
       if (p.tw) { const T = p.tw; T.brk = 1; T.ft = 0; const c = (G.cl || [])[T.i]; if (c) c.dead = 1; G.shake = Math.max(G.shake, .3);   // 11/30 哨塔塌落：弓手与军旗一起掉
         for (let i = 0; i < 24; i++) parts.push({ x: T.x + R(-50, 50) * K, y: T.y, vx: R(-80, 80) * K, vy: R(-120, -30) * K, t: 0, T: R(.5, 1.1), col: i % 3 ? '#9a8470' : '#c8a070', g: 160 * K }); }
       for (let i = 0; i < 12; i++) parts.push({ x: p.x, y: p.y, vx: R(-70, 70) * K, vy: R(-90, -20) * K, t: 0, T: R(.4, .8), col: i % 3 ? '#8a6038' : '#c8a070', g: 220 * K });
-      const coinKind=p.k==='dummy'?'barrel':p.k==='target'?'crate':p.k;const n = Math.round((coinKind === 'barrel' ? 2 + G.st : coinKind === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: p.x, y: p.y, t: 0 }); }
-      if (Math.random() < (p.k==='target'?1:coinKind === 'barrel' ? .7 : .85)) for (let i = 0, m = 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: p.x, y: p.y, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
+      const P0 = walkPt(p.x, p.y + (p.tw ? 30 * K : 0)), px = P0.x, py = P0.y;   // 12/1 掉落点夹进能走到的地方（箭塔在边上）
+      const coinKind=p.k==='dummy'?'barrel':p.k==='target'?'crate':p.k;const n = Math.round((coinKind === 'barrel' ? 2 + G.st : coinKind === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: px, y: py, t: 0 }); }
+      if (Math.random() < (p.k==='target'?1:coinKind === 'barrel' ? .7 : .85)) for (let i = 0, m = p.tw ? 3 : 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: px, y: py, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
       if(p.k==='target'&&Math.random()<.35)gearDrop(true);if(p.k==='dummy'||p.k==='target')continue;
-      { const rr = p.k === 'barrel' ? .08 : p.k === 'crate' ? .15 : .40; G.runes = G.runes || []; if (Math.random() < rr) G.runes.push({ k: RUNES[Math.random() * RUNES.length | 0], x: p.x + R(-14, 14) * K, y: p.y + R(-6, 6) * K, t: 0 });   // 11/27 符文掉落
+      { const rr = p.tw ? 1 : p.k === 'barrel' ? .08 : p.k === 'crate' ? .15 : .40; G.runes = G.runes || []; if (Math.random() < rr) G.runes.push({ k: RUNES[Math.random() * RUNES.length | 0], x: px + R(-14, 14) * K, y: py + R(-6, 6) * K, t: 0 });   // 11/27 符文掉落
         if (Math.random() < (p.k === 'barrel' ? .02 : p.k === 'crate' ? .03 : .06)) G.gi.push({ kind: 'book', x: p.x, y: p.y, t: 0 }); } }
   }
   const RIM = k => RIM[k] || (RIM[k] = Object.assign(new Image(), { src: 'art/ui2/rune_' + k + '.png' })), RUNES = ['rage', 'haste', 'wind', 'guard', 'heal'], RUNE_C = { rage: '#ff5a4a', haste: '#ffd84a', wind: '#5ab8ff', guard: '#d8e4f0', heal: '#6ee27a' }, RUNE_N = { rage: '狂暴符文 · 伤害 +25%', haste: '急速符文 · 出手 +30%', wind: '疾风符文 · 移速 +30%', guard: '守护符文 · 护盾', heal: '回复符文' };
