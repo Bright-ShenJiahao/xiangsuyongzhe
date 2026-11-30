@@ -605,3 +605,5 @@
 - 现在用 hunt_s4 / outpost_s2 / forest_sun 地图做占位图，左上角写「占位图」。正式插图到了替换 p1~p4 的 img src 并删掉 #tag。
 - 字幕只用了字体子集里已有的字。待做：图鉴「剧情」页回看（开场动画 + 第一章）。
 - 11/30 第一章故事：去掉图片推镜平移，画面静止（保留粒子）。
+- 11/30 重做霞鹜文楷子集（npm 包 lxgw-wenkai-screen-webfont 1.7.0，tools/kai_subset.py），所有 kai.woff2 引用改 ?v=12；第一章故事字幕恢复"溪水""帐篷和炊烟"，标题改「第一章 森林沦陷」。
+- 【今晚交给 GPT】图鉴加「剧情」分页：回看开场动画（demo/intro.html，不写 introSeen）和第一章故事（demo/chapter.html），都可长按跳过；以后各章故事也放这里。
