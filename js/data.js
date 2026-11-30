@@ -225,7 +225,7 @@ window.DATA = {
   // ex = 额外的精英 / 小头目；hp = 这一站的血量倍率
   codes: { G: 'goblin', K: 'gob_blade', A: 'gob_archer', S: 'gob_kid', W: 'wolf_free', D: 'gob_shield', T: 'gob_thrower', B: 'gob_bomb', H: 'gob_ghost', R: 'gob_wolf', P: 'gob_boar', M: 'gob_mage', O: 'gob_rock' },
   stations: [
-    { hp: 1.00, name: '哥布林森林', waves: [{ G: 6, S: 3 }, { G: 8, S: 4, A: 1 }, { G: 8, S: 4, K: 2, A: 2, ex: [['mini', 'gob_blade']] }] },
+    { hp: 1.00, name: '精灵森林', waves: [{ G: 6, S: 3 }, { G: 8, S: 4, A: 1 }, { G: 8, S: 4, K: 2, A: 2, ex: [['mini', 'gob_blade']] }] },
     { hp: 1.06, name: '焦土前哨', waves: [{ G: 8, S: 3, K: 3 }, { G: 9, S: 3, K: 3, A: 2 }, { G: 10, S: 4, K: 4, A: 3, T: 1, ex: [['elite', 'gob_blade']] }] },
     { hp: 1.15, name: '林中兵营', waves: [{ G: 10, S: 3, K: 4, A: 2, D: 1, T: 1 }, { G: 11, K: 4, A: 3, D: 2, T: 2 }, { G: 11, K: 5, A: 3, D: 2, W: 1, ex: [['mini', 'gob_chief']] }] },
     { hp: 1.25, name: '精灵猎场', waves: [{ G: 9, K: 4, A: 3, D: 2, T: 2, W: 4 }, { G: 9, K: 5, A: 3, D: 3, T: 2, W: 5 }, { G: 10, K: 5, D: 3, T: 3, W: 5, ex: [['elite', 'gob_wolf']] }] },
@@ -259,7 +259,7 @@ window.DATA = {
   // 11/22 卡带世界地图（art/ui2/map.webp 上的位置，按图宽高的比例）：打完一章在这里选下一章。只有第一章能玩，其余锁着
   // 11/22 世界势力（铃兰之剑式）：每章一块领地，地图上叠颜色 + 旗帜 + 关系。x/y 是 art/ui2/map.webp 上的比例位置，rx/ry 是领地染色范围
   chapters: [
-    { id: 1, name: '哥布林森林', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林王', open: true },
+    { id: 1, name: '精灵森林', title: '精灵森林·哥布林杀手', intro: '烧录之后，它们从裂缝里涌出，砍倒圣树，盖起兵营。精灵的古树林，被哥布林占领，精灵族人被屠戮殆尽。', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林王', open: true },
     { id: 2, name: '暗夜精灵', land: '幽林', c: '#3fae8a', sym: '月', rel: '中立', x: .44, y: .27, rx: .11, ry: .14, boss: '暗夜女祭司' },
     { id: 3, name: '矮人废坑', land: '北方雪山', c: '#d0703a', sym: '镐', rel: '敌对', x: .28, y: .12, rx: .13, ry: .12, boss: '失控熔炉魔像' },
     { id: 4, name: '吸血鬼城堡', land: '东部古堡', c: '#c8283a', sym: '血', rel: '敌对', x: .82, y: .32, rx: .12, ry: .2, boss: '吸血鬼伯爵' },
@@ -322,6 +322,7 @@ window.DATA = {
     { id: 'gollum', name: '小咕噜之友', how: '一局里抓到小咕噜 5 次', fx: { coin: .05, take: .05 }, d: '铜钱获得 +5%<br><span class="bad">受到伤害 +5%</span>', need: (R, r) => (r.thief || 0) >= 5 },
     { id: 'elitehunter', name: '精英猎人', how: '累计击败 50 只哥布林精英', fx: { elite: .12, mob: -.05 }, d: '对精英伤害 +12%<br><span class="bad">对小怪伤害 −5%</span>', need: (R) => (R.elites || 0) >= 50 },
     { id: 'curious', name: '好奇宝宝', how: '找齐高塔和宫殿里 5 个隐藏的小发现', fx: { coin: .08, hp: -.04 }, d: '铜钱获得 +8%<br><span class="bad">生命上限 −4%</span>', need: () => !!(window.EGG && EGG.count() >= 5) },
+    { id: 'savior', name: '精灵拯救者', how: '通关第一章', fx: { hp: .10, take: .05 }, d: '生命上限 +10%<br><span class="bad">受到伤害 +5%</span>', need: (R) => (R.wins || 0) >= 1 },
     { id: 'kingbane', name: '哥布林王的克星', how: '打倒哥布林王', fx: { boss: .10, hp: -.05 }, d: '对首领伤害 +10%<br><span class="bad">生命上限 −5%</span>', need: (R) => (R.wins || 0) >= 1 },
   ],
   // 11/24 流派羁绊：技能栏里同一系 2 本 / 4 本触发（剑 生命+伤害，枪 生命+物防，弓 出手快+射程，法杖 法术伤害+魔防）
@@ -335,7 +336,7 @@ window.DATA = {
   // 地图：第一版只开打谷场
   stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'altar', 8: 'palace', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
-    { id: 'field', name: '哥布林森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
+    { id: 'field', name: '精灵森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
       // 11/23 地图氛围（原图像素）：火 = 营火锅 + 两支火把；光 = 左上林间光柱；叶 = 从树冠带落下；萤 = 两侧草丛和底部灌木
       amb: { fires: [[903, 184, 1.4, 'fire', 30], [60, 793, 1, 'torch', 62], [1612, 793, 1, 'torch', 62]], rays: [[150, 20, 300, 360], [470, 40, 240, 300]], leaf: [0, 1672, 0, 160], flies: [[0, 240, 300, 600], [1380, 240, 1672, 600], [0, 820, 1672, 941]] },
@@ -422,7 +423,9 @@ window.DATA = {
       amb: { fires: [], cracks: [[[600, 510], [638, 511], [638, 524], [680, 524]], [[1015, 675], [1053, 675], [1053, 690], [1090, 690]], [[830, 335], [870, 335], [870, 350], [910, 350]]], rays: [], leaf: null, flies: null },
       cliff: [['archer', 440, 245], ['mage', 1210, 245]],
       props: [["banner", 422, 381], ["banner", 1258, 381], ["brazier", 311, 574], ["brazier", 1369, 574], ["crate", 562, 767]],
-      birds: [[540, 60], [1190, 70], [250, 60]], totem: [[850, 150], [860, 65]], fauna: 'bat' },
+      birds: [[540, 60], [1190, 70], [250, 60]], totem: [[850, 150], [860, 65]], fauna: 'bat',
+      entries: [[175, 520], [1500, 520], [520, 835], [1150, 835]],   // 12/1 第9站：左右立柱缺口 + 下方两侧入口
+      bossSpirits: [[520, 430], [1150, 430], [520, 720], [1150, 720]] },   // 12/1 王残血时精灵魂魄放出的符文位置
   ],
   // 骑兵素材的沙盒板块（11/21 对比后定了勇者画风，先从地图选择里拿掉；代码 js/cav.js 和素材 art/cav/ 留着，以后当别的世界还能用）
   sandbox: [

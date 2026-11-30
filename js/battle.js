@@ -627,6 +627,9 @@
     const alive = foes.filter(z => !z.dead && !z.flee && !z.T.boss);
     if (G.W.boss) {   // 首领波：王出场，旁边零星补哥布林
       if (G.bossT != null && (G.bossT -= dt) <= 0) { G.bossT = null; bossIn(); }
+      if (G.bossOut && MAP.bossSpirits && G.boss && !G.boss.dead) { const bz = G.boss;   // 12/1 第9站 Boss 战：二阶段刷怪 / 25% 精灵魂魄
+        if (bz.ph2) { if (G.h9T == null) { G.h9T = 6; banner('他从王座上取下了紫晶！', 2.4); } if ((G.h9T -= dt) <= 0) { G.h9T = 20; for (let i = 0; i < 6; i++) warnSpawn({ type: i % 3 ? 'goblin' : 'gob_blade' }); } }
+        if (!G.soul && bz.hp < bz.maxHp * .25) { const q = MAPW / 1672; G.soul = { x: 836 * q, y: 560 * q, t: 0 }; banner('精灵王子的魂魄现身了…', 2.6); spiritRunes(4, MAP.bossSpirits); } }
       if (G.bossOut && (G.trickle -= dt) <= 0 && alive.length < 8) { G.trickle = 5; for (let i = 0; i < 2; i++) warnSpawn({ type: Math.random() < .6 ? 'goblin' : 'gob_blade' }); }
       return;
     }
@@ -1113,10 +1116,10 @@
     if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0; coinTick(dt);   // 11/22 连击：3 秒没杀到怪就断
     if (G.drop) { G.drop.t += dt; hero.inv = Math.max(hero.inv, .2); if (G.drop.t >= DROP_T && !G.drop.land) { G.drop.land = 1; G.shake = Math.max(G.shake, .7); SFX.play('pon');
         for (let i = 0; i < 40; i++) { const a = R(0, PI * 2), v = R(40, 130) * K; parts.push({ x: hero.x, y: hero.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .4 - 10 * K, t: 0, T: R(.4, .8), col: i % 3 ? '#c8b088' : '#e8dcc0', g: 0 }); }
-        banner((MAP.name || '哥布林森林') + (MAP.wx ? ' · ' + MAP.wx : ''), 2.4); } if (G.drop.t > DROP_T + .8) G.drop = null; }
+        banner((MAP.name || '精灵森林') + (MAP.wx ? ' · ' + MAP.wx : ''), 2.4); } if (G.drop.t > DROP_T + .8) G.drop = null; }
     if (G.banner) { G.banner.left -= dt; if (G.banner.left <= 0) G.banner = null; }
     G.shake = Math.max(0, G.shake - dt);
-    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;} recordScore(true); G.paused = true; clearSave(); return UI.victory(vicStats(), () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); }); }
+    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => UI.victory(vs, () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); })); }
     if (hero.dead) hero.deadT += dt;
     else {
       if (hero.rollN < hero.rollN0) { hero.rollCd -= dt; if (hero.rollCd <= 0) { hero.rollN++; hero.rollCd = hero.rollN < hero.rollN0 ? hero.rollMax : 0; } } else hero.rollCd = 0;
@@ -1254,6 +1257,7 @@
       const p = o.t / o.T, r = o.r * u * (.3 + .7 * p); ctx.fillStyle = `rgba(255,90,30,${.15 + .2 * p})`; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r, r / YS * .8, 0, 0, 7); ctx.fill();
     }
     const list = foes.map(z => ({ y: z.y, z })); list.push({ y: hero.y, h: 1 });
+    if (G.soul && MAP.bossSpirits) { const S = G.soul; S.t += .016; list.push({ y: S.y, d: () => { ctx.save(); const a = Math.min(1, S.t / 1.2); ctx.globalAlpha = a * (.5 + .1 * Math.sin(G.t * 3)); ctx.globalCompositeOperation = 'lighter'; const gx = X(S.x), gy = Y(S.y) - 30 * u, gr = ctx.createRadialGradient(gx, gy, 4, gx, gy, 70 * u); gr.addColorStop(0, 'rgba(190,230,255,.55)'); gr.addColorStop(1, 'rgba(190,230,255,0)'); ctx.fillStyle = gr; ctx.fillRect(gx - 80 * u, gy - 80 * u, 160 * u, 160 * u); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a * (.5 + .1 * Math.sin(G.t * 3)); try { SPR.drawHero(ctx, 'idle', Math.floor(G.t * 3) % 2, X(S.x), Y(S.y) + Math.sin(G.t * 2) * 4 * u, false, u, { w: 'bow', c: 'e' }); } catch (e) {} ctx.restore(); } }); }
     if (G.pr) { const p = G.pr; list.push({ y: p.y, d: () => { const fade = p.done ? Math.max(0, 1 - p.t2 / 1.2) : Math.min(1, p.t / .6); ctx.save(); ctx.globalAlpha = fade; shadow(p.x, p.y, 26); SPR.drawHero(ctx, p.t < 1.1 ? 'big' : 'idle', Math.floor(G.t * 3) % 2, X(p.x), Y(p.y), p.x > hero.x, u, { w: 'staff', c: 'p' }); ctx.restore(); } }); }
     if (G.fe) { const P = G.fe.pr, M = G.fe.mer;   // 11/23 公主、商人和勇者按前后排序，脚下有影子
       list.push({ y: P.y, d: () => { shadow(P.x, P.y, 26); SPR.drawHero(ctx, P.orbs ? 'big' : 'idle', Math.floor(G.t * 3) % 2, X(P.x), Y(P.y), P.x > hero.x, u, { w: 'staff', c: 'p' }); } });
@@ -1470,8 +1474,8 @@
         else { hero.rune = { k: r.k, t: 10 }; recompute(); }
         nums.push({ x: hero.x, y: hero.y - 70 * K, txt: RUNE_N[r.k], t: 0, col: RUNE_C[r.k] }); } }
     G.runes = G.runes.filter(r => !r.got && (r.sp || r.t < 8)); }
-  function spiritRunes() { const q = MAPW / 1672, S = MAP.spirits.slice().sort(() => Math.random() - .5).slice(0, 2), K2 = RUNES.slice().sort(() => Math.random() - .5);   // 每波 2 个，种类不重复
-    G.runes = (G.runes || []).filter(r => !r.sp); S.forEach((s, i) => G.runes.push({ k: K2[i], x: s[0] * q, y: s[1] * q, t: 0, sp: 1 })); }
+  function spiritRunes(n, src) { const q = MAPW / 1672, S = (src || MAP.spirits).slice().sort(() => Math.random() - .5).slice(0, n || 2), K2 = RUNES.slice().sort(() => Math.random() - .5);   // 每波 2 个，种类不重复
+    G.runes = (G.runes || []).filter(r => !r.sp); S.forEach((s, i) => G.runes.push({ k: K2[i % K2.length], x: s[0] * q, y: s[1] * q, t: 0, sp: 1 })); }
   function randPropPos() {
     const g = MAP.ground, pad = 28 * K;
     for (let i = 0; i < 30; i++) {
