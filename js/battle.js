@@ -622,6 +622,8 @@
   const warns = [];
   const warnDuration = w => (w.tier || DATA.enemies[w.type].boss ? 1.5 : .55);
   function warnSpawn(o) { let p = spawnPos();
+    if (MAP.entries && !o.tier && Math.random() < .75) { const e = MAP.entries[Math.random() * MAP.entries.length | 0], q0 = MAPW / 1672, px = (e[0] + R(-22, 22)) * q0, py = (e[1] + R(-10, 10)) * q0;   // 11/30 第6站：从斜坡和钩绳处爬上来
+      if (Math.hypot(px - hero.x, (py - hero.y) * YS) > 150 * K) { p = { x: px, y: py }; for (let i = 0; i < 5; i++) parts.push({ x: px, y: py, vx: R(-30, 30) * K, vy: R(-40, -10) * K, t: 0, T: R(.3, .6), col: '#8a7a58', g: 80 * K, sz: 2 }); } }
     if(isBarracks()&&o.tier)barracksDrum();
     if(o.tier&&G.cages){const c=G.cages.find(c=>!c.open);if(c){c.open=1;c.t=0;SFX.play('pon');G.shake=Math.max(G.shake,.08);
       for(let i=0;i<12;i++)parts.push({x:c.x+R(-40,40)*K,y:c.y,vx:R(-60,60)*K,vy:R(-70,-15)*K,t:0,T:R(.4,.8),col:i%2?'#8a7058':'#b09a80',g:160*K});

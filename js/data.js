@@ -332,7 +332,7 @@ window.DATA = {
   },
   meleeBooks: ['sword', 'whirl', 'spear', 'sweep', 'storm', 'leap', 'rising', 'hundred', 'flash'],
   // 地图：第一版只开打谷场
-  stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'moonbay', 7: 'stable', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
+  stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'stable', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
     { id: 'field', name: '哥布林森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
@@ -368,6 +368,13 @@ window.DATA = {
       ground: { y0:300,y1:1290,pts:[[300,45,2463],[1290,45,2463]] },
       zone: { simple:true,start:[836,560],main:[[60,330],[250,235],[560,215],[900,205],[1300,195],[1520,260],[1600,400],[1540,520],[1400,620],[1290,760],[900,860],[700,860],[380,790],[150,660],[50,500]] },
       gate:[220,262],cages:[[430,228],[585,228]],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,props:[],fauna:'crow' },
+    { id: 'stump', name: '精灵圣树', wx: '黎明', img: 'art/map/stump_s6.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,   // 11/30 第6站：圣树被砍倒后的巨大树桩顶面，哥布林从斜坡和钩绳爬上来
+      foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '圣树被哥布林砍倒，留下一个巨大的树桩。精灵在这里打了最后一仗。',
+      ground: { y0: 190, y1: 1090, pts: [[190, 40, 2468], [1090, 40, 2468]] },
+      zone: { simple: true, start: [840, 430], main: [[1495,418],[1462,500],[1369,575],[1224,634],[1042,672],[840,686],[637,672],[455,634],[310,575],[217,500],[185,418],[217,335],[310,260],[455,201],[637,163],[839,150],[1042,163],[1200,215],[1350,275],[1462,335]] },
+      entries: [[370, 560], [1290, 575], [690, 650], [1000, 650]],
+      amb: { fires: [], rays: [[1000, 0, 260, 560], [780, 0, 180, 480]], rayCol: '205,225,255', rayDir: -1, leaf: null, flies: null },
+      cliff: [], birds: [], skyCrows: true, props: [], fauna: 'crow' },
     { id: 'moonbay', name: '退水月湾', wx: '雨后', img: 'art/map/forest_moon.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '精灵圣泉被抽干，只剩一片泥滩。', grade: [['saturate', .94]],
       ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },
