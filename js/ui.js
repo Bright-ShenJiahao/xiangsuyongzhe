@@ -565,7 +565,7 @@
     DATA.chapters.forEach(c => { const d = document.createElement('div'), st = c.id <= cleared ? 'done' : c.id === cleared + 1 ? 'next' : 'lock', rel = st === 'done' ? '已平定' : c.rel;
       d.className = 'wmn ' + st; d.style.left = c.x * 100 + '%'; d.style.top = c.y * 100 + '%'; d.innerHTML = flag(c, st, rel);
       d.onclick = () => { if (soon && st !== 'done') return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (st === 'lock') return toast(`第 ${c.id} 章 · ${c.land}：先打通前面的章节`); if (st === 'done') return toast('这里已经恢复平静了');
-        for (const x of box.children) x.classList.remove('sel'); d.classList.add('sel'); pick = c; $('wmHint').textContent = `第 ${c.id} 章「${c.name}」· ${c.land} · 首领 ${c.boss}（制作中）`; $('wmGo').disabled = false; };
+        for (const x of box.children) x.classList.remove('sel'); d.classList.add('sel'); pick = c; $('wmHint').textContent = c.intro ? `第 ${c.id} 章「${c.title || c.name}」· ${c.intro}` : `第 ${c.id} 章「${c.name}」· ${c.land} · 首领 ${c.boss}（制作中）`; $('wmGo').disabled = false; };
       box.appendChild(d); });
     $('wmGo').onclick = () => { overlay('wmap', false); done(pick); }; if (soon) { $('wmGo').disabled = false; $('wmGo').textContent = '回到主界面'; $('wmHint').textContent = '其他章节敬请期待'; } else $('wmGo').textContent = '继续 ▶'; overlay('wmap', true);
     const sc = $('wmScroll'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .45;
@@ -574,7 +574,7 @@
   // 11/23 通关结算（战斗内像素风）：数字滚动、条长出来、最后盖印章；点一下跳到全部显示
   function victory(v, done) {
     const SKN = id => (DATA.skills[id] || {}).name || id, tot = Object.values(v.dmg).reduce((a, b) => a + b, 0) || 1;
-    $('vTitle').textContent = '第一章 · 哥布林森林　通关';
+    $('vTitle').textContent = '第一章 · ' + ((DATA.chapters[0] || {}).title || '精灵森林') + '　通关';
     const rec = [['用时', mmss(v.time), 0], ['击倒', v.kills, 1], ['最高连击', v.combo, 1], ['铜钱', v.coins, 1, '+'], ['受到伤害', v.taken, 1]];
     $('vRec').innerHTML = rec.map(([n, x, num, pre]) => `<div class="vr"><span>${n}</span><b data-v="${num ? x : ''}" data-p="${pre || ''}">${num ? (pre || '') + '0' : x}</b></div>`).join('');
     $('vDmg').innerHTML = Object.entries(v.dmg).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, d]) => `<div class="vbar"><span>${SKN(id)}</span><i><s data-w="${(d / tot * 100).toFixed(0)}"></s></i><em>${Math.round(d / tot * 100)}%</em></div>`).join('') || '<p class="vdim">—</p>';

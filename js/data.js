@@ -225,7 +225,7 @@ window.DATA = {
   // ex = 额外的精英 / 小头目；hp = 这一站的血量倍率
   codes: { G: 'goblin', K: 'gob_blade', A: 'gob_archer', S: 'gob_kid', W: 'wolf_free', D: 'gob_shield', T: 'gob_thrower', B: 'gob_bomb', H: 'gob_ghost', R: 'gob_wolf', P: 'gob_boar', M: 'gob_mage', O: 'gob_rock' },
   stations: [
-    { hp: 1.00, name: '哥布林森林', waves: [{ G: 6, S: 3 }, { G: 8, S: 4, A: 1 }, { G: 8, S: 4, K: 2, A: 2, ex: [['mini', 'gob_blade']] }] },
+    { hp: 1.00, name: '精灵森林', waves: [{ G: 6, S: 3 }, { G: 8, S: 4, A: 1 }, { G: 8, S: 4, K: 2, A: 2, ex: [['mini', 'gob_blade']] }] },
     { hp: 1.06, name: '焦土前哨', waves: [{ G: 8, S: 3, K: 3 }, { G: 9, S: 3, K: 3, A: 2 }, { G: 10, S: 4, K: 4, A: 3, T: 1, ex: [['elite', 'gob_blade']] }] },
     { hp: 1.15, name: '林中兵营', waves: [{ G: 10, S: 3, K: 4, A: 2, D: 1, T: 1 }, { G: 11, K: 4, A: 3, D: 2, T: 2 }, { G: 11, K: 5, A: 3, D: 2, W: 1, ex: [['mini', 'gob_chief']] }] },
     { hp: 1.25, name: '精灵猎场', waves: [{ G: 9, K: 4, A: 3, D: 2, T: 2, W: 4 }, { G: 9, K: 5, A: 3, D: 3, T: 2, W: 5 }, { G: 10, K: 5, D: 3, T: 3, W: 5, ex: [['elite', 'gob_wolf']] }] },
@@ -259,7 +259,7 @@ window.DATA = {
   // 11/22 卡带世界地图（art/ui2/map.webp 上的位置，按图宽高的比例）：打完一章在这里选下一章。只有第一章能玩，其余锁着
   // 11/22 世界势力（铃兰之剑式）：每章一块领地，地图上叠颜色 + 旗帜 + 关系。x/y 是 art/ui2/map.webp 上的比例位置，rx/ry 是领地染色范围
   chapters: [
-    { id: 1, name: '哥布林森林', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林王', open: true },
+    { id: 1, name: '精灵森林', title: '精灵森林·哥布林杀手', intro: '烧录之后，它们从裂缝里涌出，砍倒圣树，盖起兵营。精灵的古树林，被哥布林占领，精灵族人被屠戮殆尽。', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林王', open: true },
     { id: 2, name: '暗夜精灵', land: '幽林', c: '#3fae8a', sym: '月', rel: '中立', x: .44, y: .27, rx: .11, ry: .14, boss: '暗夜女祭司' },
     { id: 3, name: '矮人废坑', land: '北方雪山', c: '#d0703a', sym: '镐', rel: '敌对', x: .28, y: .12, rx: .13, ry: .12, boss: '失控熔炉魔像' },
     { id: 4, name: '吸血鬼城堡', land: '东部古堡', c: '#c8283a', sym: '血', rel: '敌对', x: .82, y: .32, rx: .12, ry: .2, boss: '吸血鬼伯爵' },
@@ -335,7 +335,7 @@ window.DATA = {
   // 地图：第一版只开打谷场
   stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'altar', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
-    { id: 'field', name: '哥布林森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
+    { id: 'field', name: '精灵森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
       // 11/23 地图氛围（原图像素）：火 = 营火锅 + 两支火把；光 = 左上林间光柱；叶 = 从树冠带落下；萤 = 两侧草丛和底部灌木
       amb: { fires: [[903, 184, 1.4, 'fire', 30], [60, 793, 1, 'torch', 62], [1612, 793, 1, 'torch', 62]], rays: [[150, 20, 300, 360], [470, 40, 240, 300]], leaf: [0, 1672, 0, 160], flies: [[0, 240, 300, 600], [1380, 240, 1672, 600], [0, 820, 1672, 941]] },
