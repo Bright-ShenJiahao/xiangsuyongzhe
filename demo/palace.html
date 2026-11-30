@@ -39,7 +39,7 @@ canvas{display:block}
 <div id="act"></div><div id="bub"></div>
 
 <div id="panel"><div><h3 id="pt" style="margin:0 0 6px"></h3><div id="pl"></div><div style="text-align:right;margin-top:10px"><button id="pc">关闭</button></div></div></div>
-<script src="js/slot.js"></script><script src="js/eggs.js"></script><script src="js/portal.js"></script><script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/jobs.js"></script>
+<script src="js/slot.js"></script><script src="js/eggs.js"></script><script src="js/portal.js"></script><script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/jobs.js"></script><script src="js/extra.js"></script>
 <script>
 // 11/24 宫殿据点灰盒（一张图）：最上空王座，公主站旁边、身边是时空门；中间大臣（钱+记录）和大法师；下面两排士兵；最下面大门走不出去。
 // 地面、柱子、红毯都是代码画的灰盒，只验证路线、距离、按钮。正式美术出一整张图替换。
@@ -64,6 +64,7 @@ const UP = {
     ['shelf', '货架', '局内商店多 1 个格子', [80]], ['drop', '掉落率', '掉落率 +3%', [30, 50, 75, 100]], ['reroll', '重投', '每局多 1 次重投（商店和修炼）', [40, 80]], ['chest', '宝箱', '宝箱多 1 个选项', [120]], ['xpg', '经验', '经验获取 +3%', [25, 40, 60, 90]]],
 };
 const NPC = [
+  {id:'challenge',name:'挑战石碑',x:974,y:370,kind:'challenge',challenge:true,up:'challenge',upName:'挑战石碑',lines:['每日挑战使用同一种子，只比较成绩。','无尽模式只记录最远波数。']},
   { id: 'p', name: '露米娜', x: 235, y: 330, kind: 'princess', av: PORT.p, lines: ['你回来了。时空门就在我身边，准备好了就出发吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福' },
   { id: 'm', name: '大法师', x: 800, y: 650, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '水晶给我，我能让你的法术更快成形。'], up: 'm', upName: '大法师的研究' },
   { id: 'c', name: '大臣', x: 320, y: 650, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '国库', rec: 1 },
@@ -91,13 +92,15 @@ let BUB = null, OV = null; function say(n, s) { const o = NPC.find(q => q.id ===
 function drawBub() { const b = $('bub'); if (!BUB) { b.style.display = 'none'; return; } BUB.t += 1 / 60; if (BUB.t > BUB.T) { BUB = null; b.style.display = 'none'; return; } const n = BUB.n, d = devicePixelRatio || 1;
   b.textContent = BUB.txt.slice(0, Math.ceil(BUB.t * 16)); b.style.left = (n.x * Z + VW / 2 - cam.x * Z) / d + 'px'; b.style.top = ((n.y - (n.kind === 'princess' ? 95 : 108)) * Z + VH / 2 - cam.y * Z) / d + 'px'; b.style.display = 'block'; }
 function act(n, k) { if (k === 2) return prep(); if (n === PORTAL) { if (GAME) { parent.postMessage('introDone', '*'); return; } msg = '走进时空门 → 出发（demo 到此为止）'; msgT = 2.5; return; } if (k === 1 && n.up) return panel(n); n.li = ((n.li || 0) + 1) % n.lines.length; say(n, n.lines[n.li]); }
-function panel(n) { $('pt').textContent = n.upName + `　（水晶 ${crystal}）`; const L = $('pl'); L.innerHTML = '';
-  if (n.rec) { const d = document.createElement('div'); d.className = 'up'; let R = {}; try { R = JSON.parse(LS.get('rec') || '{}'); } catch (e) {} d.innerHTML = `<div><b>战绩</b><small>最远：${R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'} · 击杀 ${(R.kills || 0).toLocaleString()} · 倒下 ${R.deaths || 0} 次 · 通关 ${R.wins || 0} 次</small></div>`; L.appendChild(d); }
+function panel(n) { if(n.challenge)return challengePanel(); $('pt').textContent = n.upName + `　（水晶 ${crystal}）`; const L = $('pl'); L.innerHTML = '';
+  if (n.rec) { PROGRESS.sync();const d = document.createElement('div'); d.className = 'up'; let R = {}; try { R = JSON.parse(LS.get('rec') || '{}'); } catch (e) {} d.innerHTML = `<div><b>战绩</b><small>最远：${R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'} · 击杀 ${(R.kills || 0).toLocaleString()} · 倒下 ${R.deaths || 0} 次 · 通关 ${R.wins || 0} 次</small><small>最快通关：${R.fastestWin?Math.floor(R.fastestWin/60)+'分'+Math.floor(R.fastestWin%60)+'秒':'—'} · 单局最高伤害：${Math.round(R.maxDamage||0).toLocaleString()}</small><small>图鉴总完成度：${R.codex?.percent||0}%（${R.codex?.got||0}/${R.codex?.tot||0}）</small></div>`; L.appendChild(d); }
   for (const [id, name, desc, cost] of UP[n.up]) { const lv = owned[id] || 0, max = cost.length, c = cost[lv], d = document.createElement('div'); d.className = 'up';
     d.innerHTML = `<img class="upi" src="art/meta/${id}.png" onerror="this.style.display='none'" alt=""><div><b>${name}</b> ${'●'.repeat(lv)}${'○'.repeat(max - lv)}<small>${desc}</small></div>`; const b = document.createElement('button'); b.textContent = lv >= max ? '已满' : `💎 ${c}`; b.disabled = lv >= max || crystal < c;
     if (SOON.has(id)) { b.textContent = '即将开放'; b.disabled = true; } b.onclick = () => { crystal -= c; owned[id] = lv + 1; if (GAME) { LS.set('crystal', crystal); LS.set('meta', JSON.stringify(owned)); } panel(n); }; d.appendChild(b); L.appendChild(d); }
   if (n.id === 'm') mageShop(L, n);
   $('panel').style.display = 'flex'; }
+function challengePanel(){clearPalaceInput();$('pt').textContent='挑战石碑';const list=$('pl');list.replaceChildren();const date=CHALLENGE.date(),records=CHALLENGE.records(),best=records[date];
+  for(const [mode,name,desc] of [['daily','每日挑战',date+' · 种子 '+CHALLENGE.seed(date)+' · 固定勇者与起手剑，无局外数值加成，只记成绩。'],['endless','无尽模式','循环战斗，不提供局外数值加成，只记最远波数。']]){const row=document.createElement('div');row.className='up';const text=document.createElement('div'),title=document.createElement('b'),note=document.createElement('small');title.textContent=name;note.textContent=desc;text.append(title,note);const score=document.createElement('small');score.textContent=mode==='endless'?'本档最远：'+(records.endless||0)+' 波':best?'本档最佳：'+(best.win?'通关':'第 '+best.stage+' 站')+' · 击杀 '+best.kills+' · '+Math.floor(best.time)+' 秒':'本档今日还没有成绩';text.appendChild(score);const go=document.createElement('button');go.textContent='开始挑战';go.onclick=()=>{if(!GAME)return;parent.postMessage('challenge:'+mode,location.origin);};row.append(text,go);list.appendChild(row);}$('panel').style.display='flex';}
 $('pc').onclick = () => $('panel').style.display = 'none';
 // 11/24 王国书库（买断）：初阶 = 局内见过才能指定买；中阶 / 高阶 = 从该品级全部书里抽（抽到没见过的顺便解锁，重复退一半）；宗师不卖
 const START = Object.values(DATA.weapons).map(w => Object.keys(DATA.skills).find(k => DATA.skills[k].name === w.skill)).filter(Boolean);
@@ -154,7 +157,7 @@ function updAct() { $('act').style.display = 'none'; return; const a = $('act');
   const mk = (t, k) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => act(near, k); a.appendChild(b); };
   if (near === PORTAL) mk('进入时空门 ▶', 0); else { mk('对话', 0); if (near.up) mk('强化', 1); if (near.id === 'p' && GAME) mk('出发准备', 2); } }
 function fr(set, base, sp) { const S = SPR.sets[set]; if (!S || !S.f) return null; let c = 0; while (S.f[base + c]) c++; return c ? base + (Math.floor(T * sp) % c) : S.f.idle0 ? 'idle0' : Object.keys(S.f)[0]; }
-function drawNPC(n) { const tick = Math.floor(T * 1.6 + n.x) % 2, s0 = 2.2;
+function drawNPC(n) { if(n.challenge){g.save();g.fillStyle='#302d29';g.fillRect(n.x-25,n.y-60,50,60);g.fillStyle='#8e8570';g.fillRect(n.x-22,n.y-65,44,57);g.fillStyle='#504b42';g.fillRect(n.x-16,n.y-57,32,42);g.strokeStyle='#e7c778';g.lineWidth=3;g.beginPath();g.moveTo(n.x,n.y-51);g.lineTo(n.x+10,n.y-35);g.lineTo(n.x,n.y-19);g.lineTo(n.x-10,n.y-35);g.closePath();g.stroke();g.font='16px WenKai, sans-serif';g.textAlign='center';g.fillStyle='#ffe5a0';g.fillText('挑战石碑',n.x,n.y-74);g.restore();return;} const tick = Math.floor(T * 1.6 + n.x) % 2, s0 = 2.2;
   if (n.kind === 'guard' || n.kind === 'captain' || n.kind === 'mage' || n.kind === 'minister') { const im = NI[(n.kind === 'guard' ? 'guard_idle' : n.kind === 'captain' ? 'captain_idle' : n.kind === 'minister' ? 'minister_idle' : 'mage_idle') + tick]; if (im.complete) { g.save(); if (n.x > 500 && n.kind !== 'mage') { g.translate(n.x * 2, 0); g.scale(-1, 1); }   /* 大法师朝左 */ const s = Math.min(s0, 100 / im.height) * (n.kind === 'captain' ? 1.2 : 1); g.drawImage(im, n.x - im.width * s / 2, n.y - im.height * s, im.width * s, im.height * s);   /* 11/24 人物统一高度（大臣原图偏高） */ g.restore(); } }
   else if (PRI.complete) { const f = PRF[Math.floor(T * 2) % 2], k = 2.2; g.drawImage(PRI, f[0], f[1], f[2], f[3], Math.round(n.x - f[4] * k), Math.round(n.y - f[5] * k), f[2] * k, f[3] * k); }   // 11/24 公主和塔顶用同一个形象
   else { g.fillStyle = '#f3b8d0'; g.beginPath(); g.moveTo(n.x - 34, n.y); g.lineTo(n.x + 34, n.y); g.lineTo(n.x + 14, n.y - 90); g.lineTo(n.x - 14, n.y - 90); g.fill(); g.fillStyle = '#f6dcc0'; g.beginPath(); g.arc(n.x, n.y - 108, 20, 0, 7); g.fill(); g.fillStyle = '#f2d16a'; g.fillRect(n.x - 22, n.y - 132, 44, 18); g.fillStyle = '#ffd77a'; g.fillRect(n.x - 12, n.y - 140, 24, 8); }

@@ -313,6 +313,7 @@ window.DATA = {
   },
   // 11/24 称号（哥布林森林篇）：解锁后永久，选人界面佩戴 1 个，一加一减。need(rec, run) 判定解锁
   titles: [
+    { id: 'collector', name: '万象收藏家', how: '图鉴全部收集完成', fx: {}, d: '全图鉴收集纪念，纯外观称号', need: R => !!R.codex && R.codex.tot > 0 && R.codex.got === R.codex.tot },
     { id: 'rookie', name: '初出茅庐', how: '第一次打完一局', fx: { hp: .05, dmg: -.03 }, d: '生命上限 +5%<br><span class="bad">伤害 −3%</span>', need: (R) => (R.runs || 0) >= 1 },
     { id: 'gobkiller', name: '哥布林杀手', how: '累计击杀 3000 只哥布林', fx: { dmg: .08, take: .05 }, d: '伤害 +8%<br><span class="bad">受到伤害 +5%</span>', need: (R) => (R.kills || 0) >= 3000 },
     { id: 'undying', name: '不死之身', how: '累计倒下 20 次', fx: { hp: .15, dmg: -.05 }, d: '生命上限 +15%<br><span class="bad">伤害 −5%</span>', need: (R) => (R.deaths || 0) >= 20 },
@@ -332,7 +333,7 @@ window.DATA = {
   },
   meleeBooks: ['sword', 'whirl', 'spear', 'sweep', 'storm', 'leap', 'rising', 'hundred', 'flash'],
   // 地图：第一版只开打谷场
-  stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'altar', 8: 'forge', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
+  stationMap: { 2: 'ford', 3: 'logyard', 4: 'hunt', 5: 'village', 6: 'stump', 7: 'altar', 8: 'palace', 9: 'hall' },   // 11/26 1 晴（field）/ 2 薄雾 / 3 雨；   // 11/25 第几站用哪张地图（没写的用 field）
   maps: [
     { id: 'field', name: '哥布林森林', img: 'art/map/forest_sun.webp', w: 2508, h: 1412,   // 11/21 哥布林森林扩图版：图 1672×941，世界按 1.5 倍算（forest / forest2 / 打谷场 field 都留着）
       open: true, wx: '晴', foes: ['goblin', 'gob_blade', 'gob_archer'], boss: 'gob_king', time: 120,
@@ -407,14 +408,13 @@ window.DATA = {
       cliff: [],
       props: [["barrel", 337, 458], ["crate", 1247, 427], ["crate", 1306, 446], ["rack", 807, 270], ["barrel", 513, 760]],
       birds: [[500, 110], [740, 120], [1150, 120]], totem: [[730, 50], [1138, 115], [496, 96]], fauna: 'crow' },
-    { id: 'forge', name: '森林工业基地', wx: '烟尘', img: 'art/map/forest_forge.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
-      foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '哥布林用砍倒的精灵树建起的工业基地。', grade: [['saturate', .94]],
-      ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },
-      zone: { simple: true, start: [936, 607], main: [[1644, 663], [1526, 758], [1346, 843], [575, 818], [137, 735], [76, 585], [45, 460], [317, 213], [1435, 250], [1563, 331], [1639, 587]] },
-      amb: { fires: [[930, 188, 2.4, 'fire', 94], [705, 215, .65, 'fire', 24], [1225, 226, .65, 'fire', 22]], slowFire: true, rays: [], leaf: null, flies: null },
-      cliff: [['archer', 1530, 125]],
-      props: [["barrel", 237, 434], ["crate", 1452, 465], ["brazier", 525, 289], ["brazier", 1164, 289], ["banner", 844, 276]],
-      birds: [[1138, 70], [500, 180]], totem: [[887, 190], [1138, 150]], fauna: 'bat' },
+    { id: 'palace', name: '皇宫外围', wx: '傍晚烟尘', img: 'art/map/palace_s8.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
+      foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '宫门紧闭，炼炉冒着烟。哥布林守住了皇宫外围。',
+      ground: { y0: 558, y1: 1278, pts: [[558.0, 138.0, 2376.0], [780.0, 132.0, 2385.0], [960.0, 105.0, 2418.0], [1200.0, 78.0, 2427.0], [1272.0, 105.0, 2400.0], [1278.0, 780.0, 1785.0]] },
+      zone: { simple: true, start: [826, 700], main: [[92, 372], [1584, 372], [1590, 520], [1612, 640], [1618, 800], [1600, 848], [1190, 852], [1040, 852], [700, 852], [520, 852], [70, 848], [52, 800], [70, 640], [88, 520]] },
+      entries: [[110,520],[1560,590],[640,850],[1030,850]], palace: true,
+      amb: { fires: [], rays: [], leaf: null, flies: null },
+      props: [], cliff: [], birds: [], totem: [], fauna: 'crow' },
     { id: 'hall', name: '宫殿大殿', wx: '殿内', img: 'art/map/forest_hall.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '被哥布林霸占的精灵王宫大殿。', grade: [['saturate', .94]],
       ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },
@@ -632,3 +632,6 @@ Object.assign(DATA.skills.h_smite,{healCap:.005});Object.assign(DATA.skills.h_ve
 
 // 各技能共用的熟练度成长；独有效果只列实际存在的等级分支。
 DATA.skillGrowthText = '通用熟练度：第2、4、6格各增加10%基础伤害；第7格前摇、后摇各缩短0.05秒（受攻速影响）。伤害还受属性、装备与敌方防御影响。';
+
+// Extend this list as later chapters become available. Replay never writes a seen marker.
+DATA.storyChapters = [{ id: 1, name: '第一章 · '+(DATA.chapters[0].title||DATA.chapters[0].name), src: 'demo/chapter.html' }];

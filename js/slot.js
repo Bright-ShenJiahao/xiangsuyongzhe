@@ -1,6 +1,6 @@
 // 11/24 存档位（3 个）：按存档位区分的键自动加前缀 xsyz-s{N}-，其他代码照常读写 localStorage 就行
 (function () {
-  const PER = ['xsyz-crystal', 'xsyz-meta', 'xsyz-titles', 'xsyz-title', 'xsyz-rec', 'xsyz-linesSeen', 'xsyz-returns', 'xsyz-wins', 'xsyz-hero', 'xsyz-weapon', 'xsyz-wsk', 'xsyz-gear', 'xsyz-introSeen', 'xsyz-name', 'xsyz-pin', 'xsyz-seen', 'xsyz-lib', 'xsyz-book1', 'xsyz-book2', 'xsyz-eggs', 'xsyz-heat', 'xsyz-item', 'xsyz-bonusCoin', 'pxyz.save1'];
+  const PER = ['xsyz-crystal', 'xsyz-meta', 'xsyz-titles', 'xsyz-title', 'xsyz-rec', 'xsyz-linesSeen', 'xsyz-returns', 'xsyz-wins', 'xsyz-hero', 'xsyz-weapon', 'xsyz-wsk', 'xsyz-gear', 'xsyz-introSeen', 'xsyz-name', 'xsyz-pin', 'xsyz-seen', 'xsyz-lib', 'xsyz-book1', 'xsyz-book2', 'xsyz-eggs', 'xsyz-heat', 'xsyz-item', 'xsyz-bonusCoin', 'pxyz.save1', 'xsyz-settings', 'xsyz-dyes', 'xsyz-dyeOwn', 'xsyz-challenges', 'xsyz-mouseHint', 'pxyz.chapterBuild'];
   const P = Storage.prototype, g0 = P.getItem, s0 = P.setItem, r0 = P.removeItem;
   let cur = +(g0.call(localStorage, 'xsyz-slot') || 0) || 1;   // 没选过就当存档 1（调试「直接开打」也记进存档 1）
   const map = k => cur && PER.includes(k) ? 'xsyz-s' + cur + '-' + k.replace(/^xsyz-|^pxyz\./, '') : k;
@@ -19,7 +19,7 @@
   };
   // 11/24 图鉴收集：见过的怪 e:、拿过的书 s:、宝物 i:、印记 o:（调试模式全开）
   let SEENc = null, tSave = 0; const seenLoad = () => { if (!SEENc) { try { SEENc = new Set(JSON.parse(localStorage.getItem('xsyz-seen') || '[]')); } catch (e) { SEENc = new Set(); } } return SEENc; };
-  window.SEEN = { all: () => /[?&]debug/.test(location.search) || /[?&]debug/.test((parent && parent.location && parent.location.search) || ''),
+  window.SEEN = { keys:()=>[...seenLoad()], all: () => /[?&]debug/.test(location.search) || /[?&]debug/.test((parent && parent.location && parent.location.search) || ''),
     has(k) { return this.all() || seenLoad().has(k); },
     add(k) { const S = seenLoad(); if (S.has(k)) return; S.add(k); clearTimeout(tSave); tSave = setTimeout(() => { try { localStorage.setItem('xsyz-seen', JSON.stringify([...S])); } catch (e) {} }, 500); },
     reset() { SEENc = null; } };
