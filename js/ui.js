@@ -101,7 +101,7 @@
 
   // 11/24 图鉴大分类：角色 / 技能书 / 宝物 / 印记 / 称号（收集式，没拿到的显示？？？）
   function codexTop(row, bar, cur) { const P0 = row.parentNode; P0.querySelectorAll('.cxtop').forEach(x => x.remove()); const top = document.createElement('div'); top.className = 'cxtop';
-    for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['title', '称号'], ['find', '发现'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
+    for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['title', '称号'], ['find', '发现'], ['ev', '奇遇'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
       b.onclick = () => { if (k === cur) return; if (k === 'char') return document.querySelector('[data-panel="codex"]').click(); cur = k; top.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); bar.style.display = 'none'; const sd = row.querySelector('.cxside'); if (sd) sd.style.display = 'none'; codexList(k); }; top.appendChild(b); }
     (bar.style.display === 'none' ? row : bar).insertAdjacentElement('beforebegin', top); }
   function codexList(k) { const body = $('tpBody'), g = document.createElement('div'); g.className = 'cxlist'; let got = 0, tot = 0;
@@ -113,6 +113,9 @@
     const ph = () => { const e = document.createElement('span'); e.className = 'cxph'; e.textContent = '待绘'; return e; };   // 11/27 图鉴补齐：没有正式美术的先空位
     const own = src => { const im = new Image(); im.className = 'pi'; im.alt = ''; im.src = src; im.onerror = () => im.replaceWith(ph()); return im; };
     const OWN_OATH = ['xianfeng','sanji','jingshou','fanji','tulong','jifeng','lianzhan','pozhu','youlong','canying','qingyu','zhendi','anying'];
+    if (k === 'ev') { const EVF = { rift_mer: 'mer0', fairy: 'fairy0', knight: 'knight0', gamble: 'gamble', rift: 'rift0', kid: 'gkid0', altar: 'altar0', arcade: 'arcade0', feather: 'feather0' };   // 12/1 奇遇：遇到过就点亮，没遇到显示剪影
+      for (const E of DATA.events) { const has = SEEN.has('ev:' + E.id) || SEEN.all(), im = new Image(); im.src = 'art/ev/' + (EVF[E.id] || E.id) + '.png'; im.style.cssText = 'width:100%;height:100%;object-fit:contain;image-rendering:pixelated' + (has ? '' : ';filter:brightness(0);opacity:.45');
+        card(has, im, has ? E.name : '？？？', has ? '奇遇' : '还没遇到', has ? (E.lines || [''])[0] : '在站与站之间的路上，也许会碰到。'); } }
     if (k === 'place') for (let n=1;n<=9;n++) {
       const m=DATA.maps.find(m=>m.id===((DATA.stationMap||{})[n]||'field')), has=SEEN.has('place:'+n);
       const im=new Image(); if(has) im.src=m.img; im.style.cssText='width:100%;height:100%;object-fit:cover';
@@ -126,7 +129,7 @@
     if (k === 'job' && window.JOBS) { const FN = { sword: '剑', spear: '枪', bow: '弓', staff: '法杖', gun: '掌机', common: '通用', tome: '圣典', scythe: '镰刀' };
       g.insertAdjacentHTML('beforeend', '<div class="cxh">— 一转 —</div>'); for (const [f, [n, d]] of Object.entries(JOBS.careers)) card(SEEN.has('j:' + f), own('art/jobs/' + f + '.png'), n, `一转 · ${FN[f] || f}系两本 Lv7 合成`, d);
       g.insertAdjacentHTML('beforeend', '<div class="cxh">— 最终职业 —</div>'); for (const [key, [n, d]] of Object.entries(JOBS.finals)) card(SEEN.has('j:' + key), own('art/jobs/' + key.replace('|', '-') + '.png'), n, '最终职业 · ' + key.split('|').map(f => FN[f] || f).join(' + '), d); }
-    if (k === 'find') for (const e of EGG.LIST) { const has = EGG.has(e.id) || SEEN.all(), el = document.createElement('div'); tot++; if (has) got++; el.className = 'cxi' + (has ? '' : ' lock'); el.innerHTML = `<div class="ic tt">${has ? `<img src="art/meta/egg_${e.id}.png" width="40" height="40" style="object-fit:contain" onerror="this.outerHTML='?'">` : '?'}</div><div><b>${has ? e.name : '？？？'}</b><small>${e.where}的小发现</small><p>${has ? e.text : '还没发现'}</p></div>`; g.appendChild(el); }
+    if (k === 'find') for (const e of EGG.LIST) { const has = EGG.has(e.id) || SEEN.all(), el = document.createElement('div'); tot++; if (has) got++; el.className = 'cxi' + (has ? '' : ' lock'); el.innerHTML = `<div class="ic tt"><img src="art/meta/egg_${e.id}.png" width="40" height="40" style="object-fit:contain${has ? '' : ';filter:brightness(0);opacity:.45'}" onerror="this.outerHTML='?'"></div><div><b>${has ? e.name : '？？？'}</b><small>${e.where}的小发现</small><p>${has ? e.text : '还没发现'}</p></div>`; g.appendChild(el); }
     if (k === 'title') { let own = []; try { own = JSON.parse(store.get('titles') || '[]'); } catch (e) {} for (const t of DATA.titles) { const has = own.includes(t.id) || SEEN.all(); tot++; if (has) got++; const e = document.createElement('div'); e.className = 'cxi' + (has ? '' : ' lock'); e.innerHTML = `<div class="ic tt">${has ? `<img src="art/meta/title_${t.id}.png" width="40" height="40" style="object-fit:contain" onerror="this.outerHTML='称'">` : '称'}</div><div><b>${has ? t.name : '？？？'}</b><small>获得条件：${t.how}</small><p>${has ? t.d : '还没获得'}</p></div>`; g.appendChild(e); } }
     g.insertAdjacentHTML('afterbegin', `<div class="cxcount">已收集 ${got} / ${tot}</div>`); body.innerHTML = ''; body.appendChild(g); body.scrollTop = 0; }
   const PANELS = {
@@ -272,13 +275,17 @@
       return d; }],   // 11/29 像素风设置项（音量滑条+震动+伤害数字+全屏+存档备份）
     help: ['帮助', () => { const d = document.createElement('div'); d.className = 'help';   // 11/24 帮助：游戏规则分页
       const H = [['基础', `深夜两点，你被吸进了一盘 999 合 1 的卡带。打倒哥布林王，才能回到屏幕这一边。<br>· 移动：${touch ? '按住屏幕拖动' : 'WASD 或方向键'}。<br>· 攻击是自动的：技能栏里的技能书按顺序轮流放出，你只管走位。<br>· 打怪拿经验升级，升级、宝箱、商店都能拿到新的技能书和宝物。<br>· 暂停：${touch ? '右上角 II' : 'P 或 Esc'}。`],
-        ['翻滚和身法', `· 翻滚：${touch ? '右下角按钮' : '空格'}。翻滚时无敌，可以穿过敌人的攻击。<br>· 翻滚有 2 格，用掉后每格 1.5 秒回一格；按钮满格时会发光。<br>· 身法印记会给翻滚加效果。只有<b>满格时那一滚</b>才会触发效果，纯数值的（翻滚距离、回格速度）一直有效。<br>· 暗影步：在敌人出招前一刻翻滚，会化成黑影。`],
-        ['流派羁绊', `技能书分剑、枪、弓、法杖四系。技能栏里同一系凑够 2 本、4 本，就会触发加成：<br>· 剑：生命 + 伤害<br>· 枪：生命 + 物防<br>· 弓：出手更快 + 射程更远<br>· 法杖：法术伤害 + 魔防<br>书的说明里会写「剑系羁绊 1/2」，营地技能页最上面能看到全部羁绊。`],
+        ['翻滚和身法', `· 翻滚：${touch ? '右下角按钮' : '空格'}。翻滚时无敌，可以穿过敌人的攻击。<br>· 翻滚有 1 格，用掉后 2 秒回满；身法「二段滚」等能多加一格。按钮满格时会发光。<br>· 身法印记会给翻滚加效果。只有<b>满格时那一滚</b>才会触发效果，纯数值的（翻滚距离、回格速度）一直有效。<br>· 暗影步：在敌人出招前一刻翻滚，会化成黑影。`],
+        ['流派羁绊', `技能书分剑、枪、弓、法杖、圣典、镰刀、掌机七个流派，另有不分兵器的通用技能「百艺」（出招沿用上一把武器的架势）。技能栏里同一系凑够 2 本、4 本，就会触发加成：<br>· 剑：生命 + 伤害<br>· 枪：生命 + 物防<br>· 弓：出手更快 + 射程更远<br>· 法杖：法术伤害 + 魔防<br>书的说明里会写「剑系羁绊 1/2」，营地技能页最上面能看到全部羁绊。`],
         ['精英和首领', `· 头上发光的是精英，招式比普通哥布林多。<br>· 敌人放大招前，地上会出现<b>红色提示</b>：红圈要砸下来，红线要冲过来。看到就翻滚躲开。<br>· 敌人出招后会停一下，这是反击的好机会。`],
         ['生命和续关', `· 每局只有 1 条命（宫殿里可以买更多）。<br>· 倒下时如果还有命：「游戏还没完！！！」→ 回到宫殿 → 走进时空门，回到这一站的开头接着打，身上的东西都还在。<br>· 命用完了才算真正结束，局内的书、宝物、铜钱都会清零。<br>· 中途关掉游戏，下次进来会回到这一站的开头。`],
         ['水晶和宫殿', `· 水晶是永久保留的货币，死了也不会丢。<br>· 哪里有：打小怪偶尔掉、精英常掉、首领必掉，每过一站给一些，商人那里能用铜钱换，奇遇和赌局也有。<br>· 在宫殿里花水晶买永久强化：<br>　公主：续命、生命、复活回血<br>　大法师：技能相关　士兵：翻滚、闪避　大臣：铜钱、折扣、兑换<br>· 出发前找公主「出发准备」，可以换起手技能书和称号。`],
         ['称号', `· 打出某种成绩就会解锁称号，永久保留。<br>· 每个称号都有加有减，比如「伤害 +8%，受到伤害 +5%」，看这局想怎么打来选。<br>· 一次只能佩戴 1 个，在宫殿找公主更换。<br>· 图鉴的「称号」页能看到获得条件。`],
-        ['铜钱和奇遇', `· 铜钱是局内货币，掉在地上要走过去捡。放太久会被小咕噜偷走——撞到它能抢回来。<br>· 站与站之间能逛商店：买技能书、宝物、印记，还能换水晶。<br>· 路上会遇到奇遇：坏掉的街机、小咕噜的赌局、精灵、旅商……有赚有赔。`]];
+        ['铜钱和奇遇', `· 铜钱是局内货币，掉在地上要走过去捡。放太久会被小咕噜偷走——撞到它能抢回来。<br>· 站与站之间能逛商店：买技能书、宝物、印记，还能换水晶。<br>· 路上会遇到奇遇：坏掉的街机、小咕噜的赌局、精灵、旅商……有赚有赔。`],
+        ['回血', `· 打怪偶尔掉<b>小血瓶</b>，精英和小首领掉得多：走过去自动喝，回 8% 生命，12 秒后消失。<br>· 站末的矮人商人卖<b>回血药水</b>，买了立刻回 35% 生命。<br>· 站末掉落里的<b>烤肉</b>回 40% 生命；路线选「休整」也能回血。<br>· 第 8 站的泉水能回一次血。`],
+        ['装备和附魔', `· 暂停页的「装备」里：主手是这局的兵器（只能升阶，换不了系），另有头盔、铠甲、腰带、鞋子、配饰。<br>· 装备打完一站偶尔掉落，点物品栏里的装备就能换上。<br>· <b>附魔石</b>拖到主手兵器上，随机加一个词条；词条满了再拖会提升已有词条。两颗低阶能合成一颗中阶。<br>· 通关时装备自动卖成水晶，死了全丢。`],
+        ['符文和修炼', `· 打烂木桶、木箱、箭塔偶尔掉<b>符文</b>，走过去捡起，头上会显示 10 秒的增益。<br>· 一站打完，公主露米娜会帮你<b>修炼</b>：三个光球选一个，加属性；有多次修炼时，拿完一个 2 秒后自动出下一组。<br>· 站在刷新水晶上可以换一组光球。`],
+        ['结算和评级', `· 一局结束会出结算页：用时、击倒、构筑、每个技能的伤害占比。<br>· 评级：通关按用时，15 分钟内「传说」，25 分钟内「英雄」，再慢「勇者」；没通关时打到第 6 站以上是「勇者」，其余「见习」。<br>· 「继续游戏」回到皇宫：通关后以后从这里去下一章，失败后可以用水晶强化，再从精灵森林重新开始。`]];
       const bar = document.createElement('div'); bar.className = 'cxtop'; const box = document.createElement('div'); box.className = 'hbox';
       if (window.LUMINA_AI) {
         const ab = document.createElement('button'); ab.textContent = '✨ 露米娜AI';
