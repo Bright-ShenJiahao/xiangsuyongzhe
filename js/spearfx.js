@@ -151,3 +151,6 @@ window.SPEAR_SKILL_FX = (() => {
   }
   return {ready,assets,catalog,mapping,config,setOverrides,geometry,extent,range,preview,effect,projectile,stuck};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.SPEAR_SKILL_FX);

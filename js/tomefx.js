@@ -38,3 +38,6 @@ window.TOME_SKILL_FX=(()=>{
     }finally{forcedFrame=-1;}}
   return {ready,assets,catalog,mapping,config,setOverrides,effect,projectile,actor,shield,statuses,geometry,extent,range,preview};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.TOME_SKILL_FX);

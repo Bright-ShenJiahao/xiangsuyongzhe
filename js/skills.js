@@ -417,6 +417,7 @@ window.SKILLS = (A) => {
 
   // ---------- 画 ----------
   function drawUnder(ctx, X, Y, u) {
+    ctx=window.FXTINT?FXTINT.context(ctx,A.character?.()||'m'):ctx;
     for(const o of actors)if(!o.dead){if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,X(o.x),Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),X(o.x),Y(o.y)-8*u,u);}else if(o.kind==='holy'&&o.sid==='h_water'&&!window.TOME_SKILL_FX?.actor(ctx,o,X(o.x),Y(o.y),u,YS)){ctx.save();ctx.strokeStyle='rgba(255,225,140,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(X(o.x),Y(o.y),o.r*u,o.r*u/YS,0,0,2*PI);ctx.stroke();ctx.restore();}}
     const pix = (x, y, c, q = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, q * u, q * u); };
     for (const z of zones) { if(window.BOW_SKILL_FX?.zone(ctx,z,X(z.x),Y(z.y),u,YS))continue; if(window.STAFF_SKILL_FX?.zone(ctx,z,X(z.x),Y(z.y),u,YS))continue; const a = 1 - z.t / z.T;
@@ -434,6 +435,7 @@ window.SKILLS = (A) => {
     if (ch && ch.gate) { const p = ch.gate; ctx.fillStyle = 'rgba(40,10,60,.55)'; ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), 26 * u, 26 * u / YS, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b07bff'; ctx.lineWidth = u; ctx.stroke(); }
   }
   function drawOver(ctx, X, Y, u) {
+    ctx=window.FXTINT?FXTINT.context(ctx,A.character?.()||'m'):ctx;
     window.SCYTHE_SKILL_FX?.statuses(ctx,F(),X,Y,u,A.now());
     window.TOME_SKILL_FX?.statuses(ctx,F(),X,Y,u,A.now());
     for(const f of followers)if(f.cast?.sid==='mirrorbarrage'){const h=H();for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=.35;SPR.drawHero(ctx,'atk',Math.floor(f.elapsed*8)%2,X(h.x)+(i-1)*24*u,Y(h.y)-16*u,h.f<0,u,{w:'staff',c:A.character?.()||'m',white:.65,alpha:.35});ctx.restore();}}
@@ -456,7 +458,7 @@ window.SKILLS = (A) => {
       else if(p.look==='gunmissile'||p.look==='gunshell'){gunImage(ctx,p.look==='gunshell'?'shell':'missile'+(Math.floor(p.t*10)%2),x,y,u,p.a+PI/2);}
       else if (p.look === 'crescent') { for (let j = -6 * b; j <= 6 * b; j++) { const off = (1 - (j / (6 * b)) ** 2) * 4 * b; pix(x + Math.round((-sa * j + ca * off) * u), y + Math.round((ca * j + sa * off) * u), Math.abs(j) < 2 * b ? '#ffffff' : '#bfe8ff'); } }
       else if (p.look === 'arrow' || p.look === 'bigarrow' || p.look === 'feather' || p.look === 'spear' || p.look === 'sword') { const n = p.look === 'bigarrow' ? 22 : p.look === 'spear' ? 16 : 9, q = p.look === 'bigarrow' ? 2 * b : 1, c1 = p.look === 'feather' ? '#9ff0c8' : p.look === 'bigarrow' ? '#fff6c0' : '#e8ecf4';
-        for (let j = 0; j < n; j++) pix(x - Math.round(ca * j * 1.5 * u), y - Math.round(sa * j * 1.5 * u), j < 2 ? c1 : j > n - 3 ? '#e8e0c8' : p.look === 'bigarrow' ? '#ffe9a0' : '#8a5a2a', q); }
+        FXTINT.physical(ctx,()=>{for (let j = 0; j < n; j++) pix(x - Math.round(ca * j * 1.5 * u), y - Math.round(sa * j * 1.5 * u), j < 2 ? c1 : j > n - 3 ? '#e8e0c8' : p.look === 'bigarrow' ? '#ffe9a0' : '#8a5a2a', q);}); }
       else if (p.look === 'beam') { for (let j = 0; j < 14 * b; j++) pix(x - Math.round(ca * j * 1.5 * u), y - Math.round(sa * j * 1.5 * u), j < 3 ? '#ffffff' : '#fff2b0', 2 * b); }
       else if (p.look === 'drill' || p.look === 'tornado') { const r = p.r * u, rot = p.t * 18; ctx.fillStyle = p.look === 'drill' ? 'rgba(255,240,180,.18)' : 'rgba(220,240,255,.18)'; ctx.beginPath(); ctx.ellipse(x, y, r, r / YS, 0, 0, 7); ctx.fill();
         for (let k = 0; k < 24; k++) { const aa = rot + k * .52, rr = r * (k % 3 + 1) / 3; pix(x + Math.round(Math.cos(aa) * rr), y + Math.round(Math.sin(aa) * rr / YS) - (p.look === 'tornado' ? k * u : 0), p.look === 'drill' ? (k % 2 ? '#fff2b0' : '#e8b84a') : (k % 2 ? '#ffffff' : '#a8d8f0'), 2); } }

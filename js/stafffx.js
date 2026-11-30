@@ -88,3 +88,6 @@ window.STAFF_SKILL_FX=(()=>{
   }
   return {ready,assets,catalog,mapping,config,setOverrides,effect,projectile,zone,geometry,extent,range,preview};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.STAFF_SKILL_FX);

@@ -143,3 +143,6 @@ window.PIXEL_SKILL_FX = (() => {
   }
   return {ready,catalog,geometry,extent,config,setOverrides,slash,effect,sword,domain,projectile,charge,range,preview};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.PIXEL_SKILL_FX);

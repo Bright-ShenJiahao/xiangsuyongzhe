@@ -407,6 +407,7 @@
     else if (id === 'nova') DM.fx.push({ staff:'frost_nova',skill:'nova', k: 'frost', x: hx, y: hy - 8 * u, t: 0, T: .45, r: 44 });
   }
   function demoFx(g, u, dt) {
+    g=FXTINT.context(g,P.hero);
     for (const o of DM.fx) {
       o.t += dt; if(o.t<0)continue; const p = o.t / o.T;
       if (window.PIXEL_SKILL_FX?.effect(g, o, o.x, o.y, u, DYS)) {}
@@ -430,7 +431,7 @@
   function drawDemo(dt) {
     const c = $('demoCv'), r = c.getBoundingClientRect(); if (!r.width || !r.height) return;
     const W = rd(r.width), H = rd(r.height); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-    const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+    const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;g.__fxHero=P.hero;
     const id = P.sk ? SK2[P.weapon] : (DATA.weapons[P.weapon].start || P.weapon), key = P.hero + P.weapon + P.sk; if (DM.key !== key) { DM.key = key; DM.clock = 0; DM.casted = 0; DM.fx = []; DM.shots = []; }
     DM.clock += dt;
     const shared = ['h_pages','h_sword','g_fast','g_spread'].includes(id), demoFX=P.weapon==='tome'?window.TOME_SKILL_FX:window.HANDHELD_SKILL_FX;

@@ -54,3 +54,6 @@ window.HANDHELD_SKILL_FX=(()=>{
     }finally{forcedFrame=-1;}}
   return {marble,ready,assets,catalog,mapping,config,setOverrides,effect,projectile,actor,geometry,extent,range,preview};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.HANDHELD_SKILL_FX);

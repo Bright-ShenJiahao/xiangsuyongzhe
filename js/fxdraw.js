@@ -2,7 +2,7 @@
 window.PIXEL_FX_DRAW = (() => {
   function trail(g, dx, dy, draw, n=3) {
     const alpha=g.globalAlpha;
-    for(let i=n;i>=1;i--){g.save();g.globalAlpha=alpha*(.42-i*.09);g.translate(Math.round(-dx*i),Math.round(-dy*i));draw(i);g.restore();}
+    for(let i=n;i>=1;i--){g.save();g.globalAlpha=alpha*(.42-i*.09);g.translate(Math.round(-dx*i),Math.round(-dy*i));if(window.FXTINT)FXTINT.trail(g,()=>draw(i));else draw(i);g.restore();}
     return draw(0);
   }
   function ring(g,x,y,r,u,color,fill=0,thick=2){
@@ -16,3 +16,6 @@ window.PIXEL_FX_DRAW = (() => {
   function sparks(g,r,u,t,color,n=12){g.save();g.fillStyle=color;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+t*.5,d=r*(i%2?.9:.6);g.fillRect(Math.round(Math.cos(a)*d)*u,Math.round(Math.sin(a)*d)*u,3*u,3*u);}g.restore();}
   return {trail,ring,beam,cross,sparks};
 })();
+
+// Character tint affects rendering only; calibration geometry remains unchanged.
+if(window.FXTINT)FXTINT.wrap(window.PIXEL_FX_DRAW);
