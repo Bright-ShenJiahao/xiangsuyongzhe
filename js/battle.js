@@ -361,7 +361,6 @@
     if(d>0&&hero.fx.thorn&&G.t-(hero.thornAt??-99)>=3){hero.thornAt=G.t;const w=DATA.weapons[RUN.weapon],sk={id:w.start||RUN.weapon,xp:0};const power=skillDmg(DATA.skills[sk.id],sk)*1.5;for(const z of foes)if(!z.dead&&dist(z,hero)<50)hurt(z,power,hero,0,sk.id,{extra:true});fx.push({k:'ring',x:hero.x,y:hero.y,t:0,T:.3,r:50});}
     if(hero.hp<=0&&hero.fx.doll&&(RUN.dollUsed||0)<2){RUN.dollUsed=(RUN.dollUsed||0)+1;hero.hp=Math.min(hero.maxHp,10);hero.inv=.5;if(RUN.dollUsed>=2){RUN.gear=RUN.gear.map(o=>o?.id==='doll'?null:o);recompute();}saveRun();UI.feed(RUN.dollUsed>=2?'替身木偶破碎了':'替身木偶挡下致命一击');return;}
     SFX.play("hurt");
-    if (hero.hp <= 0 && RUN.save) { RUN.save = false; hero.hp = hero.maxHp * .5; hero.inv = 2; banner('复活羽毛燃尽了！', 1.6); return; }
     if (hero.hp <= 0) { { const k = damageHero.src; G.killer = k && k.type; G.killerElite = !!(k && k.tier); }   // 11/24 记下被谁打死（塔顶台词用）
       hero.hp = 0; hero.dead = true; hero.deadT = 0; G.loseT = 3.6; G.deadR = 0; G.shake = Math.max(G.shake, .45); addEventListener('pointerdown', () => { if (G && hero.dead && G.deadR > .4) G.loseT = 0; }, { once: true }); }
   }
@@ -749,8 +748,6 @@
       case 'aBlood': RUN.hpCut = Math.min(.5, (RUN.hpCut || 0) + .1); recompute(); { const id = rOath(), has = [...RUN.oath, ...RUN.mv, ...RUN.bag].find(x => x && x.kind === 'oath' && x.id === id); CAMP.learn({ kind: 'oath', id }, true); const h = [...RUN.oath, ...RUN.mv, ...RUN.bag].find(x => x && x.kind === 'oath' && x.id === id); if (h && !has && h.lv < 2) h.lv = 2; recompute(); } return '鲜血渗进祭坛。生命上限 −10%，得到一个 Lv2 誓约印记。';
       case 'aCoin': { RUN.coins -= 40; const x = pick([...RUN.oath, ...RUN.mv].filter(o => o && o.lv < 5)); x.lv++; recompute(); return `${DATA.oaths[x.id].name} 升到 Lv${x.lv}。`; }
       case 'aBook': { const b = pick(bagB.filter(b => JOBS.skills(RUN).some(s => s && DATA.skills[s.id].tier === DATA.skills[b.id].tier && profL(s) < 7))), T = DATA.skills[b.id].tier, s = pick(JOBS.skills(RUN).filter(s => s && DATA.skills[s.id].tier === T && profL(s) < 7)); take(b); s.xp = DATA.prof[profL(s)]; return `「${DATA.skills[s.id].name}」熟练度升到 Lv${profL(s)}。`; }
-      case 'fKeep': RUN.save = true; return '羽毛贴在了胸口，暖暖的。第一次倒下时会复活。';
-      case 'fSell': RUN.coins += 30; return '卖了 30 铜钱。';
     }
     return '';
   }
@@ -993,7 +990,6 @@
       case 'rift': if (r < .5) { const id = randBook(3); if (id) { give({ kind: 'book', id }); return '摸出一本技能书！'; } } hero.hp = Math.max(1, hero.hp - hero.maxHp * .2); return '被乱码咬了一口，掉了 20% 生命。';
       case 'gamble': if (RUN.coins < 20) return '铜钱不够，咕噜把杯子收了回去。'; RUN.coins -= 20; if (r < .5) { addCrystal(3, hero.x, hero.y); const it = ITEMS()[Math.random() * ITEMS().length | 0]; give({ kind: 'item', id: it.id }); return '猜中了！得到一件宝物。'; } return '没猜中。咕噜笑得很开心。';
       case 'kid': RUN.coinBoost = 1; return '小哥布林跑了。下一站铜钱 +50%。';
-      case 'save': RUN.save = true; return '已存档。第一次倒下时会满血复活。';
       case 'full': heal(1); return '生命回满了。';
       case 'attr2': { const a = A[Math.random() * A.length | 0]; train(a, 2); return `${DATA.attrs.find(x => x.id === a).name} +2。`; }
       case 'coin25': RUN.coins += 25; return '咕噜给了你 25 铜钱。';
