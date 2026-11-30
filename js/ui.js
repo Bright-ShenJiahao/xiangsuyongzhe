@@ -149,7 +149,7 @@
           const xs = []; for (let y = Math.max(0, bot - 3); y < bot; y++) for (let x = 0; x < w; x++) if (D[(y * w + x) * 4 + 3] > 40) xs.push(x); xs.sort((p, q) => p - q);
           if (!bot) return { c: f.c, w, h, bot: h, fx: f.f.ax, ax: f.f.ax, lazy: 1 };
           return { c: cv, w, h, bot, fx: xs.length ? (xs[0] + xs[xs.length - 1] + 1) / 2 : w / 2, ax: f.f.ax }; };
-        const isHero = DATA.heroes.some(h => h.id === figK);
+        const isHero = fr !== figure && DATA.heroes.some(h => h.id === figK);   // 手办图走测量路径
         let fm = fr.map(f => {
           if (isHero) return { c: f.c, w: f.c.width, h: f.c.height, ax: f.f.ax, bot: f.f.ay };
           return meas(f);
