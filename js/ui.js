@@ -69,7 +69,9 @@
       row.appendChild(b); }
     overlay('slotScr', true);fitSlotInput(); if(!touch)setTimeout(() => $('sName').focus(), 80);
     for (const c of row.querySelectorAll('canvas.av')) { const d = Math.min(3, devicePixelRatio || 1), S = Math.round(c.getBoundingClientRect().width * d) || 64; c.width = c.height = S; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-      try { const u = Math.max(1, Math.floor(S * .85 / 48)); SPR.drawHero(g, 'idle', 0, S / 2, S * .95, false, u, { w: c.dataset.w, c: c.dataset.h }); } catch (e) {} } }
+      try { const t = document.createElement('canvas'); t.width = t.height = 160; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; SPR.drawHero(tg, 'idle', 0, 80, 150, false, 1, { w: c.dataset.w, c: c.dataset.h });   // 12/1 先画到大画布，按实际大小缩进卡带标签，不再被切掉
+        const D = tg.getImageData(0, 0, 160, 160).data; let x0 = 160, y0 = 160, x1 = 0, y1 = 0; for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) if (D[(y * 160 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 > x0) { const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(S * .95 / w, S * .95 / h), dw = w * k, dh = h * k; g.drawImage(t, x0, y0, w, h, (S - dw) / 2, S - dh, dw, dh); } } catch (e) {} } }
   const copyCv = (from, to) => { const A = from.querySelectorAll('canvas'), B = to.querySelectorAll('canvas'); A.forEach((c, i) => { if (!B[i]) return; B[i].width = c.width; B[i].height = c.height; B[i].getContext('2d').drawImage(c, 0, 0); }); };
   // 插卡：整盘卡带（连标签上的人物和名字）从上面落进卡槽，下半截没进去
   function insertCart(b, n, has) { const cw = $('sCon').parentNode; if (slotIns && slotIns.n === n) return slotGo();
