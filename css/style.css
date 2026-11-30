@@ -1407,7 +1407,7 @@ button:focus-visible { filter: brightness(1.25) drop-shadow(0 0 6px rgba(255,215
 body:not(.touch) #bRoll .pips { font-size: 9px; bottom: 3px; letter-spacing: 2px; }
 
 /* 11/25 装备页（暂停页第三页）：沿用技能页的 .lo / .slot / .bag；装备格按暗黑式摆法 */
-.eqD { display: grid; grid-template-columns: repeat(3, 84px); grid-auto-rows: 84px; gap: 8px; grid-template-areas: "m h o" "m a o" "c a b" ". e ."; justify-content: center; margin: 4px 0 8px; }
+.eqD { display: grid; grid-template-columns: repeat(3, 84px); grid-auto-rows: 84px; gap: 8px; grid-template-areas: "h m a" "c b e"; justify-content: center; margin: 4px 0 8px; }
 .eqD .slot { aspect-ratio: auto; width: auto; cursor: pointer; } .eqD .slot canvas { width: 54%; } .slot.eqdim, .bag > div.eqdim { opacity: .55; }
 .gl { display: flex; align-items: center; justify-content: center; width: 52%; aspect-ratio: 1; border-radius: 6px; background: #a8743a; color: #fff3d8; font: 20px WenKai, serif; text-shadow: 1px 1px 0 #3a2410; }
 .eqMsg { margin: 6px 0 0; font-size: 13px; color: #c8b890; text-align: center; min-height: 1.5em; }
@@ -1738,3 +1738,9 @@ html body #pause .oathwrap .bag.oathrow:not(.mvrow) { grid-column: 1 / 5; grid-t
 html body #pause .oathwrap .mvbox { grid-column: 5; } html body #pause .oathwrap .mvbox .bag.oathrow { grid-template-columns: minmax(0, 1fr); }
 html body #pause .oathwrap .mvbox h5 { margin: 0 0 4px; font-size: 14px; font-weight: 600; letter-spacing: .1em; color: #e8c878; text-align: center; font-family: WenKai, serif; }
 @media (orientation: portrait), (max-width: 760px) { html body #pause .oathwrap { max-width: none; } html body #pause .chead h2 { text-align: center; } }
+
+/* 12/1 装备页：单武器格，两行布局；标签栏去掉上方空白 */
+.eqD{grid-template-areas:"h m a" "c b e" !important}
+.eqDet{min-height:44px;max-height:none;overflow:visible}
+.ctabs button,.ptabs button{background-size:100% 100%;padding:6px 20px 5px !important;line-height:1.2}
+@media (max-width:760px),(orientation:portrait){.ctabs button,.ptabs button{padding:5px 12px 4px !important}}

@@ -17,8 +17,6 @@ window.DATA = {
     helmM: { slot: 'helm', tag: '头盔', g: '帽', names: ['布帽', '法帽', '贤者帽'], st: [{ mdef: 1, dmgM: .03 }, { mdef: 2, dmgM: .05 }, { mdef: 3, dmgM: .07 }] },
     plate: { slot: 'armor', tag: '铠甲', g: '甲', img: 'art/ui2/heavy_armor.png', names: ['皮甲', '锁甲', '板甲'], st: [{ pdef: 2, hp: 10 }, { pdef: 4, hp: 20 }, { pdef: 6, hp: 32 }] },
     robe: { slot: 'armor', tag: '铠甲', g: '袍', names: ['布袍', '法袍', '星辉袍'], st: [{ mdef: 2, hp: 10 }, { mdef: 4, hp: 20 }, { mdef: 6, hp: 32 }] },
-    shieldP: { slot: 'off', tag: '副手', g: '盾', sword: 1, names: ['木盾', '铁盾', '塔盾'], st: [{ pdef: 3 }, { pdef: 5 }, { pdef: 8 }] },
-    shieldM: { slot: 'off', tag: '副手', g: '符', sword: 1, names: ['符文盾', '奥术盾', '星辉盾'], st: [{ mdef: 3 }, { mdef: 5 }, { mdef: 8 }] },
     belt: { slot: 'belt', tag: '腰带', g: '带', names: ['皮带', '铁扣带', '金腰带'], st: [{ hp: 12 }, { hp: 24 }, { hp: 40 }] },
     boots: { slot: 'boots', tag: '鞋子', g: '靴', img: 'art/ui2/boots.png', names: ['皮靴', '疾行靴', '疾风靴'], st: [{ agi: 1 }, { agi: 2 }, { agi: 3 }] },
     ring: { slot: 'acc', tag: '配饰', g: '戒', names: ['铜戒', '银戒', '智者之戒'], st: [{ int: 1 }, { int: 2 }, { int: 3 }] },

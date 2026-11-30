@@ -339,7 +339,7 @@
     $('camp').classList.remove('on'); document.body.classList.remove('shopOn'); if (rep.after) rep.after(); else B().nextWave();
   };
 
-  // ---------- 装备页（暂停页里的一页，11/25）：主手＝本局兵器；副手可放盾；长枪/弓/法杖占两格 ----------
+  // ---------- 装备页（暂停页里的一页，11/25）：主手＝本局兵器，只有一格武器 ----------
   let eqMsg = '起手只有一把兵器，其余格子都空着。';
   const gearIcon = (it, id, t) => `<img src="art/ui2/g_${id}${t}.png?v=1" alt="" style="width:78%;image-rendering:pixelated">`;
   // 空装备格的像素剪影（16×16，# 为填充）
@@ -358,27 +358,25 @@
       g.fillStyle = '#9a7c52'; rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#' && (rows[y - 1] || '')[x] !== '#') g.fillRect(x, y + dy, 1, 1); })); }
   }
   // 11/25 装备状态在本局里（RUN.eq / gbag / stones），通关自动卖，真死全丢
-  function GS() { const r = R(); if (!r.eq) r.eq = {}; if (!r.eq.main) r.eq.main = { t: 1, aff: [] }; if (!r.gbag) r.gbag = []; if (!r.stones) r.stones = { 1: 0, 2: 0, 3: 0 }; return r; }
+  function GS() { const r = R(); if (!r.eq) r.eq = {}; if (!r.eq.main) r.eq.main = { t: 1, aff: [] }; if (!r.gbag) r.gbag = []; delete r.eq.off; r.gbag = r.gbag.filter(it => it.k === 'w' || !it.id || DATA.gear[it.id]); if (!r.stones) r.stones = { 1: 0, 2: 0, 3: 0 }; return r; }
   const wIcon = (wp, t, cls) => `<img class="wimg${cls ? ' ' + cls : ''}" src="art/ui2/w_${wp}${t}.png?v=2" alt="">`;
   const WN = (wp, t) => DATA.weaponNames[wp][t - 1], gname = it => (it.k === 'w' || !it.id) ? WN(R().weapon || 'sword', it.t) : DATA.gear[it.id].names[it.t - 1];
   const affTxt = a => a.map(x => `${(x[2]?x[2]+'伤害':DATA.affixes[x[0]][0])} +${DATA.affixes[x[0]][1][x[1] - 1]}%（${DATA.stoneNames[x[1]]}）`);
   const statTxt = (D, t) => Object.entries(D.st[t - 1]).map(([k, v]) => `${DATA.statLabel[k]} +${k.startsWith('dmg') ? Math.round(v * 100) + '%' : v}`);
   function equipPanel(box) {
-    const r = GS(), wp = r.weapon || 'sword', W = DATA.weapons[wp], two = wp !== 'sword', E = r.eq, mt = E.main.t || 1, affMax = mt === 3 ? 2 : 1;
-    if (two) E.off = null;
+    const r = GS(), wp = r.weapon || 'sword', W = DATA.weapons[wp], E = r.eq, mt = E.main.t || 1, affMax = mt === 3 ? 2 : 1;
     const HINT = { main: '本局拿的兵器，局内换不了系，只能升阶。', off: '盾牌；只有拿剑才能装。', helm: '头部防具。', armor: '身体防具。', belt: '腰带。', boots: '鞋子。', acc: '戒指、护符等配饰。' };
     const SN = { main: '主手', off: '副手', helm: '头盔', armor: '铠甲', belt: '腰带', boots: '鞋子', acc: '配饰' };
     const cellOf = (key, label, area) => {
       let inner = `<canvas class="sil" data-sil="${key}" width="16" height="16"></canvas>`, cls = 'slot', nm = label, em = ' em';
       if (key === 'main') { cls += ' has full'; inner = wIcon(wp, mt); nm = WN(wp, mt); em = ' tr' + mt; }
-      else if (key === 'off' && two) { cls += ' eqghost'; inner = wIcon(wp, mt, 'ghost'); nm = '（占用）'; }
       else if (E[key]) { const D = DATA.gear[E[key].id]; cls += ' has full'; inner = gearIcon(D, E[key].id, E[key].t); nm = gname(E[key]); em = ' tr' + E[key].t; }
       return `<div class="sw" style="grid-area:${area}"><div class="${cls}" data-s="${key}">${inner}</div><div class="nm${em}">${nm}</div></div>`;
     };
     const stoneKs = [1, 2, 3].filter(t => r.stones[t] > 0), cells = Math.max(16, stoneKs.length + r.gbag.length) + 4;
     const list = [...stoneKs.map(t => ({ st: t })), ...r.gbag.map((it, i) => ({ it, i }))];
     box.innerHTML = `<div class="lo gearlo"><div class="lol"><h4>装备栏 <small>点一下卸下</small></h4><div class="eqD">` +
-      cellOf('main', '主手', 'm') + cellOf('helm', '头盔', 'h') + cellOf('off', '副手', 'o') + cellOf('armor', '铠甲', 'a') + cellOf('acc', '配饰', 'c') + cellOf('boots', '鞋子', 'b') + cellOf('belt', '腰带', 'e') +
+      cellOf('main', '主手', 'm') + cellOf('helm', '头盔', 'h') + cellOf('armor', '铠甲', 'a') + cellOf('acc', '配饰', 'c') + cellOf('boots', '鞋子', 'b') + cellOf('belt', '腰带', 'e') +
       `</div><div class="eqDet" id="eqDet">${eqMsg}</div></div>` +
       `<div class="lor"><h4>物品栏 <span class="bagN${r.gbag.length >= 14 ? ' warn' : ''}">${r.gbag.length}/16</span> <small>拖附魔石到主手武器 · 通关自动卖</small></h4><div class="eqBtns" style="margin:0 0 6px"><button class="btn mini" data-m="1" ${r.stones[1] >= 2 ? '' : 'disabled'}>2 低阶 → 1 中阶</button><button class="btn mini" data-m="2" ${r.stones[2] >= 2 ? '' : 'disabled'}>2 中阶 → 1 高阶</button></div><div class="bag">` +
       Array.from({ length: cells }, (_, i) => { const x = list[i]; if (i >= cells - 4) return '<div class="lk" data-tip="未解锁的物品格：以后开放"></div>'; if (!x) return '<div></div>';
@@ -394,13 +392,12 @@
     const gTip = (it, tag, extra) => { const D = DATA.gear[it.id]; return `<h5 class="tr${it.t}">${gname(it)}<span>${tag}</span></h5>${statTxt(D, it.t).map(t => `<div class="g">${t}</div>`).join('')}${extra || ''}`; };
     for (const e of box.querySelectorAll('.eqD .slot')) { const k = e.dataset.s, it = k === 'main' ? E.main : E[k];
       e.onmousemove = ev => { if (k === 'main') showT(ev, wTip(E.main, '主手'), wDet(E.main));
-        else if (k === 'off' && two) showT(ev, `<h5>副手<span>被占用</span></h5><div class="d">${HINT.off}</div>`, `<b>副手</b> <i>· 被双手武器占用</i>`);
         else if (it) showT(ev, gTip(it, SN[k], '<hr><div class="d">点一下卸下</div>'), `<b class="tr${it.t}">${gname(it)}</b> <i>· ${SN[k]}　${statTxt(DATA.gear[it.id], it.t).join('　')}　点一下卸下</i>`);
         else showT(ev, `<h5>${SN[k]}<span>空</span></h5><div class="d">${HINT[k]}</div><hr><div class="d">获得途径：打完一站后偶尔掉落</div>`, `<b>${SN[k]}</b> <i>· 空　${HINT[k]}</i>`); };
       e.onmouseleave = hideT; }
     for (const e of box.querySelectorAll('.eqI')) { const i = +e.dataset.i, it = r.gbag[i];
       e.onmousemove = ev => { if (it.k === 'w') { const c = E.main; showT(ev, wTip(it, it.t + ' 阶' + (it.t > mt ? '（比现在的更好）' : '')) + `<hr><div class="d">点一下换上（词条跟着武器走，旧武器回物品栏）</div>`, wDet(it)); }
-        else { const D = DATA.gear[it.id], cur = E[D.slot], blk = D.sword && two; showT(ev, gTip(it, D.tag + '（未装备）', `<hr>${blk ? '<div class="d">只有拿剑才能装盾</div>' : cur ? `<div class="d">替换 ${gname(cur)}</div>` : `<div class="g">装备后：${D.tag}栏 空 → ${gname(it)}</div>`}<div class="d">点一下装备</div>`), `<b class="tr${it.t}">${gname(it)}</b> <i>· ${D.tag}（未装备）</i>　${statTxt(D, it.t).join('　')}`); } };
+        else { const D = DATA.gear[it.id], cur = E[D.slot], blk = false; showT(ev, gTip(it, D.tag + '（未装备）', `<hr>${blk ? '<div class="d">只有拿剑才能装盾</div>' : cur ? `<div class="d">替换 ${gname(cur)}</div>` : `<div class="g">装备后：${D.tag}栏 空 → ${gname(it)}</div>`}<div class="d">点一下装备</div>`), `<b class="tr${it.t}">${gname(it)}</b> <i>· ${D.tag}（未装备）</i>　${statTxt(D, it.t).join('　')}`); } };
       e.onmouseleave = hideT; }
     for (const e of box.querySelectorAll('.eqS')) { const t = +e.dataset.st; e.onmousemove = ev => showT(ev, `<h5>附魔石<span>${DATA.stoneNames[t]}</span></h5><div class="g">给武器随机添加 1 个词条</div><div class="d">词条强度：${DATA.stoneNames[t]}　·　拖到主手武器上（点选后再点武器也行）</div>`, `<b>附魔石</b> <i>· ${DATA.stoneNames[t]}　×${r.stones[t]}　拖到主手武器上</i>`); e.onmouseleave = hideT; }
     for (const e of box.querySelectorAll('.lk')) { e.onmousemove = ev => showT(ev, `<h5>未解锁的格子<span>物品栏</span></h5><div class="d">以后开放。</div>`, '<b>未解锁</b> <i>· 以后开放</i>'); e.onmouseleave = hideT; }
@@ -418,10 +415,10 @@
       r.stones[t]--;if(!r.stones[t]&&eqSel===t)eqSel=0;redo(eqMsg);
     };
     const enc = t => {t=t||eqSel;if(t)doEnc(t);};
-    for (const e of box.querySelectorAll('.eqD .slot')) e.onclick = () => { const k = e.dataset.s; if (k === 'main') { if (eqSel) return enc(); return redo('主手是本局的兵器，只能升阶（背包里有更高阶的就点它换上）。'); } if (k === 'off' && two) return redo('双格武器占着副手，只有拿剑才能放盾。'); if (!E[k]) return; if (r.gbag.length >= 16) return redo('物品栏满了，先把东西腾出来。'); r.gbag.push(E[k]); E[k] = null; redo('已卸下，回到物品栏。'); };
+    for (const e of box.querySelectorAll('.eqD .slot')) e.onclick = () => { const k = e.dataset.s; if (k === 'main') { if (eqSel) return enc(); return redo('主手是本局的兵器，只能升阶（背包里有更高阶的就点它换上）。'); } if (!E[k]) return; if (r.gbag.length >= 16) return redo('物品栏满了，先把东西腾出来。'); r.gbag.push(E[k]); E[k] = null; redo('已卸下，回到物品栏。'); };
     for (const e of box.querySelectorAll('.eqI')) e.onclick = () => { const i = +e.dataset.i, it = r.gbag[i];
       if (it.k === 'w') { const old = E.main; E.main = it; r.gbag.splice(i, 1); r.gbag.push(old.k ? old : Object.assign({ k: 'w' }, old)); return redo(`换上了 ${WN(wp, it.t)}。`); }
-      const D = DATA.gear[it.id]; if (D.sword && two) return redo('现在拿的是双格武器，副手用不了盾。'); const old = E[D.slot]; E[D.slot] = it; r.gbag.splice(i, 1); if (old) r.gbag.push(old); redo(gname(it) + '已装备。'); };
+      const D = DATA.gear[it.id]; const old = E[D.slot]; E[D.slot] = it; r.gbag.splice(i, 1); if (old) r.gbag.push(old); redo(gname(it) + '已装备。'); };
     for (const e of box.querySelectorAll('[data-m]')) e.onclick = () => { const t = +e.dataset.m; if (r.stones[t] < 2) return; r.stones[t] -= 2; r.stones[t + 1]++; redo(`合成了 1 颗${DATA.stoneNames[t + 1]}附魔石。`); };
     // 石头：按住拖到主手武器上（手机手指也行）；不拖动就是选中，再点主手
     for (const e of box.querySelectorAll('.eqS')) { const t = +e.dataset.st; e.onpointerdown = ev => { const sx = ev.clientX, sy = ev.clientY; let gh = null, moved = 0;
