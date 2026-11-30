@@ -120,7 +120,7 @@
     const btns = document.createElement('div'); btns.className = 'lob'; info.appendChild(btns);
     const btn = (label, fn, gold) => { const b = document.createElement('button'); b.className = 'btn mini' + (gold ? ' gold' : ''); b.textContent = label; b.onclick = e => { e.stopPropagation(); info.remove(); fn(); }; btns.appendChild(b); };
     if(!cur.job) careerActions(cur, cs, btn, box);
-    const F = inFight(); if (F) btns.insertAdjacentHTML('beforeend', '<small class="dim">战斗中：卸下要等站末（丢弃随时可以）</small>');
+    const F = false;
     if (cs.t === 's') { if (!F && r.slots.filter(Boolean).length > 1) btn('卸下', () => { const j = r.bag.indexOf(null); if (j < 0) return toast('物品栏满了'); r.bag[j] = { ...cur, kind: 'book' }; delete r.bag[j].slot; r.slots[cs.i] = null; sel = null; loadout(box); }); }
     else {
       if (cur.kind === 'book') btn('装上', () => { const j = r.slots.slice(0, r.open).indexOf(null); if (j < 0) return toast('技能格满了：拖到一个技能格上替换'); pick({ t: 's', i: j }, box); }, true);
@@ -238,7 +238,7 @@
     const MSG = { g: '宝物格只能放宝物', o: '这里只能放誓约印记', m: '身法格只能放身法印记' };
     if (!fit(a, p) || !fit(b, sel)) { toast(MSG[!fit(a, p) ? p.t : sel.t]); sel = null; return loadout(box); }
     // 11/23 战斗中：可以调技能顺序、往空格里装、用这一站新拿到的东西替换；其他换装 / 卸下 / 卖都要等站末
-    if (inFight() && !(a && b && a.id === b.id)) {
+    if (false) {   // 12/1 战斗中也能随便调整（原限制取消）
       const eq = q => q.t !== 'b', same = sel.t === p.t && eq(p);
       const ok = (sel.t === 'b' && p.t === 'b') || (same && sel.t === 's') || (same && sel.t === 'g')
         || (!eq(sel) && eq(p) && (!b || (a && a.fresh)))     // 物品栏 → 装备格：空格，或拿新东西替换
