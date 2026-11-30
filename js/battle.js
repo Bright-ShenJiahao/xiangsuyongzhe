@@ -550,6 +550,7 @@
   function nextPhase() {
     G.wi++; G.wave++; const W = STN().waves[G.wi], PT = DATA.phaseT[G.st - 1] || [30, 30, 30]; if(G.wi===0)careerReminder();
     Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] });
+    if (MAP.spirits) spiritRunes();   // 11/30 第7站：亡魂放出符文
     if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); return; }
     const all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * DATA.countMul)).fill(c)));
     const T = G.T, nb = 5; for (let i = 0; i < all.length; i++) G.q.push({ at: T * .15 * Math.floor(i * nb / all.length) + R(0, Math.min(2.5, T * .1)), type: all[i] });
@@ -1433,7 +1434,9 @@
         else if (r.k === 'guard') hero.mShield = Math.max(hero.mShield || 0, hero.maxHp * .1);
         else { hero.rune = { k: r.k, t: 10 }; recompute(); }
         nums.push({ x: hero.x, y: hero.y - 70 * K, txt: RUNE_N[r.k], t: 0, col: RUNE_C[r.k] }); } }
-    G.runes = G.runes.filter(r => !r.got && r.t < 8); }
+    G.runes = G.runes.filter(r => !r.got && (r.sp || r.t < 8)); }
+  function spiritRunes() { const q = MAPW / 1672, S = MAP.spirits.slice().sort(() => Math.random() - .5).slice(0, 2), K2 = RUNES.slice().sort(() => Math.random() - .5);   // 每波 2 个，种类不重复
+    G.runes = (G.runes || []).filter(r => !r.sp); S.forEach((s, i) => G.runes.push({ k: K2[i], x: s[0] * q, y: s[1] * q, t: 0, sp: 1 })); }
   function randPropPos() {
     const g = MAP.ground, pad = 28 * K;
     for (let i = 0; i < 30; i++) {
@@ -1544,7 +1547,8 @@
   }
   function propsEntries() {
     const L = [], im = (n, x, y, sc = 1, a = 1) => { const I = pim(n); if (!okI(I)) return; ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a; const w = I.naturalWidth * u * sc, h = I.naturalHeight * u * sc; ctx.drawImage(I, rd(X(x) - w / 2), rd(Y(y) - h), w, h); ctx.restore(); };
-    for (const r of G.runes || []) L.push({ y: r.y, d: () => { const x = X(r.x), y = Y(r.y) - (14 + 4 * Math.sin(G.t * 4 + r.x)) * u, a = r.t > 6 ? (Math.floor(r.t * 8) % 2 ? .4 : 1) : 1; ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(x, y, 0, x, y, 14 * u); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, RUNE_C[r.k]); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 14 * u, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; const I = RIM(r.k); if (I.complete && I.naturalWidth) { const h = 22 * u, w = h * I.naturalWidth / I.naturalHeight; ctx.drawImage(I, x - w / 2, y - h / 2, w, h); } ctx.restore(); } });
+    for (const r of G.runes || []) L.push({ y: r.y, d: () => { const x = X(r.x), y = Y(r.y) - (14 + 4 * Math.sin(G.t * 4 + r.x)) * u, a = !r.sp && r.t > 6 ? (Math.floor(r.t * 8) % 2 ? .4 : 1) : 1; ctx.save(); ctx.globalAlpha = a;
+      if (r.sp) { const gx = X(r.x), gy = Y(r.y), pr = (16 + 3 * Math.sin(G.t * 2 + r.x)) * u; ctx.globalCompositeOperation = 'lighter'; const g2 = ctx.createRadialGradient(gx, gy, 0, gx, gy, pr); g2.addColorStop(0, 'rgba(200,230,255,.55)'); g2.addColorStop(1, 'rgba(200,230,255,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.ellipse(gx, gy, pr, pr * .55, 0, 0, 7); ctx.fill(); } ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createRadialGradient(x, y, 0, x, y, 14 * u); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, RUNE_C[r.k]); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, 14 * u, 0, 7); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; const I = RIM(r.k); if (I.complete && I.naturalWidth) { const h = 22 * u, w = h * I.naturalWidth / I.naturalHeight; ctx.drawImage(I, x - w / 2, y - h / 2, w, h); } ctx.restore(); } });
     if (hero.rune && hero.rune.t > 0) L.push({ y: 99998, d: () => { const x = X(hero.x), y = Y(hero.y) - 62 * u, f = hero.rune.t / 10; if (hero.rune.t < 3 && Math.floor(G.t * 6) % 2) return; ctx.save(); ctx.strokeStyle = RUNE_C[hero.rune.k]; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.arc(x, y, 6 * u, -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI); ctx.stroke(); const I = RIM(hero.rune.k); if (I.complete && I.naturalWidth) ctx.drawImage(I, x - 5 * u, y - 5 * u, 10 * u, 10 * u); ctx.restore(); } });
     for (const p of G.props || []) { if (p.k === 'tower') continue; const fa = p.brk ? Math.max(0, Math.min(1, 3 - (G.t - (p.bt || 0)))) : 1; if (!fa) continue;   /* 11/27 残骸 2 秒后 1 秒淡出消失 */
       L.push({ y: p.y, d: () => { if (!p.brk) shadow(p.x, p.y, p.k === 'banner' || p.k === 'rack' ? 22 : 13);
@@ -1587,7 +1591,7 @@
   }
   function applyStationMap(force) {   // 11/25 第 4–6 站换成森林深处
     const id = (DATA.stationMap || {})[G.st] || 'field', m = DATA.maps.find(x => x.id === id) || DATA.maps[0], chg = force || m !== MAP;
-    if (chg) { MAP = m; SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img; fit(); cam.snap = true; jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; warns.length = 0; }
+    if (chg) { G.runes = (G.runes || []).filter(r => !r.sp); MAP = m; SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img; fit(); cam.snap = true; jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; warns.length = 0; }
     if (MAP.zone) { const q = MAPW / 1672; MECH.setMap(MAP.zone, q, G.st); hero.x = MAP.zone.start[0] * q; hero.y = MAP.zone.start[1] * q; hero.lx = hero.ly = null; hero.rootT = 0; cam.snap = true; }
     else { MECH.off(); if (chg) { const g = MAP.ground; hero.x = MAPW / 2; hero.y = (g.y0 + g.y1) / 2; hero.lx = hero.ly = null; } }
     initProps();
