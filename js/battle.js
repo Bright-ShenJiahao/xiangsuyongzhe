@@ -467,7 +467,7 @@
     for (let i = pend.length - 1; i >= 0; i--) { pend[i].t -= dt; if (pend[i].t <= 0) { pend[i].fn(); pend.splice(i, 1); } }
     if (hero.dead) return;
     let c = hero.cs;
-    if (!c && G.ready > 0) return;
+    if (!c && (G.ready > 0 || G.fe)) return;   // 12/1 站末休息场地不自动出招
     if (!c) { if (hero.gap > 0) { hero.gap -= dt; return; } const i = hero.sequence ? hero.sequence.i : readySlot(); if (i < 0) return; const book = RUN.slots[i]; if (!hero.sequence || hero.sequence.book !== book) hero.sequence = { book, i, index: 0, release: { targets: new Set(), firstHit: false } }; const seq = hero.sequence, sk = JOBS.leaves(book)[seq.index], S = DATA.skills[sk.id], T = skillT(S, sk); c = hero.cs = { i, sk, S, book, ph: 'wu', t: 0, dur: T.wu, rc: T.rc, a: aimNow(), mul: 1, cr: 0, ar: 0 }; faceTo(c.a); c.career = JC.begin(book, sk, seq.index, seq.release, c.a);
       if (!seq.counted) { G.castN = (G.castN || 0) + 1; seq.counted = true; } if (OB('sanji') && G.castN % 3 === 0) c.mul += .4 * OB('sanji');
       if (OB('jingshou') && hero.stillT >= 1) { c.mul += .25 * OB('jingshou'); hero.stillT = 0; }
