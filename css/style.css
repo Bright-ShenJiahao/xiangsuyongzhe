@@ -1744,3 +1744,9 @@ html body #pause .oathwrap .mvbox h5 { margin: 0 0 4px; font-size: 14px; font-we
 .eqDet{min-height:44px;max-height:none;overflow:visible}
 .ctabs button,.ptabs button{background-size:100% 100%;padding:6px 20px 5px !important;line-height:1.2}
 @media (max-width:760px),(orientation:portrait){.ctabs button,.ptabs button{padding:5px 12px 4px !important}}
+
+/* 12/1 身法单独一栏；印记格和技能格同尺寸，去掉上下空白 */
+html body #pause .oathwrap{display:block;max-width:none}
+html body #pause .oathwrap .bag.oathrow:not(.mvrow),html body #pause .bag.mvsolo{display:grid;grid-template-columns:repeat(5,80px);gap:8px;max-width:none}
+html body #pause .bag.oathrow>div{width:80px;height:80px;aspect-ratio:auto}
+@media (orientation:portrait),(max-width:760px){html body #pause .oathwrap .bag.oathrow:not(.mvrow),html body #pause .bag.mvsolo{grid-template-columns:repeat(5,minmax(0,1fr))}html body #pause .bag.oathrow>div{width:auto;height:auto;aspect-ratio:1}}
