@@ -1729,3 +1729,12 @@ html body .oathrow .oic { border-radius: 50%; }
 .pxrow{flex-wrap:wrap}.pxchoices{display:flex;flex-wrap:wrap;gap:6px;flex:1}.pxchoices button[aria-pressed=true],.dyePicker button[aria-pressed=true]{outline:2px solid #ffd77a;outline-offset:1px}.pxrow input.pxsl{min-width:80px}.control-note{line-height:1.7}.dyePicker{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:8px 0;color:#513a21}.dyePicker>span{flex-basis:100%}.dyePicker .btn{font-size:14px;padding:5px 9px}.storyReplay{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:120;background:#07101b}.story-entry{white-space:normal;text-align:left;min-height:48px}.cxtop{flex-wrap:wrap}
 @media(max-width:760px){.pxrow{gap:8px}.pxchoices .btn,.dyePicker .btn{min-height:44px}.dyePicker{gap:8px}.dyePicker .btn{flex:1 0 42%}#tpanel .cxtop{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){#tpanel .cxtop{grid-template-columns:repeat(5,minmax(0,1fr))}#tpanel .cxtop button{font-size:12px;padding:4px 0}}
+
+/* 12/1 暂停备战：标题去掉红色横幅；身法格子拆出来放最右，上面标「身法」 */
+html body #pause .chead h2, html body #pause .chead h2:hover { background: none !important; padding: 4px 0 !important; min-height: 0 !important; text-align: left; color: #f0d890 !important; }
+html body #pause .oathwrap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; max-width: 420px; align-items: end; }
+html body #pause .oathwrap .bag.oathrow { max-width: none; }
+html body #pause .oathwrap .bag.oathrow:not(.mvrow) { grid-column: 1 / 5; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+html body #pause .oathwrap .mvbox { grid-column: 5; } html body #pause .oathwrap .mvbox .bag.oathrow { grid-template-columns: minmax(0, 1fr); }
+html body #pause .oathwrap .mvbox h5 { margin: 0 0 4px; font-size: 14px; font-weight: 600; letter-spacing: .1em; color: #e8c878; text-align: center; font-family: WenKai, serif; }
+@media (orientation: portrait), (max-width: 760px) { html body #pause .oathwrap { max-width: none; } html body #pause .chead h2 { text-align: center; } }
