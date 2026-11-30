@@ -8,7 +8,7 @@ try { const T = JSON.parse(fs.readFileSync('out/train_log.json')); md += `训练
 const G = rows('grid');
 if (G.length) {
   const tbl = (key, name) => { md += `| ${name} | 局数 | 通关率 | 平均到第几站 | 平均存活秒 | 平均击杀 | 平均血量比 |\n|---|---|---|---|---|---|---|\n`; for (const [k, a] of Object.entries(grp(G, key)).sort()) md += `| ${k} | ${a.length} | ${pct(avg(a.map(r => +r.win)))} | ${f1(avg(a.map(r => r.st + (Math.max(0, r.wi) + 1) / 4)))} | ${f1(avg(a.map(r => r.t)))} | ${f1(avg(a.map(r => r.kills)))} | ${avg(a.map(r => r.hpAvg)).toFixed(2)} |\n`; md += '\n'; };
-  md += '## 兵器对比（4 角色合并）\n\n'; tbl(r => r.weapon, '兵器'); md += '## 角色对比（4 兵器合并）\n\n'; tbl(r => r.hero, '角色'); md += '## 角色 × 兵器\n\n'; tbl(r => r.hero + ' × ' + r.weapon, '组合');
+  md += '## 兵器对比（阿远 / 小凛 / 戈拉斯尔 合并）\n\n'; tbl(r => r.weapon, '兵器'); md += '## 角色对比（7 兵器合并）\n\n'; tbl(r => r.hero, '角色'); md += '## 角色 × 兵器\n\n'; tbl(r => r.hero + ' × ' + r.weapon, '组合');
   md += '## 死在第几站（输的局）\n\n| 站 | 局数 | 占输局 |\n|---|---|---|\n'; const L = G.filter(r => !r.win), d = grp(L, r => r.st); for (const k of Object.keys(d).sort((a, b) => a - b)) md += `| ${k} | ${d[k].length} | ${pct(d[k].length / L.length)} |\n`; md += '\n';
 }
 const S = rows('skills');

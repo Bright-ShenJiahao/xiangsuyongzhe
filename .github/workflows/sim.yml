@@ -4,7 +4,7 @@ name: sim
 on:
   workflow_dispatch:
     inputs:
-      train_min: { description: '训练分钟数', default: '25' }
+      train_min: { description: '训练分钟数', default: '150' }
   push:
     branches: [preview]
     paths: ['tools/sim/**', '.github/workflows/sim.yml', 'js/sim.js']
@@ -12,30 +12,38 @@ concurrency: { group: sim, cancel-in-progress: true }
 jobs:
   train:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: cd tools/sim && npm i --no-audit --no-fund && npx playwright install --with-deps chromium
-      - run: NODE_PATH=tools/sim/node_modules TRAIN_MIN=${{ github.event.inputs.train_min || '25' }} node tools/sim/train.js
+      - run: NODE_PATH=tools/sim/node_modules TRAIN_MIN=${{ github.event.inputs.train_min || '150' }} node tools/sim/train.js
       - uses: actions/upload-artifact@v4
         with: { name: weights, path: out }
   eval:
     needs: train
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { mode: grid, shard: 0, shards: 4 }
-          - { mode: grid, shard: 1, shards: 4 }
-          - { mode: grid, shard: 2, shards: 4 }
-          - { mode: grid, shard: 3, shards: 4 }
-          - { mode: skills, shard: 0, shards: 1 }
-          - { mode: enemies, shard: 0, shards: 2 }
-          - { mode: enemies, shard: 1, shards: 2 }
+          - { mode: grid, shard: 0, shards: 8 }
+          - { mode: grid, shard: 1, shards: 8 }
+          - { mode: grid, shard: 2, shards: 8 }
+          - { mode: grid, shard: 3, shards: 8 }
+          - { mode: grid, shard: 4, shards: 8 }
+          - { mode: grid, shard: 5, shards: 8 }
+          - { mode: grid, shard: 6, shards: 8 }
+          - { mode: grid, shard: 7, shards: 8 }
+          - { mode: skills, shard: 0, shards: 3 }
+          - { mode: skills, shard: 1, shards: 3 }
+          - { mode: skills, shard: 2, shards: 3 }
+          - { mode: enemies, shard: 0, shards: 4 }
+          - { mode: enemies, shard: 1, shards: 4 }
+          - { mode: enemies, shard: 2, shards: 4 }
+          - { mode: enemies, shard: 3, shards: 4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -43,7 +51,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: weights, path: out }
       - run: cd tools/sim && npm i --no-audit --no-fund && npx playwright install --with-deps chromium
-      - run: NODE_PATH=tools/sim/node_modules MODE=${{ matrix.mode }} SHARD=${{ matrix.shard }} SHARDS=${{ matrix.shards }} node tools/sim/eval.js
+      - run: NODE_PATH=tools/sim/node_modules N=40 SKN=12 HEROES=m,f,e MODE=${{ matrix.mode }} SHARD=${{ matrix.shard }} SHARDS=${{ matrix.shards }} node tools/sim/eval.js
       - uses: actions/upload-artifact@v4
         with:
           name: res-${{ matrix.mode }}-${{ matrix.shard }}
