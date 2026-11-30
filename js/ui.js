@@ -141,7 +141,7 @@
       const gameH = (set, k) => { const h = k === 'm' || k === 'f' || k === 'p' || k === 'e' || k === 'v' || k === 's' || (['k', 'c', 'r', 'w', 'q', 'j'].includes(k)) ? fh(SPR.heroSet(k, k === 'p' ? 'staff' : 'sword'), (k === 'p' ? 'staff' : 'sword') + '.idle') : fh(set || k, 'idle0'); return h ? h / GREF : 1; };
       const add = (set, names, name, note, tier, lab, figK) => { const e = document.createElement('div'); e.className = 'fig ' + tier; e.dataset.k = figK; e.dataset.sprite = set || 'figure'; const st = document.createElement('div'); st.className = 'fst';
         const figure = FIG[figK];   // 12/1 有手办图就用（玩家人物也恢复），没有的继续用战斗小人
-        const fr = figure && figure.every(x => x.c.complete && x.c.naturalWidth) ? figure : (set ? names.map(n => Array.isArray(n) ? SPR.crop(set, n[0], n[1]) : SPR.crop(set, n)).filter(Boolean) : []); if (fr === figure) e.classList.add('big');
+        const fr = figure && figure.every(x => x.c.complete && x.c.naturalWidth) ? figure : (set ? names.map(n => Array.isArray(n) ? SPR.crop(set, n[0], n[1]) : SPR.crop(set, n)).filter(Boolean) : []); if (fr === figure) e.classList.add('big'); const fr0 = fr;
 
         // 11/22 按实际像素找脚：每帧最低的不透明行 = 脚底；第 1 帧脚底几行的中点 = 站位中心，其余帧按原锚点差值跟随（保留呼吸位移）
         const meas = f => { const w = f.c.naturalWidth || f.c.width, h = f.c.naturalHeight || f.c.height, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(f.c, 0, 0); let D; try { D = g.getImageData(0, 0, w, h).data; } catch (e) { return { c: cv, w, h, bot: h, fx: f.f.ax, ax: f.f.ax }; }
@@ -165,7 +165,7 @@
           g.translate(m.w, 0); g.scale(-1, 1); g.drawImage(m.c, 0, 0);
           return { ...m, c: flipped, ax: m.w - m.ax };
         });
-        if (fm.length) { const fr = fm.map(m => ({ c: m.c, f: { ax: m.ax }, bot: m.bot })); const W = 2 * Math.ceil(Math.max(...fr.map(f => Math.max(f.f.ax, f.c.width - f.f.ax)))) + 2, below = Math.max(0, ...fr.map(f => f.c.height - f.bot)), H = Math.ceil(Math.max(...fr.map(f => f.bot)) + below), c = document.createElement('canvas'); c.width = W; c.height = H; { const gh = gameH(set, figK), want = Math.min(96, 70 * gh), sc = Math.min(want / H, 136 / W); c.style.height = Math.round(H * sc) + 'px'; c.style.width = Math.round(W * sc) + 'px'; }   // 统一倍率，保留怪物本身大小差别
+        if (fm.length) { const fr = fm.map(m => ({ c: m.c, f: { ax: m.ax }, bot: m.bot })); const W = 2 * Math.ceil(Math.max(...fr.map(f => Math.max(f.f.ax, f.c.width - f.f.ax)))) + 2, below = Math.max(0, ...fr.map(f => f.c.height - f.bot)), H = Math.ceil(Math.max(...fr.map(f => f.bot)) + below), c = document.createElement('canvas'); c.width = W; c.height = H; { const gh = (fr0 === figure && DATA.heroes.some(h => h.id === figK)) ? 1.3 : gameH(set, figK), want = Math.min(96, 70 * gh), sc = Math.min(want / H, 136 / W); c.style.height = Math.round(H * sc) + 'px'; c.style.width = Math.round(W * sc) + 'px'; }   // 统一倍率，保留怪物本身大小差别
           st.appendChild(c); anims.push({ c, fr, i: 0, below }); }
         st.insertAdjacentHTML('beforeend', ped(tier, lab)); e.appendChild(st); e.insertAdjacentHTML('beforeend', `<b>${name}</b><small>${note}</small>`); d.appendChild(e); };
       const draw = a => { const g = a.c.getContext('2d'), f = a.fr[a.i % a.fr.length]; g.clearRect(0, 0, a.c.width, a.c.height); g.imageSmoothingEnabled = false; g.drawImage(f.c, Math.round(a.c.width / 2 - f.f.ax), a.c.height - (a.below || 0) - f.bot); };   // 按脚底锚点对齐底座中心
