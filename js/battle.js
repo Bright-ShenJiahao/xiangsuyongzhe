@@ -1018,10 +1018,12 @@
     if (AMB.map !== MAP.id) { AMB.map = MAP.id; AMB.sparks.length = 0; }
     const q = MAPW / (MIMG.naturalWidth || 1672), P = (x, y) => [X(x * q), Y(y * q)], t = G.t;
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    { const sh = fxi('shaft'); if (okI(sh)) for (const [x, y, w, h] of A.rays || []) { const [sx, sy] = P(x, y); ctx.globalAlpha = .55 + .2 * Math.sin(t * .5 + x); ctx.drawImage(sh, sx - w * q * s * .2, sy, w * q * s * 1.2, h * q * s); } ctx.globalAlpha = 1; }
-    for (const [x, y, w, h] of A.rays || []) { const [sx, sy] = P(x, y), L = h * q * s, Wd = w * q * s * .35; for (let i = 0; i < 3; i++) { const a = .12 + .05 * Math.sin(t * .6 + i * 2 + x), ox = (i - 1) * Wd * .7;
-      const g = ctx.createLinearGradient(sx, sy, sx + L * .45, sy + L); g.addColorStop(0, `rgba(255,236,170,${a})`); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(sx + ox, sy); ctx.lineTo(sx + ox + Wd * .5, sy); ctx.lineTo(sx + ox + L * .45 + Wd, sy + L); ctx.lineTo(sx + ox + L * .45 - Wd * .2, sy + L); ctx.fill(); } }
+    if (!A.rayCol) { const sh = fxi('shaft'); if (okI(sh)) for (const [x, y, w, h] of A.rays || []) { const [sx, sy] = P(x, y); ctx.globalAlpha = .55 + .2 * Math.sin(t * .5 + x); ctx.drawImage(sh, sx - w * q * s * .2, sy, w * q * s * 1.2, h * q * s); } ctx.globalAlpha = 1; }
+    const RD = A.rayDir || 1, RC = A.rayCol || '255,236,170';
+    for (const [x, y, w, h] of A.rays || []) { const [sx, sy] = P(x, y), L = h * q * s, Wd = w * q * s * .35; for (let i = 0; i < 3; i++) { const a = (A.rayCol ? .09 : .12) + .04 * Math.sin(t * .6 + i * 2 + x), ox = (i - 1) * Wd * .7;
+      const g = ctx.createLinearGradient(sx, sy, sx + L * .45 * RD, sy + L); g.addColorStop(0, `rgba(${RC},${a})`); g.addColorStop(1, `rgba(${RC},0)`); ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(sx + ox, sy); ctx.lineTo(sx + ox + Wd * .5, sy); ctx.lineTo(sx + ox + L * .45 * RD + Wd, sy + L); ctx.lineTo(sx + ox + L * .45 * RD - Wd * .2, sy + L); ctx.fill(); } }
+    if (A.moon) { const [mx0, my0, mr] = A.moon, [mx, my] = P(mx0, my0), R0 = mr * q * s * (1 + .04 * Math.sin(t * .8)), g = ctx.createRadialGradient(mx, my, 0, mx, my, R0); g.addColorStop(0, 'rgba(190,215,255,.32)'); g.addColorStop(1, 'rgba(190,215,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, R0, 0, 7); ctx.fill(); }
     if (A.pixFire) for (const [x, y, k] of A.fires) {   // 11/30 第2站：硬边像素光斑 + 像素火舌（不叠平滑火焰素材）
       const [gx, gy] = P(x, y + 4), fl = .85 + .15 * Math.sin(t * 7 + x) * Math.sin(t * 3.1), px = Math.max(1, u);
       for (const [rr, a0] of [[58, .07], [40, .1], [24, .14]]) { const rx = Math.round(rr * k * q * s * fl / px) * px, ry = Math.max(px, Math.round(rx / 2.6 / px) * px);
