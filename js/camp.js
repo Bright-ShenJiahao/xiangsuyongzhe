@@ -74,8 +74,9 @@
       if (sel && sel.t === 's' && sel.i === i) d.classList.add('sel');
       if (i < r.open) { d.onclick = () => dragged || pick({ t: 's', i }, box); drag(d, { t: 's', i }, !!s, box); } sl.appendChild(d); });
     // 11/23 誓约印记 3 格 + 身法 1 格（同一行）
-    L.insertAdjacentHTML('beforeend', '<h4>誓约印记 <small>1主修 + 3辅修（50%）</small></h4>');
-    const ow = document.createElement('div'); ow.className = 'oathwrap'; L.appendChild(ow); const om = document.createElement('div'); om.className = 'bag oathrow'; ow.appendChild(om); L.insertAdjacentHTML('beforeend', '<h4>身法 <small>翻滚时的效果</small></h4>'); const mm = document.createElement('div'); mm.className = 'bag oathrow mvrow mvsolo'; L.appendChild(mm);   // 12/1 身法单独一栏   // 12/1 身法格子拆出来放最右，上面标「身法」
+    const oline = document.createElement('div'); oline.className = 'oathline'; L.appendChild(oline); const oL = document.createElement('div'), oR = document.createElement('div'); oR.className = 'mvcol'; oline.append(oL, oR);   // 12/1 印记在左、身法单独一栏在右，标题同一高度
+    oL.insertAdjacentHTML('beforeend', '<h4>誓约印记 <small>1主修 + 3辅修（50%）</small></h4>');
+    const ow = document.createElement('div'); ow.className = 'oathwrap'; oL.appendChild(ow); const om = document.createElement('div'); om.className = 'bag oathrow'; ow.appendChild(om); oR.insertAdjacentHTML('beforeend', '<h4>身法</h4>'); const mm = document.createElement('div'); mm.className = 'bag oathrow mvrow mvsolo'; oR.appendChild(mm);   // 12/1 身法单独一栏   // 12/1 身法格子拆出来放最右，上面标「身法」
     const oc = (arr, t, cls, empty) => arr.forEach((o, i) => { const d = document.createElement('div'); d.className = cls + (o ? ' has full' : ''); if (t === 'o') { d.title = i === 0 ? '主修：100%' : '辅修：50%'; if (i === 0) { d.style.outline = '2px solid #ffd36a'; d.style.outlineOffset = '-2px'; d.style.borderColor = '#ffd36a'; d.style.boxShadow = 'inset 0 0 0 1px #ffd36a'; } } if (o) { d.appendChild(iconEl(thing(o))); d.insertAdjacentHTML('beforeend', `<b class="lvb">${o.lv}</b>`); } else d.innerHTML = empty; if (sel && sel.t === t && sel.i === i) d.classList.add('sel'); d.onclick = () => dragged || pick({ t, i }, box); drag(d, { t, i }, !!o, box); (t === 'm' ? mm : om).appendChild(d); });
     oc(r.oath, 'o', 'oath', ''); oc(r.mv, 'm', 'mv', '<span>身法</span>');
     const cell = (grid, arr, t) => arr.forEach((o, i) => { const d = document.createElement('div'); const th = thing(o);
