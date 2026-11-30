@@ -448,6 +448,8 @@
     setTimeout(() => { cv.remove(); wm.querySelectorAll('.wmPuff').forEach(x => x.remove()); $('wmap').classList.remove('fall'); overlay('wmap', false); go(); }, 2300); }
   function playChapter(go) { const f = $('introF'); f.src = 'demo/chapter.html?h=' + (store.get('hero') || 'm') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };   // 11/30 第一章故事：每次进第一章都播，可长按跳过
     const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f, on); }
+  function playEnding(go) { const f = $('introF'); f.src = 'demo/chapter.html?end=1&h=' + (store.get('hero') || 'm') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };   // 12/1 第一章结局：击败哥布林王后、结算前
+    const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f, on); }
   function startBattle(b, noFall, noStory) { b = b || lastBuild || build();
     if (!noFall && !noStory && !/nostory|nofall/.test(window.location.search)) return playChapter(() => startBattle(b, false, true));
     if (!noFall && !(window.location.search.includes('nofall'))) return mapFall(b, () => startBattle(b, true));
@@ -680,7 +682,7 @@
       if ((e.key === 'Enter' || e.key === ' ') && a && L.contains(a) && !a.matches('button, input')) { e.preventDefault(); e.stopImmediatePropagation(); a.click(); }
     }, true); }
   try { document.querySelector('#hud .hp').appendChild($('coins')); } catch (e) {}   /* 11/25 铜钱挪到血条下面、等级右边，和等级同一种框 */
-  window.UI = { enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
+  window.UI = { playEnding, enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
   BATTLE.init(cv);
   /* 11/25 加载完：只剩发光的 logo，玩家点一下（浏览器规定点过才能放 BGM）→ 「进入游戏」冒出来 */
   function titleGate() { const t = $('title'); if (t.dataset.gated) return; t.dataset.gated = 1; $('tgate').textContent=touch?'点击屏幕开始':'点击屏幕或按任意键开始';t.classList.add('gate');
