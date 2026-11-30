@@ -1,7 +1,7 @@
 // 评估：用训练好的 AI（out/weights.json）测。MODE = grid | skills | enemies；SHARD / SHARDS 把任务切片给矩阵并行。
 const fs = require('fs'), { pool } = require('./lib');
 const MODE = process.env.MODE, SHARD = +process.env.SHARD || 0, SHARDS = +process.env.SHARDS || 1, NP = +process.env.PAGES || 4, N = +process.env.N || 30;
-const W4 = ['sword', 'spear', 'bow', 'staff'], H4 = ['m', 'f', 'e', 'p'];
+const W4 = (process.env.WEAPONS || 'sword,spear,bow,staff,tome,scythe,gun').split(','), H4 = (process.env.HEROES || 'm').split(',');   // 12/1 测全部 7 种兵器的难度（默认只用阿远，排除角色差异）
 (async () => {
   const w = JSON.parse(fs.readFileSync(process.env.WEIGHTS || 'out/weights.json')).w, P = await pool(NP), L = await P.pages[0].evaluate('SIMAPI.lists()'); let jobs = [];
   const run = arg => ({ fn: o => SIMAPI.run(o), arg: Object.assign({ w }, arg) }), duel = arg => ({ fn: o => SIMAPI.duel(o), arg: Object.assign({ w }, arg) });
