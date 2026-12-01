@@ -745,7 +745,9 @@
       if (E.merchant) f.rest.pl = [{ t: '离开', fx: 'leave', x: ex, y: ey + 52 * K, st: 0, lock: 1 }];
       toastMsg(`奇遇：${E.name}`); return; }
     f.rest = { k, x, y, st: 0, t: 0 };
-    if (k === 'chest') toastMsg('路边有个宝箱，走过去打开');
+    if (k === 'chest') {   /* 12/02 宝箱从天而降：勇者前方落地（先出影子 → 咻 → 咚 + 尘土 → 叮） */
+      const dir = hero.x < MAPW / 2 ? 1 : -1, p = { x: hero.x + dir * 95 * K, y: hero.y + R(-12, 12) * K }; clampG(p); f.rest.x = p.x; f.rest.y = p.y; f.rest.drop = 0;
+      try { SFX.play('whoosh'); } catch (e) {} toastMsg('天上掉下来一个宝箱！'); }
   }
   function evOk(need) { const bagB = RUN.bag.filter(x => x && x.kind === 'book' && !x.job), eqO = [...RUN.oath, ...RUN.mv].filter(Boolean);
     switch (need) { case 'hasItem': return [...RUN.gear, ...RUN.bag].some(x => x && x.kind === 'item'); case 'bagBook': return bagB.length > 0; case 'c20': return RUN.coins >= 20; case 'cSpin': { const r = G.fe && G.fe.rest; return !!r && !r.broke && (r.n || 0) < 3 && RUN.coins >= ARC_P[r.n || 0]; }
@@ -808,6 +810,10 @@
       if (p.st > 1.2) { G.shake = Math.max(G.shake, .15); p.fl = performance.now(); const msg = p.fx === 'leave' ? '' : evRun(p.fx); if (msg) { o.msg = msg; toastMsg(msg); } o.done = msg ? 1.6 : .2; return; } } }
   function restTick(dt) {
     const f = G.fe, o = f.rest; o.t += dt; if (o.k === 'ev') return evTick(dt);
+    if (o.k === 'chest' && o.drop != null && o.drop < 1.25) { const d0 = o.drop; o.drop += dt;
+      if (d0 < .75 && o.drop >= .75) { try { SFX.play('thud'); } catch (e) {} for (let i = 0; i < 14; i++) { const a = R(0, PI * 2); parts.push({ x: o.x + Math.cos(a) * 10 * K, y: o.y + Math.sin(a) * 4 * K, vx: Math.cos(a) * R(20, 45) * K, vy: Math.sin(a) * R(6, 14) * K - 6 * K, t: 0, T: R(.45, .8), col: 'rgba(190,160,110,.75)', g: 0, sz: R(2, 3.5) }); } }
+      if (d0 < 1.05 && o.drop >= 1.05) { try { SFX.beep(1320, 1760, .12, 'square', .04); SFX.beep(1760, 2200, .16, 'square', .035, .08); } catch (e) {} }
+      return; }
     if (o.k === 'chest' && !o.open) { if (SKUL(o, 18)) o.st += dt; else o.st = 0; if (o.st > .3) { o.open = 1; const L = []; for (let i = 0; i < 3; i++) { const id = randBook(undefined, i); if (id && !L.includes(id)) L.push(id); }
         if (!L.length) { RUN.coins += 30; toastMsg('箱子里只有 30 铜钱'); f.rest = null; return showRoute(true); }
         o.books = []; G.paused = true; UI.slot(slotPool(), L.map(id => slotOf({ kind: 'book', id })), () => { G.paused = false;   // 11/24 开箱先转老虎机
@@ -849,6 +855,13 @@
         if (pr > 0 && b1.complete) { ctx.save(); ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, w, -PI / 2, -PI / 2 + PI * 2 * pr); ctx.closePath(); ctx.clip(); ctx.drawImage(b1, px - w / 2, py - h / 2, w, h); ctx.restore(); }
         const ic = evIcon(p), bob = Math.sin(G.t * 3 + p.x) * 2 * u; if (ic && ic.complete && ic.naturalWidth) { const k = 18 / Math.max(ic.naturalWidth, ic.naturalHeight) * u, iw = ic.naturalWidth * k, ih = ic.naturalHeight * k; ctx.save(); if (!ok) ctx.globalAlpha = .45; ctx.drawImage(ic, px - iw / 2, py - 8 * u - ih + bob, iw, ih); ctx.restore(); }
         label(p.t.split('：')[0], px, py + 10 * u, ok ? '#fff3d8' : '#888', 6.5); if (SKUL(p, 14) && p.t.includes('：')) say(x, y - 50 * u, [p.t + (ok ? '' : '（条件不够）')], 99); }
+      return; }
+    if (o.k === 'chest' && o.drop != null && o.drop < 1.25) { const d = o.drop, im = img('chest'), fallT = .75, k = Math.min(1, d / fallT);
+      const sh = .25 + .75 * k; ctx.fillStyle = `rgba(20,10,0,${.15 + .3 * k})`; ctx.beginPath(); ctx.ellipse(x, y, 16 * u * sh, 5 * u * sh, 0, 0, 7); ctx.fill();
+      let oy; if (d < fallT) oy = -(1 - k * k) * 260 * u; else { const b = (d - fallT) / .3; oy = b < 1 ? -Math.sin(b * PI) * 7 * u : 0; }
+      if (d < fallT) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gr = ctx.createLinearGradient(x, y + oy - 90 * u, x, y + oy - 14 * u); gr.addColorStop(0, 'rgba(255,210,90,0)'); gr.addColorStop(1, 'rgba(255,210,90,.55)'); ctx.fillStyle = gr; ctx.fillRect(x - 6 * u, y + oy - 90 * u, 12 * u, 76 * u); ctx.restore(); }
+      if (im.complete) ctx.drawImage(im, x - 14 * u, y - 24 * u + oy, 28 * u, 28 * u);
+      if (d > 1.05) { const t = (d - 1.05) / .2; ctx.fillStyle = `rgba(255,240,170,${1 - t})`; for (const [sx, sy] of [[-9, -22], [10, -16]]) { const r = (2 + 3 * Math.sin(t * PI)) * u; ctx.fillRect(x + sx * u - r, y + sy * u - u / 2, r * 2, u); ctx.fillRect(x + sx * u - u / 2, y + sy * u - r, u, r * 2); } }
       return; }
     if (o.k === 'chest') { const im = img('chest'); if (!o.open && im.complete) ctx.drawImage(im, x - 14 * u, y - 24 * u, 28 * u, 28 * u); if (!o.open) { label('宝箱', x, y + 5 * u); ring(o, 14, o.st / .3, '#ffe08a'); }
       if (o.books) for (const b of o.books) { const S = DATA.skills[b.id], bi = img(({ '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' })[S.sys]), bx = X(b.x), by = Y(b.y) - 9 * u;
