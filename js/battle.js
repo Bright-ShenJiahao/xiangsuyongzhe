@@ -1144,7 +1144,7 @@
         banner((MAP.name || '精灵森林') + (MAP.wx ? ' · ' + MAP.wx : ''), 2.4); } if (G.drop.t > DROP_T + .8) G.drop = null; }
     if (G.banner) { G.banner.left -= dt; if (G.banner.left <= 0) G.banner = null; }
     G.shake = Math.max(0, G.shake - dt);
-    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => UI.victory(vs, () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); })); }
+    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => UI.victory(vs, () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); { const d = G.fe && G.fe.doors[0]; if (d) { d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '下一章'; } } /* 12/02 通关后只留一扇门：金色大门 */ })); }
     if (hero.dead) hero.deadT += dt;
     else {
       if (hero.rollN < hero.rollN0) { hero.rollCd -= dt; if (hero.rollCd <= 0) { hero.rollN++; hero.rollCd = hero.rollN < hero.rollN0 ? hero.rollMax : 0; } } else hero.rollCd = 0;
