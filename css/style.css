@@ -1800,3 +1800,13 @@ html body #pause .oathwrap .bag.oathrow:not(.mvrow){grid-template-columns:repeat
 /* 12/02 图鉴：选中卡片的光圈/上浮把内容撑宽，列表被横向滚动，第一列被裁掉。禁止横向滚动并留出光圈空间。 */
 #tpBody { overflow-x: hidden !important; padding-left: 6px; padding-top: 4px; }
 #tpBody .codex { padding: 4px 2px; }
+
+/* 12/02 背包/技能栏/战斗技能条：图标统一缩进格子里，不再顶到或盖住边框 */
+.slot.full .skic, .lo .bag > div.full .skic, .lo .bag > div.full .oimg, .lo .bag > div.full canvas, .sb.tr .skic { width: 80% !important; height: 80% !important; object-fit: contain !important; margin: auto; border-radius: 4px; }
+.lo .bag > div.full, .slot.full { overflow: hidden; }
+/* 12/02 誓约印记：主修格写「主修」、辅修格写「辅修」；装上印记后角上留小标签 */
+html body .lo .bag.oathrow > div.omain:not(.full)::before { content: '主修'; font-size: 18px; color: rgba(255, 211, 106, .55); }
+html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; font-size: 16px; }
+.lo .bag.oathrow > div.omain.full::after, .lo .bag.oathrow > div.osub.full::after { position: absolute; left: 3px; top: 2px; font: 11px WenKai, serif; padding: 0 3px; border-radius: 3px; z-index: 2; }
+.lo .bag.oathrow > div.omain.full::after { content: '主'; background: #ffd36a; color: #3a2410; }
+.lo .bag.oathrow > div.osub.full::after { content: '辅'; background: rgba(0, 0, 0, .55); color: #d8c8a0; }
