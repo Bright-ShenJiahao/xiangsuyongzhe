@@ -602,6 +602,8 @@
   // 这 5 秒不刷新怪，捡完或时间到小头目入场（没捡默认给书）。11/22 用户定 A 方案
   const PRI = [['pbook', '技能书', '#8ad0ff', 'bk_wand'], ['xiu', '修炼', '#b98aff', 'xp'], ['pcoin', '40 铜钱', '#ffd860', 'coin']].map(([k, n, c, ic]) => { const im = new Image(); im.src = 'art/ui2/' + ic + '.png'; return { k, n, c, im }; });
   function princess() {
+    if (!RUN.tipAttr) { RUN.tipAttr = 1; const w = DATA.weapons[RUN.weapon] || {}, at = DATA.attrs.find(x => x.id === w.type);   // 12/02：第一次见露米娜时提醒主技能吃哪个属性（选人界面那行小字已删）
+      if (at) setTimeout(() => toastMsg(`露米娜：你的主技能是「${w.name}」系，伤害受「${at.name}」影响，修炼时可以多加${at.name}。`), 1200); }
     RUN.metP = true; const a = hero.f || 1, px = hero.x + 70 * K * a, py = hero.y - 10 * K;
     for (const z of foes) if (!z.dead && !z.T.boss) { z.flee = true; z.fleeT = 0; } G.q = []; warns.length = 0; if (G.thief) { G.thief.st = 'run'; G.thief.n = 9; }   // 11/23 公主施法：场上所有小怪都被吓跑，小咕噜也溜   // 公主施法一道光：附近的怪被吓跑淡出
         G.pr = { t: 0, T: 5.5, x: px, y: py, orbs: PRI.map((o, i) => Object.assign({ x: px + (i - 1) * 46 * K, y: py + 38 * K }, o)), done: null };
