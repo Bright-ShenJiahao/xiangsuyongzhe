@@ -590,13 +590,13 @@
     if(RUN.challenge?.mode==='endless'&&G.st>=DATA.stations.length)G.st=1;
     applyStationMap(); { const SL = (DATA.stationLines || {})[G.st]; const L = SL ? (RUN.hero === 'e' ? SL.e : SL.h) : (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L, lumina: SL && SL.p || '' } : null; }
     G.wi = -1; Object.assign(G, { firstArm: true, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false, forgeT: 0 });
-    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${MAP.wx ? ' · ' + MAP.wx : ''}`, 2); G.paused = false;
+    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${MAP.wx ? ' · ' + MAP.wx : ''}`, 2); G.paused = false; try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
   }
   function nextPhase() {
     if(RUN.challenge?.mode==='endless'&&G.waveOn){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);}
     G.wi++; G.wave++; const W = STN().waves[G.wi], PT = DATA.phaseT[G.st - 1] || [30, 32, 32, 35]; if(G.wi===0)careerReminder();
     Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] });
-    if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); return; }
+    if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} return; }
     const all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * (DATA.countMul || 1))).fill(c)));
     const nb = W.batches || 3, iv = W.interval || 10;
     for (let i = 0; i < all.length; i++) G.q.push({ at: Math.floor(i * nb / Math.max(1, all.length)) * iv + R(0, Math.min(2.2, iv * .2)), type: all[i] });
@@ -708,7 +708,7 @@
     if (!loot.length && Math.random() < .3) loot.push({ kind: 'use', id: 'meat' });
     const last = G.wi === STN().waves.length - 1 || !!(STN().waves[G.wi + 1] || {}).boss;
     gearDrop();
-    fieldEnd(loot, cw);   // 11/22 站末留在战场：捡掉落、找公主修炼、找地精商人、走进门
+    fieldEnd(loot, cw); try { window.BGM && BGM.duck(true); } catch (e) {}
   }
   // ---------- 11/22 站末在战场上结算（哈迪斯式）：掉落在地上走过去捡；公主在中间，靠近她跳 3 个修炼光球 + 1 颗刷新水晶；地精商人；三扇门 ----------
   const IMG = {}; const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'art/ui2/' + n + '.png' }));

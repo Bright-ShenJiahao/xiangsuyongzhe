@@ -1,45 +1,54 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>像素勇者 · BGM 试听</title>
+<title>像素勇者 · 第一章 5 首战斗 BGM 试听</title>
 <style>
 body{margin:0;min-height:100vh;background:#120d0a;color:#f4e6c8;font:15px/1.6 sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
-.box{width:min(460px,96vw);background:#1f1610;border:3px solid #c89a3c;padding:20px;box-shadow:0 8px 30px #000a}
-h2{margin:0 0 6px;color:#ffd45a;font-size:22px}
+.box{width:min(520px,96vw);background:#1f1610;border:3px solid #c89a3c;padding:20px;box-shadow:0 8px 30px #000a}
+h2{margin:0 0 6px;color:#ffd45a;font-size:21px}
 p{margin:0 0 14px;color:#b8a484;font-size:13px}
 .list{display:grid;gap:8px}
-button{padding:11px 14px;background:#2b2016;color:#f4e6c8;border:2px solid #7a5c30;text-align:left;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+button{padding:11px 14px;background:#2b2016;color:#f4e6c8;border:2px solid #7a5c30;text-align:left;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
 button:hover{border-color:#ffd45a}
 button.on{background:#4a3414;border-color:#ffd45a;color:#ffe9a0}
-.ctl{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #3a2a1a}
-input[type=range]{flex:1}
+small{color:#c8b08a;white-space:nowrap}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #3a2a1a;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:120px}
 .stop{padding:7px 14px;background:#3a1814;border-color:#b84030}
+.p2{padding:7px 12px;background:#2a1638;border-color:#a860e0}
+.p2.on{background:#5a2480;border-color:#e0a8ff;color:#fff}
 </style></head><body>
 <div class="box">
-  <h2>像素勇者 · 复古 BGM 试听</h2>
-  <p>点击任意曲目直接试听（低通柔化 WebAudio 合成版，不盖过音效）</p>
+  <h2>第一章 · 5 首战斗 BGM 试听</h2>
+  <p>非战斗已恢复原 MP3；以下为 9 站递进战斗曲（低通柔化 + 轻鼓点，不抢打击音效）</p>
   <div class="list">
-    <button data-id="t1"><span>t1 · 主界面 / 备战（C大调八音盒）</span><small>BPM 108</small></button>
-    <button data-id="k1"><span>k1 · 皇宫 / 高塔（A小调竖琴）</span><small>BPM 84</small></button>
-    <button data-id="b1"><span>b1 · 战斗（E小调轻冒险）</span><small>BPM 124</small></button>
-    <button data-id="u1"><span>u1 · 不安 / 过场（D小调悬疑）</span><small>BPM 92</small></button>
-    <button data-id="h1"><span>h1 · 圣歌 / 召唤（F大调空灵）</span><small>BPM 76</small></button>
+    <button data-id="bt1"><span>① 林间初战 · 第 1–2 站（精灵森林 / 焦土前哨）</span><small>E小调 · 118</small></button>
+    <button data-id="bt2"><span>② 兵营行军 · 第 3–4 站（林中兵营 / 精灵猎场）</span><small>D小调 · 128</small></button>
+    <button data-id="bt3"><span>③ 焦土哀歌 · 第 5–6 站（村口广场 / 精灵圣树）</span><small>A小调 · 122</small></button>
+    <button data-id="bt4"><span>④ 决战前夜 · 第 7–8 站（圣树祭坛 / 皇宫外围）</span><small>C小调 · 134</small></button>
+    <button data-id="bt5"><span>⑤ 裂缝王座 · 首领战（哥布林王 / 哥布林皇帝）</span><small>F#小调 · 142</small></button>
   </div>
   <div class="ctl">
     <span>音量</span>
-    <input id="vol" type="range" min="0" max="1" step="0.05" value="0.5">
-    <span id="vv">50%</span>
+    <input id="vol" type="range" min="0" max="1" step="0.05" value="0.55">
+    <span id="vv">55%</span>
+    <button class="p2" id="p2">二阶段加速</button>
+    <button class="p2" id="duck">站末压低</button>
     <button class="stop" id="stop">停止</button>
   </div>
 </div>
 <script src="../js/bgm.js"></script>
 <script>
 const btns = [...document.querySelectorAll('button[data-id]')], vr = document.getElementById('vol'), vv = document.getElementById('vv');
+const p2b = document.getElementById('p2'), dkb = document.getElementById('duck');
+let p2 = false, dk = false;
 vr.value = BGM.vol; vv.textContent = Math.round(BGM.vol * 100) + '%';
 vr.oninput = () => { BGM.vol = +vr.value; vv.textContent = Math.round(BGM.vol * 100) + '%'; };
 btns.forEach(b => b.onclick = () => {
   btns.forEach(x => x.classList.toggle('on', x === b));
   BGM.play(b.dataset.id, 300);
 });
+p2b.onclick = () => { p2 = !p2; p2b.classList.toggle('on', p2); BGM.phase2(p2); };
+dkb.onclick = () => { dk = !dk; dkb.classList.toggle('on', dk); BGM.duck(dk); };
 document.getElementById('stop').onclick = () => {
   btns.forEach(x => x.classList.remove('on'));
   BGM.play(null, 200);
