@@ -652,7 +652,7 @@
       return;
     }
     G.wt += dt;
-    if (G.endT != null) { if ((G.endT -= dt) <= 0) { if (G.paused) return; if ((G.gc.length || G.gi.length) && (G.abs = (G.abs || 0) + dt) < 3) { for (const c of G.gc) c.pull = 1; for (const o of G.gi) o.pull = 1; return; }   /* 11/25 地上的东西先全部吸到人物身上，再结算、公主才出现 */ G.abs = 0; G.waveOn = false; waveEnd(); } return; }
+    if (G.endT != null) { if (G.thief && G.thief.st !== 'run') { if (G.thief.bag) { G.gc.push({ x: G.thief.x, y: G.thief.y, v: G.thief.bag, t: .5, h: 0, vh: 80, vx: 0, pull: 1 }); G.thief.bag = 0; } G.thief.st = 'run'; G.thief.n = 9; } if ((G.endT -= dt) <= 0) { if (G.paused) return; if ((G.gc.length || G.gi.length) && (G.abs = (G.abs || 0) + dt) < 3) { for (const c of G.gc) c.pull = 1; for (const o of G.gi) o.pull = 1; return; }   /* 11/25 地上的东西先全部吸到人物身上，再结算、公主才出现 */ G.abs = 0; G.waveOn = false; waveEnd(); } return; }
     // 场上打光了：下一批提前出
     if (!alive.length && G.q.length && !warns.length && G.q[0].at > G.wt) { const d = G.q[0].at - G.wt; for (const o of G.q) o.at -= d; }
     const arch = alive.filter(z => z.T.ranged).length;
@@ -685,8 +685,8 @@
     if(RUN.challenge?.mode==='endless'){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);G.paused=false;G.endT=null;healHero(DATA.econ.waveHeal);if(G.wi<STN().waves.length-1)nextPhase();else{G.st++;G.wi=-1;gearDrop();nextWave();}return;}
     G.paused = true; foes = foes.filter(z => !z.flee); if (hero.cs) { if (hero.cs.ph === 'hold') SK.chEnd(); hero.cs = null; } SK.reset(); hero.sequence = null; const E = DATA.econ, fx = hero.fx, cl = G.cleared && !G.timeout;
     const cw = Math.round((E.waveCoin[0] + E.waveCoin[1] * (G.st - 1) + (cl ? E.clear : 0) + (fx.waveCoin || 0)) * (1 + (fx.coinMul || 0)) * (G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1));
-    { const left = G.gc.reduce((a, c) => a + c.v, 0) + (G.thief ? G.thief.bag : 0), st = Math.round(left * .2);   // 站末：地上没捡的铜钱帮你收回，咕噜顺走 20%
-      if (left) { RUN.coins += Math.round((left - st) * cMul()); UI.feed(st ? `地上还剩 ${left} 铜钱，帮你捡了回来……被小咕噜顺走了 ${st}` : `地上的 ${left} 铜钱帮你捡了回来`); } G.gc = []; G.thief = null; for (const o of G.gi.filter(q => q.kind !== 'pot')) G.drops.push({ kind: o.kind, id: o.id }); G.gi = [];
+    { const left = G.gc.reduce((a, c) => a + c.v, 0) + (G.thief ? G.thief.bag : 0);
+      if (left) { RUN.coins += Math.round(left * cMul()); UI.feed(`地上的 ${left} 铜钱已全部收回`); } G.gc = []; G.thief = null; for (const o of G.gi.filter(q => q.kind !== 'pot')) G.drops.push({ kind: o.kind, id: o.id }); G.gi = [];
       const cb = Math.floor((G.maxCombo || 0) / 10) * 2; if (cb) { RUN.coins += cb; UI.feed(`最高连击 ${G.maxCombo}，奖励 ${cb} 铜钱`); } G.maxCombo = 0; }
     if (fx.interest) { const it = Math.min(Math.round(fx.icap), Math.floor(RUN.coins * fx.interest)); if (it > 0) { RUN.coins += it; UI.feed(`存钱罐：利息 ${it} 铜钱`); } }
     RUN.coins += cw; if (G.wi === STN().waves.length - 1) { RUN.coinBoost = 0; RUN.noThief = 0; }
@@ -1032,10 +1032,12 @@
       else if (o.kind === 'manual') { if (!CAMP.learn({ kind: 'manual', id: o.id }, true)) { o.got = 0; continue; } UI.feed('获得' + JOBS.manuals[o.id].name); } else if (o.kind === 'pot') { const n = healHero(hero.maxHp * .08); SFX.play('pick'); nums.push({ x: hero.x, y: hero.y - 44 * K, txt: n > 0 ? '+' + Math.round(n) : '满血', t: 0, col: '#7dff9a' }); } else if (o.kind === 'use') { CAMP.learn({ kind: 'use', id: o.id || 'meat' }, true); } else { const pool = ITEMS(); if (!pool.length) { RUN.coins += 20; continue; } const it = pool[Math.random() * pool.length | 0]; G.paused = true; SFX.play('pick'); UI.slot(slotPool(), [slotOf({ kind: 'item', id: it.id })], () => { G.paused = false; CAMP.learn({ kind: 'item', id: it.id }, true); gotFeed({ kind: 'item', x: o.x, y: o.y }); }); } } }
     G.gi = G.gi.filter(o => !o.got);
     let T = G.thief; if (T) { if (T.grab > 0) { T.grab -= dt; T.t += dt; return; } if (T.hurt > 0) T.hurt -= dt; }
-    if (!T && !G.fe && !RUN.noThief && G.gc.some(c => c.t > 10)) { const p = edgeSpawn(); T = G.thief = { x: p.x, y: p.y, ex: p.x, ey: p.y, bag: 0, n: 0, st: 'go', t: 0, f: 1 }; UI.feed('一只小咕噜溜进来偷钱了！'); }
+    const combatLive = G.waveOn && G.endT == null && !G.fe && !G.pr && !G.over && !(G.ready > 0);
+    if (!T && combatLive && !RUN.noThief && G.gc.some(c => c.t > 10 && !c.pull)) { const p = edgeSpawn(); T = G.thief = { x: p.x, y: p.y, ex: p.x, ey: p.y, bag: 0, n: 0, st: 'go', t: 0, f: 1 }; UI.feed('一只小咕噜溜进来偷钱了！'); }
     if (!T) return; T.t += dt;
+    if (!combatLive && T.st === 'go') { T.st = 'run'; T.n = 9; }
     let tx = T.ex, ty = T.ey;
-    if (T.st === 'go') { let best = null, bd = 1e9; for (const c of G.gc) if (c.t > 6) { const d = dist(c, T); if (d < bd) { bd = d; best = c; } } if (!best || T.n >= 3) T.st = 'run'; else { tx = best.x; ty = best.y; if (bd < 8) { const s = Math.ceil(best.v * .5); T.bag += s; T.grab = .45; best.v -= s; T.n++; if (best.v <= 0) G.gc = G.gc.filter(c => c !== best); } } }
+    if (T.st === 'go') { let best = null, bd = 1e9; for (const c of G.gc) if (c.t > 6 && !c.pull) { const d = dist(c, T); if (d < bd) { bd = d; best = c; } } if (!best || T.n >= 3) T.st = 'run'; else { tx = best.x; ty = best.y; if (bd < 8) { const s = Math.ceil(best.v * .5); T.bag += s; T.grab = .45; best.v -= s; T.n++; if (best.v <= 0) G.gc = G.gc.filter(c => c !== best); } } }
     const dx = tx - T.x, dy = ty - T.y, dd = Math.hypot(dx, dy) || 1, sp = (T.st === 'run' ? 130 : 105) * K * dt; T.f = dx < 0 ? -1 : 1;
     if (dd <= sp) { T.x = tx; T.y = ty; if (T.st === 'run') { if (T.bag) { UI.feed(`小咕噜偷走了 ${T.bag} 铜钱`); G.stolen = 1; } G.thief = null; return; } } else { T.x += dx / dd * sp; T.y += dy / dd * sp; }
     if (dist(T, hero) < 22 && T.bag && !hero.dead) { G.gc.push({ x: T.x, y: T.y, v: T.bag, t: 0, h: 0, vh: 110, vx: 0 }); UI.feed(`抓到小咕噜！${T.bag} 铜钱掉了出来`); RUN.thief = (RUN.thief || 0) + 1; T.bag = 0; T.hurt = .4; T.st = 'run'; T.n = 9; }
