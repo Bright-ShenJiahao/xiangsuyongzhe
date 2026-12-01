@@ -546,7 +546,7 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
     ['d_hook','灵魂钩索','scythe',2,18,.4,.5,240,1,0,0,'javelin','拉目标到前方90格并重斩；首领不位移。'],
     ['d_siphon','灵魂虹吸','scythe',2,1.5,.4,.5,150,6,.25,1.5,'orbs','连接最多5名敌人，6跳吸血；整次回复上限1.5%。'],
     ['d_burst','诅咒爆裂','scythe',2,10,.4,.5,200,1,0,0,'abyss','引爆附近诅咒，每名10伤，无视体质减伤。'],
-    ['d_blood','血月斩','scythe',2,20,.4,.5,220,1,0,0,'wave','消耗当前生命3%，低于30%不放；命中吸回，计入回复上限。'],
+    ['d_blood','血月斩','scythe',2,20,.4,.5,170,1,0,0,'wave','消耗当前生命3%，低于30%不放；命中吸回，计入回复上限。'],
     ['d_death','死亡印记','scythe',3,0,.6,.6,240,0,0,3,'orbs','易伤20%；精英低于10%斩杀，首领追加30。'],
     ['d_feast','灵魂吞噬','scythe',3,16,.6,.6,220,1,0,0,'abyss','抽取诅咒目标灵魂，每名回血0.3%、整次最多2%；Lv7召骷髅。'],
     ['d_harvest','死神收割','scythe',4,30,.8,.8,200,1,0,0,'flash','全周收割；低于25%普通怪斩杀并变骷髅；整次吸血上限2%。'],
@@ -646,7 +646,7 @@ DATA.storyChapters = [{ id: 1, name: '第一章 · '+(DATA.chapters[0].title||DA
 // 12/01 技能强度校准：按 AI 站桩 240 秒实测，把各阶输出拉到同一档（1 阶 1900 / 2 阶 2200 / 3 阶 2500 / 4 阶 3000），系数 = 目标 ÷ 实测，限制在 0.65–1.5。
 // 只缩放每段伤害 dmg，并同步改说明里「N伤」的数字。想调某个技能，改这张表即可（1 = 不变）。
 (function () {
-  const F = {"starfall":0.85,"orbs":0.65,"d_blood":0.65,"h_seraph":0.9,"mirrorbarrage":0.95,"g_claw":0.85,"chain":0.65,"g_clear":0.8,"thunder":0.9,"pillar":0.8,"u_poison":0.8,"homing":0.7,"rain":0.8,"g_chomp":0.85,"gravitywell":0.95,"h_beam":0.95,"d_harvest":1.15,"h_water":0.85,"abyss":1.15,"u_titan":1.2,"moonshower":1.2,"u_daggers":1.2,"g_ko":1.2,"pierce":1.05,"d_siphon":0.95,"drill":1.05,"g_tank":1.05,"u_ring":1.05,"rising":0.95,"sworddomain":1.3,"staff":0.8,"u_plague":1.3,"sword":0.85,"u_fist":1.1,"hundred":0.95,"d_return":0.85,"g_marble":1.35,"sweep":0.85,"g_fast":0.85,"u_stomp":1.35,"d_reap":0.9,"spear":0.9,"wave":1.05,"meteorjavelins":1.05,"whirl":0.9,"u_bulwark":1.45,"u_palm":1.1,"fireburst":1.1,"h_pages":0.95,"phantom":1.1,"javelin":0.95,"barrage":1.15,"holysword":1.5,"arcaneorb":1.2,"flash":1.35,"storm":1.4,"d_grave":1.5,"falcondive":1.25,"magicmissiles":1.1,"u_rift":1.45,"g_head":1.3,"g_missile":1.45,"nova":1.15,"h_smite":1.4,"u_sweep":1.45,"huntingblade":1.5,"blizzard":1.5,"u_venom":1.5,"dragon":1.5,"guard":1.5,"u_knives":1.5,"d_curse":1.5};
+  const F = {"starfall":0.85,"orbs":0.65,"d_blood":0.65,"h_seraph":0.9,"mirrorbarrage":0.95,"g_claw":0.85,"chain":0.65,"g_clear":0.8,"thunder":0.9,"pillar":0.8,"u_poison":0.8,"homing":0.7,"rain":0.8,"g_chomp":0.85,"gravitywell":0.95,"h_beam":0.95,"d_harvest":0.8,"h_water":0.85,"abyss":1.15,"u_titan":1.2,"moonshower":1.2,"u_daggers":1.2,"g_ko":1.2,"pierce":1.05,"d_siphon":0.95,"drill":1.05,"g_tank":1.05,"u_ring":1.35,"rising":0.95,"sworddomain":1.3,"staff":0.8,"u_plague":1.3,"sword":0.85,"u_fist":1.1,"hundred":0.95,"d_return":0.85,"g_marble":1.35,"sweep":0.85,"g_fast":0.85,"u_stomp":1.35,"d_reap":0.9,"spear":0.9,"wave":1.05,"meteorjavelins":1.05,"whirl":0.9,"u_bulwark":1.45,"u_palm":1.1,"fireburst":1.1,"h_pages":0.95,"phantom":1.1,"javelin":0.95,"barrage":1.15,"holysword":1.5,"arcaneorb":1.2,"flash":1.35,"storm":1.4,"d_grave":1.5,"falcondive":1.25,"magicmissiles":1.1,"u_rift":1.45,"g_head":1.3,"g_missile":1.45,"nova":1.15,"h_smite":1.4,"u_sweep":1.45,"huntingblade":1.5,"blizzard":1.5,"u_venom":1.5,"dragon":1.5,"guard":1.5,"u_knives":1.5,"d_curse":1.5};
   const r1 = v => Math.round(v * 10) / 10;
   for (const [id, k] of Object.entries(F)) { const S = window.DATA.skills[id]; if (!S || !S.dmg) continue;
     S.dmg = r1(S.dmg * k);

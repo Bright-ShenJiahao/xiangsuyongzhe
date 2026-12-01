@@ -298,8 +298,8 @@ window.SKILLS = (A) => {
     d_blood(c) {
       if(H().hp<H().maxHp*.3)return false;
       A.drain(H().hp*.03);
-      scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:220,t:0,T:.35});
-      hitAll(z=>inFan(z,H(),c.a,220,PI/2),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
+      scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:170,t:0,T:.35});
+      hitAll(z=>inFan(z,H(),c.a,170,PI/2),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
     },
     d_death(c) {
       const z=eliteTarget();if(!z)return;
