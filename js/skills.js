@@ -156,7 +156,8 @@ window.SKILLS = (A) => {
   });
   // 两个新技能池沿用现有投射物、区域和命中特效；定时实体也共享本次释放的记录。
   function actor(o) { o.cast = active; o.t = 0; o.ti = o.every || 0; o.ticks = 0; actors.push(o); return o; }
-  function clearPoolSkill(sid) { actors = actors.filter(o => o.sid !== sid); zones = zones.filter(o => o.sid !== sid); projs = projs.filter(o => o.sid !== sid); later = later.filter(o => o.cast?.sid !== sid); }
+  // 12/01：以前会把上一发留在场上的炸弹/毒圈/召唤物一起清掉，十字炸弹等还没生效就没了。现在只清还没执行的延时动作，同技能最多留 3 个场上物。
+  function clearPoolSkill(sid) { later = later.filter(o => o.cast?.sid !== sid); const mine = actors.filter(o => o.sid === sid); if (mine.length > 3) { const drop = new Set(mine.slice(0, mine.length - 3)); actors = actors.filter(o => !drop.has(o)); } }
   const puff = (p, r, col = '#bfe8ff') => A.fx({ k: 'ring', x: p.x, y: p.y, t: 0, T: .3, r, col });
   const packet = (c, a, d, opts = {}) => shoot({ x: H().x, y: H().y - 12 * K, a, v: 320, life: .9, r: 8, pierce: 0, d, sid: c.sid, look: 'shadow', ...opts });
   const eliteTarget = () => F().sort((a,b) => Number(!!(b.tier || b.T.boss)) - Number(!!(a.tier || a.T.boss)) || D2(a,H()) - D2(b,H()))[0];
