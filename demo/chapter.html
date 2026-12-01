@@ -65,7 +65,7 @@ function loop() { g.clearRect(0, 0, cv.width, cv.height); const W = cv.width, H 
 loop();
 async function type(s, id) { const el = $('cap'), bl = PRINCE && /^我|我的/.test(s) ? 'blipH' : 'blipN'; el.textContent = ''; for (let i = 1; i <= s.length; i++) { if (id !== RUN) return; if (nudge === 'line') { el.textContent = s; nudge = null; return; } el.textContent = s.slice(0, i); if (i % 2 === 1 && !/[，。、！？…—\s「」]/.test(s[i - 1])) snd(bl); await wait(65); } }
 async function hold(ms, id) { const t0 = performance.now(); $('tap').classList.add('on'); while (performance.now() - t0 < ms) { if (id !== RUN) return; if (nudge) { nudge = null; break; } await wait(30); } $('tap').classList.remove('on'); }
-const END = QS.has('end'), PE = [['p5', 'translate(-50%,-50%) scale(1.1)', ['王座空了，裂缝在紫光里合上。', '王子的魂魄看着空荡的大殿，轻轻说了一声谢谢。', '他指向森林更深的地方——那里，还有没熄灭的火。'], 'calm']];
+const END = QS.has('end'), PE = [['p5', 'translate(-50%,-50%) scale(1.1)', ['哥布林皇帝倒下了，王座后的紫色裂缝缓缓合上。', '精灵王与族人的遗志，终于在这片大殿得到安息。', '但远方的天际，仍有另一道紫光在暗处闪烁……'], 'calm']];
 async function play() { const id = ++RUN;
   if (!END) { $('ttl').classList.add('on'); snd('drone'); await wait(1800); $('ttl').classList.remove('on'); await wait(700); } else { await wait(600); }
   for (const [pg, end, lines, m] of (END ? PE : P)) { if (id !== RUN) return; document.querySelectorAll('.pg').forEach(e => e.classList.remove('on')); const el = $(pg); el.classList.add('on'); mode = m; snd('page'); amb(AMB[pg] || 'calm');

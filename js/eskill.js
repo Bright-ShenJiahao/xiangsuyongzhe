@@ -4,9 +4,18 @@
 window.ESKILL = function (A) {
   const { K, YS } = A, C = K / 2, PI = Math.PI, R = (a, b) => a + Math.random() * (b - a);
   const MAP = { goblin: 'boom', gob_blade: 'hook', gob_kid: 'grab', gob_archer: 'fire', gob_shield: 'wall', gob_bomb: 'mine', gob_ghost: 'blink', gob_mage: 'curse', gob_drum: 'quake', gob_necro: 'bones', gob_troll: 'crack', gob_rock: 'roll', gob_thrower: 'rock5', gob_shaman: 'homing' };
-  // 小头目 / 首领：两招轮流 / 四招 + 残血二阶段
-  const BOSS = { gob_chief: ['fan', 'horn'], gob_paladin: ['holy', 'charge', 'shield'], gob_king: ['fan', 'rain', 'ring', 'charge'] }, BOSS2 = { gob_king: ['ring2', 'spiral', 'rain', 'charge', 'fan'] };
-  const WARN = { fan: .55, horn: .6, holy: .8, shield: .4, charge: .8, rain: .8, ring: .55, ring2: .55, spiral: .6, boom: .5, hook: .45, grab: .6, fire: .8, wall: .6, mine: .5, blink: .4, curse: .6, quake: .6, bones: .7, crack: .8, roll: .8, rock5: .4, homing: .5 };
+  const BOSS = {
+    gob_chief: ['quake', 'charge', 'horn'],
+    gob_paladin: ['charge', 'shield', 'horn', 'holy'],
+    gob_king: ['fan', 'quake', 'kingCall'],
+    gob_giant: ['giantSmash'],
+    gob_hero: ['heroSlash'],
+    gob_emperor: ['lance', 'throw3']
+  };
+  const BOSS2 = {
+    gob_emperor: ['lance', 'throw3', 'spin2', 'rain']
+  };
+  const WARN = { fan: .7, horn: .7, holy: .8, shield: .6, charge: .8, rain: .8, ring: .65, ring2: .65, spiral: .7, kingCall: .7, giantSmash: .95, heroSlash: .6, lance: .65, throw3: .65, spin2: .8, boom: .5, hook: .45, grab: .6, fire: .8, wall: .6, mine: .5, blink: .4, curse: .6, quake: .75, bones: .7, crack: .8, roll: .8, rock5: .4, homing: .5 };
   let marks = [], ents = [], shots = [], visuals = [], st = { grab: 0, grabT: 0, pull: null, curses: [] };
   const FXI = {}, fi = n => FXI[n] || (FXI[n] = Object.assign(new Image(), { src: 'art/fx/elite/' + n + '.png' }));
   const hero = () => A.hero(), dist = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * YS) / K, ang = (a, b) => Math.atan2((b.y - a.y) * YS, b.x - a.x);
@@ -14,17 +23,20 @@ window.ESKILL = function (A) {
   const safe = () => { const h = hero(); return h.inv > 0 || h.roll > 0 || h.dead; };
   const dmg = (z, m) => (z.T.dmg || 6) * (z.dmgMul || 1) * m;
   function reset() { marks = []; ents = []; shots = []; visuals = []; st = { grab: 0, grabT: 0, pull: null, curses: [] }; }
-  function begin(z, k) { const h = hero(); z.eLock = 1; z.es = { k, t: 0, aim: ang(z, h) }; const w = WARN[k], mark = m => marks.push({ ...m, move: k });
+  function begin(z, k) { const h = hero(); z.eLock = 1; z.es = { k, t: 0, aim: ang(z, h), isBossSkill: !!(z.T.boss || z.tier === 'mini') }; const w = Math.max(z.es.isBossSkill ? .6 : 0, WARN[k] || .6), mark = m => marks.push({ ...m, move: k });
+    if (z.es.isBossSkill) { try { window.SFX && SFX.beep(980, 740, .09, 'square', .08); } catch (e) {} if (A.bossLine && Math.random() < .45) A.bossLine(z, 'skill'); }
     if (k === 'hook' || k === 'crack' || k === 'roll') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: (k === 'hook' ? 300 : 420) * C, t: 0, T: w, thin: k === 'hook' });
     if (k === 'grab') mark({ k: 'circle', x: h.x, y: h.y, r: 22, t: 0, T: w, nohit: 1 });
     if (k === 'fire') for (let i = 0; i < 6; i++) mark({ k: 'circle', x: h.x + R(-120, 120) * C, y: h.y + R(-80, 80) * C, r: 26, t: 0, T: w + i * .08, fire: 1, z });
     if (k === 'bones' || k === 'curse') mark({ k: 'circle', x: k === 'bones' ? h.x : z.x, y: k === 'bones' ? h.y : z.y, r: k === 'bones' ? 110 : 35, nohit: 1, t: 0, T: w });
     if (k === 'rock5') z.es.q = 5;
-    if (k === 'charge') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: 380 * C, t: 0, T: w });
-    if (k === 'fan') mark({ k: 'fan', x: z.x, y: z.y, a: z.es.aim, t: 0, T: w });
-    if (k === 'rain') { const n = z.ph2 ? 6 : 4; for (let i = 0; i < n; i++) mark({ k: 'circle', x: i ? h.x + R(-110, 110) * C : h.x, y: i ? h.y + R(-70, 70) * C : h.y, r: 30, t: 0, T: w + .1 * i, d: dmg(z, 1.2), rock: 1 }); }
+    if (k === 'charge' || k === 'lance') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: (k === 'lance' ? 460 : 380) * C, t: 0, T: w, thin: k === 'lance' });
+    if (k === 'fan' || k === 'heroSlash') mark({ k: 'fan', x: z.x, y: z.y, a: z.es.aim, t: 0, T: w });
+    if (k === 'giantSmash') mark({ k: 'circle', x: h.x, y: h.y, r: 95, t: 0, T: w, d: dmg(z, 1.5), rock: 1 });
+    if (k === 'throw3') for (let i = -1; i <= 1; i++) { const a2 = z.es.aim + i * .4; mark({ k: 'circle', x: z.x + Math.cos(a2) * 180 * C, y: z.y + Math.sin(a2) * 180 * C / YS, r: 38, t: 0, T: w + .15, d: dmg(z, 1.1), rock: 1 }); }
+    if (k === 'rain') { const n = z.ph2 ? 6 : 4; for (let i = 0; i < n; i++) mark({ k: 'circle', x: i ? h.x + R(-110, 110) * C : h.x, y: i ? h.y + R(-70, 70) * C : h.y, r: 36, t: 0, T: w + .1 * i, d: dmg(z, 1.2), rock: 1 }); }
     if (k === 'holy') for (let i = 0; i < 3; i++) mark({ k: 'circle', gold: 1, x: h.x + (i ? R(-80, 80) * C : 0), y: h.y + (i ? R(-50, 50) * C : 0), r: 34, t: 0, T: w + .15 * i, d: dmg(z, 1.1) });
-    if (k === 'ring' || k === 'ring2' || k === 'spiral' || k === 'horn' || k === 'shield') mark({ k: 'glow', x: z.x, y: z.y, t: 0, T: w, c: k === 'horn' ? '255,120,60' : k === 'shield' ? '255,230,120' : '200,120,255' }); }
+    if (k === 'ring' || k === 'ring2' || k === 'spiral' || k === 'spin2' || k === 'horn' || k === 'shield' || k === 'kingCall' || k === 'quake') mark({ k: 'glow', x: z.x, y: z.y, r: k === 'spin2' ? 80 : 60, t: 0, T: w, c: k === 'horn' || k === 'kingCall' ? '255,120,60' : k === 'shield' ? '255,230,120' : '200,120,255' }); }
   function fire(z) { const k = z.es.k, h = hero(), a = z.es.aim;
     if (k === 'boom') ents.push({ k: 'boom', x: z.x, y: z.y - 20 * C, a, t: 0, o: z, hit: {}, d: dmg(z, 1.1) });
     if (k === 'hook') ents.push({ k: 'hook', x: z.x, y: z.y - 20 * C, a, t: 0, o: z, d: dmg(z, .6) });
@@ -46,9 +58,13 @@ window.ESKILL = function (A) {
     }
     if (k === 'crack') ents.push({ k: 'crack', x: z.x, y: z.y, a, t: 0, len: 0, d: dmg(z, 1.3) });
     if (k === 'fan') for (let i = -2; i <= 2; i++) shots.push({ k: 'axe', x: z.x, y: z.y - 20 * C, a: a + i * PI / 15, v: 130 * C, t: 0, r: 8, d: dmg(z, 1) });
+    if (k === 'heroSlash') { for (let j = 0; j < 2; j++) ents.push({ k: 'delay', t: -j * .22, fn: () => { if (z.dead) return; A.slash(z); if (dist(z, h) < 75 && Math.abs(((ang(z, h) - a + PI * 3) % (PI * 2)) - PI) < .9 && !safe()) A.hurt(dmg(z, .85), z); } }); }
+    if (k === 'lance') { for (let j = 0; j < 2; j++) ents.push({ k: 'delay', t: -j * .35, fn: () => { if (z.dead) return; const la = j ? ang(z, h) : a; shots.push({ k: 'axe', x: z.x, y: z.y - 20 * C, a: la, v: 260 * C, t: 0, r: 10, d: dmg(z, 1.3), life: 1.8 }); } }); }
+    if (k === 'kingCall') { play('horn_wave', z.x, z.y - 20 * C); for (let i = 0; i < 4; i++) { const p = { x: z.x + R(-90, 90) * C, y: z.y + R(-60, 60) * C }; A.clamp(p); A.spawn(i < 3 ? 'gob_kid' : 'gob_blade', p); } }
+    if (k === 'spin2') { z.es.spin = 2.4; z.es.sa = R(0, 6); }
     if (k === 'ring' || k === 'ring2') { const n = k === 'ring2' ? 2 : 1; for (let w = 0; w < n; w++) ents.push({ k: 'delay', t: -w * .45, fn: () => { if (z.dead) return; const gap = R(0, 16) | 0, off = w * PI / 16; for (let i = 0; i < 16; i++) if (Math.abs(i - gap) > 1) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: i * PI / 8 + off, v: 100 * C, t: 0, r: 7, d: dmg(z, .8) }); } }); }
     if (k === 'spiral') { z.es.spin = 3; z.es.sa = R(0, 6); }
-    if (k === 'horn') { z.hornT = 5; play('horn_wave', z.x, z.y - 20 * C); for (const q of A.foes()) if (!q.dead && dist(q, z) < 200) { q.hornT = 5; if (q !== z) play('horn_wave', q.x, q.y - 20 * C, { scale: .5 }); } A.say('酋长吹号！哥布林狂暴了'); }
+    if (k === 'horn') { z.hornT = 5; play('horn_wave', z.x, z.y - 20 * C); for (const q of A.foes()) if (!q.dead && dist(q, z) < 200) { q.hornT = 5; if (q !== z) play('horn_wave', q.x, q.y - 20 * C, { scale: .5 }); } for (let i = 0; i < 3; i++) { const p = { x: z.x + R(-80, 80) * C, y: z.y + R(-50, 50) * C }; A.clamp(p); A.spawn(z.type === 'gob_paladin' ? 'gob_ghost' : 'gob_kid', p); } }
     if (k === 'shield') { const L = A.foes().filter(q => !q.dead && q !== z && (q.tier === 'mini' || q.T.boss)), o = L[0] || z; o.eShield = Math.round(o.maxHp * .15); play('shield_dome', o.x, o.y, { scale: 2 }); A.num(o, '护盾', '#ffe08a'); }
     if (k === 'charge') z.es.dash = { a, t: 0, hd: 0 };
     if (k === 'roll') ents.push({ k: 'roll', x: z.x, y: z.y, vx: Math.cos(a) * 300 * C, vy: Math.sin(a) * 300 * C / YS, t: 0, cd: 0, d: dmg(z, 1.2), o: z });
@@ -58,7 +74,7 @@ window.ESKILL = function (A) {
     const busy = foes.filter(z => z.es && !z.dead && z.tier === 'elite').length;
     for (const q of foes) if (q.hornT > 0) q.hornT -= dt;
     for (const z of foes) { const big = !z.dead && (z.tier === 'mini' || z.T.boss) && BOSS[z.type];
-      if (big) { if (z.T.boss && !z.ph2 && z.hp < z.maxHp / 2) { z.ph2 = 1; A.say('哥布林王进入第二阶段！'); }
+      if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; A.say('哥布林皇帝狂暴了！裂缝扩大！'); for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
         if (!z.es) { if (z.ecd == null) z.ecd = R(1.5, 2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1); begin(z, L[Math.random() * L.length | 0]); } continue; } }
       if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= WARN[E.k]) { E.fired = 1; E.ft = E.t; fire(z); }
@@ -105,7 +121,7 @@ window.ESKILL = function (A) {
     ents = ents.filter(e => !e.dead);
     for (const s of shots) { s.t += dt; if (s.home && s.t < 3) { const a = Math.atan2((h.y - 16 * C - s.y) * YS, h.x - s.x), da = ((a - s.a + PI * 3) % (PI * 2)) - PI; s.a += Math.max(-1.4 * dt, Math.min(1.4 * dt, da)); }
       s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt / YS;
-      if (hit(s.x, s.y + 16 * C, s.r + 6)) { s.dead = 1; if (s.k === 'curse') { if (!safe()) st.curses.push({ t: 0, d: s.d * 1.5, o: s.o }); } else A.hurt(s.d); }
+      if (hit(s.x, s.y + 16 * C, s.r + 6) && !s.passed) { if (safe()) { s.passed = 1; } else { s.dead = 1; if (s.k === 'curse') st.curses.push({ t: 0, d: s.d * 1.5, o: s.o }); else A.hurt(s.d); } }
       if (s.t > (s.life || 5)) s.dead = 1; }
     shots = shots.filter(s => !s.dead); for (const v of visuals) v.t += dt; visuals = visuals.filter(v => v.t < v.T);
   }
@@ -160,6 +176,7 @@ window.ESKILL = function (A) {
     for (const b of shots) spr(ctx, b.k === 'curse' ? 'curse' + f2 : b.k === 'axe' ? 'axe' : b.k === 'orb' ? 'orb' + f2 : 'wisp' + f2, X(b.x), Y(b.y), u, b.k === 'curse' ? b.t * 4 : b.k === 'axe' ? b.t * 14 : b.k === 'orb' ? 0 : b.a + PI * .75);
     for(const v of visuals){if(['summon','charge_dust','quake_ring'].includes(v.name))continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
     for(const z of A.foes())if(!z.dead&&z.eShield>0)atlas(ctx,'shield_dome',1,X(z.x),Y(z.y)-55*s,u,{scale:1});
+    for(const z of A.foes())if(!z.dead&&z.es&&z.es.isBossSkill&&!z.es.fired){const bx=Math.round(X(z.x)),by=Math.round(Y(z.y)-64*s),sz=Math.max(12,Math.round(14*s)),fl=Math.floor(t*12)%2;ctx.save();ctx.fillStyle=fl?'#d82020':'#ff4430';ctx.fillRect(bx-sz/2,by-sz/2,sz,sz);ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,Math.round(1.5*s));ctx.strokeRect(bx-sz/2,by-sz/2,sz,sz);ctx.fillStyle='#ffffff';ctx.font=`bold ${Math.round(sz*.82)}px Pix, monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1);ctx.restore();}
     if(st.curses.length)atlas(ctx,'curse_boom',Math.floor(t*5)%2,X(h.x),Y(h.y)-32*s,u);
     if(st.grab)atlas(ctx,'chain_ring',1+Math.floor(t*6)%2,X(h.x),Y(h.y),u);
   }

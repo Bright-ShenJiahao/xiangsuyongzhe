@@ -221,17 +221,62 @@ window.DATA = {
   // 11/22 用户定：第一章 9 站把哥布林全家用完（异世界幸存者的 20 种），每站加新怪；下一章换别的怪。
   // 字母 → 兵种：G 哥布林 K 刀手 A 弓手 S 小哥布林 W 野狼 D 盾兵 T 投石兵 B 炸弹兵 H 幽灵 R 狼骑兵 P 野猪骑兵 M 法师 O 岩石哥布林（数量再 ×countMul）
   // ex = 额外的精英 / 小头目；hp = 这一站的血量倍率
-  codes: { G: 'goblin', K: 'gob_blade', A: 'gob_archer', S: 'gob_kid', W: 'wolf_free', D: 'gob_shield', T: 'gob_thrower', B: 'gob_bomb', H: 'gob_ghost', R: 'gob_wolf', P: 'gob_boar', M: 'gob_mage', O: 'gob_rock' },
+  codes: { G: 'goblin', K: 'gob_blade', A: 'gob_archer', S: 'gob_kid', W: 'wolf_free', D: 'gob_shield', T: 'gob_thrower', B: 'gob_bomb', H: 'gob_ghost', R: 'gob_wolf', P: 'gob_boar', M: 'gob_mage', O: 'gob_rock', U: 'gob_shaman', V: 'gob_drum', N: 'gob_necro', Q: 'gob_troll', J: 'gob_giant', E: 'gob_hero', C: 'gob_horn' },
   stations: [
-    { hp: 1.00, name: '精灵森林', waves: [{ G: 6, S: 3 }, { G: 8, S: 4, A: 1 }, { G: 8, S: 4, K: 2, A: 2, ex: [['mini', 'gob_blade']] }] },
-    { hp: 1.06, name: '焦土前哨', waves: [{ G: 8, S: 3, K: 3 }, { G: 9, S: 3, K: 3, A: 2 }, { G: 10, S: 4, K: 4, A: 3, T: 1, ex: [['elite', 'gob_blade']] }] },
-    { hp: 1.15, name: '林中兵营', waves: [{ G: 10, S: 3, K: 4, A: 2, D: 1, T: 1 }, { G: 11, K: 4, A: 3, D: 2, T: 2 }, { G: 11, K: 5, A: 3, D: 2, W: 1, ex: [['mini', 'gob_chief']] }] },
-    { hp: 1.25, name: '精灵猎场', waves: [{ G: 9, K: 4, A: 3, D: 2, T: 2, W: 4 }, { G: 9, K: 5, A: 3, D: 3, T: 2, W: 5 }, { G: 10, K: 5, D: 3, T: 3, W: 5, ex: [['elite', 'gob_wolf']] }] },
-    { hp: 1.40, name: '村口广场', waves: [{ G: 10, K: 5, D: 3, T: 2, B: 2, H: 2 }, { G: 11, K: 5, D: 4, T: 3, B: 3, H: 3 }, { G: 12, K: 6, D: 4, T: 3, B: 3, H: 3, ex: [['elite', 'gob_shaman']] }] },
-    { hp: 1.55, name: '精灵圣树', waves: [{ G: 11, K: 5, D: 4, B: 3, H: 3, R: 2 }, { G: 12, K: 6, D: 4, T: 3, B: 3, R: 3 }, { G: 12, K: 6, D: 4, T: 3, H: 3, R: 3, ex: [['mini', 'gob_paladin']] }] },
-    { hp: 1.75, name: '圣树祭坛', waves: [{ G: 12, K: 6, D: 4, R: 3, P: 2, M: 2 }, { G: 12, K: 6, D: 4, T: 3, P: 3, M: 3 }, { G: 13, K: 6, D: 5, P: 3, M: 3, B: 3, ex: [['elite', 'gob_necro']] }] },
-    { hp: 1.95, name: '皇宫外围', waves: [{ G: 12, K: 6, D: 5, P: 3, M: 3, O: 2 }, { G: 13, K: 6, D: 5, R: 3, M: 3, O: 3, ex: [['elite', 'gob_troll']] }, { G: 14, K: 7, D: 5, P: 3, M: 3, O: 3, ex: [['elite', 'gob_troll'], ['elite', 'gob_rock']] }] },
-    { hp: 2.10, name: '皇宫大殿', boss: true, waves: [{ G: 12, K: 6, A: 3, D: 4, T: 3, B: 3, H: 3 }, { G: 12, K: 6, R: 3, P: 3, M: 3, O: 3, ex: [['elite', 'gob_shaman'], ['elite', 'gob_drum']] }, { boss: 'gob_king' }] },
+    { hp: 1.00, name: '精灵森林', waves: [
+      { S: 10, G: 4, batches: 3, interval: 9, cap: 9, rcap: 2 },
+      { S: 10, G: 4, batches: 3, interval: 10, cap: 9, rcap: 2, ex: [['elite', 'gob_archer']] },
+      { S: 9, G: 4, T: 3, batches: 3, interval: 10, cap: 10, rcap: 2 },
+      { S: 8, G: 4, T: 2, batches: 2, interval: 12, cap: 10, rcap: 2, ex: [['elite', 'gob_blade']] }
+    ] },
+    { hp: 1.06, name: '焦土前哨', waves: [
+      { S: 8, G: 4, K: 2, batches: 3, interval: 10, cap: 10, rcap: 3 },
+      { S: 10, G: 2, B: 4, batches: 3, interval: 9, cap: 11, rcap: 3, ex: [['elite', 'gob_bomb']] },
+      { S: 7, K: 4, T: 3, A: 2, batches: 3, interval: 10, cap: 10, rcap: 3 },
+      { S: 9, B: 3, K: 3, A: 2, batches: 2, interval: 12, cap: 11, rcap: 3, ex: [['elite', 'gob_shield']] }
+    ] },
+    { hp: 1.15, name: '林中兵营', waves: [
+      { S: 8, D: 3, K: 3, A: 2, batches: 3, interval: 10, cap: 11, rcap: 2 },
+      { S: 12, K: 4, V: 1, batches: 3, interval: 9, cap: 12, rcap: 2, ex: [['elite', 'gob_drum']] },
+      { S: 8, D: 3, V: 1, B: 3, T: 3, C: 1, batches: 3, interval: 10, cap: 12, rcap: 3 },
+      { S: 10, D: 2, V: 1, A: 2, batches: 2, interval: 14, cap: 11, rcap: 2, ex: [['mini', 'gob_chief']] }
+    ] },
+    { hp: 1.25, name: '精灵猎场', waves: [
+      { W: 10, S: 6, A: 2, G: 2, batches: 3, interval: 9, cap: 13, rcap: 3 },
+      { W: 10, S: 8, R: 3, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'wolf_free']] },
+      { S: 8, W: 4, R: 3, A: 3, T: 3, batches: 3, interval: 10, cap: 13, rcap: 3 },
+      { W: 10, S: 8, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_wolf'], ['elite', 'gob_wolf']] }
+    ] },
+    { hp: 1.40, name: '村口广场', waves: [
+      { O: 2, U: 3, S: 10, K: 4, A: 2, batches: 3, interval: 10, cap: 13, rcap: 3 },
+      { U: 3, B: 4, S: 13, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'gob_rock']] },
+      { P: 3, S: 11, U: 2, V: 2, A: 2, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3 },
+      { O: 2, U: 2, S: 16, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_boar']] }
+    ] },
+    { hp: 1.55, name: '精灵圣树', waves: [
+      { S: 14, H: 7, D: 3, A: 2, M: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
+      { S: 16, H: 7, M: 2, K: 2, batches: 3, interval: 10, cap: 15, rcap: 4, ex: [['mini', 'gob_paladin']] },
+      { S: 14, H: 6, R: 3, U: 2, A: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
+      { S: 18, H: 5, D: 2, M: 2, batches: 2, interval: 15, cap: 14, rcap: 4, ex: [['boss', 'gob_king']] }
+    ] },
+    { hp: 1.75, name: '圣树祭坛', waves: [
+      { N: 3, S: 15, D: 3, H: 5, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4 },
+      { N: 2, S: 18, V: 2, B: 4, A: 3, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_necro']] },
+      { Q: 2, S: 16, U: 2, M: 3, P: 2, T: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
+      { N: 2, U: 2, S: 22, H: 3, A: 2, batches: 2, interval: 14, cap: 18, rcap: 4, ex: [['elite', 'gob_troll']] }
+    ] },
+    { hp: 1.95, name: '皇宫外围', waves: [
+      { E: 4, D: 4, S: 16, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
+      { S: 18, E: 3, V: 2, B: 4, A: 2, batches: 3, interval: 10, cap: 16, rcap: 4, ex: [['elite', 'gob_mage']] },
+      { J: 2, O: 2, S: 18, M: 3, U: 2, R: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
+      { S: 22, E: 2, A: 2, M: 2, batches: 2, interval: 15, cap: 15, rcap: 4, ex: [['mini', 'gob_giant'], ['mini', 'gob_hero']] }
+    ] },
+    { hp: 2.10, name: '皇宫大殿', boss: true, waves: [
+      { S: 20, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
+      { S: 20, N: 2, H: 6, R: 3, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_shaman']] },
+      { S: 20, G: 6, batches: 2, interval: 12, cap: 14, rcap: 2, breather: true },
+      { boss: 'gob_emperor' }
+    ] },
   ],
   // 11/22 站点卡（月圆之夜式）：每站打完 3 张。第 1 张战斗，第 2 张（第 2 站起）一半是精英，第 3 张是不打仗的卡（每章最多选 restMax 次，用完变战斗）
   restMax: 3,
@@ -257,7 +302,7 @@ window.DATA = {
   // 11/22 卡带世界地图（art/ui2/map.webp 上的位置，按图宽高的比例）：打完一章在这里选下一章。只有第一章能玩，其余锁着
   // 11/22 世界势力（铃兰之剑式）：每章一块领地，地图上叠颜色 + 旗帜 + 关系。x/y 是 art/ui2/map.webp 上的比例位置，rx/ry 是领地染色范围
   chapters: [
-    { id: 1, name: '精灵森林', title: '精灵森林·哥布林杀手', intro: '烧录之后，它们从裂缝里涌出，砍倒圣树，盖起兵营。精灵的古树林，被哥布林占领，精灵族人被屠戮殆尽。', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林王', open: true },
+    { id: 1, name: '精灵森林', title: '精灵森林·哥布林杀手', intro: '烧录之后，它们从裂缝里涌出，砍倒圣树，盖起兵营。精灵的古树林，被哥布林占领，精灵族人被屠戮殆尽。', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林皇帝', open: true },
     { id: 2, name: '暗夜精灵', land: '幽林', c: '#3fae8a', sym: '月', rel: '中立', x: .44, y: .27, rx: .11, ry: .14, boss: '暗夜女祭司' },
     { id: 3, name: '矮人废坑', land: '北方雪山', c: '#d0703a', sym: '镐', rel: '敌对', x: .28, y: .12, rx: .13, ry: .12, boss: '失控熔炉魔像' },
     { id: 4, name: '吸血鬼城堡', land: '东部古堡', c: '#c8283a', sym: '血', rel: '敌对', x: .82, y: .32, rx: .12, ry: .2, boss: '吸血鬼伯爵' },
@@ -267,8 +312,8 @@ window.DATA = {
   capital: { name: '王都', c: '#ffe07a', sym: '冠', rel: '信赖', x: .59, y: .33 },   // 公主露米娜在这，不打仗
   waveT: 30,
   // 11/22 一站 = 一场连续战斗：3 段不停顿（段落时间如下，越往后越长），第 3 段打完才结算。第 1 站第 3 段前公主出现（三选一）
-  phaseT: [[15, 15, 30], [20, 25, 35], [25, 30, 40], [30, 30, 45], [30, 35, 45], [35, 35, 50], [35, 40, 50], [40, 40, 60], [40, 45, 0]],                             // 每波固定 30 秒（11/21 用户定，先这样试）
-  countMul: 3.12,   // 11/22 数量再加一些（2 → 2.4）                           // 出怪数量 = 表上 × 2（30 秒一波、不再清场，怪要多）
+  phaseT: [[30, 32, 32, 34], [30, 32, 32, 36], [30, 32, 34, 38], [30, 34, 34, 38], [32, 34, 34, 38], [32, 36, 32, 42], [32, 36, 34, 40], [34, 36, 36, 44], [34, 36, 28, 0]],
+  countMul: 1,
   // 精英 / 小头目：血、伤害、体型倍率（群侠四档）
   tiers: { elite: { hp: 2.5, dmg: 1.25, size: 1.15, name: '精英' }, mini: { hp: 7, dmg: 1.5, size: 1.35, reach: 1.2, wind: .1, name: '小头目' } },
   caps: { normal: 78, archer: 18 },   // 11/22 跟着数量加      // archer = 远程怪合计      // 场上同时最多多少只
@@ -305,9 +350,13 @@ window.DATA = {
     gob_necro: { name: '哥布林死灵法师', pdef: 0, mdef: 25, hp: 12, spd: 30, reach: 220, keep: [110, 155], dmg: 6, wind: .9, cool: 2.6, arrow: 110, ranged: true, shot: 'bolt', summon: 'skeleton', dtype: 'magic', nw: 4, k: .75 },
     skeleton: { name: '骷髅', pdef: 0, mdef: 0, hp: 4, spd: 55, reach: 22, arc: 70, r: 34, dmg: 5, wind: .4, cool: 1.3, dtype: 'phys', nw: 4, k: .7 },
     gob_troll: { name: '哥布林巨魔', pdef: 15, mdef: 5, hp: 40, spd: 22, reach: 74, arc: 150, r: 70, dmg: 16, wind: 1, cool: 2.4, dtype: 'phys', k: .6 },
-    gob_chief: { name: '哥布林酋长', pdef: 20, mdef: 10, hp: 40, spd: 32, reach: 34, dmg: 10, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .68 },
-    gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 44, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
-    gob_king: { name: '哥布林王', pdef: 30, mdef: 20, hp: 600, spd: 30, reach: 30, dmg: 14, wind: .9, boss: true, dtype: 'phys' },
+    gob_giant: { name: '哥布林巨人', pdef: 22, mdef: 8, hp: 52, miniHp: 364, spd: 20, reach: 78, arc: 150, r: 78, dmg: 18, wind: 1, cool: 2.5, dtype: 'phys', k: .82, spr: 'gob_troll', tint: '#d87a50', reviveOnce: true, ai: 'boss' },
+    gob_hero: { name: '哥布林勇士', pdef: 15, mdef: 10, hp: 20, miniHp: 140, spd: 54, reach: 58, arc: 85, r: 56, dmg: 11, wind: .45, cool: 1.4, dtype: 'phys', k: 1.08, spr: 'gob_blade', tint: '#d84040', ai: 'boss' },
+    gob_horn: { name: '哥布林吹号手', pdef: 5, mdef: 5, hp: 14, spd: 42, reach: 180, dmg: 4, wind: .6, cool: 2.5, dtype: 'phys', horn: true, spr: 'goblin', tint: '#e8c050', k: .96 },
+    gob_chief: { name: '哥布林酋长', pdef: 20, mdef: 10, hp: 280, fixedHp: true, spd: 32, reach: 34, dmg: 10, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .68 },
+    gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 308, fixedHp: true, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
+    gob_king: { name: '哥布林王', pdef: 30, mdef: 20, hp: 420, fixedHp: true, spd: 30, reach: 42, dmg: 14, wind: .85, boss: true, midBoss: true, dtype: 'phys' },
+    gob_emperor: { name: '哥布林皇帝', pdef: 25, mdef: 25, hp: 600, fixedHp: true, spd: 40, reach: 72, dmg: 16, wind: .8, boss: true, dtype: 'phys', spr: 'gob_king', tint: '#b868ff', k: 1.15 },
   },
   // 11/24 称号（精灵森林篇）：解锁后永久，选人界面佩戴 1 个，一加一减。need(rec, run) 判定解锁
   titles: [
@@ -346,7 +395,7 @@ window.DATA = {
       amb: { fires: [[903, 184, 1.4, 'fire', 30], [60, 793, 1, 'torch', 62], [1612, 793, 1, 'torch', 62]], rays: [[150, 20, 300, 360], [470, 40, 240, 300]], leaf: [0, 1672, 0, 160], flies: [[0, 240, 300, 600], [1380, 240, 1672, 600], [0, 820, 1672, 941]] },
       desc: '游戏里的第一站。密林深处的哥布林营地，哥布林从林子里一波波涌出来。',
       // 能走的地面（地图像素）：y0–y1 之间，每一行的左右边界见 pts [y, 左, 右]（11/21 改回原图；加大版 field_big 和 tools/extend_map.py 留着）
-      ground: {"y0":412,"y1":1282,"pts":[[412,675,2078],[495,570,2160],[600,450,2212],[720,278,2280],[840,158,2362],[945,38,2475],[1230,30,2478],[1282,90,2430]]}, grade: [['saturate', .94]] },
+      ground: {"y0":412,"y1":1282,"pts":[[412,675,2078],[495,570,2160],[600,450,2212],[720,278,2280],[840,158,2362],[945,38,2475],[1230,30,2478],[1282,90,2430]]}, entries: [[360,360],[1260,360],[180,680],[1490,680]], grade: [['saturate', .94]] },
     // 11/26 森林深处（第 4–6 站）：同一构图三种光线（黄昏 / 夜 / 深夜），可走区域是一个多边形（原图像素 1672×941，js/mech.js 的 simple 模式）
     ...[['deep4', 'forest_d4', '黄昏'], ['deep5', 'forest_d5', '夜'], ['deep6', 'forest_d6', '深夜']].map(([id, img, wx]) => ({ wx, id, name: '森林深处', img: 'art/map/' + img + '.webp', w: 2508, h: 1412, hidden: true, boss: 'gob_king', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '森林深处的林间空地。', grade: [['saturate', .94]],
@@ -358,7 +407,7 @@ window.DATA = {
       ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },
       zone: { simple: true, start: [836, 560], main: [[40,285],[1630,285],[1655,560],[1640,820],[1450,845],[1000,840],[560,845],[180,845],[25,820],[15,560]] },
       amb: { fires: [], rays: [] },
-      xtal: [218, 600], gate: [850, 300], towers: [[632, 248, 545, 0], [1095, 248, 1010, 0]], skyCrows: true, cliff: [['archer', 632, 95], ['archer', 1095, 95]], cliffScale: 0.8, cliffClip: 72,
+      xtal: [218, 600], gate: [850, 300], entries: [[120,360],[1550,360],[850,300],[150,760],[1520,760]], towers: [[632, 248, 545, 0], [1095, 248, 1010, 0]], skyCrows: true, cliff: [['archer', 632, 95], ['archer', 1095, 95]], cliffScale: 0.8, cliffClip: 72,
       decor: [['1.png',355,395,445],['2.png',1210,410,460],['3.png',90,570,630],['4.png',935,645,695],['5.png',300,705,745],['6.png',1330,695,730]],
       props: [['barrel',90,320],['crate',1580,320],['barrel',140,800],['crate',1530,790]],
       birds: [], totem: [[643,150],[1133,150]], fauna: 'crow' },
@@ -366,14 +415,14 @@ window.DATA = {
       foes: ['goblin','gob_blade','gob_archer'], desc: '哥布林用精灵的树和石头盖起了正规兵营，操练场上号令不断。', grade: [['saturate',.94]],
       ground: { y0:372,y1:1260,pts:[[372,45,2097],[1260,45,2097]] },
       zone: { simple:true,start:[700,600],main:[[30,248],[1395,248],[1398,840],[30,840]] },
-      gate:[950,240],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,totem:[[565,110]],
+      gate:[950,240],entries:[[950,255],[240,260],[1350,480],[1350,720]],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,totem:[[565,110]],
       props:[['target',75,380],['target',75,550],['target',75,720],['dummy',260,770],['dummy',1250,770]],
       mud:[[290,490,85,30],[1110,565,105,35]],fauna:'crow' },
     { id: 'hunt', name: '精灵猎场', wx: '黄昏', img: 'art/map/hunt_s4.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,   // 11/30 第4站：精灵猎场（狼窝出怪、笼中狼）
       foes: ['goblin','gob_blade','gob_archer'], desc: '精灵的猎场被哥布林改成了驯狼的地方，兵营的狼骑兵都从这里来。', grade: [['saturate',.94]],
       ground: { y0:300,y1:1290,pts:[[300,45,2463],[1290,45,2463]] },
       zone: { simple:true,start:[836,560],main:[[60,330],[250,235],[560,215],[900,205],[1300,195],[1520,260],[1600,400],[1540,520],[1400,620],[1290,760],[900,860],[700,860],[380,790],[150,660],[50,500]] },
-      gate:[220,262],cages:[[430,228],[585,228]],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,props:[],fauna:'crow' },
+      gate:[220,262],entries:[[220,275],[1460,340],[1420,600],[220,620]],cages:[[430,228],[585,228]],amb:{fires:[],rays:[]},cliff:[],birds:[],skyCrows:true,props:[],fauna:'crow' },
     { id: 'stump', name: '精灵圣树', wx: '黎明', img: 'art/map/stump_s6.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,   // 11/30 第6站：圣树被砍倒后的巨大树桩顶面，哥布林从斜坡和钩绳爬上来
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '圣树被哥布林砍倒，留下一个巨大的树桩。精灵在这里打了最后一仗。',
       ground: { y0: 190, y1: 1090, pts: [[190, 40, 2468], [1090, 40, 2468]] },
@@ -404,6 +453,7 @@ window.DATA = {
       amb: { fires: [], rays: [[1010, 20, 190, 430], [1130, 30, 170, 380]], rayCol: '170,200,255', rayDir: -1, moon: [1150, 28, 120], leaf: null, flies: null },
       cliff: [['archer', 290, 205], ['mage', 1370, 200]],
       props: [["banner", 435, 349], ["banner", 1244, 368], ["rack", 826, 285], ["brazier", 295, 559], ["brazier", 1384, 559]],
+      entries: [[830, 220], [180, 560], [1480, 560], [830, 800]], mud: [[640, 520, 145, 55], [1040, 540, 130, 50]],
       birds: [[300, 100], [760, 70], [1300, 110]], totem: [[230, 110], [740, 90], [1330, 125]], fauna: 'bat' },
     { id: 'stable', name: '斜坡驯骑场', wx: '黄昏', img: 'art/map/forest_stable.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '精灵草场被改成哥布林驯养坐骑的场地。', grade: [['saturate', .94]],
@@ -417,10 +467,10 @@ window.DATA = {
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '宫门紧闭，炼炉冒着烟。哥布林守住了皇宫外围。',
       ground: { y0: 558, y1: 1278, pts: [[558.0, 138.0, 2376.0], [780.0, 132.0, 2385.0], [960.0, 105.0, 2418.0], [1200.0, 78.0, 2427.0], [1272.0, 105.0, 2400.0], [1278.0, 780.0, 1785.0]] },
       zone: { simple: true, start: [826, 700], main: [[92, 372], [1584, 372], [1590, 520], [1612, 640], [1618, 800], [1600, 848], [1190, 852], [1040, 852], [700, 852], [520, 852], [70, 848], [52, 800], [70, 640], [88, 520]] },
-      entries: [[110,520],[1560,590],[640,850],[1030,850]], palace: true,
+      entries: [[110,520],[1560,590],[640,850],[1030,850]], gate: [836, 385], forges: [[320, 420], [1350, 420]], palace: true,
       amb: { fires: [], rays: [], leaf: null, flies: null },
       props: [], cliff: [], birds: [], totem: [], fauna: 'crow' },
-    { id: 'hall', name: '宫殿大殿', wx: '殿内', img: 'art/map/forest_hall.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_king', time: 120,
+    { id: 'hall', name: '宫殿大殿', wx: '殿内', img: 'art/map/forest_hall.webp', w: 2508, h: 1412, hidden: true, open: false, boss: 'gob_emperor', time: 120,
       foes: ['goblin', 'gob_blade', 'gob_archer'], desc: '被哥布林霸占的精灵王宫大殿。', grade: [['saturate', .94]],
       ground: { y0: 427, y1: 1275, pts: [[427, 0, 2508], [1275, 0, 2508]] },
       zone: { simple: true, start: [788, 635], main: [[1536, 592], [1519, 734], [1402, 850], [263, 850], [161, 787], [144, 736], [149, 512], [201, 390], [311, 311], [358, 298], [1326, 300], [1396, 322], [1482, 408]] },
@@ -428,8 +478,7 @@ window.DATA = {
       cliff: [['archer', 440, 245], ['mage', 1210, 245]],
       props: [["banner", 422, 381], ["banner", 1258, 381], ["brazier", 311, 574], ["brazier", 1369, 574], ["crate", 562, 767]],
       birds: [[540, 60], [1190, 70], [250, 60]], totem: [[850, 150], [860, 65]], fauna: 'bat',
-      entries: [[175, 520], [1500, 520], [520, 835], [1150, 835]],   // 12/1 第9站：左右立柱缺口 + 下方两侧入口
-      bossSpirits: [[520, 430], [1150, 430], [520, 720], [1150, 720]] },   // 12/1 王残血时精灵魂魄放出的符文位置
+      entries: [[175, 520], [1500, 520], [520, 835], [1150, 835]] },
   ],
   // 骑兵素材的沙盒板块（11/21 对比后定了勇者画风，先从地图选择里拿掉；代码（js/cav.js 已删）和素材 art/cav/ 留着，以后当别的世界还能用）
   sandbox: [
@@ -662,4 +711,23 @@ DATA.bossNames = {
   gob_shaman: ['浊泉巫婆', '默拉'], gob_drum: ['战鼓督军', '托姆巴尔'], gob_archer: ['林梢冷箭', '斯里克'], gob_bomb: ['爆破手', '法兹尔'],
   gob_wolf: ['猎场头领', '瓦尔格'], gob_boar: ['冲撞队长', '博格达'], gob_rock: ['泥岩巨像', '格兰尼克'], wolf_free: ['银背头狼', '芬里斯'],
   gob_blade: ['碎刃', '斯卡格'], gob_shield: ['铁壁', '霍尔德'], gob_mage: ['焦焰术士', '泽格'], gob_thrower: ['碎石手', '戈恩'], gob_ghost: ['林中怨灵', '欧瑞斯'],
+};
+DATA.stationLines = {
+  1: { h: '这像素画风……我真掉进游戏里了？', e: '我回来了……这里已不再属于精灵。', p: '勇者，先活下来！我帮你引出力量！' },
+  2: { h: '哨塔上有人放冷箭，先把塔拆了！', e: '这里，曾是我们第一道防线。', p: '那是精灵的第一道防线……全烧了。' },
+  3: { h: '敲鼓的真吵，快截住吹号手！', e: '它们砍倒古树，盖起自己的兵营。', p: '别让吹号手读完条，援军会涌来！' },
+  4: { h: '满地狼脚印，小心别被包抄。', e: '门上刻着族人的字：我们去圣树下了。', p: '王子曾在这里练箭……注意狼群！' },
+  5: { h: '圣泉干了，这泥滩走着真费劲。', e: '村口圣泉被抽干，只剩浑浊泥滩。', p: '把野猪引进泥地减速，先打萨满！' },
+  6: { h: '腐冠之王就在圣树下等着我们！', e: '圣树已被砍倒……父王和族人……', p: '小心白狼骑士和哥布林王！' },
+  7: { h: '骷髅打不完，先把死灵法师拆了！', e: '连圣树祭坛也被裂缝污染了。', p: '祭坛被裂缝污染，皇宫就在前方！' },
+  8: { h: '锻造炉在喷火，正好用来烤铁甲！', e: '皇宫外围已被重兵把守。', p: '小心锻造炉火焰，敌我都会受伤！' },
+  9: { h: '王座后就是裂缝……最后一战了！', e: '父王守到了最后，这一战交给我！', p: '打倒哥布林皇帝，裂缝就能合上！' }
+};
+DATA.bossLines = {
+  gob_chief: { enter: '这营地归大爷了！小的们上！', half: '有点本事，再吃我一锤！', skill: '都别偷懒！给我围死他！', die: '可恶……大王会替我报仇的……' },
+  gob_paladin: { enter: '白狼听令！碾碎这个外来者！', half: '尝尝圣树暗盾的滋味！', skill: '幽灵们！从阴影里撕碎他！', die: '白狼……快跑……大王小心……' },
+  gob_king: { enter: '连圣骑士都输了？本王亲自来！', half: '别太得意！这片森林是我的！', skill: '部落的崽子们，全部压上去！', die: '哼！这账记着，我去搬救兵！' },
+  gob_giant: { enter: '吼——！谁也不准进皇宫！', half: '好痛！我要把你拍成肉饼！', skill: '吃我一记攻城重砸！', die: '咕咚……门……守不住了……' },
+  gob_hero: { enter: '皇家禁卫在此，受死吧！', half: '身手不错，躲得过连斩吗？', skill: '禁卫列阵，封死他的退路！', die: '陛下……属下尽力了……' },
+  gob_emperor: { enter: '哥布林王真没用，本皇亲自收场！', half: '乱码沸腾！整个卡带归我管！', skill: '裂缝的奴仆们，全部涌出来！', die: '王冠……碎了？裂缝怎么关了……' }
 };
