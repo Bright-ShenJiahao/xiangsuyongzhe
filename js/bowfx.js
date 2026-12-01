@@ -68,7 +68,7 @@ window.BOW_SKILL_FX=(()=>{
       cyclone:{kind:'projectile',v:60,travel:120,r:16*(L>=3?1.3:1)*A,n:L>=7?2:1,spread:.2,life:L>=5?2.4:2},
       starfall:{kind:'target',r:L>=7?60:22,life:L>=7?4.2:3.6},
       falcondive:{kind:'target',r:6,life:1.18},
-      moonshower:{kind:'target',r:16,life:3.45}
+      moonshower:{kind:'target',r:40,life:3.45}
     })[id]||null;
   }
   function extent(id,L=1,A=1){const z=geometry(id,L,A);if(!z)return 60;if(z.kind==='target')return 80+Math.max(z.r,96);if(id==='barrage'&&L>=7)return 610;return z.travel+z.r+12;}
