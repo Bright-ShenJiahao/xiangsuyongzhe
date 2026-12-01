@@ -264,9 +264,9 @@ window.SKILLS = (A) => {
     },
     h_seraph(c) {
       const h={x:H().x,y:H().y},a=c.a;
-      tomeFx(c,'seraph_sweep',{x:h.x,y:h.y,a,t:0,T:.55,r:260});
-      hitAll(z=>inFan(z,h,a,260,PI/2),c.d,{sid:c.sid,kb:10});
-      wait(.4,()=>{tomeFx(c,'holy_ground',{x:h.x,y:h.y,a,half:PI/2,r:260,t:0,T:.35});hitAll(z=>inFan(z,h,a,260,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
+      tomeFx(c,'seraph_sweep',{x:h.x,y:h.y,a,t:0,T:.55,r:200});
+      hitAll(z=>inFan(z,h,a,200,PI/2),c.d,{sid:c.sid,kb:10});
+      wait(.4,()=>{tomeFx(c,'holy_ground',{x:h.x,y:h.y,a,half:PI/2,r:200,t:0,T:.35});hitAll(z=>inFan(z,h,a,200,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
     },
     d_reap(c) {
       const h=H(); scytheFx(c,'reap',{x:h.x,y:h.y,a:c.a,t:0,T:.3,r:110*area()});
@@ -298,8 +298,8 @@ window.SKILLS = (A) => {
     d_blood(c) {
       if(H().hp<H().maxHp*.3)return false;
       A.drain(H().hp*.03);
-      scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:170,t:0,T:.35});
-      hitAll(z=>inFan(z,H(),c.a,170,PI/2),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
+      scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:150,t:0,T:.35});
+      hitAll(z=>inFan(z,H(),c.a,150,PI/3),c.d,{sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)});
     },
     d_death(c) {
       const z=eliteTarget();if(!z)return;

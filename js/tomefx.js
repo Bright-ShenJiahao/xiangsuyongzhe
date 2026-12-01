@@ -34,7 +34,7 @@ window.TOME_SKILL_FX=(()=>{
       else if(id==='h_shield')draw('shield',{},x,y-20*u);
       else if(id==='h_water')draw('holy_ground',{},...target);
       else if(id==='h_beam'){const t=time%.25;if(time<1.5&&t<.18)draw('beam',{L:240,w:35,a:a-.5+(Math.floor(time/.25)+1)/6,t,T:.18});}
-      else if(id==='h_seraph'){if(time<.55)draw('seraph_sweep',{r:260,T:.55});if(time>=.4)draw('holy_ground',{r:260,half:Math.PI/2,t:time-.4,T:.35});}
+      else if(id==='h_seraph'){if(time<.55)draw('seraph_sweep',{r:200,T:.55});if(time>=.4)draw('holy_ground',{r:200,half:Math.PI/2,t:time-.4,T:.35});}
     }finally{forcedFrame=-1;}}
   return {ready,assets,catalog,mapping,config,setOverrides,effect,projectile,actor,shield,statuses,geometry,extent,range,preview};
 })();
