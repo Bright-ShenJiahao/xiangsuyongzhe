@@ -1,0 +1,20 @@
+# 12/01 靶场测试（技能范围/出手时间实测）。只在 tools/range 或本文件变动时触发。
+name: range
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview]
+    paths: ['tools/range/**', '.github/workflows/range.yml']
+concurrency: { group: range, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd tools/sim && npm i --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: NODE_PATH=tools/sim/node_modules node tools/range/eval.js
+      - run: node tools/range/report.js | tee -a $GITHUB_STEP_SUMMARY

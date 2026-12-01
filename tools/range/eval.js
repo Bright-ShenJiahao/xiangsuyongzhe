@@ -1,0 +1,25 @@
+// 12/01 靶场：量每个技能的 范围（命中靶子数）、群体伤害、单体伤害、出手时间。不开 AI，勇者站桩，靶子不动、血量极大。
+const fs = require('fs'), { pool } = require('../sim/lib');
+const SECS = +process.env.SECS || 9, SP = 40, HALF = 300;
+(async () => {
+  const P = await pool(+process.env.PAGES || 4), L = await P.pages[0].evaluate('SIMAPI.lists()');
+  const meta = await P.pages[0].evaluate(() => Object.fromEntries(Object.entries(DATA.skills).map(([k, s]) => [k, { sys: s.sys, tier: s.tier, rg: s.rg, wu: s.wu, rc: s.rc, dmg: s.dmg, name: s.name }])));
+  const fn = o => {
+    const B = window.BATTLE; B.start({ weapon: o.weapon, map: 'field', build: { weapon: o.weapon, hero: 'm', book1: o.skill } });
+    const G = B.g(); G.ready = 0; G.waveOn = false; G.god = true; const h = B.hero(), K = 1; const cx = h.x, cy = h.y;
+    const pts = o.mode === 'single' ? [[cx + o.dist, cy]] : (() => { const a = []; for (let x = -o.half; x <= o.half; x += o.sp) for (let y = -o.half; y <= o.half; y += o.sp) if (Math.hypot(x, y) > 24) a.push([cx + x, cy + y]); return a; })();
+    const foes = B.foes(); for (const p of pts) B.spawnDbg(o.enemy, 0);
+    const fs = foes.filter(z => !z.dead); fs.forEach((z, i) => { const p = pts[i % pts.length]; z.hp = z.maxHp = 1e12; z.x = p[0]; z.y = p[1]; z._gx = p[0]; z._gy = p[1]; z._p = z.hp; z._hit = 0; });
+    const dt = 1 / 30, win = o.win, series = []; let tot = 0, hitSet = new Set(), first = { dmg: 0, hit: new Set() }, steps = 0;
+    while (G.t < o.secs && steps < 3000) { B.sim.step(1, dt, 0, 0, false); steps++; let d = 0;
+      fs.forEach((z, i) => { const lost = z._p - z.hp; if (lost > 0) { d += lost; hitSet.add(i); if (G.t <= win) first.hit.add(i); } z.hp = z.maxHp; z._p = z.hp; z.x = z._gx; z.y = z._gy; z.dead = false; });
+      tot += d; if (G.t <= win) first.dmg += d; if (h.hp < h.maxHp) h.hp = h.maxHp; }
+    return { n: fs.length, tot, hits: hitSet.size, firstDmg: first.dmg, firstHit: first.hit.size, secs: G.t };
+  };
+  const enemy = L.enemies[0], jobs = [];
+  for (const k of L.skills) { const m = meta[k.id], win = (m.wu || 0) + (m.rc || 0) + .4;
+    jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'crowd', enemy, half: HALF, sp: SP, secs: SECS, win }, tag: { skill: k.id, mode: 'crowd' } });
+    jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'single', enemy, dist: 100, secs: SECS, win }, tag: { skill: k.id, mode: 'single' } }); }
+  const res = await P.run(jobs, i => { if (i % 40 === 0) console.log(i, jobs.length); });
+  fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/range.json', JSON.stringify({ meta, res: res.map((r, i) => Object.assign({}, jobs[i].tag, r)), secs: SECS, sp: SP })); await P.close();
+})();
