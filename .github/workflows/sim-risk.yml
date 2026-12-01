@@ -1,0 +1,37 @@
+# 12/01 技能风险测试：用 sim 工作流训练出的 AI 权重（run 46513784772 的 weights），不开无敌测每个技能的 伤害 / 承伤。
+name: sim-risk
+on:
+  workflow_dispatch:
+  push:
+    branches: [preview]
+    paths: ['tools/risk/**', '.github/workflows/sim-risk.yml']
+concurrency: { group: sim-risk, cancel-in-progress: true }
+permissions: { actions: read, contents: read }
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: weights, path: out, run-id: 46513784772, github-token: '${{ secrets.GITHUB_TOKEN }}' }
+      - run: cd tools/sim && npm i --no-audit --no-fund && npx playwright install --with-deps chromium
+      - run: NODE_PATH=tools/sim/node_modules N=6 MAXT=150 SHARD=${{ matrix.shard }} SHARDS=6 node tools/risk/eval.js
+      - uses: actions/upload-artifact@v4
+        with: { name: risk-${{ matrix.shard }}, path: out/risk_*.json* }
+  report:
+    needs: eval
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'risk-*', path: out, merge-multiple: true }
+      - run: node tools/risk/report.js | tee -a $GITHUB_STEP_SUMMARY
