@@ -23,3 +23,4 @@ const SECS = +process.env.SECS || 9, SP = 40, HALF = 300;
   const res = await P.run(jobs, i => { if (i % 40 === 0) console.log(i, jobs.length); });
   fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/range.json', JSON.stringify({ meta, res: res.map((r, i) => Object.assign({}, jobs[i].tag, r)), secs: SECS, sp: SP })); await P.close();
 })();
+// run
