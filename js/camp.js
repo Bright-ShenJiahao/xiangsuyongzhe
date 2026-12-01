@@ -91,8 +91,9 @@
       const ICO = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_staff', '圣典': 'bk_tome', '镰刀': 'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_nova' };
       for (const x of items) { const L0 = DATA.sets[x.sys], cur = [...L0].reverse().find(t => t[0] <= x.n), nx = L0.find(t => t[0] > x.n), row = document.createElement('div');
         row.className = 'bondrow ' + (cur ? (nx ? 'on' : 'on max') : 'off');
-        const ic = UI.pi(ICO[x.sys] || 'bk_nova', 1); ic.classList.add('bic');
-        const nm = document.createElement('b'); nm.innerHTML = `${x.sys}<i>${x.n}</i>`;
+        const EK = { '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '圣典': 'tome', '镰刀': 'scythe', '掌机': 'gun', '通用': 'common' }[x.sys] || 'common';
+        const ic = document.createElement('img'); ic.className = 'bic'; ic.src = `art/ui2/bond/em_${EK}${cur ? '' : '_off'}.png`;
+        const nm = document.createElement('b'); nm.innerHTML = `${x.sys}<i class="bg${!cur ? 1 : nx ? 2 : 3}">${x.n}</i>`;
         const now = document.createElement('span'); now.className = 'bnow'; now.textContent = cur ? cur[2] : `再 ${nx[0] - x.n} 本：${nx[2]}`;
         row.append(ic, nm, now);
         if (cur && nx) { const nt = document.createElement('span'); nt.className = 'bnext'; nt.textContent = `${nx[0]}本：${nx[2]}`; row.appendChild(nt); }

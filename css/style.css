@@ -1966,3 +1966,16 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 .bondrow.on .bnow { color: #ffe08a; }
 .bondrow.max { border-color: #ffd860; }
 @media (orientation: portrait), (max-width: 760px) { .bondrow { font-size: 12px; } .bondrow .bnext { margin-left: 34px; flex-basis: 100%; } }
+
+/* 12/02 羁绊正式美术：木纹金边底牌（art/ui2/bond），纹章压在左端，本数写在红宝石徽章上 */
+.bondbar { gap: 7px; }
+.bondrow { position: relative; margin-left: 14px; min-height: 30px; padding: 3px 12px 3px 30px; background: none !important; box-shadow: none !important; border-style: solid; border-width: 4px 7px 4px 7px; border-image: url(../art/ui2/bond/plate_off.png) 12 22 12 14 fill / 4px 7px 4px 5px stretch; }
+.bondrow.on { border-image-source: url(../art/ui2/bond/plate_on.png); }
+.bondrow .bic { position: absolute; left: -18px; top: 50%; width: 40px; height: 40px; margin-top: -20px; filter: none !important; image-rendering: auto; }
+.bondrow.on .bic { filter: drop-shadow(0 0 4px #ffd86099) !important; }
+.bondrow b i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; border: 0 !important; box-shadow: none !important; background: url(../art/ui2/bond/badge1.png) center / contain no-repeat !important; color: #fff !important; font-weight: bold; text-shadow: 1px 1px 0 #3a0808; vertical-align: middle; }
+.bondrow.off b i { filter: grayscale(.85) brightness(.75); }
+.bondrow b i.bg2 { background-image: url(../art/ui2/bond/badge2.png) !important; }
+.bondrow b i.bg3 { width: 24px; height: 28px; padding-top: 5px; box-sizing: border-box; background-image: url(../art/ui2/bond/badge3.png) !important; }
+.bondrow .bnext { color: #3a2410 !important; opacity: .8; } .bondrow.off .bnow { color: #d8ccb4 !important; } .bondrow b, .bondrow .bnow { text-shadow: 1px 1px 0 #1a0e06; }
+.bondrow .bnext { color: #2a1606 !important; opacity: 1; text-shadow: none; }
