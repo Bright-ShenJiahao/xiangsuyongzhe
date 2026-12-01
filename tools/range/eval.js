@@ -1,6 +1,6 @@
 // 12/01 靶场：量每个技能的 范围（命中靶子数）、群体伤害、单体伤害、出手时间。不开 AI，勇者站桩，靶子不动、血量极大。
 const fs = require('fs'), { pool } = require('../sim/lib');
-const SECS = +process.env.SECS || 9, SP = 40, HALF = 300;
+const SECS = +process.env.SECS || 9, SP = 50, HALF = 650;
 (async () => {
   const P = await pool(+process.env.PAGES || 4), L = await P.pages[0].evaluate('SIMAPI.lists()');
   const meta = await P.pages[0].evaluate(() => Object.fromEntries(Object.entries(DATA.skills).map(([k, s]) => [k, { sys: s.sys, tier: s.tier, rg: s.rg, wu: s.wu, rc: s.rc, dmg: s.dmg, name: s.name }])));
@@ -17,10 +17,9 @@ const SECS = +process.env.SECS || 9, SP = 40, HALF = 300;
     return { n: fs.length, tot, hits: hitSet.size, firstDmg: first.dmg, firstHit: first.hit.size, secs: G.t };
   };
   const enemy = L.enemies[0], jobs = [];
-  for (const k of L.skills) { const m = meta[k.id], win = (m.wu || 0) + (m.rc || 0) + .4;
+  for (const k of L.skills) { const m = meta[k.id], win = (m.wu || 0) + .3;
     jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'crowd', enemy, half: HALF, sp: SP, secs: SECS, win }, tag: { skill: k.id, mode: 'crowd' } });
     jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'single', enemy, dist: 100, secs: SECS, win }, tag: { skill: k.id, mode: 'single' } }); }
   const res = await P.run(jobs, i => { if (i % 40 === 0) console.log(i, jobs.length); });
   fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/range.json', JSON.stringify({ meta, res: res.map((r, i) => Object.assign({}, jobs[i].tag, r)), secs: SECS, sp: SP })); await P.close();
 })();
-// run
