@@ -549,7 +549,7 @@
   $('bPause').onclick = () => togglePause(); $('pRes').onclick = () => { CAMP.commit(); togglePause(false); };
   function confirmBox(t, m, yes, red, go) { $('cfT').textContent = t; $('cfM').textContent = m; const y = $('cfYes'); y.textContent = yes; y.classList.toggle('red', !!red); const close = () => { overlay('confirm', false); removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     $('cfNo').onclick = close; y.onclick = () => { if(!$('confirm').classList.contains('on'))return;close(); go(); }; $('confirm').onclick = e => { if (e.target.id === 'confirm') close(); }; addEventListener('keydown', esc, true); overlay('confirm', true); $('cfNo').focus(); }
-  $('pRe').onclick = () => confirmBox('重新开始？', '当前这局冒险会被放弃，无法恢复。', '重新开始', 1, () => startBattle(lastBuild));
+  $('pRe').onclick = () => enterHub();   // 12/02 「重新开始」改成「回到皇宫备战」：存档后回皇宫，之后从这一站继续
   $('pHome').onclick = () => confirmBox('回到主界面？', '进度保存在「本站开始时」，这一站获得的经验、铜钱和物品会丢失。', '回主界面', 0, () => { BATTLE.stop(); overlay('pause', false); show('title'); });
   const waveEnd = r => CAMP.open(r);
   // 一站打完：三张站点卡选一张（月圆之夜式，11/22）。卡：名字 · 等级/类型 · 圆形头像 · 说明 · 按钮
