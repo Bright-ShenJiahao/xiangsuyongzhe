@@ -1246,8 +1246,9 @@
     if (localStorage.getItem('xsyz-atmos') === '0') return;
     if (!VIG || VIG.w !== W || VIG.h !== H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
       const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .26, W / 2, H / 2, Math.hypot(W, H) * .54); gr.addColorStop(0, 'rgba(14,6,26,0)'); gr.addColorStop(1, 'rgba(14,6,26,.72)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); VIG = { w: W, h: H, c }; }
-    ctx.drawImage(VIG.c, 0, 0);
-    if (hero && !hero.dead && G && G.over == null) { const u0 = W / 640 * 1, hx = X(hero.x), hy = Y(hero.y), r = 110 * (W / 1280) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const wk = MAP && MAP.wx === '雨' ? .45 : MAP && MAP.wx === '薄雾' ? .6 : 1;   // 雾、雨天的底图本身已经偏暗偏灰，暗角减轻，别叠成一团
+    ctx.save(); ctx.globalAlpha = wk; ctx.drawImage(VIG.c, 0, 0); ctx.restore();
+    if (hero && !hero.dead && G && G.over == null) { const u0 = W / 640 * 1, hx = X(hero.x), hy = Y(hero.y), r = 110 * (W / 1280) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = wk;
       const gr = ctx.createRadialGradient(hx, hy - 10, 0, hx, hy - 10, r); gr.addColorStop(0, 'rgba(255,214,150,.20)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(hx - r, hy - 10 - r, r * 2, r * 2); ctx.restore(); }
   }
   function num(n, x, y, col, k) {
