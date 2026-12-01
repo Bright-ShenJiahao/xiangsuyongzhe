@@ -327,7 +327,8 @@
     if (crit && mg && hero.fx.manaLens && !o.extra && !o.noEffects) hero.lensReady = true;
     if (sid) { const r = Math.min(d, Math.max(0, z.hp)); RUN.dmgW[sid] = (RUN.dmgW[sid] || 0) + r; RUN.dmgAll[sid] = (RUN.dmgAll[sid] || 0) + r; }
     if (RUN.hero === 'v' && !o.extra && d > 0) { hero.vamp = (hero.vamp || 0) + d * .03; if (hero.vamp >= 1) { const n = Math.floor(hero.vamp); hero.vamp -= n; healHero(n); } }   /* 吸血鬼公主「血族之吻」 */
-    z.hp -= d; if (!o.extra && career) JC.hit(career, z, o); z.flash = .12; nums.push({ x: z.x, y: z.y - (z.T.boss ? 64 : 34) * K, v: d, t: 0, col: crit ? (mg ? '#d08aff' : '#ffd84a') : o.detonate ? '#ffd84a' : 'rgba(255,255,255,.55)', big: crit || o.detonate || weak });
+    z.hp -= d; if (!o.extra && career) JC.hit(career, z, o); z.flash = .12; if (!o.extra && parts.length < 260) for (let i = 0; i < (crit ? 5 : 2); i++) parts.push({ x: z.x, y: z.y - 20 * K, vx: R(-70, 70) * K, vy: -R(10, 80) * K, t: 0, T: R(.18, .38), col: crit ? '#ffd84a' : '#fff2b8', g: 260 * K });
+    nums.push({ x: z.x + R(-9, 9) * K, y: z.y - (z.T.boss ? 64 : 34) * K - R(0, 8) * K, v: d, t: 0, col: crit ? (mg ? '#d08aff' : '#ffd84a') : o.detonate ? '#ffd84a' : mg ? 'rgba(190,225,255,.92)' : 'rgba(255,255,255,.92)', big: crit || o.detonate || weak });
     const a = from ? ang(from, z) : R(0, 7);
     // 推退：普通 6 格左右（原来 14 太远），同一只 0.2 秒内只推一次；精英减半，小头目和王不推；推不打断抬手
     const kbm = z.T.boss || z.tier === 'mini' ? 0 : z.tier === 'elite' ? .22 : .43;
@@ -1239,6 +1240,16 @@
     return ['idle' + (Math.floor(z.t * 2) % 2)];
   }
   const DIG = { 0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001001010010', 8: '111101111101111', 9: '111101111001111' };
+  /* 12/01 氛围：四周压暗（暗角）+ 英雄脚下一圈暖光，纯画面效果，缓存渐变不吃性能 */
+  let VIG = null;
+  function atmos() {
+    if (localStorage.getItem('xsyz-atmos') === '0') return;
+    if (!VIG || VIG.w !== W || VIG.h !== H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+      const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .26, W / 2, H / 2, Math.hypot(W, H) * .54); gr.addColorStop(0, 'rgba(14,6,26,0)'); gr.addColorStop(1, 'rgba(14,6,26,.72)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); VIG = { w: W, h: H, c }; }
+    ctx.drawImage(VIG.c, 0, 0);
+    if (hero && !hero.dead && G && G.over == null) { const u0 = W / 640 * 1, hx = X(hero.x), hy = Y(hero.y), r = 110 * (W / 1280) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const gr = ctx.createRadialGradient(hx, hy - 10, 0, hx, hy - 10, r); gr.addColorStop(0, 'rgba(255,214,150,.20)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(hx - r, hy - 10 - r, r * 2, r * 2); ctx.restore(); }
+  }
   function num(n, x, y, col, k) {
     const t = String(n); x = rd(x - t.length * 2 * k); y = rd(y);
     for (const pass of [0, 1]) for (let j = 0; j < t.length; j++) { const g = DIG[t[j]]; if (!g) continue; for (let i = 0; i < 15; i++) if (g[i] === '1') { const px = x + (j * 4 + (i % 3)) * k, py = y + ((i / 3) | 0) * k; if (!pass) { ctx.fillStyle = '#2a160e'; ctx.fillRect(px - k, py - k, 3 * k, 3 * k); } else { ctx.fillStyle = col; ctx.fillRect(px, py, k, k); } } }
@@ -1374,10 +1385,10 @@
       if(o.sid&&career?.color&&!o.extra)g.restore();
     }
     for (const q of parts) { ctx.fillStyle = FXTINT.col(q.col,q.fxHero||'m'); const z = (q.sz || 1) * u; ctx.fillRect(X(q.x), Y(q.y), z, z); }
-    const nk = Math.max(1, rd(u * .9));
+    const nk = Math.max(2, rd(u * 1.2));
     const showDmg = localStorage.getItem('xsyz-dmgnum') !== '0';
     // Never drop damage numbers or status text as part of quality reduction.
-    for(const n of nums){if(!n.txt&&!showDmg)continue;const nx=X(n.x),y=Y(n.y)-n.t*22*u;if(n.txt){ctx.font=`${7*u}px Pix, monospace`;ctx.textAlign='center';ctx.lineWidth=2*u;ctx.strokeStyle='#2a160e';ctx.strokeText(n.txt,nx,y);ctx.fillStyle=n.col;ctx.fillText(n.txt,nx,y);}else num(n.v,nx,y,n.col,n.big?nk+1:nk);}
+    for(const n of nums){if(!n.txt&&!showDmg)continue;const nx=X(n.x),y=Y(n.y)-n.t*22*u;if(n.txt){ctx.font=`${7*u}px Pix, monospace`;ctx.textAlign='center';ctx.lineWidth=2*u;ctx.strokeStyle='#2a160e';ctx.strokeText(n.txt,nx,y);ctx.fillStyle=n.col;ctx.fillText(n.txt,nx,y);}else { const pop = n.t < .14 ? 1 + (1 - n.t / .14) * .7 : 1, kk = Math.max(1, Math.round((nk + (n.big ? 1 : 0) + (n.v >= 25 ? 1 : 0)) * pop)); if (n.big) { ctx.shadowColor = n.col; ctx.shadowBlur = 8 * u; } num(n.v, nx, y, n.col, kk); ctx.shadowBlur = 0; } }
     if (hero.dead && G.deadR != null) { const r = G.deadR, hx = X(hero.x), hy = Y(hero.y) - 14 * u;
       if (r > .55 && r < .62 && !G.dust) { G.dust = 1; for (let k = 0; k < 14; k++) parts.push({ x: hero.x + R(-14, 14) * K, y: hero.y, vx: R(-20, 20) * K, vy: -R(5, 25) * K, t: 0, T: R(.5, .9), col: '#c8b090', g: 0 }); }
       const gk = Math.min(1, Math.max(0, (r - .3) / 1.2)); if (gk > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = gk; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H);
@@ -1385,6 +1396,7 @@
         const [n, i] = heroFrame(); SPR.drawHero(ctx, n, i, hx, Y(hero.y), hero.f < 0, u, { w: (RUN.slots[0] && DATA.skills[RUN.slots[0].id] && DATA.skills[RUN.slots[0].id].w) || HWPN[RUN.weapon] || 'sword', c: RUN.hero }); }
       if (r > 1.6) { const k = Math.min(1, (r - 1.6) / 1.6), Rr = Math.hypot(W, H) * (1 - k) ** 1.6 + 2; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(hx + Rr, hy); ctx.arc(hx, hy, Rr, 0, Math.PI * 2); ctx.fill("evenodd"); ctx.restore(); } }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    atmos();
     if (G.drop) dropFx();
     if (joy.on&&!joy.mouse) { const dpr = W / innerWidth; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(joy.sx * dpr, joy.sy * dpr, 40 * dpr, 0, 7); ctx.fill(); const rect=cv.getBoundingClientRect(),sx=joy.mouse?rect.left+X(hero.x)*rect.width/W:joy.sx,sy=joy.mouse?rect.top+Y(hero.y)*rect.height/H:joy.sy,jx = joy.x - sx, jy = joy.y - sy, d = Math.hypot(jx, jy), k = Math.min(1, 40 / (d || 1)); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc((joy.sx + jx * k) * dpr, (joy.sy + jy * k) * dpr, 18 * dpr, 0, 7); ctx.fill(); }
     UI.hud({ wx: MAP.wx, fe: !!G.fe, combo: G.combo || 0, comboT: G.comboT || 0, roll: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd) / (hero.rollMax || 1.5), rollT: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd), rollN: hero.rollN, rollN0: hero.rollN0, lvUp: G.lvUpT > 0, hp: hero.hp, maxHp: hero.maxHp, lv: G.lv, xp: G.xp, need: G.lv >= DATA.econ.maxLv ? 0 : need(), kills: G.kills, st: G.st, sts: DATA.stations.length, wi: G.wi, left: G.W && !G.W.boss ? Math.max(0, G.T - G.wt) : null, bossWave: !!(G.W && G.W.boss), coins: RUN.coins, gunCombo: hero.jobCombo || 0, gunComboMax: JOBS.hasFinal(RUN,'gun|gun') ? 20 : OB('mark_gun')?15:10, slots: RUN.slots, open: RUN.open, next: nextSlot(), xiu: RUN.xiu, bossOut: G.bossOut, boss: G.boss && !G.boss.dead ? G.boss.hp / G.boss.maxHp : null, banner: G.banner ? G.banner.t : '' });
