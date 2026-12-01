@@ -70,7 +70,8 @@ async function play() { const id = ++RUN;
   if (!END) { $('ttl').classList.add('on'); snd('drone'); await wait(1800); $('ttl').classList.remove('on'); await wait(700); } else { await wait(600); }
   for (const [pg, end, lines, m] of (END ? PE : P)) { if (id !== RUN) return; document.querySelectorAll('.pg').forEach(e => e.classList.remove('on')); const el = $(pg); el.classList.add('on'); mode = m; snd('page'); amb(AMB[pg] || 'calm');
     if (m === 'beam') { await wait(500); $('beam').classList.add('on'); }
-    for (const l of lines) { if (id !== RUN) return; await type(l, id); await hold(1700, id); }
+    for (const [li, l] of lines.entries()) { if (id !== RUN) return; const drop = pg === 'p4' && li === lines.length - 1;   // 12/02 最后一句「掉进了这个世界」：坠落声 → 嗡声停 → 落地闷响
+      if (drop) snd('fall'); await type(l, id); if (drop) { await wait(400); amb(''); snd('thud'); } await hold(1700, id); }
     if (m === 'beam') { const h = $('hero'); h.style.opacity = 1; snd('fall'); await wait(50); h.style.top = '62%'; await wait(1500); amb(''); snd('thud'); await wait(700); } }
   finish(); }
 function finish() { if (done) return; done = true; RUN++; amb(''); document.body.style.transition = 'opacity .5s'; document.body.style.opacity = 0; setTimeout(() => { try { parent.postMessage('chapterDone', location.origin); } catch (e) {} }, 520); }
