@@ -1950,3 +1950,19 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #camp.fshop .shelf .card .cb { margin-top: auto !important; flex-direction: column; align-items: center; gap: 6px; }
 #camp.fshop .shelf .card .cb .btn.ban { font-size: 12px !important; padding: 2px 6px !important; white-space: nowrap; box-shadow: 0 0 0 1px #3a2410 !important; background: #e8d4a8 !important; }
 #camp.fshop .shelf .card .cb .btn.ban::before, #camp.fshop .shelf .card .cb .btn.ban::after { display: none; }
+
+/* 12/02 羁绊行：深底金边小牌 */
+.bondbar { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+.bondrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 10px 4px 4px; background: linear-gradient(180deg, #2a1f14, #1c140c); border: 2px solid #5a4528; box-shadow: inset 0 0 0 1px #0c0805, 2px 2px 0 #0c0805; font-size: 13px; line-height: 1.3; }
+.bondrow .bic { width: 26px; height: 26px; image-rendering: pixelated; flex: none; filter: grayscale(.9) brightness(.7); }
+.bondrow b { flex: none; color: #a89880; font-weight: normal; letter-spacing: 1px; }
+.bondrow b i { font-style: normal; display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 4px; text-align: center; background: #3a2c1c; color: #c8b89a; border: 1px solid #6a5434; }
+.bondrow .bnow { color: #8a7a64; }
+.bondrow .bnext { color: #7a6a52; font-size: 12px; margin-left: auto; }
+.bondrow.on { border-color: #c89238; background: linear-gradient(180deg, #4a3414, #2a1c0a); }
+.bondrow.on .bic { filter: drop-shadow(0 0 3px #ffd86099); }
+.bondrow.on b { color: #ffe9a8; }
+.bondrow.on b i { background: #c89238; color: #2a1a08; border-color: #ffe9a8; box-shadow: 0 0 6px #ffd86088; }
+.bondrow.on .bnow { color: #ffe08a; }
+.bondrow.max { border-color: #ffd860; }
+@media (orientation: portrait), (max-width: 760px) { .bondrow { font-size: 12px; } .bondrow .bnext { margin-left: 34px; flex-basis: 100%; } }

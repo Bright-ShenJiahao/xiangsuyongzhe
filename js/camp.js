@@ -87,7 +87,16 @@
     const gg = document.createElement('div'); gg.className = 'bag gear'; L.appendChild(gg); cell(gg, r.gear, 'g'); lockCells(gg, 1, '未解锁的宝物格：以后开放');
     { const st = DATA.setOf(r.slots), bbar = document.createElement('div'); bbar.className = 'bondbar';
       const items = Object.keys(DATA.sets).map(sys => { const n = st.n[sys] || 0, on = st.on[sys], L0 = DATA.sets[sys], nx = L0.find(x => x[0] > n), goal = nx ? nx[0] : L0[L0.length - 1][0]; return { sys, n, on, goal, tip: L0.map(x => `${x[0]}本：${x[2]}`).join(' ｜ ') }; }).filter(x => x.n > 0).sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.n - a.n);
-      for (const x of items) { const sp = document.createElement('button'); sp.type = 'button'; sp.className = 'bond ' + (x.on ? 'on' : 'off'); sp.textContent = `${x.sys} ${x.n}/${x.goal}`; sp.title = x.tip; sp.onclick = e => { e.stopPropagation(); toast(`${x.sys}羁绊 · ${x.tip}`); }; bbar.appendChild(sp); }
+      /* 12/02 羁绊重做：一行一个，效果直接写出来（不用点）；达成金色，下一档灰字 */
+      const ICO = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_staff', '圣典': 'bk_tome', '镰刀': 'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_nova' };
+      for (const x of items) { const L0 = DATA.sets[x.sys], cur = [...L0].reverse().find(t => t[0] <= x.n), nx = L0.find(t => t[0] > x.n), row = document.createElement('div');
+        row.className = 'bondrow ' + (cur ? (nx ? 'on' : 'on max') : 'off');
+        const ic = UI.pi(ICO[x.sys] || 'bk_nova', 1); ic.classList.add('bic');
+        const nm = document.createElement('b'); nm.innerHTML = `${x.sys}<i>${x.n}</i>`;
+        const now = document.createElement('span'); now.className = 'bnow'; now.textContent = cur ? cur[2] : `再 ${nx[0] - x.n} 本：${nx[2]}`;
+        row.append(ic, nm, now);
+        if (cur && nx) { const nt = document.createElement('span'); nt.className = 'bnext'; nt.textContent = `${nx[0]}本：${nx[2]}`; row.appendChild(nt); }
+        bbar.appendChild(row); }
       if (items.length) L.appendChild(bbar); }
     { const nb = r.bag.filter(Boolean).length, tot = r.bag.length; Rt.insertAdjacentHTML('beforeend', `<h4>物品栏 <span class="bagN${tot - nb <= 2 ? ' warn' : ''}">${nb}/${tot}</span> <small>拖到左边才生效 · 不要的点开丢弃</small></h4>`); }
     const bg = document.createElement('div'); bg.className = 'bag'; Rt.appendChild(bg); cell(bg, r.bag, 'b'); lockCells(bg, 4, '未解锁的物品格：以后开放');
