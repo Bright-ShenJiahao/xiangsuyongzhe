@@ -37,3 +37,4 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: 'risk-*', path: out, merge-multiple: true }
       - run: node tools/risk/report.js | tee -a $GITHUB_STEP_SUMMARY
+# 重跑
