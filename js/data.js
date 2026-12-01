@@ -324,16 +324,17 @@ window.DATA = {
     { id: 'kingbane', name: '哥布林王的克星', how: '打倒哥布林王', fx: { boss: .10, hp: -.05 }, d: '对首领伤害 +10%<br><span class="bad">生命上限 −5%</span>', need: (R) => (R.wins || 0) >= 1 },
   ],
   // 11/24 流派羁绊：技能栏里同一系 3 本触发 / 5 本加强（12/01 改，八系全有）
-  sets: {   // 12/01 改成 3 本触发、5 本加强（技能栏最多 5 格，开局 3 格）；各系同一档位
-    '剑': [[3, { hp: .10, dmg: .08 }, '生命 +10%，伤害 +8%'], [5, { hp: .22, dmg: .18 }, '生命 +22%，伤害 +18%']],
-    '枪': [[3, { hp: .10, pdef: 12 }, '生命 +10%，物防 +12'], [5, { hp: .22, pdef: 30 }, '生命 +22%，物防 +30']],
-    '弓': [[3, { sspd_bow: .10, srng_bow: .18 }, '弓系出手快 10%，射程 +18%'], [5, { sspd_bow: .22, srng_bow: .35 }, '弓系出手快 22%，射程 +35%']],
-    '法杖': [[3, { sdmg_staff: .10, mdef: 12 }, '法杖伤害 +10%，魔防 +12'], [5, { sdmg_staff: .22, mdef: 30 }, '法杖伤害 +22%，魔防 +30']],
-    '圣典': [[3, { sdmg_tome: .10, mdef: 12 }, '圣典伤害 +10%，魔防 +12'], [5, { sdmg_tome: .22, mdef: 30 }, '圣典伤害 +22%，魔防 +30']],
-    '镰刀': [[3, { hp: .10, sdmg_scythe: .08 }, '生命 +10%，镰刀伤害 +8%'], [5, { hp: .22, sdmg_scythe: .18 }, '生命 +22%，镰刀伤害 +18%']],
-    '掌机': [[3, { sspd_gun: .10, srng_gun: .15 }, '掌机出手快 10%，射程 +15%'], [5, { sspd_gun: .22, srng_gun: .30 }, '掌机出手快 22%，射程 +30%']],
-    '通用': [[3, { hp: .06, dmg: .05 }, '百艺：生命 +6%，伤害 +5%'], [5, { hp: .14, dmg: .12 }, '百艺：生命 +14%，伤害 +12%']],
+  sets: {   // 12/01 三本触发、五本加强；主加成统一为「本系招式伤害」，副加成各系一条
+    '剑': [[3, { sdmg_sword: .12, hp: .06 }, '剑系伤害 +12%，生命 +6%'], [5, { sdmg_sword: .28, hp: .14 }, '剑系伤害 +28%，生命 +14%']],
+    '枪': [[3, { sdmg_spear: .12, pdef: 10 }, '枪系伤害 +12%，物防 +10'], [5, { sdmg_spear: .28, pdef: 25 }, '枪系伤害 +28%，物防 +25']],
+    '弓': [[3, { sdmg_bow: .12, sspd_bow: .06 }, '弓系伤害 +12%，出手快 6%'], [5, { sdmg_bow: .28, sspd_bow: .14 }, '弓系伤害 +28%，出手快 14%']],
+    '法杖': [[3, { sdmg_staff: .12, mdef: 10 }, '法杖伤害 +12%，魔防 +10'], [5, { sdmg_staff: .28, mdef: 25 }, '法杖伤害 +28%，魔防 +25']],
+    '圣典': [[3, { sdmg_tome: .12, mdef: 10 }, '圣典伤害 +12%，魔防 +10'], [5, { sdmg_tome: .28, mdef: 25 }, '圣典伤害 +28%，魔防 +25']],
+    '镰刀': [[3, { sdmg_scythe: .12, hp: .06 }, '镰刀伤害 +12%，生命 +6%'], [5, { sdmg_scythe: .28, hp: .14 }, '镰刀伤害 +28%，生命 +14%']],
+    '掌机': [[3, { sdmg_gun: .12, sspd_gun: .06 }, '掌机伤害 +12%，出手快 6%'], [5, { sdmg_gun: .28, sspd_gun: .14 }, '掌机伤害 +28%，出手快 14%']],
+    '通用': [[3, { sdmg_common: .06 }, '百艺伤害 +6%'], [5, { sdmg_common: .14 }, '百艺伤害 +14%']],
   },
+
 
   meleeBooks: ['sword', 'whirl', 'spear', 'sweep', 'storm', 'leap', 'rising', 'hundred', 'flash'],
   // 地图：第一版只开打谷场
@@ -641,3 +642,14 @@ DATA.skillGrowthText = '通用熟练度：第2、4、6格各增加10%基础伤�
 
 // Extend this list as later chapters become available. Replay never writes a seen marker.
 DATA.storyChapters = [{ id: 1, name: '第一章 · '+(DATA.chapters[0].title||DATA.chapters[0].name), src: 'demo/chapter.html' }];
+
+// 12/01 技能强度校准：按 AI 站桩 240 秒实测，把各阶输出拉到同一档（1 阶 1900 / 2 阶 2200 / 3 阶 2500 / 4 阶 3000），系数 = 目标 ÷ 实测，限制在 0.65–1.5。
+// 只缩放每段伤害 dmg，并同步改说明里「N伤」的数字。想调某个技能，改这张表即可（1 = 不变）。
+(function () {
+  const F = {"starfall":0.85,"orbs":0.65,"d_blood":0.65,"h_seraph":0.9,"mirrorbarrage":0.95,"g_claw":0.85,"chain":0.65,"g_clear":0.8,"thunder":0.9,"pillar":0.8,"u_poison":0.8,"homing":0.7,"rain":0.8,"g_chomp":0.85,"gravitywell":0.95,"h_beam":0.95,"d_harvest":1.15,"h_water":0.85,"abyss":1.15,"u_titan":1.2,"moonshower":1.2,"u_daggers":1.2,"g_ko":1.2,"pierce":1.05,"d_siphon":0.95,"drill":1.05,"g_tank":1.05,"u_ring":1.05,"rising":0.95,"sworddomain":1.3,"staff":0.8,"u_plague":1.3,"sword":0.85,"u_fist":1.1,"hundred":0.95,"d_return":0.85,"g_marble":1.35,"sweep":0.85,"g_fast":0.85,"u_stomp":1.35,"d_reap":0.9,"spear":0.9,"wave":1.05,"meteorjavelins":1.05,"whirl":0.9,"u_bulwark":1.45,"u_palm":1.1,"fireburst":1.1,"h_pages":0.95,"phantom":1.1,"javelin":0.95,"barrage":1.15,"holysword":1.5,"arcaneorb":1.2,"flash":1.35,"storm":1.4,"d_grave":1.5,"falcondive":1.25,"magicmissiles":1.1,"u_rift":1.45,"g_head":1.3,"g_missile":1.45,"nova":1.15,"h_smite":1.4,"u_sweep":1.45,"huntingblade":1.5,"blizzard":1.5,"u_venom":1.5,"dragon":1.5,"guard":1.5,"u_knives":1.5,"d_curse":1.5};
+  const r1 = v => Math.round(v * 10) / 10;
+  for (const [id, k] of Object.entries(F)) { const S = window.DATA.skills[id]; if (!S || !S.dmg) continue;
+    S.dmg = r1(S.dmg * k);
+    for (const key of ['brief', 'desc']) if (typeof S[key] === 'string') S[key] = S[key].replace(/(\d+(?:\.\d+)?)伤/g, (m, n) => r1(+n * k) + '伤'); }
+  window.DATA.balance = F;
+})();
