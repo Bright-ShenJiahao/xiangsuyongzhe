@@ -1835,3 +1835,20 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #result .box.fc .btn::before { content: '▶'; position: absolute; left: 12px; color: var(--fc-text); animation: fcBlink 1s steps(1) infinite; }
 #result .box.fc .btn::after { display: none !important; }
 @keyframes fcBlink { 50% { opacity: 0; } }
+
+/* 12/02 通关卡（#vict）也统一成红白机窗口风格，和结算页一致 */
+#vict .vbox, #vict .vbox * { font-family: FCPix, monospace !important; text-shadow: none !important; letter-spacing: 1px; -webkit-font-smoothing: none; }
+#vict .vbox { background: #000 !important; color: var(--fc-text) !important; border: 4px solid var(--fc-line) !important; border-radius: 10px !important; box-shadow: 0 0 0 4px #000 !important; }
+#vict .vbox::before, #vict .vbox::after { display: none !important; }
+#vict #vTitle { color: var(--fc-gold) !important; border-bottom: 3px solid var(--fc-line) !important; box-shadow: none !important; background: none !important; }
+#vict .vcol { background: #000 !important; border: 3px solid var(--fc-line) !important; border-radius: 6px !important; box-shadow: none !important; color: var(--fc-text) !important; }
+#vict h4 { color: var(--fc-gold) !important; }
+#vict .vr span, #vict .vbar span, #vict .vbar em, #vict .vdim { color: var(--fc-dim) !important; }
+#vict .vr b { color: var(--fc-text) !important; font-weight: 400 !important; }
+#vict .vbar i { background: #000 !important; border: 2px solid var(--fc-line) !important; border-radius: 0 !important; box-shadow: none !important; }
+#vict .vbar s { background: var(--fc-cyan) !important; border-radius: 0 !important; } #vict .vbar.lv s { background: var(--fc-green) !important; } #vict .vbar.sk s { background: var(--fc-gold) !important; }
+#vict #vNew { color: var(--fc-gold) !important; }
+#vict .vic { background: #000 !important; box-shadow: 0 0 0 2px #7c7c7c !important; }
+#vict #vGo { background: #000 !important; color: var(--fc-text) !important; border: 3px solid var(--fc-line) !important; border-radius: 6px !important; box-shadow: none !important; padding: 8px 22px 8px 40px !important; position: relative; font-size: 20px !important; }
+#vict #vGo::before { content: '▶'; position: absolute; left: 12px; animation: fcBlink 1s steps(1) infinite; }
+#vict .vstamp { color: var(--fc-red) !important; border-color: var(--fc-red) !important; background: #000; }

@@ -611,9 +611,9 @@
     let skip = false; const fin = () => { skip = true; V.querySelectorAll('[data-v]').forEach(b => { if (b.dataset.v !== '') b.textContent = b.dataset.p + b.dataset.v; }); V.querySelectorAll('s[data-w]').forEach(e => e.style.width = e.dataset.w + '%'); st.classList.add('on'); V.classList.add('done'); };
     V.onclick = e => { if (e.target.id !== 'vGo') fin(); };
     (async () => { const w = ms => new Promise(r => setTimeout(r, ms));
-      for (const b of V.querySelectorAll('#vRec b')) { if (skip) return; if (b.dataset.v === '') { await w(120); continue; } const n = +b.dataset.v, t0 = performance.now(); await new Promise(r => (function f() { if (skip) return r(); const k = Math.min(1, (performance.now() - t0) / 450); b.textContent = b.dataset.p + Math.round(n * (1 - (1 - k) ** 3)); k < 1 ? requestAnimationFrame(f) : r(); })()); await w(80); }
+      for (const b of V.querySelectorAll('#vRec b')) { if (skip) return; if (b.dataset.v === '') { await w(120); continue; } const n = +b.dataset.v, t0 = performance.now(); await new Promise(r => (function f() { if (skip) return r(); const k = Math.min(1, (performance.now() - t0) / 450); b.textContent = b.dataset.p + Math.round(n * (1 - (1 - k) ** 3)); try { if (k < 1 && Math.random() < .35) SFX.play('tick'); else if (k >= 1) SFX.play('coin'); } catch (er) {} k < 1 ? requestAnimationFrame(f) : r();   /* 12/02 计数音 */ })()); await w(80); }
       for (const e of V.querySelectorAll('s[data-w]')) { if (skip) return; e.style.width = e.dataset.w + '%'; await w(140); }
-      await w(300); if (skip) return; st.classList.add('on'); await w(180); V.classList.remove('shake'); void V.offsetWidth; V.classList.add('shake'); V.classList.add('done'); })();
+      await w(300); if (skip) return; st.classList.add('on'); try { SFX.play('thud'); } catch (er) {} await w(180); V.classList.remove('shake'); void V.offsetWidth; V.classList.add('shake'); V.classList.add('done'); })();
     $('vGo').onclick = () => { overlay('vict', false); done(); };
   }
   function nextChapter() { BATTLE.exportChapter(); const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:95;opacity:0;transition:opacity .4s'; document.body.appendChild(w); requestAnimationFrame(() => w.style.opacity = 1);
