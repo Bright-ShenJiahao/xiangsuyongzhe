@@ -197,7 +197,8 @@ window.SKILLS = (A) => {
         if(bounce)handheldFx(c,'marble_bounce',{x:o.x,y:o.y,a:Math.atan2(o.vy,o.vx),t:0,T:.25});
         if(bounce&&c.L>=5&&!small&&(token.smallMarbles||0)<4){token.smallMarbles=(token.smallMarbles||0)+1;const q=add(Math.atan2(o.vy,o.vx)+.8,true);q.rx=o.rx;q.ry=o.ry;q.T=Math.max(.1,3-o.t);}
         for(const z of F())if(inCircle(z,o,o.r)&&A.now()-(token.marbleHit.get(z)??-99)>=.5){const ok=A.hurt(z,c.d*(small?.5:1),o,0,c.sid,{extra:small});if(ok!==false)token.marbleHit.set(z,A.now());}}});add(c.a);add(c.a+PI*.75); },
-    u_palm(c) { const h=H(),L=145*area();A.fx({k:'line',x:h.x,y:h.y,a:c.a,L,w:40,t:0,T:.3,col:'#bfe8ff'});hitAll(z=>inLine(z,h,c.a,L,45),c.d,{sid:c.sid,kb:28}); },
+    u_palm(c) { const h=H(),L=145*area();for(let i=0;i<5;i++)wait(i*.05,()=>{const q=P(h.x,h.y,c.a,L*(i+.6)/5.6);A.fx({k:'ring',x:q.x,y:q.y,a:c.a,half:.9,r:16+i*3,t:0,T:.28,col:'#bfe8ff'});});   // 12/02 改成一列向前推的圆弧冲击波（原来像剑气）
+      hitAll(z=>inLine(z,h,c.a,L,45),c.d,{sid:c.sid,kb:28}); },
     u_fist(c) { const h=H();A.fx({k:'thrust',x:h.x,y:h.y-10*K,a:c.a,L:130*area(),w:32,t:0,T:.3});hitAll(z=>inLine(z,h,c.a,130*area(),35),c.d,{sid:c.sid,cc:['air',.6],kb:12}); },
     u_titan(c) { const p=dense(60,220)||H();A.tele({k:'circle',x:p.x,y:p.y,r:65,t:0,T:.3});wait(.3,()=>{A.fx({k:'pillar',x:p.x,y:p.y,t:0,T:.35,r:30,col:'#c8a070'});puff(p,65,'#c8a070');hitAll(z=>inCircle(z,p,65),c.d,{sid:c.sid,kb:18});}); },
     u_sweep(c) { const h=H(),r=65*area();A.fx({k:'slash',x:h.x,y:h.y,a:c.a,t:0,T:.25,r,half:PI*.8});hitAll(z=>inFan(z,h,c.a,r,PI*.8),c.d,{sid:c.sid,cc:['stun',.6],kb:8}); },
