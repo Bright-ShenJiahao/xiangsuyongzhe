@@ -224,57 +224,57 @@ window.DATA = {
   codes: { G: 'goblin', K: 'gob_blade', A: 'gob_archer', S: 'gob_kid', W: 'wolf_free', D: 'gob_shield', T: 'gob_thrower', B: 'gob_bomb', H: 'gob_ghost', R: 'gob_wolf', P: 'gob_boar', M: 'gob_mage', O: 'gob_rock', U: 'gob_shaman', V: 'gob_drum', N: 'gob_necro', Q: 'gob_troll', J: 'gob_giant', E: 'gob_hero', C: 'gob_horn' },
   stations: [
     { hp: 1.00, name: '精灵森林', waves: [
-      { S: 10, G: 4, batches: 3, interval: 9, cap: 9, rcap: 2 },
-      { S: 10, G: 4, batches: 3, interval: 10, cap: 9, rcap: 2, ex: [['elite', 'gob_archer']] },
-      { S: 9, G: 4, T: 3, batches: 3, interval: 10, cap: 10, rcap: 2 },
-      { S: 8, G: 4, T: 2, batches: 2, interval: 12, cap: 10, rcap: 2, ex: [['elite', 'gob_blade']] }
+      { G: 6, K: 1, S: 3, batches: 3, interval: 9, cap: 9, rcap: 2 },
+      { G: 6, K: 1, S: 3, batches: 3, interval: 10, cap: 9, rcap: 2, ex: [['elite', 'gob_archer']] },
+      { G: 4, S: 2, T: 3, batches: 3, interval: 10, cap: 10, rcap: 2 },
+      { G: 4, S: 2, T: 2, batches: 2, interval: 12, cap: 10, rcap: 2, ex: [['mini', 'gob_blade']] }
     ] },
     { hp: 1.06, name: '焦土前哨', waves: [
-      { S: 8, G: 4, K: 2, batches: 3, interval: 10, cap: 10, rcap: 3 },
-      { S: 10, G: 2, B: 4, batches: 3, interval: 9, cap: 11, rcap: 3, ex: [['elite', 'gob_bomb']] },
-      { S: 7, K: 4, T: 3, A: 2, batches: 3, interval: 10, cap: 10, rcap: 3 },
-      { S: 9, B: 3, K: 3, A: 2, batches: 2, interval: 12, cap: 11, rcap: 3, ex: [['elite', 'gob_shield']] }
+      { G: 7, K: 3, S: 3, batches: 3, interval: 10, cap: 10, rcap: 3 },
+      { G: 5, K: 2, S: 2, B: 4, batches: 3, interval: 9, cap: 11, rcap: 3, ex: [['elite', 'gob_bomb']] },
+      { G: 5, K: 2, S: 2, T: 3, A: 2, batches: 3, interval: 10, cap: 10, rcap: 3 },
+      { G: 5, K: 2, S: 2, B: 3, A: 2, batches: 2, interval: 12, cap: 11, rcap: 3, ex: [['elite', 'gob_shield']] }
     ] },
     { hp: 1.15, name: '林中兵营', waves: [
-      { S: 8, D: 3, K: 3, A: 2, batches: 3, interval: 10, cap: 11, rcap: 2 },
-      { S: 12, K: 4, V: 1, batches: 3, interval: 9, cap: 12, rcap: 2, ex: [['elite', 'gob_drum']] },
-      { S: 8, D: 3, V: 1, B: 3, T: 3, C: 1, batches: 3, interval: 10, cap: 12, rcap: 3 },
-      { S: 10, D: 2, V: 1, A: 2, batches: 2, interval: 14, cap: 11, rcap: 2, ex: [['mini', 'gob_chief']] }
+      { G: 7, K: 3, S: 1, D: 3, A: 2, batches: 3, interval: 10, cap: 11, rcap: 2 },
+      { G: 10, K: 4, S: 1, V: 1, batches: 3, interval: 9, cap: 12, rcap: 2, ex: [['elite', 'gob_drum']] },
+      { G: 5, K: 2, D: 3, V: 1, B: 3, T: 3, C: 1, batches: 3, interval: 10, cap: 12, rcap: 3 },
+      { G: 7, K: 3, S: 1, D: 2, V: 1, A: 2, batches: 2, interval: 14, cap: 11, rcap: 2, ex: [['mini', 'gob_chief']] }
     ] },
     { hp: 1.25, name: '精灵猎场', waves: [
-      { W: 10, S: 6, A: 2, G: 2, batches: 3, interval: 9, cap: 13, rcap: 3 },
-      { W: 10, S: 8, R: 3, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'wolf_free']] },
-      { S: 8, W: 4, R: 3, A: 3, T: 3, batches: 3, interval: 10, cap: 13, rcap: 3 },
-      { W: 10, S: 8, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_wolf'], ['elite', 'gob_wolf']] }
+      { G: 5, K: 2, W: 10, A: 2, batches: 3, interval: 9, cap: 13, rcap: 3 },
+      { G: 4, K: 2, W: 10, R: 3, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'wolf_free']] },
+      { G: 4, K: 2, W: 4, R: 3, A: 3, T: 3, batches: 3, interval: 10, cap: 13, rcap: 3 },
+      { G: 4, K: 2, W: 10, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_wolf'], ['elite', 'gob_wolf']] }
     ] },
     { hp: 1.40, name: '村口广场', waves: [
-      { O: 2, U: 3, S: 10, K: 4, A: 2, batches: 3, interval: 10, cap: 13, rcap: 3 },
-      { U: 3, B: 4, S: 13, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'gob_rock']] },
-      { P: 3, S: 11, U: 2, V: 2, A: 2, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3 },
-      { O: 2, U: 2, S: 16, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_boar']] }
+      { G: 9, K: 4, O: 2, U: 3, A: 2, batches: 3, interval: 10, cap: 13, rcap: 3 },
+      { G: 8, K: 4, U: 3, B: 4, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3, ex: [['elite', 'gob_rock']] },
+      { G: 7, K: 3, P: 3, U: 2, V: 2, A: 2, T: 2, batches: 3, interval: 10, cap: 14, rcap: 3 },
+      { G: 10, K: 5, O: 2, U: 2, A: 3, batches: 2, interval: 13, cap: 14, rcap: 3, ex: [['elite', 'gob_boar']] }
     ] },
     { hp: 1.55, name: '精灵圣树', waves: [
-      { S: 14, H: 7, D: 3, A: 2, M: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
-      { S: 16, H: 7, M: 2, K: 2, batches: 3, interval: 10, cap: 15, rcap: 4, ex: [['mini', 'gob_paladin']] },
-      { S: 14, H: 6, R: 3, U: 2, A: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
-      { S: 18, H: 5, D: 2, M: 2, batches: 2, interval: 15, cap: 14, rcap: 4, ex: [['boss', 'gob_king']] }
+      { G: 7, K: 3, H: 7, D: 3, A: 2, M: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
+      { G: 9, K: 5, H: 7, M: 2, batches: 3, interval: 10, cap: 15, rcap: 4, ex: [['mini', 'gob_paladin']] },
+      { G: 7, K: 3, H: 6, R: 3, U: 2, A: 1, batches: 3, interval: 10, cap: 15, rcap: 4 },
+      { G: 9, K: 5, H: 5, D: 2, M: 2, batches: 2, interval: 15, cap: 14, rcap: 4, ex: [['boss', 'gob_king']] }
     ] },
     { hp: 1.75, name: '圣树祭坛', waves: [
-      { N: 3, S: 15, D: 3, H: 5, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4 },
-      { N: 2, S: 18, V: 2, B: 4, A: 3, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_necro']] },
-      { Q: 2, S: 16, U: 2, M: 3, P: 2, T: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
-      { N: 2, U: 2, S: 22, H: 3, A: 2, batches: 2, interval: 14, cap: 18, rcap: 4, ex: [['elite', 'gob_troll']] }
+      { G: 6, K: 3, N: 3, D: 3, H: 5, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4 },
+      { G: 8, K: 4, N: 2, V: 2, B: 4, A: 3, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_necro']] },
+      { G: 7, K: 3, Q: 2, U: 2, M: 3, P: 2, T: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
+      { G: 11, K: 5, N: 2, U: 2, H: 3, A: 2, batches: 2, interval: 14, cap: 18, rcap: 4, ex: [['elite', 'gob_troll']] }
     ] },
     { hp: 1.95, name: '皇宫外围', waves: [
-      { E: 4, D: 4, S: 16, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
-      { S: 18, E: 3, V: 2, B: 4, A: 2, batches: 3, interval: 10, cap: 16, rcap: 4, ex: [['elite', 'gob_mage']] },
-      { J: 2, O: 2, S: 18, M: 3, U: 2, R: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
-      { S: 22, E: 2, A: 2, M: 2, batches: 2, interval: 15, cap: 15, rcap: 4, ex: [['mini', 'gob_giant'], ['mini', 'gob_hero']] }
+      { G: 8, K: 4, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
+      { G: 9, K: 5, E: 3, V: 2, B: 4, A: 2, batches: 3, interval: 10, cap: 16, rcap: 4, ex: [['elite', 'gob_mage']] },
+      { G: 9, K: 5, J: 2, O: 2, M: 3, U: 2, R: 3, batches: 3, interval: 11, cap: 16, rcap: 4 },
+      { G: 12, K: 6, E: 2, A: 2, M: 2, batches: 2, interval: 15, cap: 15, rcap: 4, ex: [['mini', 'gob_giant'], ['mini', 'gob_hero']] }
     ] },
     { hp: 2.10, name: '皇宫大殿', boss: true, waves: [
-      { S: 20, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
-      { S: 20, N: 2, H: 6, R: 3, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_shaman']] },
-      { S: 20, G: 6, batches: 2, interval: 12, cap: 14, rcap: 2, breather: true },
+      { G: 7, K: 4, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 10, cap: 16, rcap: 4 },
+      { G: 7, K: 3, N: 2, H: 6, R: 3, A: 2, batches: 3, interval: 10, cap: 18, rcap: 4, ex: [['elite', 'gob_shaman']] },
+      { G: 7, S: 11, batches: 2, interval: 12, cap: 14, rcap: 2, breather: true },
       { boss: 'gob_emperor' }
     ] },
   ],
@@ -350,11 +350,11 @@ window.DATA = {
     gob_necro: { name: '哥布林死灵法师', pdef: 0, mdef: 25, hp: 12, spd: 30, reach: 220, keep: [110, 155], dmg: 6, wind: .9, cool: 2.6, arrow: 110, ranged: true, shot: 'bolt', summon: 'skeleton', dtype: 'magic', nw: 4, k: .75 },
     skeleton: { name: '骷髅', pdef: 0, mdef: 0, hp: 4, spd: 55, reach: 22, arc: 70, r: 34, dmg: 5, wind: .4, cool: 1.3, dtype: 'phys', nw: 4, k: .7 },
     gob_troll: { name: '哥布林巨魔', pdef: 15, mdef: 5, hp: 40, spd: 22, reach: 74, arc: 150, r: 70, dmg: 16, wind: 1, cool: 2.4, dtype: 'phys', k: .6 },
-    gob_giant: { name: '哥布林巨人', pdef: 22, mdef: 8, hp: 52, miniHp: 364, spd: 20, reach: 78, arc: 150, r: 78, dmg: 18, wind: 1, cool: 2.5, dtype: 'phys', k: .82, spr: 'gob_troll', tint: '#d87a50', reviveOnce: true, ai: 'boss' },
-    gob_hero: { name: '哥布林勇士', pdef: 15, mdef: 10, hp: 20, miniHp: 140, spd: 54, reach: 58, arc: 85, r: 56, dmg: 11, wind: .45, cool: 1.4, dtype: 'phys', k: 1.08, spr: 'gob_blade', tint: '#d84040', ai: 'boss' },
+    gob_giant: { name: '哥布林巨人', pdef: 22, mdef: 8, hp: 52, miniHp: 560, spd: 20, reach: 78, arc: 150, r: 78, dmg: 18, wind: 1, cool: 2.5, dtype: 'phys', k: .82, spr: 'gob_troll', tint: '#d87a50', reviveOnce: true, ai: 'boss' },
+    gob_hero: { name: '哥布林勇士', pdef: 15, mdef: 10, hp: 20, miniHp: 240, spd: 54, reach: 58, arc: 85, r: 56, dmg: 11, wind: .45, cool: 1.4, dtype: 'phys', k: 1.08, spr: 'gob_blade', tint: '#d84040', ai: 'boss' },
     gob_horn: { name: '哥布林吹号手', pdef: 5, mdef: 5, hp: 14, spd: 42, reach: 180, dmg: 4, wind: .6, cool: 2.5, dtype: 'phys', horn: true, spr: 'gob_horn', k: 1 },
-    gob_chief: { name: '哥布林酋长', pdef: 20, mdef: 10, hp: 280, fixedHp: true, spd: 32, reach: 34, dmg: 10, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .68 },
-    gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 308, fixedHp: true, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
+    gob_chief: { name: '哥布林酋长', pdef: 20, mdef: 10, hp: 322, fixedHp: true, spd: 32, reach: 34, dmg: 10, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .68 },
+    gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 477, fixedHp: true, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
     gob_king: { name: '哥布林王', pdef: 30, mdef: 20, hp: 420, fixedHp: true, spd: 30, reach: 42, dmg: 14, wind: .85, boss: true, midBoss: true, dtype: 'phys' },
     gob_emperor: { name: '哥布林皇帝', pdef: 25, mdef: 25, hp: 600, fixedHp: true, spd: 40, reach: 72, dmg: 16, wind: .8, boss: true, dtype: 'phys', spr: 'gob_emperor', spr2: 'gob_emperor2', k: .68 },
   },
