@@ -174,7 +174,7 @@
   }
   function careerActions(cur, cs, btn, box) {
     const r = R(), raw = ARR0(r, cs)[cs.i];
-    if (cur.kind === 'manual') { btn('使用', () => { const choices = JOBS.books(r).flatMap(b => JOBS.leaves(b).filter(s => JOBS.level(s) < 7).map(s => ({ label: `${SK[s.id].name} · Lv${JOBS.level(s)}${b.job ? '（' + JOBS.name(b) + '内）' : ''}`, skill: s }))); if (!choices.length) return toast('没有未满级的技能'); chooseCareer(JOBS.manuals[cur.id].name + '：选择技能', choices, x => { if (ARR0(r, cs)[cs.i] !== raw || !JOBS.applyManual(cur.id, x.skill)) return false; ARR0(r, cs)[cs.i] = null; B().careerChanged(); sel = null; loadout(box); return true; }); }, true); return; }
+    if (cur.kind === 'manual') { btn('拖到技能上使用', () => toast('按住手册，拖到左边技能栏的技能上松手'), true); return; }
     if (cur.kind !== 'book') return;
     if (raw.job) {
       btn('调换招式顺序', () => chooseCareer('选择要前移的招式', raw.job.children.map((s,i) => ({ label: `${i+1}. ${SK[s.id].name}${i ? ' ↑' : '（移到末尾）'}`, i })), x => { const j = x.i ? x.i-1 : raw.job.children.length-1; JOBS.swap(raw,x.i,j); B().careerChanged(); sel=null; loadout(box); return true; }));
@@ -215,17 +215,23 @@
     el.dataset.t = p.t; el.dataset.i = p.i; if (!has) return;
     el.onpointerdown = e => {
       if (e.button) return; const x0 = e.clientX, y0 = e.clientY; let gh = null; dragged = false;
+      /* 12/02 修炼手册：直接拖到技能格上使用（金框=能用；悬停显示效果） */
+      const it0 = ARR0(R(), p)[p.i], man = it0 && it0.kind === 'manual' ? it0 : null;
+      const manLeaf = c => { const b = R().slots[+c.dataset.i]; if (!b) return null; const ls = (b.job ? JOBS.leaves(b) : [b]).filter(x => !x.job && JOBS.level(x) < 7); return ls.sort((a, b2) => JOBS.level(a) - JOBS.level(b2))[0] || null; };
+      const manText = lf => { const L = JOBS.level(lf), nm = DATA.skills[lf.id].name; return man.id === 'master' ? `${nm} Lv${L} → Lv${L + 1}` : `${nm} Lv${L} 熟练度 +${JOBS.TRAINING_XP}`; };
       const mv = ev => {
         if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
-        if (!gh) { const ic = el.querySelector('.pi, canvas, .ic'); gh = document.createElement('div'); gh.className = 'dragghost'; if (ic) gh.appendChild(ic.cloneNode(true)); if (ic && ic.tagName === 'CANVAS') gh.firstChild.getContext('2d').drawImage(ic, 0, 0); document.body.appendChild(gh); el.classList.add('dragging'); dragged = true; }
+        if (!gh) { const ic = el.querySelector('.pi, canvas, .ic'); gh = document.createElement('div'); gh.className = 'dragghost'; if (ic) gh.appendChild(ic.cloneNode(true)); if (ic && ic.tagName === 'CANVAS') gh.firstChild.getContext('2d').drawImage(ic, 0, 0); document.body.appendChild(gh); el.classList.add('dragging'); dragged = true; if (man) for (const c of box.querySelectorAll('[data-t=s]')) if (manLeaf(c)) c.classList.add('mantgt'); }
         gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px';
         for (const c of box.querySelectorAll('.droptgt')) c.classList.remove('droptgt');
         const t = document.elementFromPoint(ev.clientX, ev.clientY); const c = t && t.closest('[data-t]'); if (c && c !== el && box.contains(c)) c.classList.add('droptgt');
+        if (man) { const lf = c && c.dataset.t === 's' && manLeaf(c); let tip = gh.querySelector('.mantip'); if (!tip) { tip = document.createElement('div'); tip.className = 'mantip'; gh.appendChild(tip); } tip.textContent = lf ? manText(lf) : '拖到技能上使用'; }
       };
       const up = ev => {
         removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-        if (!gh) return; gh.remove(); el.classList.remove('dragging');
+        if (!gh) return; gh.remove(); el.classList.remove('dragging'); for (const c of box.querySelectorAll('.mantgt')) c.classList.remove('mantgt');
         const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest('[data-t]');
+        if (man) { const lf = ev.type !== 'pointercancel' && c && c.dataset.t === 's' && manLeaf(c); if (lf && ARR0(R(), p)[p.i] === man && JOBS.applyManual(man.id, lf)) { ARR0(R(), p)[p.i] = null; B().careerChanged(); toast(`${DATA.skills[lf.id].name} 修炼成功`); } else if (c && c.dataset.t === 's') toast('这个技能已经满级'); sel = null; loadout(box); setTimeout(() => { dragged = false; }, 0); return; }
         if (ev.type!=='pointercancel'&&c && c !== el && box.contains(c)) { sel = p; pick({ t: c.dataset.t, i: +c.dataset.i }, box); } else loadout(box);
         setTimeout(() => { dragged = false; }, 0);
       };

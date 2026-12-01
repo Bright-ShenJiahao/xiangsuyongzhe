@@ -1940,3 +1940,7 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #bossBars .bbx b { text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000 !important; }
 #bossBars .bbar { border: 2px solid #000 !important; box-shadow: 0 0 0 1px rgba(252,252,252,.6); }
 #bossBars .bbx.bbBoss .bbar { box-shadow: 0 0 0 1px rgba(252,216,0,.8); height: 14px; }
+
+/* 12/02 修炼手册拖到技能上 */
+.mantgt{outline:3px solid #ffd860!important;outline-offset:-1px;box-shadow:0 0 10px #ffd86099!important}
+.dragghost .mantip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);white-space:nowrap;background:#1a120a;color:#ffe9a8;border:2px solid #c89238;padding:3px 7px;font-size:13px;pointer-events:none}
