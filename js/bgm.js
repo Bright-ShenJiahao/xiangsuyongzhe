@@ -1,55 +1,63 @@
-/* 12/02 BGM：非战斗保留原 art/bgm/*.mp3（音量柔和化），战斗采用 5 首递进像素风 WebAudio 曲目（bt1~bt5，低通柔化不抢音效） */
+/* 12/02 BGM：非战斗保留原 art/bgm/*.mp3；战斗 5 首采用截然不同的调式、节拍、音色与律动 */
 (() => {
   const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3' };
   const SCENE = { title: 't1', prep: 't1', battle: null };
   const N = {
-    C2:65.41, Cs2:69.30, D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
-    C3:130.81, Cs3:138.59, D3:146.83, Eb3:155.56, E3:164.81, F3:174.61, Fs3:185.00, G3:196.00, Gs3:207.65, A3:220.00, Bb3:233.08, B3:246.94,
-    C4:261.63, Cs4:277.18, D4:293.66, Eb4:311.13, E4:329.63, F4:349.23, Fs4:369.99, G4:392.00, Gs4:415.30, Ab4:415.30, A4:440.00, Bb4:466.16, B4:493.88,
-    C5:523.25, Cs5:554.37, D5:587.33, Eb5:622.25, E5:659.25, F5:698.46, Fs5:739.99, G5:783.99, A5:880.00
+    C2:65.41, Cs2:69.30, Db2:69.30, D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, Ab2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
+    C3:130.81, Cs3:138.59, Db3:138.59, D3:146.83, Eb3:155.56, E3:164.81, F3:174.61, Fs3:185.00, G3:196.00, Gs3:207.65, Ab3:207.65, A3:220.00, Bb3:233.08, B3:246.94,
+    C4:261.63, Cs4:277.18, Db4:277.18, D4:293.66, Eb4:311.13, E4:329.63, F4:349.23, Fs4:369.99, G4:392.00, Gs4:415.30, Ab4:415.30, A4:440.00, Bb4:466.16, B4:493.88,
+    C5:523.25, Cs5:554.37, Db5:554.37, D5:587.33, Eb5:622.25, E5:659.25, F5:698.46, Fs5:739.99, G5:783.99, Gs5:830.61, A5:880.00, B5:987.77
   };
-  /* 5 首战斗曲：mel 主旋律 / bass 低音线 / drum 轻鼓点(k底鼓 s轻军鼓 h轻踩镲) / arp 副琶音 */
+
+  /* 5 首截然不同风格的战斗曲：独立音色(style)、独立滤波(cut)、独立调式与拍号 */
   const CHIP = {
+    /* ① G大调明亮木琴/长笛冒险（4/4拍，弹跳轻快） */
     bt1: {
-      name: '林间初战（1–2站）', bpm: 118, gain: .85, wave: 'triangle',
-      mel:  ['E4','G4','B4','-','A4','G4','E4','-','D4','Fs4','A4','-','G4','Fs4','E4','-',
-             'E4','G4','B4','D5','C5','B4','A4','-','G4','A4','B4','G4','E4','-','-','-'],
-      bass: ['E2','-','E3','-','E2','-','E3','-','D2','-','D3','-','B2','-','B2','-',
-             'C3','-','G2','-','A2','-','E2','-','B2','-','Fs2','-','E2','-','B2','-'],
-      drum: 'k.h.s.h.k.h.s.h.k.h.s.h.k.k.s.h.'
+      bpm: 114, cut: 2600, gain: .9, style: 'folk',
+      mel:  ['G4','B4','D5','-','E5','D5','B4','G4','A4','B4','C5','B4','A4','-','-','-',
+             'G4','B4','D5','G5','Fs5','E5','D5','B4','C5','A4','B4','G4','G4','-','-','-'],
+      bass: ['G2','-','D3','-','E2','-','B2','-','C3','-','G2','-','D2','-','A2','-',
+             'G2','-','D3','-','C3','-','G2','-','D2','-','Fs2','-','G2','-','D2','-'],
+      arp:  ['B3','D4','G4','D4','B3','E4','G4','E4','C4','E4','A4','E4','A3','D4','Fs4','D4'],
+      drum: 'k..h.h.hk..h.hshk..h.h.hk.hh.hsh'
     },
+    /* ② D多利亚军鼓铜管进行曲（4/4拍，重军鼓+暖铜管） */
     bt2: {
-      name: '兵营行军（3–4站）', bpm: 128, gain: .88, wave: 'triangle',
-      mel:  ['D4','-','F4','A4','G4','F4','E4','-','D4','E4','F4','G4','A4','-','-','-',
-             'Bb4','A4','G4','F4','E4','G4','F4','D4','C4','E4','G4','E4','D4','-','-','-'],
-      bass: ['D2','D3','A2','D3','D2','D3','A2','D3','Bb2','F2','C3','G2','D2','A2','D3','A2',
-             'G2','D3','A2','E3','Bb2','F2','A2','E2','C3','G2','A2','E2','D2','A2','D2','-'],
-      drum: 'k.s.k.s.k.s.kkss.k.s.k.s.k.s.kss'
+      bpm: 132, cut: 1150, gain: .92, style: 'march',
+      mel:  ['D4','-','D4','F4','A4','-','B4','A4','G4','F4','E4','D4','A3','-','-','-',
+             'D4','-','F4','A4','C5','-','B4','A4','G4','-','E4','F4','D4','-','-','-'],
+      bass: ['D2','A2','D2','A2','G2','D3','G2','D3','C2','G2','A2','E2','D2','A2','D2','-',
+             'D2','A2','F2','C3','G2','D3','A2','E3','C2','G2','A2','E2','D2','D2','A2','-'],
+      drum: 'k.s.k.ss.ks.k.ss.ks.k.ss.kskssss'
     },
+    /* ③ A和声小调 3/4拍哀婉圆舞曲（竖琴分解+柔长笛，无重鼓，24步=4小节×6） */
     bt3: {
-      name: '焦土哀歌（5–6站）', bpm: 122, gain: .85, wave: 'triangle',
-      mel:  ['A4','-','E4','C5','B4','-','A4','G4','F4','-','C4','A4','G4','-','E4','-',
-             'D4','F4','A4','C5','B4','A4','Gs4','E4','A4','-','E4','-','A4','-','-','-'],
-      bass: ['A2','-','E3','A2','G2','-','D3','G2','F2','-','C3','F2','E2','-','B2','E2',
-             'D2','-','A2','D2','E2','-','B2','E2','A2','-','E3','C3','A2','-','E2','-'],
-      drum: 'k...s.h.k.k.s.h.k...s.h.k.h.s.k.'
+      bpm: 102, cut: 2200, gain: .95, style: 'waltz',
+      mel:  ['E5','-','-','C5','B4','A4','Gs4','-','-','B4','-','-','A4','-','C5','E5','D5','C5','B4','-','-','-','-','-',
+             'A4','-','-','C5','E5','A5','Gs5','-','-','E5','-','-','F5','-','E5','D5','C5','B4','A4','-','-','-','-','-'],
+      bass: ['A2','-','-','-','-','-','E2','-','-','-','-','-','F2','-','-','-','-','-','E2','-','-','-','-','-',
+             'A2','-','-','-','-','-','E2','-','-','-','-','-','D2','-','-','E2','-','-','A2','-','-','-','-','-'],
+      arp:  ['A3','C4','E4','A4','E4','C4','E3','Gs3','B3','E4','B3','Gs3','F3','A3','C4','F4','C4','A3','E3','Gs3','B3','E4','B3','Gs3'],
+      drum: 'w.....w.....w.....w.....'
     },
+    /* ④ C弗里吉亚暗黑管风琴+锻造炉打铁重拍（降二级Db，工业压迫感） */
     bt4: {
-      name: '决战前夜（7–8站）', bpm: 134, gain: .9, wave: 'triangle',
-      mel:  ['C4','Eb4','G4','-','Fs4','G4','Eb4','-','C4','Eb4','G4','Bb4','Ab4','G4','F4','-',
-             'G4','F4','Eb4','D4','C4','D4','Eb4','G4','B4','-','G4','-','C5','-','-','-'],
-      bass: ['C2','C3','C2','C3','G2','G3','G2','G3','F2','F3','F2','F3','G2','G3','D2','G2',
-             'Eb2','Eb3','F2','F3','G2','G3','G2','G3','C2','C3','G2','B2','C2','G2','C3','-'],
-      drum: 'k.h.s.k.k.h.s.h.k.h.s.k.kkh.s.s.'
+      bpm: 122, cut: 1350, gain: .92, style: 'forge',
+      mel:  ['C4','-','Db4','-','E4','Db4','C4','-','G4','-','F4','E4','Db4','-','C4','-',
+             'C4','Db4','E4','G4','Ab4','-','G4','F4','E4','Db4','C4','Bb3','C4','-','-','-'],
+      bass: ['C2','C2','Db2','C2','C2','C2','G2','F2','C2','C2','Db2','C2','Bb2','Ab2','G2','-',
+             'C2','C2','Db2','C2','Ab2','Ab2','G2','F2','E2','Db2','C2','G2','C2','-','C2','-'],
+      drum: 'k...m...k.k.m...k...m...k.k.m.m.'
     },
+    /* ⑤ F#小调高速 8-bit 电子摇滚/乱码脉冲（Boss战，16分贝斯+双轨脉冲） */
     bt5: {
-      name: '裂缝王座（首领战）', bpm: 142, gain: .92, wave: 'square',
-      mel:  ['Fs4','A4','Cs5','-','B4','A4','Gs4','-','Fs4','Gs4','A4','B4','Cs5','-','A4','-',
-             'D5','Cs5','B4','A4','Gs4','B4','A4','Fs4','E4','Gs4','B4','Gs4','Fs4','-','-','-'],
+      bpm: 152, cut: 2900, gain: .88, style: 'boss',
+      mel:  ['Fs5','Cs5','A4','Cs5','Fs5','-','E5','Cs5','D5','A4','Fs4','A4','Cs5','-','Gs4','-',
+             'B4','Cs5','D5','E5','Fs5','-','Gs5','A5','Gs5','Fs5','E5','Cs5','Fs5','-','-','-'],
       bass: ['Fs2','Fs3','Fs2','Fs3','E2','E3','E2','E3','D2','D3','D2','D3','Cs2','Cs3','Gs2','Cs3',
-             'D2','D3','E2','E3','Fs2','Fs3','E2','E3','Cs2','Cs3','Gs2','Cs3','Fs2','Cs3','Fs2','-'],
-      arp:  ['Fs5','Cs5','A4','Cs5','E5','B4','Gs4','B4','D5','A4','Fs4','A4','Cs5','Gs4','E4','Gs4'],
-      drum: 'k.s.khs.kks.khs.k.s.khs.kks.kss.'
+             'B2','B3','Cs2','Cs3','D2','D3','E2','E3','Cs2','Cs3','Gs2','Cs3','Fs2','Fs3','Fs2','Cs3'],
+      arp:  ['Fs4','A4','Cs5','Fs5','E4','Gs4','B4','E5','D4','Fs4','A4','D5','Cs4','Fs4','Gs4','Cs5'],
+      drum: 'khs.kks.khs.kks.khs.kks.ksssksss'
     }
   };
 
@@ -58,7 +66,7 @@
   let vol = (() => { const v = parseFloat(localStorage.getItem('xsyz-bgmVol')); return isNaN(v) ? .55 : Math.max(0, Math.min(1, v)); })();
 
   const mp3Target = () => vol * (ducked ? .35 : 1) * .45;
-  const chipTarget = () => vol * (ducked ? .32 : 1) * .24 * ((CHIP[cur] || {}).gain || 1);
+  const chipTarget = () => vol * (ducked ? .32 : 1) * .25 * ((CHIP[cur] || {}).gain || 1);
 
   function fade(a, to, ms, done) {
     const from = a.volume, t0 = performance.now(); clearInterval(a._f);
@@ -72,10 +80,10 @@
     if (!AC) {
       try {
         AC = new (window.AudioContext || window.webkitAudioContext)();
-        lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1750;
+        lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
         master = AC.createGain(); master.gain.value = 0;
         lp.connect(master); master.connect(AC.destination);
-        nbuf = AC.createBuffer(1, Math.ceil(AC.sampleRate * .12), AC.sampleRate);
+        nbuf = AC.createBuffer(1, Math.ceil(AC.sampleRate * .14), AC.sampleRate);
         const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
       } catch (e) { return null; }
     }
@@ -88,12 +96,12 @@
     master.gain.cancelScheduledValues(now);
     master.gain.setTargetAtTime(CHIP[cur] ? chipTarget() : 0, now, Math.max(.05, ms / 3000));
   }
-  function tone(freq, dur, type, amp) {
+  function tone(freq, dur, type, amp, atk = .012) {
     if (!AC || !lp || !freq || vol <= 0) return;
     const now = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, now);
     g.gain.setValueAtTime(.0001, now);
-    g.gain.linearRampToValueAtTime(amp, now + .015);
+    g.gain.linearRampToValueAtTime(amp, now + atk);
     g.gain.exponentialRampToValueAtTime(.0001, now + dur);
     o.connect(g); g.connect(lp); o.start(now); o.stop(now + dur + .02);
   }
@@ -102,13 +110,19 @@
     const now = AC.currentTime;
     if (ch === 'k') {
       const o = AC.createOscillator(), g = AC.createGain();
-      o.type = 'sine'; o.frequency.setValueAtTime(125, now); o.frequency.exponentialRampToValueAtTime(42, now + .09);
-      g.gain.setValueAtTime(.45, now); g.gain.exponentialRampToValueAtTime(.0001, now + .1);
+      o.type = 'sine'; o.frequency.setValueAtTime(135, now); o.frequency.exponentialRampToValueAtTime(40, now + .09);
+      g.gain.setValueAtTime(.48, now); g.gain.exponentialRampToValueAtTime(.0001, now + .1);
       o.connect(g); g.connect(lp); o.start(now); o.stop(now + .11);
+    } else if (ch === 'm') {
+      /* 锻造炉金属打铁声：高频非谐泛音 */
+      tone(680, .14, 'square', .11, .003); tone(1045, .11, 'triangle', .14, .003);
+    } else if (ch === 'w') {
+      /* 圆舞曲极轻木鱼敲击 */
+      tone(520, .045, 'sine', .12, .004);
     } else if (ch === 's' || ch === 'h') {
       const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-      s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = ch === 's' ? 1200 : 3200;
-      g.gain.setValueAtTime(ch === 's' ? .14 : .06, now); g.gain.exponentialRampToValueAtTime(.0001, now + (ch === 's' ? .08 : .035));
+      s.buffer = nbuf; f.type = 'highpass'; f.frequency.value = ch === 's' ? 1100 : 3400;
+      g.gain.setValueAtTime(ch === 's' ? .17 : .06, now); g.gain.exponentialRampToValueAtTime(.0001, now + (ch === 's' ? .09 : .03));
       s.connect(f); f.connect(g); g.connect(lp); s.start(now);
     }
   }
@@ -117,14 +131,31 @@
     stopChip();
     if (!ensureAC() || !CHIP[id]) return;
     const tr = CHIP[id], bpm = tr.bpm * (id === 'bt5' && ph2 ? 1.07 : 1), stepMs = Math.round(60000 / bpm / 2);
-    step = 0; syncChip(450);
+    lp.frequency.setTargetAtTime(tr.cut || 1800, AC.currentTime, .08);
+    step = 0; syncChip(400);
     const tick = () => {
       if (cur !== id || vol <= 0) return;
       const m = tr.mel[step % tr.mel.length], b = tr.bass[step % tr.bass.length], dr = tr.drum[step % tr.drum.length];
-      const dur = stepMs / 1000 * 1.25;
-      if (m && m !== '-' && N[m]) tone(N[m], dur, tr.wave, tr.wave === 'square' ? .18 : .36);
-      if (b && b !== '-' && N[b]) tone(N[b], dur * 1.3, 'triangle', .34);
-      if (tr.arp && (ph2 || step % 2 === 0)) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], dur * .75, 'sine', ph2 ? .16 : .09); }
+      const baseDur = stepMs / 1000;
+      if (tr.style === 'folk') {
+        if (m && m !== '-' && N[m]) { tone(N[m], baseDur * .85, 'sine', .36, .005); tone(N[m] * 2, baseDur * .35, 'triangle', .12, .003); }
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * 1.4, 'triangle', .32, .01);
+        if (tr.arp) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * .55, 'sine', .12, .004); }
+      } else if (tr.style === 'march') {
+        if (m && m !== '-' && N[m]) tone(N[m], baseDur * 1.1, 'sawtooth', .22, .015);
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * .9, 'square', .18, .008);
+      } else if (tr.style === 'waltz') {
+        if (m && m !== '-' && N[m]) tone(N[m], baseDur * 2.6, 'sine', .36, .04);
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * 3.2, 'triangle', .34, .02);
+        if (tr.arp) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * 1.4, 'triangle', .18, .006); }
+      } else if (tr.style === 'forge') {
+        if (m && m !== '-' && N[m]) { tone(N[m], baseDur * 1.5, 'sawtooth', .16, .02); tone(N[m] * .5, baseDur * 1.5, 'triangle', .22, .02); }
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * 1.1, 'sawtooth', .16, .01);
+      } else {
+        if (m && m !== '-' && N[m]) tone(N[m], baseDur * .95, 'square', .17, .005);
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * .8, 'sawtooth', .18, .005);
+        if (tr.arp && (ph2 || step % 2 === 0)) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * .5, 'square', ph2 ? .12 : .07, .003); }
+      }
       if (dr && dr !== '.') perc(dr);
       step++;
     };
