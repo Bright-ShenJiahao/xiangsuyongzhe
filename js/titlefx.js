@@ -14,7 +14,7 @@
   function glow(x, y, r, c, a) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   function frame(t) {
     if (!run) return; requestAnimationFrame(frame);
-    const dpr = Math.min(2, devicePixelRatio || 1), R = rect(); if (cv.width !== Math.round(R.W * dpr)) { cv.width = Math.round(R.W * dpr); cv.height = Math.round(R.H * dpr); }
+    const dpr = Math.min(2, devicePixelRatio || 1), R = rect(); if (!R.W || !R.H || !isFinite(R.s)) return;   /* 12/02 标题隐藏后尺寸为0，别再画（之前每帧报错） */ if (cv.width !== Math.round(R.W * dpr)) { cv.width = Math.round(R.W * dpr); cv.height = Math.round(R.H * dpr); }
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, R.W, R.H); if (!t0) return; g.globalAlpha = Math.min(1, (performance.now() - t0) / 1000 - .3);  if (g.globalAlpha <= 0) return; g.globalCompositeOperation = 'lighter'; t /= 1000;
     const X = x => R.ox + x * R.s, Y = y => R.oy + y * R.s, S = v => v * R.s, [mx, my, mr] = P.moon;
     if (FL.complete && FL.naturalWidth) { g.globalCompositeOperation = 'source-over'; const fw = FL.naturalWidth / 8; FLP.forEach(([x, y, h], i) => { const f = Math.floor(t * 12 + i * 3) % 8, hh = S(h * (1 + .2 * (.5 + .5 * Math.sin(t * .8 + i * 2)))), ww = hh * fw / FL.naturalHeight; g.drawImage(FL, f * fw, 0, fw, FL.naturalHeight, X(x) - ww / 2, Y(y) - hh, ww, hh); }); g.globalCompositeOperation = 'lighter'; }
