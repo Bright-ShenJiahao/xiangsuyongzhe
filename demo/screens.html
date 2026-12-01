@@ -7,8 +7,8 @@ body{margin:0;background:#111;color:#fff;font:14px sans-serif;display:flex;flex-
 .bar button{font:15px sans-serif;padding:6px 12px;background:#000;color:#fcfcfc;border:2px solid #fcfcfc;border-radius:6px;cursor:pointer}
 iframe{flex:1;border:0;width:100%}
 </style></head><body>
-<!-- 12/02 不进游戏直接看结算类界面：通关卡 / 胜利结算 / 失败结算 -->
-<div class="bar"><button data-k="vict">通关卡</button><button data-k="win">胜利结算</button><button data-k="lose">失败结算</button><span id="st">加载中…</span></div>
+<!-- 12/02 不进游戏直接看结算类界面：胜利结算 / 失败结算 -->
+<div class="bar"><button data-k="win">胜利结算</button><button data-k="lose">失败结算</button><span id="st">加载中…</span></div>
 <iframe id="g" src="../index.html?debug&nofall&nostory"></iframe>
 <script>
 const f = document.getElementById('g'), st = document.getElementById('st');
@@ -16,8 +16,8 @@ const snap = { hero: 'r', coins: 131, attrs: { str: 3, agi: 7, int: 6, con: 3, e
 const dmg = { g_bomb: 1412, g_fast: 1162, h_shield: 859, g_spread: 344, h_sword: 222 };
 const show = k => { const W = f.contentWindow, UI = W.UI; if (!UI) return;
   for (const id of ['vict', 'result']) { const e = W.document.getElementById(id); if (e) e.classList.remove('on'); }
-  if (k === 'vict') UI.victory({ time: 976, kills: 812, combo: 64, coins: 352, taken: 418, dmg, lv: 9, xp: .45, sk: [{ name: '连发弹', L: 3, p: .6 }, { name: '十字炸弹', L: 2, p: .3 }], got: [] }, () => {});
-  else UI.result({ win: k === 'win', mapShown: true, time: k === 'win' ? 976 : 460, kills: k === 'win' ? 812 : 581, cry: 30, lv: k === 'win' ? 9 : 5, st: 3, wi: 3, weapon: 'gun', dmg, newT: ['初出茅庐', '小咕噜之友'], snap }); };
-f.addEventListener('load', () => setTimeout(() => { st.textContent = ''; show('vict'); }, 1500));
+  const vs = { time: 976, kills: 812, combo: 64, coins: 352, taken: 418, dmg, lv: 9, xp: .45, sk: [{ name: '连发弹', L: 3, p: .6 }, { name: '十字炸弹', L: 2, p: .3 }, { name: '扩散弹', L: 1, p: .8 }], got: [] };
+  UI.result({ win: k === 'win', mapShown: true, time: k === 'win' ? 976 : 460, kills: k === 'win' ? 812 : 581, cry: 30, lv: k === 'win' ? 9 : 5, st: 3, wi: 3, weapon: 'gun', dmg, newT: ['初出茅庐', '小咕噜之友'], snap, vs: k === 'win' ? vs : null, onGo: k === 'win' ? () => {} : null }); };
+f.addEventListener('load', () => setTimeout(() => { st.textContent = ''; show('win'); }, 1500));
 document.querySelectorAll('.bar button').forEach(b => b.onclick = () => show(b.dataset.k));
 </script></body></html>

@@ -1144,7 +1144,7 @@
         banner((MAP.name || '精灵森林') + (MAP.wx ? ' · ' + MAP.wx : ''), 2.4); } if (G.drop.t > DROP_T + .8) G.drop = null; }
     if (G.banner) { G.banner.left -= dt; if (G.banner.left <= 0) G.banner = null; }
     G.shake = Math.max(0, G.shake - dt);
-    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => UI.victory(vs, () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); { const d = G.fe && G.fe.doors[0]; if (d) { d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '下一章'; } } /* 12/02 通关后只留一扇门：金色大门 */ })); }
+    if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => { G.winShown = 1; G.over = 'win'; const R1 = Object.assign(resObj(), { win: true, mapShown: true, vs }); G.over = null; UI.result(Object.assign(R1, { onGo: () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); { const d = G.fe && G.fe.doors[0]; if (d) { d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '下一章'; } } /* 12/02 通关后只留一扇门：金色大门 */ }})); }); }
     if (hero.dead) hero.deadT += dt;
     else {
       if (hero.rollN < hero.rollN0) { hero.rollCd -= dt; if (hero.rollCd <= 0) { hero.rollN++; hero.rollCd = hero.rollN < hero.rollN0 ? hero.rollMax : 0; } } else hero.rollCd = 0;
@@ -1199,6 +1199,7 @@
     const damage=Object.values(RUN.dmgAll||{}).reduce((a,b)=>a+b,0);let r={};try{r=JSON.parse(localStorage.getItem('xsyz-rec')||'{}');}catch{}
     r.maxDamage=Math.max(r.maxDamage||0,damage);if(win){r.fastestWin=Math.min(r.fastestWin||Infinity,G.t);if(!RUN.winRecorded){r.wins=(r.wins||0)+1;r.runs=(r.runs||0)+1;r.kills=(r.kills||0)+Math.max(0,G.kills-(RUN.recK||0));r.elites=(r.elites||0)+(RUN.elites||0);RUN.recK=G.kills;RUN.elites=0;RUN.winRecorded=true;}}localStorage.setItem('xsyz-rec',JSON.stringify(r));PROGRESS.sync();
   }
+  function resObj(cont = 0, sellG = 0, sellB = 0) { return { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }; }
   function end() {
     recordScore(G.over==='win');
     if(RUN.challenge){clearSave();const result={challenge:RUN.challenge,cont:0,win:G.over==='win',kills:G.kills,time:G.t,lv:G.lv,weapon:RUN.weapon,st:G.st,wi:G.wi,dmg:RUN.dmgAll,cry:0};CHALLENGE.activate(null);UI.result(result);return;}
@@ -1211,7 +1212,9 @@
       sellG = w(RUN.eq.main) + RUN.gbag.reduce((a, x) => a + (x.k === 'w' ? w(x) : DATA.sellGear[(x.t || 1) - 1] || 0), 0) + Object.entries(RUN.eq).reduce((a, [k, x]) => a + (k !== 'main' && x ? DATA.sellGear[(x.t || 1) - 1] || 0 : 0), 0);
       sellB = [1, 2, 3].reduce((a, t) => a + (RUN.stones[t] || 0) * DATA.sellStone[t], 0) + RUN.bag.reduce((a, x) => a + (x && x.kind === 'book' && DATA.skills[x.id] ? DATA.sellBook[DATA.skills[x.id].tier] || 1 : x && x.kind === 'item' ? 1 : 0), 0);
       const n = sellG + sellB; if (n) { try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + n); } catch (e) {} RUN.cry = (RUN.cry || 0) + n; } }
-    if (!cont) clearSave(); UI.result({ snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen });
+    if (!cont) clearSave(); const RES = resObj(cont, sellG, sellB);
+    if (G.over === 'win' && G.winShown) { if (sellG + sellB) UI.feed && UI.feed(`装备和物品换成了 ${sellG + sellB} 水晶`); return; }   // 12/02 胜利结算已在结局过场后看过，走进金门时不再弹
+    UI.result(RES);
   }
 
   // ---------- 绘制 ----------

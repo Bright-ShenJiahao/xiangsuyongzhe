@@ -1852,3 +1852,15 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #vict #vGo { background: #000 !important; color: var(--fc-text) !important; border: 3px solid var(--fc-line) !important; border-radius: 6px !important; box-shadow: none !important; padding: 8px 22px 8px 40px !important; position: relative; font-size: 20px !important; }
 #vict #vGo::before { content: '▶'; position: absolute; left: 12px; animation: fcBlink 1s steps(1) infinite; }
 #vict .vstamp { color: var(--fc-red) !important; border-color: var(--fc-red) !important; background: #000; }
+/* 12/02 胜利结算（合并原通关卡）：7 格数据、成长条、「通关」章、条形动画 */
+#result .rGrid.rG7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width:760px),(orientation:portrait) { #result .rGrid.rG7 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#result .rBar em, #result .rProg em { transition: width .35s steps(8); }
+#result .rGrowH { margin: 10px 0 4px; } #result .rGrow .rBar { display: grid; grid-template-columns: 7.5em 1fr; align-items: center; gap: 6px; margin: 3px 0; }
+#result .rGrow .rGl { font-size: 12px; color: var(--fc-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#result .box.fc .rGrow .rLv em { background: var(--fc-green) !important; } #result .box.fc .rGrow .rSkG em { background: var(--fc-gold) !important; }
+#result .rStamp { position: absolute; right: 230px; bottom: 26px; padding: 2px 14px; border: 5px solid var(--fc-red); color: var(--fc-red); font: 34px FCPix, monospace; letter-spacing: .2em; background: #000; transform: rotate(-14deg) scale(2.2); opacity: 0; pointer-events: none; z-index: 3; }
+#result .rStamp.on { transition: transform .18s cubic-bezier(.5,0,.8,.5), opacity .1s; transform: rotate(-14deg) scale(1); opacity: .95; }
+@media (max-width:760px),(orientation:portrait) { #result .rStamp { right: 20px; bottom: 80px; font-size: 26px; } }
+#result .box.rNew { position: relative; }
+#result .box.fc:not(.rLose) h2#rTitle { color: var(--fc-gold) !important; }
