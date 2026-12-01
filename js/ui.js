@@ -536,7 +536,8 @@
     const rp = Math.round(h.roll * 60) / 60; if (HC.rollP !== rp) { HC.rollP = rp; $('rollCd').style.setProperty('--p', rp); }
     const rn = h.rollN == null ? 1 : h.rollN, full = rn >= (h.rollN0 || 1); set('rollT', 'text', rn < 1 && h.rollT > .05 ? h.rollT.toFixed(1) : ''); { const N0 = h.rollN0 || 1, ps = N0 > 1 ? '●'.repeat(Math.max(0, rn)) + '○'.repeat(Math.max(0, N0 - rn)) : ''; if (HC.rollPips !== ps) { HC.rollPips = ps; $('rollPips').textContent = ps; } } set('bRoll', 'cls', 'btn round' + (rn < 1 ? ' cd' : '') + (full ? ' full' : ''));   // 11/24 翻滚格数；满格发光
     set('banner', 'text', h.banner || ''); set('banner', 'show', !!h.banner);
-    set('tip', 'text', tipT > 0 ? (touch ? '按住屏幕拖动走位 · 右下角翻滚 · 技能自动出手' : 'WASD / 方向键移动 · 空格翻滚 · 技能自动出手 · P 暂停') : '');
+    { const tp = $('tip'), html = touch ? '<em>拖动</em> 走位　<em>右下角</em> 翻滚　技能自动出手' : '<em>WASD</em> 移动　<em>空格</em> 翻滚　技能自动出手　<em>P</em> 暂停';   // 12/02 开局提示：半透明小条，开局 6 秒后淡出
+      if (tp.dataset.h !== html) { tp.dataset.h = html; tp.innerHTML = html; } const op = tipT > 0 ? Math.min(1, tipT / .8, (6.2 - tipT) / .4) : 0; tp.style.opacity = op.toFixed(2); tp.style.visibility = op > 0 ? 'visible' : 'hidden'; }
   }
   function levelUp(list, done) {
     let settled=false;

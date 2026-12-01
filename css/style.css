@@ -1912,3 +1912,12 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #bossBars .bbx.hit { animation: bbHit .15s steps(2); } @keyframes bbHit { 50% { transform: translateX(2px); border-color: #f83800; } }
 #bossBars .bmore { align-self: center; color: #fcfcfc; font: 16px FCPix, monospace; font-style: normal; }
 #bossBars.mob { top: 104px; gap: 8px; } #bossBars.mob .bbx, #bossBars.mob .bbx.bbBoss { width: 42vw; padding: 3px 6px 4px; } #bossBars.mob .bbx b { font-size: 11px; } #bossBars.mob .bbar { height: 8px; }
+/* 12/02 开局提示：半透明小条，不挡画面 */
+#tip { background: rgba(0, 0, 0, .32) !important; border: 2px solid rgba(252, 216, 0, .55) !important; border-radius: 6px !important; padding: 5px 16px !important; font: 14px FCPix, monospace !important; color: #fcfcfc !important; text-shadow: 1px 1px 0 #000 !important; letter-spacing: 1px; box-shadow: none !important; transition: opacity .2s; width: auto !important; left: 50% !important; transform: translateX(-50%); white-space: nowrap; }
+#tip em { font-style: normal; color: #fcd800; }
+/* 12/02 头目血条改半透明，不挡游戏 */
+#bossBars .bbx { background: rgba(0, 0, 0, .28) !important; border: 2px solid rgba(252, 252, 252, .7) !important; }
+#bossBars .bbx.bbBoss { border-color: rgba(252, 216, 0, .8) !important; }
+#bossBars .bbx b { text-shadow: 1px 1px 0 #000, -1px 1px 0 #000; }
+#bossBars .bbar { background: rgba(0, 0, 0, .45) !important; border-color: rgba(124, 124, 124, .8) !important; }
+#tip { right: auto !important; width: max-content !important; max-width: 92vw; }
