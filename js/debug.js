@@ -12,7 +12,15 @@
   const B = (t, fn) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'font:inherit;padding:5px 7px;background:#1c2a1c;color:#8ef07a;border:1px solid #4a8a3a;cursor:pointer'; b.onclick = e => { e.stopPropagation(); fn(b); }; G0(cur).appendChild(b); return b; };
   const sec = n => { cur = n; };
   const tog = document.createElement('button'); tog.textContent = '调试 ▸'; tog.style.cssText = 'font:inherit;padding:4px 8px;background:#1c2a1c;color:#8ef07a;border:1px solid #4a8a3a;cursor:pointer;opacity:.8';
-  tog.onclick = e => { e.stopPropagation(); const on = panel.style.display === 'none'; panel.style.display = on ? 'block' : 'none'; tog.textContent = on ? '调试 ▾' : '调试 ▸'; };
+  /* 12/02 按钮可拖动（手机/PC），位置存 xsyz-dbgPos；拖动超过 5px 不算点击 */
+  tog.style.touchAction = 'none';
+  const clampPos = (x, y) => { box.style.left = Math.max(0, Math.min(innerWidth - tog.offsetWidth, x)) + 'px'; box.style.top = Math.max(0, Math.min(innerHeight - tog.offsetHeight, y)) + 'px'; };
+  try { const p = JSON.parse(localStorage.getItem('xsyz-dbgPos')); if (p) requestAnimationFrame(() => clampPos(p.x, p.y)); } catch (e) {}
+  let drag = null, moved = false;
+  tog.addEventListener('pointerdown', e => { drag = { sx: e.clientX, sy: e.clientY, x: box.offsetLeft, y: box.offsetTop }; moved = false; tog.setPointerCapture(e.pointerId); });
+  tog.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (!moved && Math.hypot(dx, dy) < 5) return; moved = true; clampPos(drag.x + dx, drag.y + dy); });
+  tog.addEventListener('pointerup', () => { if (drag && moved) try { localStorage.setItem('xsyz-dbgPos', JSON.stringify({ x: box.offsetLeft, y: box.offsetTop })); } catch (e) {} drag = null; });
+  tog.onclick = e => { e.stopPropagation(); if (moved) { moved = false; return; } const on = panel.style.display === 'none'; panel.style.display = on ? 'block' : 'none'; tog.textContent = on ? '调试 ▾' : '调试 ▸'; };
   box.append(tog, panel);
   const hide = { click() {} };
   sec('战斗');
