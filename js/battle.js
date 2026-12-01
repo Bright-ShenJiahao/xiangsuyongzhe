@@ -1150,7 +1150,7 @@
     if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0; coinTick(dt);   // 11/22 连击：3 秒没杀到怪就断
     if (G.drop) { G.drop.t += dt; hero.inv = Math.max(hero.inv, .2); if (G.drop.t >= DROP_T && !G.drop.land) { G.drop.land = 1; G.shake = Math.max(G.shake, .7); SFX.play('pon');
         for (let i = 0; i < 40; i++) { const a = R(0, PI * 2), v = R(40, 130) * K; parts.push({ x: hero.x, y: hero.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .4 - 10 * K, t: 0, T: R(.4, .8), col: i % 3 ? '#c8b088' : '#e8dcc0', g: 0 }); }
-        banner((MAP.name || '精灵森林') + (MAP.wx ? ' · ' + MAP.wx : ''), 2.4); } if (G.drop.t > DROP_T + .8) G.drop = null; }
+        banner(MAP.name || '精灵森林', 2.4);   /* 12/02 地名后面不再带天气（晴/戒严…） */ } if (G.drop.t > DROP_T + .8) G.drop = null; }
     if (G.banner) { G.banner.left -= dt; if (G.banner.left <= 0) G.banner = null; }
     G.shake = Math.max(0, G.shake - dt);
     if (G.winT != null && (G.winT -= dt) <= 0 && !G.over && !G.vic) { G.vic = 1;if(RUN.challenge){G.over='win';end();return;}recordScore(true); G.paused = true; clearSave(); const vs = vicStats(); return (UI.playEnding && MAP.bossSpirits ? UI.playEnding : f => f())(() => { G.winShown = 1; G.over = 'win'; const R1 = Object.assign(resObj(), { win: true, mapShown: true, vs }); G.over = null; UI.result(Object.assign(R1, { onGo: () => { G.paused = false; G.lock = false; G.winT = null; banner('', 0); fieldEnd(G.bossManual ? [G.bossManual] : []); G.bossManual = null; setDoors([{ k: 'boss', lbl: '下一章', name: '下一章', btn: '前往' }], () => { G.fe = null; G.over = 'win'; UI.nextChapter(); }); { const d = G.fe && G.fe.doors[0]; if (d) { d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '下一章'; } } /* 12/02 通关后只留一扇门：金色大门 */ }})); }); }
