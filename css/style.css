@@ -1908,6 +1908,11 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 .termLink { color: #8ad8ff; text-decoration: underline dotted; cursor: pointer; }
 .cxfbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
 .wmn.soon { filter: grayscale(1); opacity: .65; }
+.rScore { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; padding: 5px 10px; background: #000; border: 2px solid #7c7c7c; font: 12px FCPix, monospace; color: #dcdcdc; }
+.rScore b { color: #ffd45a; }
+.rScore .rScTot { margin-left: auto; font-size: 14px; }
+.rScore .rScSub { color: #a8a8a8; font-size: 11px; }
+.rNewRec { display: inline-block; margin-left: 4px; padding: 1px 5px; border: 2px solid #ff4030; color: #ff4030; font-style: normal; font-size: 11px; transform: rotate(-6deg); }
 /* 12/02 屏幕上方头目血条（红白机风格）：电脑最多 3 条并排，手机最多 2 条并缩小 */
 #bossBars { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 6; pointer-events: none; align-items: flex-start; }
 #bossBars .bbx { width: 280px; background: #000; border: 3px solid #fcfcfc; border-radius: 6px; padding: 4px 8px 6px; font-family: FCPix, monospace; }

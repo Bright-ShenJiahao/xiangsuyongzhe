@@ -270,6 +270,9 @@
       d.appendChild(mkToggle('镜头震动', 'xsyz-shake'));
       d.appendChild(mkToggle('闪光', 'xsyz-flash'));
       d.appendChild(mkToggle('伤害数字', 'xsyz-dmgnum'));
+      { const row = document.createElement('div'); row.className = 'pxrow'; const lb = document.createElement('label'); lb.textContent = '诊断信息'; lb.style.flex = '1'; const btn = document.createElement('button'); btn.className = 'btn mini'; btn.textContent = '导出诊断信息';
+        btn.onclick = () => { const r0 = window.BATTLE?.run?.() || {}; const diag = { time: new Date().toISOString(), avgFps: Math.round(window.__avgFps || 60), build: { hero: r0.hero, weapon: r0.weapon, slots: (r0.slots || []).filter(Boolean).map(s => s.id), gear: (r0.gear || []).filter(Boolean).map(x => x.id) }, dmgAll: r0.dmgAll || {}, errors: (window.__errLog || []).slice(-20) }; const s = JSON.stringify(diag, null, 2); try { navigator.clipboard.writeText(s); toast('诊断信息已复制到剪贴板'); } catch (e) { prompt('复制诊断信息：', s); } };
+        row.append(lb, btn); d.appendChild(row); }
       d.appendChild(mkToggle('技能发光', 'xsyz-glow'));
       d.appendChild(mkToggle('画面暗角', 'xsyz-atmos'));
       if (document.documentElement.requestFullscreen) {
@@ -667,6 +670,13 @@
     bx.innerHTML = `<div class="rHead"><h2 id="rTitle">${r.challenge ? '挑战结束' : r.win ? '第一章 · ' + ((DATA.chapters[0] || {}).name || '精灵森林') + ' 通关' : '勇者倒下了'}</h2>${rspr(r.win ? 'seal_win' : 'seal_lose', 54)}<div class="rTag">${H ? H.name : ''} · ${W.name || ''}${r.challenge ? ' · 挑战' : ' · 第一章'}</div><div class="rRank rRankWait">${rspr('rank' + rank, 64)}<b>${RN}</b></div></div>
       <p id="rMsg">${r.win ? '哥布林皇帝倒下了，精灵森林重新安静下来。' : '眼前一黑……回到皇宫，变强之后再来。'}</p>
       <div class="rGrid rG7"><div><small>用时</small><b>${mmss(r.time)}</b></div><div><small>击倒</small><b data-n="${r.kills || 0}">0</b></div><div><small>最高连击</small><b data-n="${VS.combo || 0}">0</b></div><div><small>铜钱</small><b data-n="${S.coins || 0}">0</b></div><div><small>水晶</small><b data-n="${r.cry || 0}" data-p="+">+0</b></div><div><small>等级</small><b>Lv ${r.lv || 1}</b></div>${r.win ? `<div><small>受到伤害</small><b data-n="${VS.taken || 0}">0</b></div>` : `<div class="rProg"><small>进度</small><i><em data-w="${Math.round(prog * 100)}" style="width:0"></em></i><span>${pTxt}</span></div>`}</div>
+      ${(() => { let ht = 0; try { ht = Object.values(JSON.parse(localStorage.getItem('xsyz-heat') || '{}')).reduce((a, b) => a + (+b || 0), 0); } catch (e) {}
+        const ks = Math.round((r.kills || 0) * 2), ts = r.win ? Math.max(0, 1800 - Math.round(r.time || 0)) : Math.round((r.time || 0) * .5), ns = Math.max(0, 500 - Math.round(VS.taken || 0)), dm = +(1 + ht * .1).toFixed(1), totSc = Math.round((ks + ts + ns) * dm);
+        let best = +(localStorage.getItem('xsyz-bestScore') || 0), arr10 = []; try { arr10 = JSON.parse(localStorage.getItem('xsyz-scores10') || '[]'); } catch (e) {}
+        const isNew = totSc > best; if (isNew) { best = totSc; try { localStorage.setItem('xsyz-bestScore', String(best)); } catch (e) {} }
+        arr10.unshift(totSc); arr10 = arr10.slice(0, 10); try { localStorage.setItem('xsyz-scores10', JSON.stringify(arr10)); } catch (e) {}
+        const avg10 = Math.round(arr10.reduce((a, b) => a + b, 0) / Math.max(1, arr10.length));
+        return `<div class="rScore"><span>击杀 <b>${ks}</b></span><span>用时 <b>${ts}</b></span><span>无伤 <b>${ns}</b></span><span>难度 <b>×${dm}</b></span><span class="rScTot">总分 <b data-n="${totSc}">0</b>${isNew ? ' <em class="rNewRec">新纪录</em>' : ''}</span><span class="rScSub">最佳 ${best} ｜ 近10局均值 ${avg10}</span></div>`; })()}
       <div class="rCols"><div class="rBox"><h4>构筑详情</h4><div class="rRow"><small>技能</small><span id="rSk"></span></div><div class="rRow"><small>印记</small><span id="rOa"></span></div><div class="rRow"><small>身法</small><span id="rMv"></span></div><div class="rRow"><small>宝物</small><span id="rIt"></span></div><div class="rAt">${AT}</div><h4 class="rGrowH">成长</h4><div class="rGrow"><div class="rBar rLv"><span class="rGl">勇者 Lv${VS.lv}</span><i><em data-w="${Math.round((VS.xp || 0) * 100)}" style="width:0"></em></i></div>${(VS.sk || []).slice(0, 3).map(k => `<div class="rBar rSkG"><span class="rGl">${k.name}${k.L == null ? "" : " Lv" + k.L}</span><i><em data-w="${Math.round((k.p || 0) * 100)}" style="width:0"></em></i></div>`).join("")}</div></div>
         <div class="rBox"><h4>伤害统计</h4><div id="rDmg">${D.slice(0, 6).map(([k, v]) => `<div class="rBar"><span class="rIc" data-sk="${k}"></span><i><em data-w="${Math.max(2, Math.round(v / D[0][1] * 100))}" style="width:0"></em><span>${Math.round(v / tot * 100)}%</span></i><b>${fmt(v)}</b></div>`).join('') || '<p class="dim">这一局没有记录到伤害</p>'}</div><div class="rTot">总计 <b>${fmt(D.length ? tot : 0)}</b></div></div></div>
       <div class="rFoot"><div class="rGot"><small>本局收获</small><span>${(r.newT && r.newT.length ? r.newT.map(n => `新称号「${n}」`).join('、') : '') + (r.cry ? `${r.newT && r.newT.length ? '　' : ''}带回 ${r.cry} 水晶` : '') + (r.win ? '　新解锁图鉴「哥布林王」' : '') || '本局没有新收获'}</span></div>
@@ -774,7 +784,24 @@
       if ((e.key === 'Enter' || e.key === ' ') && a && L.contains(a) && !a.matches('button, input')) { e.preventDefault(); e.stopImmediatePropagation(); a.click(); }
     }, true); }
   try { document.querySelector('#hud .hp').appendChild($('coins')); } catch (e) {}   /* 11/25 铜钱挪到血条下面、等级右边，和等级同一种框 */
-  window.UI = { linkTerms, playEnding, enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
+  /* 12/02 诊断错误收集与平均帧率统计 + 专精事件框架 */
+  window.__errLog = window.__errLog || []; window.__avgFps = 60;
+  addEventListener('error', e => { window.__errLog.push({ t: Date.now(), msg: e.message || String(e) }); if (window.__errLog.length > 20) window.__errLog.shift(); });
+  addEventListener('unhandledrejection', e => { window.__errLog.push({ t: Date.now(), msg: String(e.reason || e) }); if (window.__errLog.length > 20) window.__errLog.shift(); });
+  function specPick(cb) {
+    document.querySelectorAll('.specMod').forEach(e => e.remove());
+    const m = document.createElement('div'); m.className = 'specMod';
+    m.style.cssText = 'position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px';
+    const b = document.createElement('div'); b.style.cssText = 'width:min(480px,94vw);background:#1b130d;border:3px solid #ffd45a;padding:16px;color:#f4e6c8;text-align:center;font-family:WenKai,Pix,serif';
+    b.innerHTML = '<h3 style="margin:0 0 6px;color:#ffd45a">★ 流派专精 · 选择主修武器系</h3><p style="margin:0 0 12px;font-size:13px;color:#c8b890">获赠一本该系技能书，并大幅提高后续该系掉落率</p><div class="specGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px"></div>';
+    const g = b.querySelector('.specGrid');
+    for (const w of ['sword', 'spear', 'bow', 'staff', 'gun', 'tome', 'scythe']) {
+      const btn = document.createElement('button'); btn.className = 'btn mini gold'; btn.textContent = (DATA.weapons[w] || {}).name || w;
+      btn.onclick = () => { m.remove(); cb(w); }; g.appendChild(btn);
+    }
+    m.appendChild(b); document.body.appendChild(m);
+  }
+  window.UI = { linkTerms, specPick, playEnding, enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
   BATTLE.init(cv);
   /* 11/25 加载完：只剩发光的 logo，玩家点一下（浏览器规定点过才能放 BGM）→ 「进入游戏」冒出来 */
   function titleGate() { const t = $('title'); if (t.dataset.gated) return; t.dataset.gated = 1; $('tgate').textContent=touch?'点击屏幕开始':'点击屏幕或按任意键开始';t.classList.add('gate');

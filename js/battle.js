@@ -952,7 +952,11 @@
   }
   // 一站打完：免费开格（第 4 站后开第 4 格，第 8 站后开第 5 格），再出 3 张路线卡三选一
   function stationEnd() {
-    // 11/22 技能格不再免费开，全部在背包页 / 商店花铜钱买
+    if ((G.st === 3 || G.st === 4) && !RUN.specDone && window.UI && UI.specPick) {
+      RUN.specDone = 1;
+      UI.specPick(w => { RUN.specW = w; const bk = randBook(1, w); if (bk && window.CAMP) { CAMP.learn({ kind: 'book', id: bk, lv: 1, xp: 0 }); toastMsg(`专精「${(DATA.weapons[w] || {}).name || w}」：获赠《${DATA.skills[bk].name}》，后续该系掉落提高！`); } if (!G.fe) G.paused = true; showRoute(); });
+      return;
+    }
     if (!G.fe) G.paused = true; showRoute();
   }
   // 11/22 站点卡：战斗 / 精英 / 宝箱 · 篝火 · 行商 · 奇遇（不打仗的卡每章最多 restMax 次，选了不推进站数，做完回来再选）
@@ -978,14 +982,13 @@
     UI.route({ st: n, cards }, pick);
   }
   function ownBooks() { return new Set(JOBS.skills(RUN).map(x => x.id)); }
-  function randBook(minTier) {
-    const own = ownBooks(), all = DATA.bookPool(own, Math.max(G.st, minTier >= 3 ? 4 : 1), minTier >= 3);
-    const available = [...new Set(all)].filter(id => DATA.skills[id].tier >= (minTier || 1));
-    if (!available.length) return null;
-    // 先按可用系别柔和加权抽系：主武器同系权重 2.0，其余已持有系 1.25，其他系 1.0（略微倾向同系，但不硬锁）
-    const held = new Set(JOBS.skills(RUN).map(x => DATA.skills[x.id].w));
+  function randBook(minTier, forceW) {
+    const own = ownBooks(), bans = new Set(RUN.bans || []), all = DATA.bookPool(own, Math.max(G.st, minTier >= 3 ? 4 : 1), minTier >= 3);
+    const available = [...new Set(all)].filter(id => !bans.has(id) && DATA.skills[id].tier >= (minTier || 1) && (!forceW || DATA.skills[id].w === forceW));
+    if (!available.length) return forceW ? randBook(minTier) : null;
+    const held = new Set(JOBS.skills(RUN).map(x => x.id && DATA.skills[x.id]?.w));
     const fams = [...new Set(available.map(id => DATA.skills[id].w))];
-    const fWeights = fams.map(w => w === RUN.weapon ? 2.0 : held.has(w) ? 1.25 : 1.0);
+    const fWeights = fams.map(w => w === RUN.specW ? 3.2 : w === RUN.weapon ? 2.0 : held.has(w) ? 1.25 : 1.0);
     let fRoll = Math.random() * fWeights.reduce((a, b) => a + b, 0), w = fams[0];
     for (let i = 0; i < fams.length; i++) { fRoll -= fWeights[i]; if (fRoll < 0) { w = fams[i]; break; } }
     const pool = available.filter(id => DATA.skills[id].w === w), ids = pool.length ? pool : available;
