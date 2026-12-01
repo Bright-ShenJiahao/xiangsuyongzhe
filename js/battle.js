@@ -453,7 +453,7 @@
   const liveProps = () => (G && G.props || []).filter(p => !p.brk && p.hp < 50);
   const propTargets = () => liveProps().map(p => ({ propRef: p, x: p.x, y: p.y, dead: false, hp: p.hp, maxHp: PROP_HP[p.k] || 1, kbx: 0, kby: 0, flash: 0, T: { name: '物件', r: 14, pdef: 0, mdef: 0, ghost: true, hp: p.hp, spd: 0 } }));
   function nearestProp(maxD = 1e9) { let b = null, bd = maxD; for (const p of liveProps()) { const d = dist(p, hero); if (d < bd) { bd = d; b = p; } } return b; }
-  function maxReach() { let r = 0; for (let i = 0; i < RUN.open; i++) { const sk = RUN.slots[i]; if (sk && DATA.canEquipCommon(RUN.slots, sk, i)) r = Math.max(r, reach(DATA.skills[JOBS.leaves(sk)[0].id])); } return r; }
+  function maxReach() { let r = 0; for (let i = 0; i < RUN.open; i++) { const sk = RUN.slots[i]; if (sk && DATA.canEquipCommon(RUN.slots, sk, i)) { const S = DATA.skills[JOBS.leaves(sk)[0].id]; if (S.rg >= 900) continue; r = Math.max(r, reach(S)); } } return r || 200; }   // 12/02 信仰之盾这类给自己的技能（射程 999）不算进索敌距离，否则会锁定远处的木桶，别的技能全够不着
   // 优先攻击射程内的可破坏物件（木箱/木桶/战旗/骷髅架），再索敌怪物
   function nearest(maxD = 1e9) { const pr = nearestProp(Math.min(maxD, maxReach())); if (pr) return pr; let b = null, bd = maxD; for (const z of foes) if (!z.dead && !z.flee) { const d = dist(z, hero); if (d < bd) { bd = d; b = z; } } return b; }
   // 熟练度：每本书出手一次 +1，7 格（DATA.prof）；第 2/4/6 格伤害 +10%，第 7 格前摇后摇各快 0.05 秒
