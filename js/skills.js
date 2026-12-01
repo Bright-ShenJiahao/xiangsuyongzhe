@@ -445,8 +445,13 @@ window.SKILLS = (A) => {
     const pix = (x, y, c, q = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, q * u, q * u); };
     for (const g of ghosts) { const a = Math.max(0, 1 - g.t / g.T) * .55; ctx.globalAlpha = a; SPR.drawHero(ctx, g.spun ? 'atk' : 'idle', g.spun ? 1 : 0, X(g.x), Y(g.y), g.f < 0, u, { w: 'sword', c: g.hero || 'm', white: .8 }); ctx.globalAlpha = 1; }
     for (const s of swords) window.PIXEL_SKILL_FX?.sword(ctx,X(s.x),Y(s.y)-14*u,s.ph+Math.PI/2,u,24,false,'guard',A.now());
-    const windup=H().cs;if(windup?.sk.id==='flash'&&windup.ph==='wu')window.PIXEL_SKILL_FX?.charge(ctx,X(H().x),Y(H().y),u,Math.min(1,windup.t/windup.dur),H().f);
-    if(windup?.sk.id==='pierce'&&windup.ph==='wu')window.BOW_SKILL_FX?.effect(ctx,{bow:'charge',skill:'pierce',r:10,t:windup.t,T:windup.dur},X(H().x)+H().f*14*u,Y(H().y)-24*u,u,1);
+    const windup=H().cs;
+    if(windup?.ph==='wu'){
+      const wp=Math.min(1,windup.t/Math.max(.001,windup.dur)),wx=X(H().x),wy=Y(H().y);
+      if(windup.sk.id==='flash')window.PIXEL_SKILL_FX?.charge(ctx,wx,wy,u,wp,H().f);
+      else if(windup.S?.w==='bow'||window.BOW_SKILL_FX?.mapping?.[windup.sk.id])window.BOW_SKILL_FX?.windup?.(ctx,wx,wy-18*u,u,wp,windup.a,H().f);
+      else if(windup.S?.w==='tome'||window.TOME_SKILL_FX?.mapping?.[windup.sk.id])window.TOME_SKILL_FX?.windup?.(ctx,wx,wy-18*u,u,wp,windup.a,H().f);
+    }
     for (const o of orbs) { const x = X(o.x), y = Y(o.y); ctx.fillStyle = 'rgba(120,60,200,.35)'; ctx.beginPath(); ctx.arc(x, y, 6 * u, 0, 7); ctx.fill(); pix(x - 2 * u, y - 2 * u, '#2a0a40', 4); pix(x - u, y - u, '#c8a0ff', 2); }
     for (const p of projs) { const x = X(p.x), y = Y(p.y), ca = Math.cos(p.a), sa = Math.sin(p.a) / YS, b = p.big || 1, career=p.cast?.career;if(p.sid&&career?.color&&!p.o?.extra){ctx.save();ctx.shadowColor=career.color;ctx.shadowBlur=7*u;}
       if(window.HANDHELD_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}

@@ -33,8 +33,44 @@ window.BOW_SKILL_FX=(()=>{
     const b=box(id),s=length*u/(b[3]-b[1])*(id==='star_arrow'||id==='moon_arrow'?2:1),yy=y-(fall?(1-clamp(t/T,0,1))*80*u:0);
     return scope(g,x,yy,0,1,null,()=>id==='star_arrow'||id==='moon_arrow'?PIXEL_FX_DRAW.trail(g,0,8*u,()=>art(g,id,t%.32,.32,s,s,u,cal,[32,b[3]-1])):art(g,id,t%.32,.32,s,s,u,cal,[32,b[3]-1]));
   }
+  const GLOW_COL={star_impact:'#ffe6a0',moon_impact:'#cde6ff',pierce_impact:'#c8f2ff',wind_burst:'#b8f4d8'};
+  // Cool-toned bow-draw startup windup around the hero: thin silver/pale-green arc + converging speed lines.
+  function windup(g,x,y,u,p,a=0,flip=1){
+    const k=clamp(p,0,1),dir=Number.isFinite(a)?a:(flip<0?Math.PI:0),cell=Math.max(1,Math.round(u*1.5));
+    g.save();g.shadowBlur=0;g.imageSmoothingEnabled=false;
+    g.translate(Math.round(x),Math.round(y));g.rotate(dir);
+    // Thin drawn-bow arc in front of hero (pale mint outer + crisp silver core)
+    const arcR=(14-k*2)*u,span=.72+k*.18;
+    for(let i=-7;i<=7;i++){
+      const ang=i/7*span,px=Math.round(Math.cos(ang)*arcR-2*u),py=Math.round(Math.sin(ang)*arcR);
+      g.globalAlpha=.45+.4*k;g.fillStyle=Math.abs(i)<=2?'#e8fbff':'#9be8c8';
+      g.fillRect(px,py,cell,cell);
+    }
+    // Forward-converging speed lines pulling into the bow focal point
+    const fx=Math.round((13-k*2)*u);
+    const lines=[[-10,-9,-1],[-12,-4,-.4],[-12,4,.4],[-10,9,1]];
+    for(let i=0;i<lines.length;i++){
+      const [ox,oy]=lines[i],frac=.25+k*.65;
+      const sx=Math.round((ox+(13-ox)*frac)*u),sy=Math.round(oy*(1-k*.55)*u);
+      const len=Math.max(2,Math.round((4+k*3)*u));
+      g.globalAlpha=.4+.45*k;g.fillStyle=i%2?'#d6f8ff':'#86e2be';
+      for(let s=0;s<len;s+=cell){
+        const r=s/Math.max(1,len);
+        g.fillRect(Math.round(sx+(fx-sx)*r*.45),Math.round(sy+(0-sy)*r*.45),cell,cell);
+      }
+    }
+    // Crisp focus glint at the nock/arrowhead as charge peaks
+    if(k>.35){
+      const sp=Math.round((2+k*2)*u);
+      g.globalAlpha=.6+.35*k;g.fillStyle='#e8fbff';
+      g.fillRect(fx-sp,0,sp*2+cell,cell);
+      g.fillRect(fx,-sp,cell,sp*2+cell);
+    }
+    g.restore();return true;
+  }
   function effect(g,o,x,y,u,ys){
     const id=o.bow;if(!assets[id])return false;const cal=o.skill||id;
+    if(id==='charge')return windup(g,x,y,u,clamp((o.t||0)/Math.max(o.T||.3,.001),0,1),o.a||0,o.flip||1);
     if(id==='star_arrow'||id==='moon_arrow'){
       if(o.triple){for(let i=0;i<3;i++)falling(g,id,x+(i-1)*8*u,y,o.t,o.T,u,22,cal,false);return true;}
       return falling(g,id,x,y,o.t,o.T,u,o.big?48:24,cal,o.fall!==false);
@@ -44,6 +80,7 @@ window.BOW_SKILL_FX=(()=>{
       return scope(g,x+p*12*u,y+32*u+p*14*u,Math.PI/3,1,null,()=>PIXEL_FX_DRAW.trail(g,7*u,0,()=>art(g,id,o.t,o.T,s,s,u,cal)));
     }
     const result=circle(g,id,x,y,o.r||16,o.t,o.T,u,ys,cal);
+    if(GLOW_COL[id]){const fade=1-clamp((o.t||0)/Math.max(o.T||.3,.001),0,1);PIXEL_FX_DRAW.glow(g,x,y,(o.r||16)*u,GLOW_COL[id],.44*fade,{ys});}
     if(id==='star_impact'||id==='moon_impact')scope(g,x,y,0,ys,null,()=>{g.globalAlpha*=.8;PIXEL_FX_DRAW.ring(g,0,0,(o.r||16)*(.4+.55*Math.min(1,o.t/o.T)),u,id==='star_impact'?'#ffe8b0':'#d5e9ff',.08,3);});
     return result;
   }
@@ -107,7 +144,7 @@ window.BOW_SKILL_FX=(()=>{
       }
     }finally{forcedFrame=-1;}
   }
-  return {ready,assets,catalog,mapping,config,setOverrides,effect,projectile,zone,geometry,extent,range,preview};
+  return {ready,assets,catalog,mapping,config,setOverrides,effect,windup,projectile,zone,geometry,extent,range,preview};
 })();
 
 // Character tint affects rendering only; calibration geometry remains unchanged.

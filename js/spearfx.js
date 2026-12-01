@@ -26,12 +26,19 @@ window.SPEAR_SKILL_FX = (() => {
     ctx.drawImage(im,phase(t,T)*64,0,64,64,-p[0]*sx*c.scale,-p[1]*sy*c.scale,64*sx*c.scale,64*sy*c.scale);ctx.restore();return true;
   }
   function line(ctx,o,x,y,u,ys) {
-    const id=o.spear,b=box(id),anchor=assets[id].anchor,sx=o.L*u/Math.max(1,b[2]-anchor[0]),sy=Math.min(sx,(o.w||12)*u/(b[3]-b[1]));
-    return scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:(o.w||12)*u},()=>{if(id==='return'){ctx.save();ctx.globalAlpha*=.55;PIXEL_FX_DRAW.beam(ctx,o.L,Math.max(12,o.w||12),u,'#b5e8ef');ctx.restore();}return art(ctx,id,o.t,o.T,sx,id==='return'?sy*3:sy,u,o.skill||id);});
+    const id=o.spear,b=box(id),anchor=assets[id].anchor,sx=o.L*u/Math.max(1,b[2]-anchor[0]),sy=Math.min(sx,(o.w||12)*u/(b[3]-b[1])),fade=1-clamp((o.t||0)/Math.max(o.T||.25,.001),0,1);
+    const res=scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:(o.w||12)*u},()=>{if(id==='return'){ctx.save();ctx.globalAlpha*=.55;PIXEL_FX_DRAW.beam(ctx,o.L,Math.max(12,o.w||12),u,'#b5e8ef');ctx.restore();}return art(ctx,id,o.t,o.T,sx,id==='return'?sy*3:sy,u,o.skill||id);});
+    if(res&&(id==='thunder_ray'||id==='return'||id==='knight_charge'||id==='rising')){
+      const col=id==='knight_charge'?'#ffe08a':id==='thunder_ray'?'#8be8ff':'#b5e8ef';
+      PIXEL_FX_DRAW.glow(ctx,x,y,(o.w||14)*u,col,.36*fade,{ys,a:o.a,beam:true,L:o.L*u,w:(o.w||14)*u});
+    }
+    return res;
   }
   function impact(ctx,o,x,y,u,ys) {
-    const id=o.spear,r=o.r*u,s=r/Math.max(...assets[id].extent.map(e=>e.radius));
-    return scope(ctx,x,y,0,ys,{r},()=>art(ctx,id,o.t,o.T,s,s,u,o.skill||id));
+    const id=o.spear,r=o.r*u,s=r/Math.max(...assets[id].extent.map(e=>e.radius)),fade=1-clamp((o.t||0)/Math.max(o.T||.35,.001),0,1);
+    const res=scope(ctx,x,y,0,ys,{r},()=>art(ctx,id,o.t,o.T,s,s,u,o.skill||id));
+    if(res)PIXEL_FX_DRAW.glow(ctx,x,y,r,id==='leap_impact'?'#8be8ff':'#ffe4a2',.44*fade,{ys});
+    return res;
   }
   function effect(ctx,o,x,y,u,ys) {
     if(!o.spear||!assets[o.spear])return false;
@@ -41,14 +48,19 @@ window.SPEAR_SKILL_FX = (() => {
     }
     if(['impact','leap_impact','dragon_soul'].includes(o.spear)){
       if(o.spear==='dragon_soul'){
-        const r=o.r*u,s=r/Math.max(...assets.dragon_soul.extent.map(e=>e.radius));
-        return scope(ctx,x,y,o.a,ys,null,()=>art(ctx,'dragon_soul',o.t,o.T,s*2,s*2,u,'dragon'));
+        const r=o.r*u,s=r/Math.max(...assets.dragon_soul.extent.map(e=>e.radius)),fade=1-clamp((o.t||0)/Math.max(o.T||.25,.001),0,1);
+        const res=scope(ctx,x,y,o.a,ys,null,()=>art(ctx,'dragon_soul',o.t,o.T,s*2,s*2,u,'dragon'));
+        if(res)PIXEL_FX_DRAW.glow(ctx,x,y,r*1.2,'#7cf0dc',.4*fade,{ys});
+        return res;
       }
       return impact(ctx,o,x,y,u,ys);
     }
     if(o.spear==='meteor'){
       // The source already descends to its fixed tip; no second vertical flight.
-      const s=38*u/46,p=clamp(o.t/o.T,0,1),fall=o.stage==='fall',sample=fall?(p<.3?.05:.3):.5+p*.49;return scope(ctx,x,y+45*u-(fall?(1-p)*45*u:0),0,1,null,()=>art(ctx,'meteor',sample,1,s,s,u,'meteorjavelins'));
+      const s=38*u/46,p=clamp(o.t/o.T,0,1),fall=o.stage==='fall',sample=fall?(p<.3?.05:.3):.5+p*.49;
+      const res=scope(ctx,x,y+45*u-(fall?(1-p)*45*u:0),0,1,null,()=>art(ctx,'meteor',sample,1,s,s,u,'meteorjavelins'));
+      if(res&&!fall)PIXEL_FX_DRAW.glow(ctx,x,y+45*u,18*u,'#ffdf9e',.44*(1-p),{ys});
+      return res;
     }
     return line(ctx,o,x,y,u,ys);
   }

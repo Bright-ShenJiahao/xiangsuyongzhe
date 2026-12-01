@@ -17,13 +17,15 @@ window.HANDHELD_SKILL_FX=(()=>{
   const burger=new Image(),burgerReady=new Promise(done=>{burger.onload=()=>done(true);burger.onerror=()=>done(false);burger.src=new URL('../../../obj/burger0.png',ROOT).href;});
   const ready=Promise.all([assetReady,objectReady,burgerReady]).then(groups=>groups.flat());
   function obj(g,id,x,y,u,a=0){const im=id==='burger'?burger:objects[id];if(!im?.naturalWidth)return false;u*=id==='burger'||id==='marble'||id==='missile0'||id==='missile1'?2:1;return scope(g,x,y,a,1,()=>{g.imageSmoothingEnabled=false;g.drawImage(im,-im.naturalWidth*u/2,-im.naturalHeight*u/2,im.naturalWidth*u,im.naturalHeight*u);return true;});}
-  function line(g,id,o,x,y,u,ys,cal){const length=o.L||105,width=(o.w||24)*(id==='head_line'?3:1);return scope(g,x,y,o.a||0,ys,()=>{g.beginPath();g.rect(0,-width*u/2,length*u,width*u);g.clip();const span=id==='head_line'?4:id==='clear_line'?12:10;return art(g,id,o.t||0,o.T||.2,length*u/48,width*u/span,u,cal);});}
-  function effect(g,o,x,y,u,ys){const id=o.handheld;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3;
+  function line(g,id,o,x,y,u,ys,cal){const length=o.L||105,width=(o.w||24)*(id==='head_line'?3:1),fade=1-clamp((o.t||0)/Math.max(o.T||.2,.001),0,1);const res=scope(g,x,y,o.a||0,ys,()=>{g.beginPath();g.rect(0,-width*u/2,length*u,width*u);g.clip();const span=id==='head_line'?4:id==='clear_line'?12:10;return art(g,id,o.t||0,o.T||.2,length*u/48,width*u/span,u,cal);});if(res){const col=id==='cross_arm'?'#ff9c4a':id==='clear_line'?'#ffe278':'#8ef4ff';PIXEL_FX_DRAW.glow(g,x,y,(o.w||20)*u,col,.4*fade,{ys,a:o.a||0,beam:true,L:length*u,w:(o.w||20)*u});}return res;}
+  function effect(g,o,x,y,u,ys){const id=o.handheld;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3,fade=1-clamp(t/Math.max(T,.001),0,1);
     if(['head_line','clear_line','cross_arm'].includes(id))return line(g,id,o,x,y,u,ys,cal);
-    if(['claw_impact','ko_impact'].includes(id)){const s=2*(o.r||40)*u/48;return scope(g,x,y,0,1,()=>art(g,id,t,T,s,Math.min(s,1.5*u),u,cal));}
-    if(['swallow','tank_muzzle','marble_bounce'].includes(id))return scope(g,x,y,o.a||0,1,()=>art(g,id,t,T,u,u,u,cal));
+    if(['claw_impact','ko_impact'].includes(id)){const s=2*(o.r||40)*u/48;const res=scope(g,x,y,0,1,()=>art(g,id,t,T,s,Math.min(s,1.5*u),u,cal));if(res)PIXEL_FX_DRAW.glow(g,x,y,(o.r||40)*u,id==='ko_impact'?'#ffe47a':'#8ef4ff',.44*fade,{ys});return res;}
+    if(['swallow','tank_muzzle','marble_bounce'].includes(id)){const res=scope(g,x,y,o.a||0,1,()=>art(g,id,t,T,u,u,u,cal));if(res&&(id==='tank_muzzle'||id==='marble_bounce'))PIXEL_FX_DRAW.glow(g,x,y,14*u,id==='tank_muzzle'?'#ffae52':'#96f0ff',.38*fade);return res;}
     if(id==='missile_trail')return scope(g,x,y,o.a||0,ys,()=>art(g,id,t%.32,.32,1.3*u,1.3*u,u,cal));
-    return radial(g,id,x,y,o.r||16,t,T,u,ys,cal);
+    const res=radial(g,id,x,y,o.r||16,t,T,u,ys,cal);
+    if(res&&['missile_burst','clear_burst','head_hit'].includes(id)){const col=id==='missile_burst'?'#ff9848':id==='clear_burst'?'#ffe478':'#8ef4ff';PIXEL_FX_DRAW.glow(g,x,y,(o.r||24)*u,col,.44*fade,{ys});}
+    return res;
   }
   function projectile(g,p,x,y,u,ys){if(p.sid==='g_fast'||p.sid==='g_spread')return scope(g,x,y,p.a,ys,()=>PIXEL_FX_DRAW.trail(g,7*u,0,()=>art(g,'bullet',p.t%.32,.32,2*u,2*u,u,p.sid)));
     if(p.look==='gunmissile'){effect(g,{handheld:'missile_trail',skill:'g_missile',a:p.a,t:p.t},x-Math.cos(p.a)*16*u,y-Math.sin(p.a)*16*u/ys,u,ys);return obj(g,'missile'+(Math.floor(p.t*10)%2),x,y,u,p.a+Math.PI/2);}

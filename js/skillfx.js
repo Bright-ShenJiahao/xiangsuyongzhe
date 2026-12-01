@@ -42,12 +42,16 @@ window.PIXEL_SKILL_FX = (() => {
   }
   function slash(ctx,o,x,y,u,ys){
     const id=o.skill||(o.gold?'flash':'sword');if(!catalog[id])return false;
-    const r=o.r*u,s=r/radius(id);let drawn=false;
-    scope(ctx,x,y,o.a,ys,{r,half:o.half||1.18},()=>{if(o.rev)ctx.scale(1,-1);drawn=art(ctx,id,phase(o.t,o.T),s,s,u);});return drawn;
+    const r=o.r*u,s=r/radius(id),fade=1-clamp((o.t||0)/Math.max(o.T||.24,.001),0,1);let drawn=false;
+    scope(ctx,x,y,o.a,ys,{r,half:o.half||1.18},()=>{if(o.rev)ctx.scale(1,-1);drawn=art(ctx,id,phase(o.t,o.T),s,s,u);});
+    if(drawn)PIXEL_FX_DRAW.glow(ctx,x,y,r*.85,o.gold?'#ffe27a':'#d4f0ff',.36*fade,{ys});
+    return drawn;
   }
   function ring(ctx,o,x,y,u,ys){
-    const id=o.art==='storm'?'storm':'whirl',r=o.r*u,s=r/radius(id);
-    scope(ctx,x,y,0,ys,{r},()=>art(ctx,id,phase(o.t,o.T),s,s,u,null,o.skill||id));return true;
+    const id=o.art==='storm'?'storm':'whirl',r=o.r*u,s=r/radius(id),fade=1-clamp((o.t||0)/Math.max(o.T||.3,.001),0,1);
+    scope(ctx,x,y,0,ys,{r},()=>art(ctx,id,phase(o.t,o.T),s,s,u,null,o.skill||id));
+    PIXEL_FX_DRAW.glow(ctx,x,y,r,id==='storm'?'#9ce4ff':'#d2ecff',.38*fade,{ys});
+    return true;
   }
   function domain(ctx,x,y,r,t,u,ys){const s=r*u/radius('sworddomain');scope(ctx,x,y,0,ys,null,()=>{ctx.save();ctx.globalAlpha*=.3;PIXEL_FX_DRAW.ring(ctx,0,0,r*.96,u,'#cbd9ec',.18,2);ctx.restore();art(ctx,'sworddomain',phase(t%.5,.5),s,s,u);ctx.fillStyle='#e4ebfc';for(let i=0;i<48;i++){const a=i*Math.PI/24+t*.4;ctx.fillRect(Math.round(Math.cos(a)*r*.94)*u,Math.round(Math.sin(a)*r*.94)*u,2*u,2*u);}});}
   function sword(ctx,x,y,a,u,length=24,tip=false,id='guard',t=0){
@@ -71,19 +75,22 @@ window.PIXEL_SKILL_FX = (() => {
     if(o.k==='pixelSlash')return slash(ctx,o,x,y,u,ys);
     if(o.k!=='swordArt')return false;
     if(o.art==='ring'||o.art==='storm')return ring(ctx,o,x,y,u,ys);
-    const p=clamp(o.t/o.T,0,.999);
+    const p=clamp(o.t/o.T,0,.999),fade=1-p;
     if(o.art==='trail'){
       const b=box('phantom'),sx=o.L*u/(b[2]-b[0]),sy=o.w*u/(b[3]-b[1]);
       scope(ctx,x,y,o.a,ys,{kind:'line',L:o.L*u,w:Math.max(12,o.w)*u},()=>{ctx.save();ctx.globalAlpha*=.6;PIXEL_FX_DRAW.beam(ctx,o.L,Math.max(12,o.w),u,'#c7d9ef');ctx.restore();for(let d=0;d<o.L;d+=24){ctx.save();ctx.translate(d*u,0);art(ctx,'phantom',phase(o.t,o.T),u,u*2,u,[b[0],32]);ctx.restore();}});
+      PIXEL_FX_DRAW.glow(ctx,x,y,Math.max(12,o.w)*u,'#c7e2ff',.38*fade,{ys,a:o.a,beam:true,L:o.L*u,w:Math.max(12,o.w)*u});
     }else if(o.art==='hunt'){
       const b=box('huntingblade'),s=24*u/(b[2]-b[0])*3;
       scope(ctx,x,y,o.a,ys,null,()=>{art(ctx,'huntingblade',phase(o.t,o.T),s,s,u,[b[2],32]);PIXEL_FX_DRAW.cross(ctx,14,u,'#ffe4a1');});
+      PIXEL_FX_DRAW.glow(ctx,x,y,(o.r||18)*u,'#ffe4a1',.42*fade,{ys});
     }else if(o.art==='fall'){
       const s=(o.big?56:38)*u/46;
       scope(ctx,x,y-(1-p)*66*u,0,1,null,()=>art(ctx,'holysword',p<.5?0:1,s,s,u,p<.5?[32,52]:[32,56]));
     }else if(o.art==='impact'){
       const first=p<.5,s=first?(o.big?56:38)*u/40:o.r*u/12;
       scope(ctx,x,y,0,first?1:ys,first?null:{r:o.r*u},()=>art(ctx,'holysword',first?2:3,s,s,u));
+      PIXEL_FX_DRAW.glow(ctx,x,y,(o.r||24)*u,'#ffe49c',.45*fade,{ys});
     }return true;
   }
   function charge(ctx,x,y,u,p,flip){

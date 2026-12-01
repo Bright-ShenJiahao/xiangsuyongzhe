@@ -241,6 +241,7 @@
       if(!touch){d.appendChild(choice('操控方式','control',[['keyboard','键盘'],['mouse','鼠标']]));const note=document.createElement('p');note.className='control-note';note.textContent='键盘：WASD 移动，空格翻滚。鼠标：按住左键朝光标走，越远越快；右键朝光标翻滚，空格仍可翻滚。';d.appendChild(note);}
       d.appendChild(mkToggle('屏幕震动', 'xsyz-shake'));
       d.appendChild(mkToggle('伤害数字', 'xsyz-dmgnum'));
+      d.appendChild(mkToggle('技能发光', 'xsyz-glow'));
       if (document.documentElement.requestFullscreen) {
         const row = document.createElement('div'); row.className = 'pxrow';
         const lb = document.createElement('label'); lb.textContent = '全屏模式'; lb.style.flex = '1';
