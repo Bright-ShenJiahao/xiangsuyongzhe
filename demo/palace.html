@@ -162,44 +162,92 @@ const SOON = new Set([]);
 
 const UP = {
   p: [
-    ['life', '续命', '每局多 1 条命（基础 2 条）', [60, 140]],
-    ['hp', '生命', '最大生命 +5%', [20, 35, 55, 80, 110]],
-    ['rev', '复活', '用命复活时多回 20% 生命', [50]],
-    ['shield', '护盾', '开局带护盾，吸收最大生命 8% 的伤害', [40, 70, 110]],
-    ['iron', '铁壁', '受到伤害 −3%', [40, 60, 90, 130]],
-    ['aid', '战地急救', '每打完一站，回复最大生命 4%', [40, 70, 100]],
-    ['grit', '韧性', '被打中后的无敌时间 +0.1 秒', [40, 70, 110]],
-    ['a_str', '力量', '开局力量 +1', [30, 60]],
-    ['a_agi', '敏捷', '开局敏捷 +1', [30, 60]],
-    ['a_int', '智力', '开局智力 +1', [30, 60]],
-    ['a_con', '体魄', '开局体魄 +1', [30, 60]],
-    ['a_end', '耐力', '开局耐力 +1', [30, 60]],
-    ['gift', '开局宝物', '可在公主的祝福里选 1 个初阶宝物带上', [90]],
-    ['xp', '突破', '技能书升级所需经验 −5%', [30, 50, 80]]
+    ['life', '当场复活', '每局默认 1 条命；倒下时原地复活 1 次并震退敌人，回复 10%/20%/30%/40%/50% 生命', [50, 80, 110, 150, 200]],
+    ['hp', '生命上限', '最大生命 +5%', [20, 35, 55, 80, 110]],
+    ['iron', '减伤', '受到伤害 −3%', [40, 60, 90, 130]],
+    ['aid', '每站回血', '每打完一站，回复最大生命 4%', [40, 70, 100]],
+    ['xp', '突破', '技能书升级所需经验 −5%', [30, 50, 80]],
+    ['healup', '治愈之光', '所有回血效果（血瓶、篝火、每站回血等）+10%', [30, 55, 85]],
+    ['laststand', '背水庇护', '生命低于 30% 时，受到伤害再 −10%', [35, 60, 95]],
+    ['prayer', '危急祈祷', '每站首次生命低于 30% 时，立刻回复 15%（1 级）/ 25%（2 级）生命', [50, 90]],
+    ['lvheal', '成长之光', '每次升级回复最大生命 5%', [30, 55, 85]],
+    ['lightshield', '光盾', '一局开始后，前 N 次受到的攻击被完全挡住（N = 等级，用完不再补）', [45, 80, 120]]
+  ],
+  c: [
+    ['coin', '开局铜钱', '开局铜钱 +20', [20, 40, 60]],
+    ['disc', '折扣', '局内商店价格 −5%', [35, 60, 90]],
+    ['shelf', '货架', '局内商店多 1 个格子', [80]],
+    ['drop', '幸运', '掉落率 +3%', [30, 50, 75, 100]],
+    ['reroll', '重投', '每局多 1 次重投（商店和修炼）', [40, 80]],
+    ['chest', '宝箱', '宝箱多 1 个选项', [120]],
+    ['xpg', '成长', '经验获取 +3%', [25, 40, 60, 90]],
+    ['greed', '贪婪', '局内铜钱获取 +10%', [30, 55, 85]],
+    ['banup', '排除', '商店「排除」次数 +1（基础每局 3 次）', [45, 85]],
+    ['interest', '利息', '每打完一站，按身上铜钱 5%/级 给利息（单次上限 15 铜钱）', [35, 65, 100]],
+    ['cryup', '水晶收成', '每局结算获得的水晶 +5%', [40, 70, 110]],
+    ['regular', '熟客', '局内商店出现「技能栏已有系」的书的概率 +5%', [35, 60, 95]],
+    ['potstock', '血瓶常备', '局内商店每次必定有一瓶回血药水', [70]]
   ],
   s: [
-    ['roll3', '三格翻滚', '开局就有 3 格翻滚', [90]],
-    ['step', '身法', '开局随机带 1 个身法', [70]],
     ['eva', '闪避', '基础闪避 +1%', [25, 45, 70]],
     ['pow', '力道', '基础伤害 +3%', [30, 45, 65, 90, 120]],
     ['cdm', '暴击伤害', '暴击伤害 +8%', [40, 60, 90, 130]],
     ['hunt', '猎手', '对精英和首领伤害 +4%', [35, 55, 80, 110]],
-    ['first', '先手', '每站第一次攻击伤害 +30%', [30, 50, 80]],
     ['crit', '暴击率', '暴击率 +1%', [30, 50, 75, 110]],
     ['spd', '移速', '移动速度 +2%', [25, 45, 70]],
-    ['area', '范围', '技能范围 +3%', [30, 50, 80]]
-  ],
-  c: [
-    ['coin', '开局铜钱', '开局铜钱 +20', [20, 40, 60]],
-    ['disc', '折扣', '局内商店价格 −5%', [50]],
-    ['ex', '兑换', '局内商人用铜钱换水晶的汇率更好', [40]],
-    ['shelf', '货架', '局内商店多 1 个格子', [80]],
-    ['drop', '掉落率', '掉落率 +3%', [30, 50, 75, 100]],
-    ['reroll', '重投', '每局多 1 次重投（商店和修炼）', [40, 80]],
-    ['chest', '宝箱', '宝箱多 1 个选项', [120]],
-    ['xpg', '经验', '经验获取 +3%', [25, 40, 60, 90]]
+    ['area', '范围', '技能范围 +3%', [30, 50, 80]],
+    ['rollcd', '翻滚冷却', '翻滚冷却 −10%（最多 −50%）', [25, 40, 60, 85, 115]],
+    ['haste', '出手速度', '技能冷却 −2%', [25, 40, 60, 85, 115]],
+    ['a_str', '开局力量', '开局力量 +1', [30, 60]],
+    ['a_agi', '开局敏捷', '开局敏捷 +1', [30, 60]],
+    ['a_int', '开局智力', '开局智力 +1', [30, 60]],
+    ['a_con', '开局体魄', '开局体魄 +1', [30, 60]],
+    ['a_end', '开局耐力', '开局耐力 +1', [30, 60]],
+    ['qty_shot', '投射多重', '投射类技能每级多射 1 发（扇形散开或紧跟补发）', [150, 300]],
+    ['qty_slash', '挥砍余波', '挥砍类技能每级多 1 道余波（沿同方向再打一次，伤害 50%）', [150, 300]],
+    ['qty_drop', '落点增殖', '落点/范围类技能每级多 1 个落点（砸向另一个怪群）', [150, 300]],
+    ['qty_summon', '召唤扩编', '召唤/持续类每级多 1 只召唤物；无召唤物的持续类改为持续时间 +30%', [150, 300]]
   ]
 };
+
+const UP_ICON = {
+  xp: 'xp', healup: 'heal_up', laststand: 'backwater', prayer: 'pray', lvheal: 'grow', lightshield: 'shield',
+  coin: 'coin', disc: 'disc', greed: 'greed', banup: 'ban', interest: 'interest', cryup: 'crystal', regular: 'regular', potstock: 'potion',
+  rollcd: 'rollcd', haste: 'cast_spd', qty_shot: 'qty_shot', qty_slash: 'qty_slash', qty_drop: 'qty_drop', qty_summon: 'qty_summon'
+};
+
+/* 旧存档兼容与退款：被删强化按原已花水晶退回；三格翻滚换算为翻滚冷却 2 级 */
+let refundNote = 0;
+(function migrateMeta() {
+  const REFUND = { rev: [50], shield: [40, 70, 110], grit: [40, 70, 110], gift: [90], ex: [40], step: [70], first: [30, 50, 80] };
+  let changed = false, back = 0;
+  for (const [k, costs] of Object.entries(REFUND)) {
+    const lv = Math.max(0, Math.min(costs.length, +owned[k] || 0));
+    if (lv > 0) {
+      for (let i = 0; i < lv; i++) back += costs[i];
+      delete owned[k];
+      changed = true;
+    } else if (k in owned) { delete owned[k]; changed = true; }
+  }
+  if (owned.roll3 > 0) {
+    owned.rollcd = Math.max(+owned.rollcd || 0, 2);
+    delete owned.roll3;
+    changed = true;
+  } else if ('roll3' in owned) { delete owned.roll3; changed = true; }
+  if (changed) {
+    crystal += back;
+    refundNote = back;
+    if (GAME) {
+      LS.set('crystal', crystal);
+      LS.set('meta', JSON.stringify(owned));
+      if (!owned.gift) LS.set('item', '');
+    }
+  }
+})();
+
+const ALL_UP_IDS = [...UP.p, ...UP.c, ...UP.s].map(u => u[0]);
+const totalUpLevels = () => ALL_UP_IDS.reduce((s, id) => s + (+owned[id] || 0), 0);
+const actualCost = base => Math.ceil(base * (1 + .1 * totalUpLevels()));
 
 const NPC = [
   { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。时空门就在我身边，准备好了就出发吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['露米娜', '公主的祝福'] },
@@ -310,10 +358,16 @@ function panel(n) {
     d.innerHTML = `<div><b>战绩</b><small>最远：${R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'} · 击杀 ${(R.kills || 0).toLocaleString()} · 倒下 ${R.deaths || 0} 次 · 通关 ${R.wins || 0} 次</small><small>最快通关：${R.fastestWin ? Math.floor(R.fastestWin / 60) + '分' + Math.floor(R.fastestWin % 60) + '秒' : '—'} · 单局最高伤害：${Math.round(R.maxDamage || 0).toLocaleString()}</small><small>图鉴总完成度：${R.codex?.percent || 0}%（${R.codex?.got || 0}/${R.codex?.tot || 0}）</small></div>`;
     L.appendChild(d);
   }
+  const totLv = totalUpLevels();
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = `已购强化总级数：${totLv} · 当前价格倍率 ×${(1 + .1 * totLv).toFixed(1)}（每买 1 级，所有强化基础价 +10%）`;
+  L.appendChild(note);
   for (const [id, name, desc, cost] of UP[n.up] || []) {
-    const lv = owned[id] || 0, max = cost.length, c = cost[lv], d = document.createElement('div');
+    const lv = owned[id] || 0, max = cost.length, c = lv < max ? actualCost(cost[lv]) : 0, d = document.createElement('div');
     d.className = 'up';
-    d.innerHTML = `<img class="upi" src="art/meta/${id === 'xp' ? 'xpg' : id}.png" onerror="this.style.display='none'" alt=""><div><b>${name}</b> ${'●'.repeat(lv)}${'○'.repeat(max - lv)}<small>${desc}</small></div>`;
+    const ic = UP_ICON[id] || id;
+    d.innerHTML = `<img class="upi" src="art/meta/${ic}.png" onerror="this.style.display='none'" alt=""><div><b>${name}</b> ${'●'.repeat(lv)}${'○'.repeat(max - lv)}<small>${desc}</small></div>`;
     const b = document.createElement('button');
     b.textContent = lv >= max ? '已满' : `💎 ${c}`;
     b.disabled = lv >= max || crystal < c;
@@ -326,26 +380,6 @@ function panel(n) {
     };
     d.appendChild(b);
     L.appendChild(d);
-  }
-  if (n.id === 'p' && owned.gift) {
-    const h = document.createElement('div');
-    h.className = 'sec';
-    h.textContent = '开局宝物（初阶，带 1 个）';
-    L.appendChild(h);
-    const gr = document.createElement('div');
-    gr.className = 'bkg';
-    L.appendChild(gr);
-    const cur = LS.get('item') || '';
-    const gb = (id, name, sub) => {
-      const b = document.createElement('button');
-      const I = DATA.startItems.find(x => x.id === id);
-      b.className = 'bkb' + (cur === id ? ' own' : '');
-      b.innerHTML = (I ? `<img src="art/ui2/${id}.png" width="40" height="40" style="object-fit:contain;display:block" onerror="this.outerHTML='<span class=q>${I.icon || '?'}</span>'">` : '<span class="q">空</span>') + `<b>${name}</b><small>${sub}</small>`;
-      b.onclick = () => { LS.set('item', id); panel(n); };
-      gr.appendChild(b);
-    };
-    gb('', '不带', '');
-    for (const I of DATA.startItems) if (DATA.itemTier(I) === 1) gb(I.id, I.name, (I.desc || '').slice(0, 14));
   }
 }
 
@@ -534,7 +568,7 @@ function statsPanel() {
   const wId = LS.get('weapon') || 'sword';
   const W0 = DATA.weapons[wId] || DATA.weapons.sword;
   const H0 = DATA.heroes.find(h => h.id === HS) || DATA.heroes[0];
-  const item = owned.gift ? (LS.get('item') || null) : null;
+  const item = null;
   const titleId = LS.get('title') || '';
   const T0 = DATA.titles.find(t => t.id === titleId);
   const TT = (T0 && T0.fx) || {};
@@ -577,20 +611,22 @@ function statsPanel() {
   const s2 = document.createElement('div'); s2.className = 'sec'; s2.textContent = '最终战斗数值（含全部局外强化）'; L.appendChild(s2);
   const grid = document.createElement('div'); grid.className = 'statGrid';
   const rows = [
-    ['生命', hp + (owned.shield ? ` (+${Math.round(hp * .08 * owned.shield)}盾)` : '')],
+    ['生命', hp + (owned.lightshield ? ` (光盾×${owned.lightshield})` : '')],
     ['物防 / 魔防', `${c.pdef} / ${c.mdef}`],
     [W0.name + '系伤害', Math.round(dmg * 100) + '%'],
     ['暴击率（物/魔）', `${Math.round(critP * 100)}% / ${Math.round(critM * 100)}%`],
     ['暴击伤害（物/魔）', `${Math.round(critMulP * 100)}% / ${Math.round(critMulM * 100)}%`],
     ['闪避', Math.round(eva * 100) + '%'],
     ['移速', Math.round(move * 100) + '%'],
-    ['出手速度', Math.round(spd * 100) + '%'],
+    ['出手速度 / 冷却', `${Math.round(spd * 100)}% / −${2 * (owned.haste || 0)}%`],
     ['技能范围', Math.round(area * 100) + '%'],
+    ['翻滚冷却', `${(2 * (1 - Math.min(.5, .1 * (owned.rollcd || 0)))).toFixed(1)} 秒`],
     ['减伤（物/魔）', `${Math.round((1 - pIn) * 100)}% / ${Math.round((1 - mIn) * 100)}%`],
-    ['每局命数', (1 + (owned.life || 0)) + ' 条'],
-    ['经验获取', pct(xpMul - 1)],
-    ['书升级经验', owned.xp ? `−${5 * owned.xp}%` : '标准'],
-    ['掉落率加成', `+${3 * (owned.drop || 0)}%`]
+    ['当场复活', owned.life ? `每局 1 次（回 ${10 * owned.life}% 血）` : '未习得'],
+    ['治疗加成', `+${10 * (owned.healup || 0)}%`],
+    ['铜钱 / 幸运', `+${10 * (owned.greed || 0)}% / +${3 * (owned.drop || 0)}%`],
+    ['经验 / 书升级', `${pct(xpMul - 1)} / ${owned.xp ? `−${5 * owned.xp}%` : '标准'}`],
+    ['数量强化', `投${owned.qty_shot || 0} 砍${owned.qty_slash || 0} 落${owned.qty_drop || 0} 召${owned.qty_summon || 0}`]
   ];
   for (const [k, v] of rows) {
     const el = document.createElement('div');
@@ -1072,6 +1108,7 @@ if (GAME) {
     await w(600);
     if (CONT) { OV = { t: 0 }; await w(3200); OV = null; }
     if (CRY) { msg = `带回 ${CRY} 水晶`; msgT = 2; await w(1800); }
+    if (refundNote > 0) { msg = `已退还旧强化水晶 +${refundNote}`; msgT = 2.6; await w(2200); }
     for (const [who, txt] of L) {
       const n = NPC.find(o => o.name === who) || NPC.find(o => o.id === (who === '露米娜' ? 'p' : 's')) || NPC[0];
       say(n, txt);

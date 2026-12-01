@@ -327,7 +327,7 @@
         else {
           if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
-            r.bans ||= []; if (r.banLeft == null) r.banLeft = 3;
+            r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
             if (o.banned) { d.classList.add('sold'); btnTo(d, '撤销排除', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已撤销排除（金币不退）'); render(); }, 'ban'); }
             else if (r.banLeft > 0) btnTo(d, `排除 · 5金（剩${r.banLeft}次）`, () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已从本局掉落与商店排除'); render(); }, 'ban');
           }
@@ -355,12 +355,23 @@
     const r = R(), P = DATA.price, items = shuffle(DATA.itemPool(r)).slice(0, 3 + MLm('shelf')).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));
     const lvOf = id => { const h = JOBS.skills(r).find(s => s.id === id); return h ? JOBS.level(h) : 0; };
     const own = new Set(Object.keys(SK).filter(id => lvOf(id) || loot.some(o => o.kind === 'book' && o.id === id))), bans = new Set(r.bans || []), pool = DATA.bookPool(own, rep.st).filter(id => !bans.has(id)), books = [];
-    while (books.length < 1 && pool.length) { const id = pool[Math.random() * pool.length | 0]; if (!books.some(b => b.id === id)) books.push({ kind: 'book', id, lv: 1, xp: 0, price: DATA.tierPrice[SK[id].tier] }); if (pool.every(i => books.some(b => b.id === i))) break; }
+    const heldSys = new Set((r.slots || []).filter(Boolean).flatMap(s => (window.JOBS ? JOBS.leaves(s) : [s]).map(x => SK[x.id]?.sys)).filter(Boolean));
+    const pickShopBook = () => {
+      const reg = MLm('regular'), same = pool.filter(id => heldSys.has(SK[id]?.sys)), other = pool.filter(id => !heldSys.has(SK[id]?.sys));
+      if (reg > 0 && same.length && other.length) {
+        const p = Math.min(.95, same.length / pool.length + .05 * reg);
+        const src = Math.random() < p ? same : other;
+        return src[Math.random() * src.length | 0];
+      }
+      return pool[Math.random() * pool.length | 0];
+    };
+    while (books.length < 1 && pool.length) { const id = pickShopBook(); if (!books.some(b => b.id === id)) books.push({ kind: 'book', id, lv: 1, xp: 0, price: DATA.tierPrice[SK[id].tier] }); if (pool.every(i => books.some(b => b.id === i))) break; }
     const ok0 = DATA.oathPool(r); if (rep.rift) { const pk0 = () => ({ kind: 'oath', id: ok0[Math.random() * ok0.length | 0], price: 46 }), costI = shuffle(DATA.itemPool(r).filter(i => i.cost)).slice(0, 1).map(i => ({ kind: 'item', id: i.id, price: Math.round((i.price || 40) * 1.3) }));
       return [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI]; }
     const L = items.concat(books), ok = DATA.oathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
     if (rep.disc) { L.splice(0, 2, pk(), pk()); } else if (Math.random() < .3) L.splice(2, 1, pk());
-    { let ml = 0; try { ml = JSON.parse(localStorage.getItem('xsyz-meta') || '{}').ex || 0; } catch (e) {} L.push({ kind: 'cry', id: 'cry', n: 4 + 2 * ml, price: 30 }); L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) }); }   // 12/1 回血药水   // 11/24 商人：铜钱换水晶（大臣「兑换」每级 +2）
+    L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
+    if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
     if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st > 8 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
     return L;
   }

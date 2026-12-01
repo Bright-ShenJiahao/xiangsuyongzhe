@@ -746,3 +746,36 @@ DATA.terms = [
   ['魔抗', '法师类体质，受到的魔法伤害减半，建议用物理技能克制。'],
   ['灵体', '幽灵类体质，物理伤害减半、魔法伤害 +25%，且可穿过其他怪物。']
 ];
+/* 12/02 全部技能的数量强化分类（shot 投射 / slash 挥砍 / drop 落点范围 / summon 召唤持续） */
+(function () {
+  const Q = {
+    /* 掌机 */
+    g_fast: 'shot', g_spread: 'shot', g_bomb: 'drop', g_head: 'shot', g_clear: 'drop',
+    g_chomp: 'summon', g_missile: 'shot', g_claw: 'drop', g_tank: 'summon', g_ko: 'drop', g_marble: 'summon',
+    /* 通用 */
+    u_palm: 'slash', u_fist: 'slash', u_titan: 'drop', u_sweep: 'slash', u_rift: 'slash',
+    u_stomp: 'drop', u_knives: 'shot', u_ring: 'shot', u_daggers: 'drop', u_poison: 'drop',
+    u_venom: 'shot', u_plague: 'summon', u_bash: 'slash', u_wall: 'summon', u_bulwark: 'drop',
+    /* 剑 */
+    sword: 'slash', whirl: 'slash', guard: 'summon', wave: 'shot', phantom: 'slash',
+    flash: 'slash', storm: 'summon', holysword: 'drop', huntingblade: 'shot', sworddomain: 'summon',
+    /* 枪 */
+    spear: 'slash', sweep: 'slash', javelin: 'shot', hundred: 'slash', rising: 'slash',
+    drill: 'shot', leap: 'drop', dragon: 'summon', meteorjavelins: 'drop', returningthrust: 'slash', knightcharge: 'slash',
+    /* 弓 */
+    bow: 'shot', fan: 'shot', homing: 'shot', rain: 'drop', barrage: 'shot',
+    pierce: 'shot', cyclone: 'shot', starfall: 'drop', falcondive: 'summon', moonshower: 'drop',
+    /* 法杖 */
+    staff: 'drop', nova: 'drop', chain: 'shot', pillar: 'drop', orbs: 'drop',
+    thunder: 'drop', blizzard: 'summon', abyss: 'summon', magicmissiles: 'shot', fireburst: 'drop',
+    icewall: 'summon', balllightning: 'summon', arcaneorb: 'summon', firestorm: 'slash', gravitywell: 'summon', mirrorbarrage: 'summon',
+    /* 圣典 */
+    h_pages: 'shot', h_sword: 'drop', h_smite: 'drop', h_shield: 'summon', h_water: 'drop',
+    h_beam: 'summon', h_verdict: 'drop', h_seraph: 'slash',
+    /* 镰刀 */
+    d_reap: 'slash', d_return: 'shot', d_curse: 'drop', d_hook: 'shot', d_siphon: 'summon',
+    d_burst: 'drop', d_blood: 'slash', d_death: 'drop', d_feast: 'drop', d_harvest: 'slash', d_grave: 'summon'
+  };
+  DATA.skillQty = Q;
+  for (const id of Object.keys(DATA.skills)) DATA.skills[id].qty = Q[id] || 'drop';
+})();
