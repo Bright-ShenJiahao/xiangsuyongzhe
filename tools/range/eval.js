@@ -19,7 +19,7 @@ const SECS = +process.env.SECS || 9, SP = 50, HALF = 650;
   const enemy = L.enemies[0], jobs = [];
   for (const k of L.skills) { const m = meta[k.id], win = (m.wu || 0) + .3;
     jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'crowd', enemy, half: HALF, sp: SP, secs: SECS, win }, tag: { skill: k.id, mode: 'crowd' } });
-    jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'single', enemy, dist: 100, secs: SECS, win }, tag: { skill: k.id, mode: 'single' } });
+    for (const dist of [100, 250, 450]) jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'single', enemy, dist, secs: SECS, win }, tag: { skill: k.id, mode: 'single', dist } });
     jobs.push({ fn, arg: { weapon: k.w, skill: k.id, mode: 'line', enemy, secs: SECS, win }, tag: { skill: k.id, mode: 'line' } }); }
   // 配合型：靶子身上一直挂着标记（模拟已被别的技能挂上），量引爆技能本身的伤害
   const sw = id => L.skills.find(x => x.id === id).w;
