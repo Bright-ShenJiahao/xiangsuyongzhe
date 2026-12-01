@@ -71,8 +71,8 @@
     const ks = Object.keys(DATA.skills); for (let i = 0; i < 3; i++) CAMP.learn({ kind: 'book', id: ks[(Math.random() * ks.length) | 0] }, true); CAMP.learn({ kind: 'item', id: 'whet' }, true);
     if (v === 'win') return d.win(); if (v === 'lose') { BATTLE.hero().hp = 0; G.god = false; return; }
     if (v === 'pr') return d.wave();
-    if (!G.fe) { d.station(); await wait(900); }
-    const f = BATTLE.g().fe; f.rest = null;
+    if (!G.fe) { d.station(); for (let i = 0; i < 40 && !BATTLE.g().fe; i++) await wait(200); }   /* 12/02 站末多了结算，等场地出来再继续 */
+    const f = BATTLE.g().fe; if (!f) return; f.rest = null;
     if (v === 'fe') return; if (v === 'shop') { const h = BATTLE.hero(); h.x = f.mer.x + 4; h.y = f.mer.y; return; }
     if (v.startsWith('ev:')) return d.ev(v.slice(3));
     f.doors = []; d.rest(v === 'shop2' ? 'shop' : v); };

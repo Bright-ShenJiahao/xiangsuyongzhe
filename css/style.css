@@ -1944,3 +1944,9 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 /* 12/02 修炼手册拖到技能上 */
 .mantgt{outline:3px solid #ffd860!important;outline-offset:-1px;box-shadow:0 0 10px #ffd86099!important}
 .dragghost .mantip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-6px);white-space:nowrap;background:#1a120a;color:#ffe9a8;border:2px solid #c89238;padding:3px 7px;font-size:13px;pointer-events:none}
+
+/* 12/02 商店卡片：价格按钮统一贴底对齐；排除做成价格下面的一行小字按钮 */
+#camp.fshop .shelf .card { display: flex; flex-direction: column; }
+#camp.fshop .shelf .card .cb { margin-top: auto !important; flex-direction: column; align-items: center; gap: 6px; }
+#camp.fshop .shelf .card .cb .btn.ban { font-size: 12px !important; padding: 2px 6px !important; white-space: nowrap; box-shadow: 0 0 0 1px #3a2410 !important; background: #e8d4a8 !important; }
+#camp.fshop .shelf .card .cb .btn.ban::before, #camp.fshop .shelf .card .cb .btn.ban::after { display: none; }

@@ -13,7 +13,7 @@
     if (!o) return null;
     // 出售：书半价（22 / 34 / 52 → 11 / 17 / 26），宝物拿基价的 35%
     if (o.job) return { tier: o.job.final ? 4 : 3, icon: UI.careerIcon(o), name: JOBS.name(o), sub: o.job.final ? '最终职业书' : '职业书', desc: `<b>职业效果：</b>${JOBS.desc(o)}<br>` + JOBS.leaves(o).map(s => `· <b>${SK[s.id].name}</b> Lv${JOBS.level(s)}：${SK[s.id].brief || ''}`).join('<br>') + (o.job.final ? '<br><small>最终职业书，已是最高形态</small>' : `<br><small>职业进度 ${Math.min(o.job.progress || 0, JOBS.PROGRESS_MAX)}/${JOBS.PROGRESS_MAX}（这本书完整放一次 +1；练满后可和另一本练满的职业书最终转职）</small>`), sell: null };   // 11/27 原技能简介 + 职业效果 + 进度
-    if (o.kind === 'manual') return { icon: UI.pi(o.id === 'master' ? 'bk_staff' : 'bk_sword'), name: JOBS.manuals[o.id].name, sub: '手册 · 使用时选择技能', desc: JOBS.manuals[o.id].desc, sell: 0 };
+    if (o.kind === 'manual') return { icon: UI.pi(o.id === 'master' ? 'bk_staff' : 'bk_sword'), name: JOBS.manuals[o.id].name, sub: '手册 · 拖到技能上使用', desc: JOBS.manuals[o.id].desc, sell: 0 };
     if (o.kind === 'book') { const S = SK[o.id], st = DATA.setOf(R().slots), n = st.n[S.sys] || 0, L = DATA.sets[S.sys], nx = L && L.find(t => t[0] > n); return { tier: S.tier, icon: UI.bookOf(o.id), name: S.name, sub: `${S.sys} · ${DATA.tierName[S.tier]}`, desc: S.desc + (L ? `<br><small class="${st.on[S.sys] ? 'on' : 'off'}">${S.sys}系羁绊 ${n}/${nx ? nx[0] : L[L.length - 1][0]}${nx ? '：' + nx[2] : '（已满）'}</small>` : ''), brief: S.brief, sell: null }; }   /* 11/25 技能书不能在营地卖：带回宫殿，死了还有命就能带回去，让大法师换水晶 */
     if (o.kind === 'oup') return { icon: UI.pi('reroll'), name: '印记升级 +1', sub: '裂缝里的符文', desc: '随机让一个已装备、未满级的誓约印记升 1 级', sell: 0 };
     if (o.kind === 'oath') { const O = DATA.oaths[o.id], L = Math.min(5, o.lv || 1), ic = UI.pi('oath/' + o.id); ic.classList.add('oimg');
@@ -125,7 +125,7 @@
     const p = document.createElement('p'); p.innerHTML = txt; info.appendChild(p);
     if (!withBtn) return; const cs = sel;
     const btns = document.createElement('div'); btns.className = 'lob'; info.appendChild(btns);
-    const btn = (label, fn, gold) => { const b = document.createElement('button'); b.className = 'btn mini' + (gold ? ' gold' : ''); b.textContent = label; b.onclick = e => { e.stopPropagation(); info.remove(); fn(); }; btns.appendChild(b); };
+    const btn = (label, fn, gold) => { const b = document.createElement('button'); b.className = 'btn mini' + (gold === true ? ' gold' : gold ? ' ' + gold : ''); b.textContent = label; b.onclick = e => { e.stopPropagation(); info.remove(); fn(); }; btns.appendChild(b); };
     if(!cur.job) careerActions(cur, cs, btn, box);
     const F = false;
     if (cs.t === 's') { if (!F && r.slots.filter(Boolean).length > 1) btn('卸下', () => { const j = r.bag.indexOf(null); if (j < 0) return toast('物品栏满了'); r.bag[j] = { ...cur, kind: 'book' }; delete r.bag[j].slot; r.slots[cs.i] = null; sel = null; loadout(box); }); }
@@ -318,8 +318,8 @@
           if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
             r.bans ||= []; if (r.banLeft == null) r.banLeft = 3;
-            if (o.banned) { d.classList.add('sold'); btnTo(d, '撤销排除', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已撤销排除（金币不退）'); render(); }); }
-            else if (r.banLeft > 0) btnTo(d, `排除 5金(${r.banLeft})`, () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已从本局掉落与商店排除'); render(); });
+            if (o.banned) { d.classList.add('sold'); btnTo(d, '撤销排除', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已撤销排除（金币不退）'); render(); }, 'ban'); }
+            else if (r.banLeft > 0) btnTo(d, `排除 · 5金（剩${r.banLeft}次）`, () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已从本局掉落与商店排除'); render(); }, 'ban');
           }
         }
         g.appendChild(d); });
