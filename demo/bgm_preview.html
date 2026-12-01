@@ -35,8 +35,12 @@ input[type=range]{flex:1;min-width:120px}
     <button class="p2" id="duck">站末压低</button>
     <button class="stop" id="stop">停止</button>
   </div>
+  <h2 style="margin-top:18px;font-size:18px">怪物受击哀叫 &amp; BOSS 登场/死亡音试听</h2>
+  <p>普通怪/精英按怪兽定制受击音；BOSS/小头目配专属登场嘶吼与死亡哀嚎</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px" id="sfxGrid"></div>
 </div>
 <script src="../js/bgm.js"></script>
+<script src="../js/sfx.js"></script>
 <script>
 const btns = [...document.querySelectorAll('button[data-id]')], vr = document.getElementById('vol'), vv = document.getElementById('vv');
 const p2b = document.getElementById('p2'), dkb = document.getElementById('duck');
@@ -53,4 +57,29 @@ document.getElementById('stop').onclick = () => {
   btns.forEach(x => x.classList.remove('on'));
   BGM.play(null, 200);
 };
+const sfxList = [
+  ['受击·哥布林', () => SFX.mobHurt('goblin')],
+  ['受击·野狼/狼骑', () => SFX.mobHurt('wolf_free')],
+  ['受击·野猪骑兵', () => SFX.mobHurt('gob_boar')],
+  ['受击·幽灵', () => SFX.mobHurt('gob_ghost')],
+  ['受击·骷髅/死灵', () => SFX.mobHurt('skeleton')],
+  ['受击·岩石/盾兵', () => SFX.mobHurt('gob_rock')],
+  ['受击·巨魔/重甲', () => SFX.mobHurt('gob_troll')],
+  ['受击·法师/萨满', () => SFX.mobHurt('gob_mage')],
+  ['登场·哥布林酋长', () => SFX.bossEnter('gob_chief')],
+  ['死亡·哥布林酋长', () => SFX.bossDie('gob_chief')],
+  ['登场·白狼圣骑士', () => SFX.bossEnter('gob_paladin')],
+  ['死亡·白狼圣骑士', () => SFX.bossDie('gob_paladin')],
+  ['登场·哥布林王', () => SFX.bossEnter('gob_king')],
+  ['死亡·哥布林王', () => SFX.bossDie('gob_king')],
+  ['登场·哥布林巨人', () => SFX.bossEnter('gob_giant')],
+  ['死亡·哥布林巨人', () => SFX.bossDie('gob_giant')],
+  ['登场·哥布林皇帝', () => SFX.bossEnter('gob_emperor')],
+  ['死亡·皇帝(含掉冠)', () => SFX.bossDie('gob_emperor')]
+];
+const sg = document.getElementById('sfxGrid');
+for (const [label, fn] of sfxList) {
+  const b = document.createElement('button'); b.style.padding = '7px 10px'; b.style.fontSize = '13px'; b.textContent = label;
+  b.onclick = () => { SFX.unlock(); fn(); }; sg.appendChild(b);
+}
 </script></body></html>

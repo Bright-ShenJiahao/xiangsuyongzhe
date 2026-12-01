@@ -24,6 +24,53 @@
     win: () => [659, 784, 988].forEach((f, i) => tone(f, f, .16, 'triangle', .1, i * .08)), jackpot: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f * 1.01, .22, 'triangle', .12, i * .09)),
     stamp: () => { noise(.07, .28, 1100); tone(125, 36, .26, 'sine', .42); tone(68, 28, .3, 'triangle', .24); },
     rankDrop: () => { tone(240, 110, .1, 'triangle', .14); tone(880, 1175, .14, 'square', .065, .07); } };
+  /* 12/02 按怪兽分类的受击哀叫 + BOSS 登场嘶吼 + BOSS 死亡长嚎（带共振滤波与节流，不炸耳） */
+  function voice(f0, f1, dur, type, vol, vibF = 0, vibA = 0, bp = 0, dl = 0) {
+    const a = AC; if (!a) return;
+    const t = a.currentTime + dl, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(25, f1), t + dur);
+    if (vibF > 0 && vibA > 0) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vibF; lg.gain.value = vibA; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + dur + .02); }
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol * VOL, t + Math.min(.025, dur * .2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    if (bp > 0) { const f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = bp; f.Q.value = 2.2; o.connect(f).connect(g).connect(a.destination); }
+    else o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + dur + .03);
+  }
+  const MOB_H = {
+    gob: () => { const r = .9 + Math.random() * .25; voice(520 * r, 240 * r, .11, 'sawtooth', .07, 32, 24, 950); },
+    wolf: () => { const r = .92 + Math.random() * .16; voice(460 * r, 210 * r, .15, 'triangle', .09, 18, 16, 780); },
+    boar: () => { voice(185, 95, .14, 'sawtooth', .11, 24, 14, 380); noise(.09, .08, 300); },
+    ghost: () => { voice(680, 390, .2, 'sine', .075, 11, 28, 0); voice(920, 520, .18, 'triangle', .04, 9, 20, 0, .02); },
+    bone: () => { noise(.05, .12, 2600); tone(1250, 620, .05, 'square', .05); tone(920, 460, .06, 'triangle', .05, .035); },
+    rock: () => { tone(140, 58, .12, 'triangle', .13); noise(.07, .12, 500); },
+    heavy: () => { voice(145, 72, .17, 'sawtooth', .11, 16, 10, 320); },
+    mage: () => { voice(620, 310, .13, 'triangle', .07, 28, 30, 1200); }
+  };
+  function mobGroup(t) {
+    if (t === 'wolf_free' || t === 'gob_wolf') return 'wolf';
+    if (t === 'gob_boar') return 'boar';
+    if (t === 'gob_ghost') return 'ghost';
+    if (t === 'skeleton' || t === 'gob_necro') return 'bone';
+    if (t === 'gob_rock' || t === 'gob_shield') return 'rock';
+    if (t === 'gob_troll' || t === 'gob_giant' || t === 'gob_hero') return 'heavy';
+    if (t === 'gob_mage' || t === 'gob_shaman') return 'mage';
+    return 'gob';
+  }
+  const BOSS_IN = {
+    gob_chief: () => { voice(210, 115, .48, 'sawtooth', .18, 22, 18, 520); noise(.35, .12, 420); tone(120, 55, .25, 'triangle', .18, .05); },
+    gob_paladin: () => { voice(340, 620, .32, 'triangle', .15, 9, 14, 900); voice(620, 380, .55, 'triangle', .14, 7, 18, 800, .28); noise(.18, .09, 600, .1); },
+    gob_king: () => { voice(165, 78, .68, 'sawtooth', .22, 18, 16, 420); voice(240, 110, .58, 'square', .08, 26, 20, 640, .06); noise(.45, .16, 300); },
+    gob_giant: () => { voice(110, 46, .75, 'sawtooth', .24, 12, 10, 260); tone(80, 32, .55, 'sine', .32, .05); noise(.4, .15, 180); },
+    gob_hero: () => { voice(300, 180, .35, 'sawtooth', .14, 28, 22, 850); noise(.14, .14, 2400); tone(960, 1400, .14, 'triangle', .08, .04); },
+    gob_emperor: () => { voice(140, 62, .85, 'sawtooth', .22, 24, 28, 480); voice(420, 190, .65, 'square', .09, 45, 55, 1100, .08); noise(.55, .16, 360); tone(70, 28, .7, 'sine', .28); }
+  };
+  const BOSS_DIE = {
+    gob_chief: () => { voice(240, 75, .65, 'sawtooth', .16, 16, 14, 480); tone(95, 30, .4, 'sine', .28, .42); noise(.2, .12, 220, .42); },
+    gob_paladin: () => { voice(520, 180, .7, 'triangle', .14, 12, 20, 760); tone(100, 32, .42, 'sine', .26, .45); },
+    gob_king: () => { voice(220, 65, .85, 'sawtooth', .2, 18, 20, 440); voice(310, 110, .6, 'triangle', .1, 22, 16, 700, .15); tone(85, 26, .5, 'sine', .32, .55); },
+    gob_giant: () => { voice(120, 38, .9, 'sawtooth', .22, 10, 8, 240); tone(75, 24, .6, 'sine', .38, .55); noise(.3, .16, 140, .55); },
+    gob_hero: () => { voice(320, 100, .55, 'sawtooth', .15, 20, 18, 720); tone(110, 36, .35, 'sine', .24, .38); },
+    gob_emperor: () => { voice(200, 48, 1.05, 'sawtooth', .22, 32, 42, 520); voice(560, 140, .8, 'square', .09, 50, 60, 1200, .1); tone(75, 24, .6, 'sine', .36, .65); tone(1480, 1320, .14, 'triangle', .11, .92); tone(1760, 1560, .12, 'triangle', .09, 1.08); }
+  };
   // 12/02 过场环境音（不配 BGM）：calm 森林风声+鸟叫 / fire 火焰噼啪+低鸣 / work 兵营干活（锯木头、敲锤、劈斧）/ beam 天空裂开的上升嗡声。SFX.amb(mode)，SFX.amb('') 停
   let amb = null;
   function ambStop() { if (!amb || !AC) { amb = null; return; } const n = amb; amb = null; n.iv.forEach(clearInterval); n.g.gain.setTargetAtTime(0, AC.currentTime, .35); setTimeout(() => { n.srcs.forEach(x => { try { x.stop(); } catch (e) {} }); try { n.g.disconnect(); } catch (e) {} }, 1800); }
@@ -44,5 +91,9 @@
       every(4300, () => { if (Math.random() < .6) { nz(.09, .1, 'bandpass', 700, 0, .003, 1.5); tn(180, 70, .12, 'triangle', .08); nz(.6, .03, 'lowpass', 300, .08, .2); } }); }   // 劈斧子 + 木头倒地的闷响
     else if (mode === 'beam') { const t = a.currentTime, o = a.createOscillator(), o2 = a.createOscillator(), gg = a.createGain(); o.type = 'triangle'; o2.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(440, t + 7); o2.frequency.setValueAtTime(165, t); o2.frequency.exponentialRampToValueAtTime(660, t + 7); gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(.06, t + 2); o.connect(gg); o2.connect(gg); gg.connect(g); o.start(); o2.start(); A.srcs.push(o, o2);
       every(450, () => { if (Math.random() < .6) { const f = 1800 + Math.random() * 1400; tn(f, f * 1.1, .18, 'sine', .022); } }); } }
-  window.SFX = { beep(f0, f1, dur = .05, type = 'square', vol = .05, dl = 0) { if (!on || VOL <= 0 || !AC) return; try { tone(f0, f1, dur, type, vol, dl); } catch (e) {} }, amb(m) { try { ambStart(m); } catch (e) {} }, unlock() { ac(); }, play(k) { if (!on || VOL <= 0 || !AC || !S[k]) return; const n = performance.now(); if (n - (last[k] || 0) < 40) return; last[k] = n; try { S[k](); } catch (e) {} }, get on() { return on && VOL > 0; }, set on(v) { on = !!v; if (on && VOL <= 0) VOL = .8; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); }, get vol() { return on ? VOL : 0; }, set vol(v) { VOL = Math.max(0, Math.min(1, v)); on = VOL > 0; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); } };
+  window.SFX = {
+    mobHurt(t) { if (!on || VOL <= 0 || !AC) return; const g = mobGroup(t), k = 'mh_' + g, n = performance.now(); if (n - (last[k] || 0) < 260) return; last[k] = n; try { (MOB_H[g] || MOB_H.gob)(); } catch (e) {} },
+    bossEnter(t) { if (!on || VOL <= 0 || !AC) return; const fn = BOSS_IN[t] || BOSS_IN.gob_king; try { fn(); } catch (e) {} },
+    bossDie(t) { if (!on || VOL <= 0 || !AC) return; const fn = BOSS_DIE[t] || BOSS_DIE.gob_king; try { fn(); } catch (e) {} },
+    beep(f0, f1, dur = .05, type = 'square', vol = .05, dl = 0) { if (!on || VOL <= 0 || !AC) return; try { tone(f0, f1, dur, type, vol, dl); } catch (e) {} }, amb(m) { try { ambStart(m); } catch (e) {} }, unlock() { ac(); }, play(k) { if (!on || VOL <= 0 || !AC || !S[k]) return; const n = performance.now(); if (n - (last[k] || 0) < 40) return; last[k] = n; try { S[k](); } catch (e) {} }, get on() { return on && VOL > 0; }, set on(v) { on = !!v; if (on && VOL <= 0) VOL = .8; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); }, get vol() { return on ? VOL : 0; }, set vol(v) { VOL = Math.max(0, Math.min(1, v)); on = VOL > 0; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); } };
 })();

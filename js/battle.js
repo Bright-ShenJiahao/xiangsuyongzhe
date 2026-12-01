@@ -264,7 +264,7 @@
       dmgMul: (TT ? TT.dmg : 1) * (1 + .15 * HT('dmg')), reachMul: TT && TT.reach || 1, windAdd: TT && TT.wind || 0, hornCast: 0 };
     z.sp0 = z.sp;
     clampG(z); foes.push(z); if (JC) JC.spawned(z);
-    if (T.boss || tier === 'mini') bossLine(z, 'enter');
+    if (T.boss || tier === 'mini') { bossLine(z, 'enter'); try { SFX.bossEnter && SFX.bossEnter(z.type); } catch (e) {} }
     if (T.boss) { try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} }
     return z;
   }
@@ -340,14 +340,15 @@
     if (!o.quiet) for (let i = 0; i < 3; i++) parts.push({fxHero:RUN.hero, x: z.x, y: z.y - 14 * K, vx: (R(-30, 30) + Math.cos(a) * 30) * K, vy: R(-50, -10) * K, t: 0, T: R(.2, .4), col: i % 2 ? '#ffffff' : '#ffe9a8', g: 160 * K });
     // 11/27 定格每次释放只触发一次（多段/连射不再一卡一卡），追加攻击不定格；掌机同弓、通用居中
     if (!o.extra && !(token && token.hsDone)) { if (token) token.hsDone = 1; const w = S && S.w, hs = w === 'bow' || w === 'gun' ? .01 : w === 'staff' ? .045 : w === 'common' ? .03 : w ? .06 : .02; G.hitStop = Math.max(G.hitStop, (z.T.boss ? Math.max(.04, hs) : hs) * (crit ? 1.5 : 1)); }   // 11/24 定格按招式：近身重、弓几乎不停、法术居中
-    z.jit = .18; SFX.play(crit ? 'crit' : 'hit');   // 受击横向抖动
+    z.jit = .18; SFX.play(crit ? 'crit' : 'hit');
+    if (!z.T.boss && z.tier !== 'mini' && (!z.cryAt || G.t - z.cryAt > .85)) { z.cryAt = G.t; try { SFX.mobHurt && SFX.mobHurt(z.type); } catch (e) {} }
     if(z.hp<=0)kill(z,!!o.extra); return true;
   }
   function kill(z,secondary=false) {
     if(z.dead)return;
     if(z.T.reviveOnce&&z.tier==='mini'&&!z.revived){z.revived=1;z.hp=Math.max(1,Math.ceil(z.maxHp*.15));z.flash=.25;z.bubble={txt:'吼——还没完！',t:2.4};const d=dist(hero,z);if(d<65){const a=ang(z,hero);hero.x+=Math.cos(a)*48*K;hero.y+=Math.sin(a)*48*K/YS;clampG(hero);}ESK&&ESK.impact('quake_ring',z.x,z.y,{r:65,T:.35,grow:true});return;}
     z.dead=true;if(JC)JC.killed(z,secondary);
-    if(z.T.boss||z.tier==='mini')bossLine(z,'die');
+    if(z.T.boss||z.tier==='mini'){bossLine(z,'die');try{SFX.bossDie&&SFX.bossDie(z.type);}catch(e){}}
     if(z.tier==='mini'&&(z.type==='gob_giant'||z.type==='gob_hero')){const mate=foes.find(q=>!q.dead&&q!==z&&q.tier==='mini'&&(q.type==='gob_giant'||q.type==='gob_hero'));if(mate&&!mate.enraged){mate.enraged=1;mate.sp0*=1.15;mate.dmgMul*=1.2;mate.bubble={txt:'竟敢伤我同伴！',t:2.8};}}
     if(!secondary){for(const [flag,timer,damage] of [['ember','burnT','burnD'],['snake','poisonVisualT','poisonD']])if(hero.fx[flag]&&z[timer]>0&&!z[flag+'Spread'])for(const q of foes.filter(q=>q!==z&&!q.dead&&dist(z,q)<65).slice(0,2)){q[timer]=3;q[damage]=z[damage]||1;q[flag+'Spread']=true;}}
     if(OB('scavenge')&&Math.random()<.05*OB('scavenge'))RUN.coins++;
