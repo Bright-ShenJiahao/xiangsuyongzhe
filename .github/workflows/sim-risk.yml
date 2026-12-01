@@ -23,7 +23,9 @@ jobs:
       - run: cd tools/sim && npm i --no-audit --no-fund && npx playwright install --with-deps chromium
       - run: NODE_PATH=tools/sim/node_modules N=6 MAXT=150 SHARD=${{ matrix.shard }} SHARDS=6 node tools/risk/eval.js
       - uses: actions/upload-artifact@v4
-        with: { name: risk-${{ matrix.shard }}, path: out/risk_*.json* }
+        with:
+          name: risk-${{ matrix.shard }}
+          path: out/risk_*.json*
   report:
     needs: eval
     if: always()
