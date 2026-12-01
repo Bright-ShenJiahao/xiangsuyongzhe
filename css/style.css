@@ -1796,3 +1796,7 @@ html body #pause .oathwrap .bag.oathrow:not(.mvrow){grid-template-columns:repeat
 #result .rFoot{display:grid;grid-template-columns:minmax(0,2fr) auto auto;gap:10px;margin-top:10px;align-items:center}
 #result .rGot span{font-size:14px}
 @media (max-width:760px),(orientation:portrait){#result .box.rNew{padding:10px}#result .rHead h2{font-size:30px;letter-spacing:2px}#result .rGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#result .rProg{grid-column:1/-1}#result .rCols{grid-template-columns:minmax(0,1fr)}#result .rFoot{grid-template-columns:1fr 1fr}#result .rGot{grid-column:1/-1}#result .rRank{margin-left:0}}
+
+/* 12/02 图鉴：选中卡片的光圈/上浮把内容撑宽，列表被横向滚动，第一列被裁掉。禁止横向滚动并留出光圈空间。 */
+#tpBody { overflow-x: hidden !important; padding-left: 6px; padding-top: 4px; }
+#tpBody .codex { padding: 4px 2px; }
