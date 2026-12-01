@@ -102,7 +102,7 @@ JOBS.combat = A => {
     A.shot({ x: h.x, y: h.y - 12 * K, a, v: 260, life: 1, r: 8, pierce: 0, home: look === 'feather' ? target : null, d: n, sid: c.sk.id, look, o: { extra: true, jobExtra: true, dt: look === 'shadow' ? 'magic' : 'phys' }, ...opts });
   }
   const final = c => JOBS.finalKey(c.book);
-  function element(sid) { return ['staff','fireball','pyroblast','flame','meteor'].includes(sid) ? 'fire' : ['nova','blizzard','icewall','winter'].includes(sid) ? 'ice' : ['chain','thunder','balllightning','stormeye'].includes(sid) ? 'lightning' : DATA.skills[sid]?.element || 'arcane'; }
+  function element(sid) { return ['staff','fireball','pyroblast','flame','meteor','fireburst','firestorm'].includes(sid) ? 'fire' : ['nova','blizzard','icewall','winter'].includes(sid) ? 'ice' : ['chain','thunder','balllightning','stormeye'].includes(sid) ? 'lightning' : DATA.skills[sid]?.element || 'arcane'; }
   function reaction(c, z, e) {
     const mage = has('staff|staff');
     const reacts = (e === 'fire' && z.cc?.k === 'freeze') || (e === 'lightning' && z.slowL > 0);
@@ -138,7 +138,7 @@ JOBS.combat = A => {
     H().comboPulse=(H().comboPulse||0)+1;
     if(H().comboPulse>3){H().comboPulse=0;if(z)extra(z,6,c.sk.id,'magic',true);}
   }
-  const displacement = c => !!(c.S.displacement || c.S.moveSkill || ['spear','drill','leap','charge','returnSpear','thunderDive'].includes(c.sk.id));
+  const displacement = c => !!(c.S.displacement || c.S.moveSkill || ['spear','drill','leap','knightcharge','returningthrust'].includes(c.sk.id));
   function begin(book, sk, index, release, a) {
     const c = { book, sk, S: DATA.skills[sk.id], index, release, a, family: book.job?.origins[index], start: { x: H().x, y: H().y } };
     c.color=book.job?.final?'#ffd36a':({sword:'#83ed8a',spear:'#72d9ff',bow:'#e5edff',staff:'#ff8af2',gun:'#70f2ff',common:'#ffd46e'}[c.family]||null);
@@ -175,7 +175,7 @@ JOBS.combat = A => {
     if (c.family === 'spear') shot(c, 4, null, 'beam', { a: A.moveAngle(), v: 240, life: 40 / 240, pierce: 99 });
     if (c.family === 'bow') shot(c, 4, live().filter(z => z.preyT > 0)[0] || nearby(H())[0], 'feather');
     const f = final(c);
-    if (f === 'sword|gun' && ['sword','wave','phantom','flash'].includes(c.sk.id) && H().jobCombo >= 10) shot(c, c.S.dmg, nearby(H())[0]);
+    if (f === 'sword|gun' && ['sword','wave','phantom','flash'].includes(c.sk.id) && H().jobCombo >= 10) shot(c, A.skillDamage(c.S, c.sk), nearby(H())[0]);
     if (f === 'bow|gun' && c.S.w === 'bow' && H().jobCombo >= 10) shot(c, 4, nearby(H())[0], 'feather');
     if (!displacement(c)) return;
     const h = H(), moved = distance(h, c.start); if (moved < 1) return;
@@ -239,10 +239,10 @@ JOBS.combat = A => {
   function nativeHit(c,z,o) {
     const id=c.sk.id;
     if(['sword','whirl','wave'].includes(id))markBreak(c,z);
-    if(['phantom','flash','huntingBlade'].includes(id)&&z.breakN)burst(c,z);
-    if(id==='rising'||id==='charge')imbalance(c,z);
+    if(['phantom','flash','huntingblade'].includes(id)&&z.breakN)burst(c,z);
+    if(id==='rising'||id==='knightcharge')imbalance(c,z);
     if(['hundred','drill'].includes(id)&&z.imbalanceT>0)detonate('imbalance',z,c);
-    if(id==='homing'||id==='falcon'||id==='bow'&&JOBS.level(c.sk)>=3)prey(c,z);
+    if(id==='homing'||id==='falcondive'||id==='bow'&&JOBS.level(c.sk)>=3)prey(c,z);
     if(id==='pierce'&&z.preyT>0)detonate('prey',z,c);
     if(['h_pages','h_sword','h_beam'].includes(id))mark('judgment',z,c);
     if(id==='d_return')mark('curse',z,c);

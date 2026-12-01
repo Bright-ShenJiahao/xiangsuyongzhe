@@ -207,7 +207,7 @@ window.DATA = {
 
     magicmissiles: { name: '魔法飞弹', brief: '连续发射4枚2伤魔弹，同目标最多4次。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 2, desc: '连续发射4枚2伤魔弹，同目标最多4次。', hitCap: 4 },
     fireburst: { name: '炎爆术', brief: "预告后在敌群处炎爆", rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .3, dmg: 18, desc: "出手后再预告0.6秒，在落点引发半径36格的炎爆，造成技能伤害并点燃。" },
-    icewall: { name: '冰川之墙', brief: '冰墙叠缓滞，结束碎裂', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 0, desc: "前方冰墙持续2秒；首次有效命中叠1层缓滞，结束碎裂造成基础8伤。两阶段共享同目标1次命中上限。", hold: 2, hitCap: 1 },
+    icewall: { name: '冰川之墙', brief: '冰墙叠缓滞，结束碎裂', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 8, desc: "前方冰墙持续2秒；首次有效命中叠1层缓滞，结束碎裂造成基础8伤。两阶段共享同目标1次命中上限。", hold: 2, hitCap: 1 },
     balllightning: { name: '球状闪电', brief: '电网持续2秒，每0.25秒造成2伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 2, desc: '电网持续2秒，每0.25秒造成2伤。', hold: 2, hitCap: 8 },
     arcaneorb: { name: '奥术光球', brief: '奥术球持续1.8秒，每0.3秒造成3伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .5, dmg: 3, desc: "奥术球在目标落点附近随机闪现，持续1.8秒，每0.3秒对光球附近造成技能伤害，同一目标最多6次。", hold: 1.8, hitCap: 6 },
     firestorm: { name: '烈焰风暴', brief: '向敌群吹出4段火浪，每段6伤。', rg: 220, sys: '法杖', w: 'staff', pose: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .6, dmg: 6, desc: '向敌群吹出4段火浪，每段6伤。', hitCap: 4 },

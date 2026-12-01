@@ -1552,7 +1552,7 @@
       G.sky = G.sky.filter(b => b.x > -80 * q && b.x < 1760 * q && b.y > -60 * q); }
     if (G.horn >= 0) { if (G.horn === 0) { const q = MAPW / 1672; for (let i = 0; i < 18; i++) parts.push({ x: (MAP.gate[0] + R(-40, 40)) * q, y: MAP.gate[1] * q, vx: R(-60, 60) * K, vy: R(-50, -10) * K, t: 0, T: R(.6, 1.1), col: i % 2 ? '#8a7866' : '#b0a090', g: 60 * K }); }
       G.horn += dt; if (G.horn > 1.4) G.horn = -1; }
-    const C = G.xtal; if (!C) return;
+    const C = G.xtal; if (!C) return; if (G.fe) { C.c = 0; C.w = -1; return; }   // 12/02 这一关打完就不再蓄力、不放震荡波
     if (C.w >= 0 && (C.w += dt) > .45) C.w = -1;
     if (C.cd > 0) { C.cd -= dt; C.c = 0; return; }
     const near = !hero.dead && Math.hypot(hero.x - C.x, (hero.y - C.y) * YS) < 46 * K;
@@ -1573,6 +1573,8 @@
     const live = G.waveOn && !G.fe && !G.over && !(G.ready > 0) && !hero.dead && !G.winT;
     if (live && G.propRespawn && !G.propRespawn.done && (G.stT || 0) >= G.propRespawn.at) { G.propRespawn.done = true; respawnProps(); }
     for (const c of G.cl || []) { if (c.dead) continue;
+      if (G.fe && !c.out) { c.out = 1; c.ot = 0; c.st = 'idle'; }   // 12/02 这一关打完（出现门）箭塔上的弓手没被打掉的也撤退：淡出、跟着下滑，不再射箭
+      if (c.out) { c.ot += dt; if (c.ot > 1) c.dead = 1; continue; }
       c.t += dt; c.f = MAP.cliffScale != null ? c.x > MAPW / 2 : hero.x < c.x;
       if (c.st === 'idle') { if (live && (c.cd -= dt) <= 0) { c.st = 'wind'; c.t = 0; c.tx = hero.x; c.ty = hero.y; } }
       else if (c.st === 'wind') {
@@ -1613,7 +1615,7 @@
       if (T.ft >= 0 && T.ft < 1.1 && ok(T.wood)) { const p = T.ft / 1.1, w = T.wood.naturalWidth * q * s, h = T.wood.naturalHeight * q * s, dir = T.i ? 1 : -1;
         ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1 - p * p; ctx.translate(X(T.bx * q) + w / 2, Y(T.by * q) + h * .9 + p * p * 90 * q * s); ctx.rotate(dir * p * p * .9); ctx.drawImage(T.wood, -w / 2, -h * .9, w, h); ctx.restore(); } }
     { const X0 = G.xtal; if (X0) { const R0 = 46 * K * s;
-      if (X0.c > 0 && X0.cd <= 0) { ctx.strokeStyle = 'rgba(150,240,180,.35)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, 0, 7); ctx.stroke();
+      if (X0.c > 0 && X0.cd <= 0 && !G.fe) { ctx.strokeStyle = 'rgba(150,240,180,.35)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, 0, 7); ctx.stroke();
         ctx.strokeStyle = 'rgba(170,255,200,.9)'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), R0, R0 / YS, 0, -Math.PI / 2, -Math.PI / 2 + X0.c * Math.PI * 2); ctx.stroke(); }
       if (X0.w >= 0) { const p = X0.w / .45, r = (30 + 150 * p) * K * s; ctx.strokeStyle = `rgba(160,255,200,${.8 * (1 - p)})`; ctx.lineWidth = Math.max(2, Math.round(6 * (1 - p))) * u; ctx.beginPath(); ctx.ellipse(X(X0.x), Y(X0.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } }
     for (const c of G.cl || []) if (c.st === 'wind' && !c.dead) {
@@ -1657,7 +1659,8 @@
       if (c.k === 'catapult') { const f = c.st === 'wind' ? (c.t < .9 ? 1 : 1) : c.st === 'rec' ? (c.t < .18 ? 2 : 3) : 0; im('catapult' + f, c.x, c.y, 1); }
       else { const ty = c.k === 'archer' ? 'gob_archer' : 'gob_mage', n = c.st === 'wind' ? (c.k === 'archer' ? 'draw' : 'windup') : 'idle' + (Math.floor(G.t * 2) % 2); ctx.save();
         if (MAP.cliffClip != null) { const bottom = Y(MAP.cliffClip * MAPW / 1672); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, Math.max(0, bottom)); ctx.clip(); }
-        SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y), MAP.cliffScale != null ? c.x > MAPW / 2 : !!c.f, u * (MAP.cliffScale ?? 1), {}); ctx.restore(); }
+        if (c.out) ctx.globalAlpha *= Math.max(0, 1 - c.ot);
+        SPR.draw(ctx, ty, n, 0, X(c.x), Y(c.y) + (c.out ? c.ot * 14 * u : 0), MAP.cliffScale != null ? c.x > MAPW / 2 : !!c.f, u * (MAP.cliffScale ?? 1), {}); ctx.restore(); }
       if (G.horn >= 0 && G.horn < 1.4 && c.k === 'archer' && !c.dead) hornIcon(X(c.x), Y(c.y) - 40 * u * (MAP.cliffScale ?? 1)); } });
     for (const o of G.cp || []) L.push({ y: 99999, d: () => {
       if (o.k === 'rock') { const p = o.t / o.T, x = o.sx + (o.x - o.sx) * p, y = o.sy + (o.y - o.sy) * p, ar = Math.sin(p * PI) * 150 * K; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(x), Y(o.sy + (o.y - o.sy) * p + 30 * K * (1 - p)), 8 * u, 4 * u, 0, 0, 7); ctx.fill(); const I = pim('rock1'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(X(x), Y(y) - ar * s); ctx.rotate(o.t * 9); ctx.drawImage(I, -I.naturalWidth * u / 2, -I.naturalHeight * u / 2, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }

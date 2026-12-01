@@ -17,7 +17,7 @@ window.PIXEL_FX_DRAW = (() => {
   // Shared additive glow for hits, explosions, and beams/pillars; disabled when localStorage 'xsyz-glow' === '0'.
   let glowT=0,glowV=true;function glowOn(){const n=performance.now();if(n-glowT>1000){glowT=n;try{glowV=localStorage.getItem('xsyz-glow')!=='0';}catch{glowV=true;}}return glowV;}   // 每秒最多读一次设置，避免每个特效每帧都读 localStorage
   function glow(g,x,y,r,color,alpha=.42,opts){
-    if(!glowOn()||alpha<=.01||r<=0)return;
+    if(!glowOn()||alpha<=.01||!(r>0)||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(r))return;
     const a=Math.max(0,Math.min(.5,alpha)),ys=opts?.ys||1,rot=opts?.a||0,rad=r*1.5;
     g.save();
     g.shadowBlur=0;
