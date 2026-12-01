@@ -343,7 +343,7 @@
     if(z.dead)return;z.dead=true;if(JC)JC.killed(z,secondary);
     if(!secondary){for(const [flag,timer,damage] of [['ember','burnT','burnD'],['snake','poisonVisualT','poisonD']])if(hero.fx[flag]&&z[timer]>0&&!z[flag+'Spread'])for(const q of foes.filter(q=>q!==z&&!q.dead&&dist(z,q)<65).slice(0,2)){q[timer]=3;q[damage]=z[damage]||1;q[flag+'Spread']=true;}}
     if(OB('scavenge')&&Math.random()<.05*OB('scavenge'))RUN.coins++;
-    if (RUN.hero === 's' && !secondary && Math.random() < .05 && SK) SK.summon({ x: z.x, y: z.y });   /* 骷髅法师「亡灵低语」 */
+    if (RUN.hero === 's' && !secondary && Math.random() < .05 && SK) { const sk = RUN.slots[0], S0 = sk && DATA.skills[sk.id]; SK.summon({ x: z.x, y: z.y }, { d: S0 && S0.dmg > 0 ? Math.max(3, skillDmg(S0, sk) * .3) : 3 }); }   /* 骷髅法师「亡灵低语」：骷髅伤害 = 主技能伤害 30% */
     z.dead = true; z.deadT = 0; z.st = 'dead'; G.kills++; if (z.tier === 'elite') RUN.elites = (RUN.elites || 0) + 1; G.wk++; G.combo = (G.combo || 0) + 1; G.comboT = 3; G.maxCombo = Math.max(G.maxCombo || 0, G.combo); G.bestCombo = Math.max(G.bestCombo || 0, G.combo); if (G.combo >= 30 && OB('lianzhan')) hero.lzT = 6; if (OB('pozhu') && G.kills % 15 === 0) hero.instant = .5 * OB('pozhu'); if (z.tier === 'elite' && OB('tulong')) healHero(hero.maxHp * .05 * OB('tulong'));
     { const c = z.T.boss ? 15 : z.tier === 'elite' ? (Math.random() < .6 ? 3 : 0) : z.tier === 'mini' ? (Math.random() < .3 ? 2 : 0) : Math.random() < .02 * (1 + .03 * ML('drop') + .04 * HH()) ? 1 : 0; addCrystal(c, z.x, z.y); }   // 11/24 水晶：小怪随机、精英大概率、首领必掉
     { const E = DATA.econ, v = z.tier === 'elite' ? E.elite : z.tier === 'mini' ? E.mini : Math.random() < (1 + .05 * (RUN.luck || 0)) * (1 + .03 * ML('drop') + .04 * HH()) / E.perKills ? 1 : 0;   // 11/23 铜钱掉在地上，要走过去捡
@@ -1247,7 +1247,7 @@
   function atmos() {
     if (localStorage.getItem('xsyz-atmos') === '0') return;
     if (!VIG || VIG.w !== W || VIG.h !== H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-      const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .26, W / 2, H / 2, Math.hypot(W, H) * .54); gr.addColorStop(0, 'rgba(14,6,26,0)'); gr.addColorStop(1, 'rgba(14,6,26,.72)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); VIG = { w: W, h: H, c }; }
+      const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .26, W / 2, H / 2, Math.hypot(W, H) * .54); gr.addColorStop(0, 'rgba(14,6,26,0)'); gr.addColorStop(1, `rgba(14,6,26,${H > W ? .32 : .45})`);   /* 12/02 边缘调淡（0.72→0.45，手机竖屏 0.32），看得清边上来的怪 */ g.fillStyle = gr; g.fillRect(0, 0, W, H); VIG = { w: W, h: H, c }; }
     const wk = MAP && MAP.wx === '雨' ? .45 : MAP && MAP.wx === '薄雾' ? .6 : 1;   // 雾、雨天的底图本身已经偏暗偏灰，暗角减轻，别叠成一团
     ctx.save(); ctx.globalAlpha = wk; ctx.drawImage(VIG.c, 0, 0); ctx.restore();
     if (hero && !hero.dead && G && G.over == null) { const u0 = W / 640 * 1, hx = X(hero.x), hy = Y(hero.y), r = 110 * (W / 1280) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = wk;

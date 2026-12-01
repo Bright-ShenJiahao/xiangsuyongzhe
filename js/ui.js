@@ -242,6 +242,7 @@
       d.appendChild(mkToggle('屏幕震动', 'xsyz-shake'));
       d.appendChild(mkToggle('伤害数字', 'xsyz-dmgnum'));
       d.appendChild(mkToggle('技能发光', 'xsyz-glow'));
+      d.appendChild(mkToggle('画面暗角', 'xsyz-atmos'));
       if (document.documentElement.requestFullscreen) {
         const row = document.createElement('div'); row.className = 'pxrow';
         const lb = document.createElement('label'); lb.textContent = '全屏模式'; lb.style.flex = '1';

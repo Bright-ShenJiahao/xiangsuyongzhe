@@ -334,8 +334,8 @@ window.SKILLS = (A) => {
     actor({kind:'skeleton',sid:'_skeleton',x:p.x,y:p.y,T:2,every:.5,maxTicks:4,opts,
       update:(o,dt)=>{const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(distance>18){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
       tick:o=>{const z=nearOf(o,opts.ranged?220:28);if(!z)return;
-        if(opts.ranged)shoot({x:o.x,y:o.y-12*K,a:A.ang(o,z),v:220,life:1,r:6,pierce:0,d:3,sid:'_skeleton',look:'shadow',o:{extra:true,dt:'magic'}});
-        else A.hurt(z,3,o,0,'_skeleton',{extra:true,dt:'magic'});
+        if(opts.ranged)shoot({x:o.x,y:o.y-12*K,a:A.ang(o,z),v:220,life:1,r:6,pierce:0,d:opts.d||3,sid:'_skeleton',look:'shadow',o:{extra:true,dt:'magic'}});
+        else A.hurt(z,opts.d||3,o,0,'_skeleton',{extra:true,dt:'magic'});
         // 永夜巫妖是追加攻击不挂效果规则的唯一明确职业例外。
         if(opts.curse&&!o.cursed?.has(z)){o.cursed ||= new Set();o.cursed.add(z);A.mark('curse',z);}
       }});

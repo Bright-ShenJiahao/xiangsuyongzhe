@@ -96,10 +96,13 @@ JOBS.combat = A => {
   const oath = id => A.oath(id);
   const equipped = w => R().slots.filter(Boolean).some(b=>b.job?.families.includes(w));
   const fx = (p, col = '#bfe8ff', r = 18) => A.fx({ k: 'ring', x: p.x, y: p.y, t: 0, T: .25, r, col });
-  const extra = (z, n, sid, dt = 'phys', detonate = false) => { if (!z.dead) A.hurt(z, n, H(), 0, sid, { extra: true, jobExtra: true, detonate, dt }); };
+  // 12/02：职业追加伤害原来写死（4/6/8/12…），后期成了零头。现在乘上「主技能当前加成倍率」（属性、熟练度、装备、羁绊都算进去），每秒算一次。
+  let jsT = -9, jsV = 1;
+  const jobScale = () => { const t = G()?.t || 0; if (t - jsT < 1) return jsV; jsT = t; try { const sk = R().slots[0]; const id = sk && (JOBS.leaves(sk)[0]?.id || sk.id), S = id && DATA.skills[id]; jsV = S && S.dmg > 0 ? Math.max(1, A.skillDamage(S, sk) / S.dmg) : 1; } catch (e) { jsV = 1; } return jsV; };
+  const extra = (z, n, sid, dt = 'phys', detonate = false) => { if (!z.dead) A.hurt(z, n * jobScale(), H(), 0, sid, { extra: true, jobExtra: true, detonate, dt }); };
   function shot(c, n, target, look = 'crescent', opts = {}) {
     const h = H(), a = target ? A.ang(h, target) : c.a;
-    A.shot({ x: h.x, y: h.y - 12 * K, a, v: 260, life: 1, r: 8, pierce: 0, home: look === 'feather' ? target : null, d: n, sid: c.sk.id, look, o: { extra: true, jobExtra: true, dt: look === 'shadow' ? 'magic' : 'phys' }, ...opts });
+    A.shot({ x: h.x, y: h.y - 12 * K, a, v: 260, life: 1, r: 8, pierce: 0, home: look === 'feather' ? target : null, d: n * jobScale(), sid: c.sk.id, look, o: { extra: true, jobExtra: true, dt: look === 'shadow' ? 'magic' : 'phys' }, ...opts });
   }
   const final = c => JOBS.finalKey(c.book);
   function element(sid) { return ['staff','fireball','pyroblast','flame','meteor','fireburst','firestorm'].includes(sid) ? 'fire' : ['nova','blizzard','icewall','winter'].includes(sid) ? 'ice' : ['chain','thunder','balllightning','stormeye'].includes(sid) ? 'lightning' : DATA.skills[sid]?.element || 'arcane'; }
@@ -175,7 +178,7 @@ JOBS.combat = A => {
     if (c.family === 'spear') shot(c, 4, null, 'beam', { a: A.moveAngle(), v: 240, life: 40 / 240, pierce: 99 });
     if (c.family === 'bow') shot(c, 4, live().filter(z => z.preyT > 0)[0] || nearby(H())[0], 'feather');
     const f = final(c);
-    if (f === 'sword|gun' && ['sword','wave','phantom','flash'].includes(c.sk.id) && H().jobCombo >= 10) shot(c, A.skillDamage(c.S, c.sk), nearby(H())[0]);
+    if (f === 'sword|gun' && ['sword','wave','phantom','flash'].includes(c.sk.id) && H().jobCombo >= 10) shot(c, c.S.dmg, nearby(H())[0]);
     if (f === 'bow|gun' && c.S.w === 'bow' && H().jobCombo >= 10) shot(c, 4, nearby(H())[0], 'feather');
     if (!displacement(c)) return;
     const h = H(), moved = distance(h, c.start); if (moved < 1) return;
