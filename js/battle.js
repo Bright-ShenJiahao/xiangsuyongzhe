@@ -1176,6 +1176,8 @@
         const [dx, dy] = root ? [0, 0] : moveDir(), d = Math.hypot(dx, dy); hero.moving = d > .1; if (hero.moving) { hero.mvx = (hero.mvx || 0) * .9 + dx / (d || 1) * .1; hero.mvy = (hero.mvy || 0) * .9 + dy / (d || 1) * .1; hero.mvT = (hero.mvT || 0) + dt; } else hero.mvT = 0; if (hero.moving) { const k = Math.min(1, d), v = mudMul(hero) * 80 * hero.m.move * mm * K * (ESK ? ESK.slow() : 1) * (hero.featherT>0?1.15:1)*(hero.cloakT>0?1.2:1) * (hero.shadowT > 0 ? 1.3 : 1); hero.x += dx / (d || 1) * k * v * dt; hero.y += dy / (d || 1) * k * v * .76 * dt; if (!c || c.ph !== 'hold') hero.f = dx < -.1 ? -1 : dx > .1 ? 1 : hero.f; } }
       clampG(hero, 8 * K); weapon(dt);
     }
+    window.__mobCount = foes.length;
+    if (dt > 0) window.__avgFps = (window.__avgFps || 60) * .95 + Math.min(120, 1 / dt) * .05;
     if (!hero.dead) { SK.tick(dt);
     }
     spawner(dt); warnTick(dt); auraTick(dt); fieldTick(dt);
@@ -1397,8 +1399,8 @@
         if (G.drop && G.drop.t < DROP_T) { const k = G.drop.t / DROP_T; ctx.fillStyle = `rgba(0,0,0,${.12 + .3 * k})`; ctx.beginPath(); ctx.ellipse(X(hero.x), Y(hero.y), (3 + 11 * k) * u, (1.5 + 4 * k) * u, 0, 0, 7); ctx.fill(); }   /* 影子越来越大 */
         const [n, i, st, lg] = heroFrame(), wp = heroW();
         if (G.decoy) { ctx.save(); ctx.globalAlpha = .45 + .15 * Math.sin(G.t * 10); SPR.drawHero(ctx, 'idle', 0, X(G.decoy.x), Y(G.decoy.y), hero.f < 0, u, { white: .5, w: wp, c: RUN.hero }); ctx.restore(); }   // 暗影步假身
-        if (hero.shadowT > 0) { ctx.save(); ctx.globalAlpha = .55; ctx.filter = 'brightness(.15) sepia(1) hue-rotate(220deg) saturate(3)'; SPR.drawHero(ctx, n, i, X(hero.x), Y(hero.y), hero.f < 0, u, { w: wp, c: RUN.hero }); ctx.restore();
-          if (Math.random() < .6) parts.push({ x: hero.x + R(-12, 12) * K, y: hero.y - R(0, 40) * K, vx: 0, vy: -20 * K, t: 0, T: .5, col: '#6a4aa8', g: 0 }); continue; }   // 暗影步：黑影
+        if (hero.shadowT > 0) { ctx.save(); ctx.globalAlpha = .45; SPR.drawHero(ctx, n, i, X(hero.x), Y(hero.y), hero.f < 0, u, { w: wp, c: RUN.hero, careerColor: '#6a4aa8' }); ctx.restore();
+          if (Math.random() < .45 && parts.length < 180) parts.push({ x: hero.x + R(-12, 12) * K, y: hero.y - R(0, 40) * K, vx: 0, vy: -20 * K, t: 0, T: .45, col: '#6a4aa8', g: 0 }); continue; }
         const sacredDrawn=window.TOME_SKILL_FX?.shield(ctx,hero,X,Y,u,G.t);
         if (hero.rShield || (hero.sacredShield>0&&!sacredDrawn)) { const r = 22 * u, a0 = G.t * 2; ctx.fillStyle = FXTINT.col('rgba(159,220,255,.8)',RUN.hero); for (let a = 0; a < PI * 2; a += .12) ctx.fillRect(X(hero.x) + Math.cos(a + a0) * r, Y(hero.y) - 14 * u + Math.sin(a + a0) * r * .9, u * ((a * 10 | 0) % 3 ? 1 : 2), u); }   // 二段滚护盾
         const bob = G.drop && G.drop.t < DROP_T ? -(1 - Math.pow(G.drop.t / DROP_T, 2)) * (Y(hero.y) + 70 * u) : 0, lunge = st === 'strike' ? hero.f * (lg || 0) * u : st === 'hurt' ? -hero.f * 2 * u : 0;
@@ -1445,7 +1447,7 @@
     for (const o of fx) {
       const g=FXTINT.context(ctx,FXTINT.owner(o,RUN.hero));
       if (handledFx.has(o)) continue;
-      const p = o.t / o.T,career=o.cast?.career;if(o.sid&&career?.color&&!o.extra){o.col=career.color;g.save();g.shadowColor=career.color;g.shadowBlur=8*u;}
+      const p = o.t / o.T,career=o.cast?.career;if(o.sid&&career?.color&&!o.extra){o.col=career.color;g.save();}
       if (window.PIXEL_SKILL_FX?.effect(g, o, X(o.x), Y(o.y), u, YS)) { handledFx.add(o); }
       else if (o.k === 'slash' || o.k === 'pixelSlash') {   // 像素刀光：三层，从起手往前扫开（half 半角、rev 反手、gold 金色、wood 枪杆）
         const hf = o.half || 1.35, C3 = o.gold ? ['#ffffff', '#ffe27a', '#e8a020'] : o.wood ? ['#f0e0c0', '#c8a070', '#8a5a2a'] : ['#ffffff', '#fff2b0', '#f0c04c'];
@@ -1461,7 +1463,7 @@
     for (const o of fx) {
       const g=FXTINT.context(ctx,FXTINT.owner(o,RUN.hero));
       if (handledFx.has(o)) continue;
-      const p = o.t / o.T,career=o.cast?.career;if(o.sid&&career?.color&&!o.extra){o.col=career.color;g.save();g.shadowColor=career.color;g.shadowBlur=8*u;}
+      const p = o.t / o.T,career=o.cast?.career;if(o.sid&&career?.color&&!o.extra){o.col=career.color;g.save();}
       if (o.k === 'line') { const L = o.L * u * Math.min(1, p * 3), ca = Math.cos(o.a), sa = Math.sin(o.a) / YS, w = o.w * u * .5 * (1 - p); for (let d = 0; d < L; d += u) { g.fillStyle = p < .4 ? '#ffffff' : o.col; g.fillRect(X(o.x) + rd(ca * d - sa * w * .3), Y(o.y) + rd(sa * d + ca * w * .3), 2 * u, Math.max(u, rd(w))); } }
       else if (o.k === 'bolt') { g.strokeStyle = p < .5 ? '#ffffff' : o.col; g.lineWidth = Math.max(1, (2 - p * 1.5) * u); g.beginPath(); o.pts.forEach((q, i) => { const jx = i && i < o.pts.length - 1 ? R(-3, 3) * u : 0; i ? g.lineTo(X(q.x) + jx, Y(q.y)) : g.moveTo(X(q.x), Y(q.y)); }); g.stroke(); }
       else if (o.k === 'pillar') { const w = o.r * u * (1 - p * .5), h = 160 * u; g.fillStyle = `rgba(255,245,200,${.5 * (1 - p)})`; g.fillRect(X(o.x) - w, Y(o.y) - h, w * 2, h); g.fillStyle = `rgba(255,255,255,${.7 * (1 - p)})`; g.fillRect(X(o.x) - w * .4, Y(o.y) - h, w * .8, h); }
@@ -1473,7 +1475,7 @@
     const nk = Math.max(2, rd(u * 1.2));
     const showDmg = localStorage.getItem('xsyz-dmgnum') !== '0';
     // Never drop damage numbers or status text as part of quality reduction.
-    for(const n of nums){if(!n.txt&&!showDmg)continue;const nx=X(n.x),y=Y(n.y)-n.t*22*u;if(n.txt){ctx.font=`${7*u}px Pix, monospace`;ctx.textAlign='center';ctx.lineWidth=2*u;ctx.strokeStyle='#2a160e';ctx.strokeText(n.txt,nx,y);ctx.fillStyle=n.col;ctx.fillText(n.txt,nx,y);}else { const pop = n.t < .14 ? 1 + (1 - n.t / .14) * .7 : 1, kk = Math.max(1, Math.round((nk + (n.big ? 1 : 0) + (n.v >= 25 ? 1 : 0)) * pop)); if (n.big) { ctx.shadowColor = n.col; ctx.shadowBlur = 8 * u; } num(n.v, nx, y, n.col, kk); ctx.shadowBlur = 0; } }
+    for(const n of nums){if(!n.txt&&!showDmg)continue;const nx=X(n.x),y=Y(n.y)-n.t*22*u;if(n.txt){ctx.font=`${7*u}px Pix, monospace`;ctx.textAlign='center';ctx.lineWidth=2*u;ctx.strokeStyle='#2a160e';ctx.strokeText(n.txt,nx,y);ctx.fillStyle=n.col;ctx.fillText(n.txt,nx,y);}else { const pop = n.t < .14 ? 1 + (1 - n.t / .14) * .7 : 1, kk = Math.max(1, Math.round((nk + (n.big ? 1 : 0) + (n.v >= 25 ? 1 : 0)) * pop)); num(n.v, nx, y, n.col, kk); } }
     if (hero.dead && G.deadR != null) { const r = G.deadR, hx = X(hero.x), hy = Y(hero.y) - 14 * u;
       if (r > .55 && r < .62 && !G.dust) { G.dust = 1; for (let k = 0; k < 14; k++) parts.push({ x: hero.x + R(-14, 14) * K, y: hero.y, vx: R(-20, 20) * K, vy: -R(5, 25) * K, t: 0, T: R(.5, .9), col: '#c8b090', g: 0 }); }
       const gk = Math.min(1, Math.max(0, (r - .3) / 1.2)); if (gk > 0) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = gk; ctx.fillStyle = '#808080'; ctx.fillRect(0, 0, W, H);

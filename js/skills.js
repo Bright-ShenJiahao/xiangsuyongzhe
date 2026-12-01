@@ -21,7 +21,8 @@ window.SKILLS = (A) => {
   const hitAll = (test, d, o = {}) => { let n = 0; for (const z of F()) if (test(z)) { const landed = A.hurt(z, d, o.from || H(), o.kb ?? 10, o.sid, o); if (landed === false) continue; if (o.on && !o.extra && (!active || !active.callbacks?.has(z))) { if (active) { active.callbacks ||= new Set(); active.callbacks.add(z); } o.on(z); } n++; } return n; };
   // 怪最密的地方：每只怪数一下身边 r 格内有几只，挑最多的（排除 skip 里的点附近）
   function dense(r = 30, maxD = 170, skip = []) {
-    let best = null, bn = -1; for (const z of F()) { if (D2(z, H()) > maxD || skip.some(p => D2(p, z) < r)) continue; const n = F().reduce((s, o) => s + (D2(o, z) < r ? 1 : 0), 0); if (n > bn) { bn = n; best = z; } }
+    const fs = F(), h = H(); let best = null, bn = -1;
+    for (let i = 0; i < fs.length; i++) { const z = fs[i]; if (D2(z, h) > maxD || skip.some(p => D2(p, z) < r)) continue; let n = 0; for (let j = 0; j < fs.length; j++) if (D2(fs[j], z) < r) n++; if (n > bn) { bn = n; best = z; } }
     return best ? { x: best.x, y: best.y } : null;
   }
   const near = (maxD = 1e9, not) => { let b = null, bd = maxD; for (const z of F()) { if (not && not.has(z)) continue; const d = D2(z, H()); if (d < bd) { bd = d; b = z; } } return b; };
@@ -117,7 +118,7 @@ window.SKILLS = (A) => {
       const t1 = near(); one(t1); if (c.L >= 7) one(near(1e9, new Set([t1]))); },
     pillar(c) { const n = c.L >= 3 ? 2 : 1, used = new Set(); for (let i = 0; i < n; i++) { const t = near(1e9, used) || near(); if (!t) return; used.add(t); const p = { x: t.x, y: t.y }; A.tele({ k: 'circle', x: p.x, y: p.y, r: 26, t: 0, T: .5, gold: true });
       wait(.5, () => { staffFx(c,'holy_pillar',{ k: 'pillar', x: p.x, y: p.y, t: 0, T: c.L >= 5 ? 1.5 : .4, r: 26, col: '#fff2b0' }); let healed = 0;
-        hitAll(z => inCircle(z, p, 26), c.d, { sid: c.sid, kb: 8, on: () => { if (false && c.L >= 7 && healed < 5) { healed++; A.heal(1); } } });
+        hitAll(z => inCircle(z, p, 26), c.d, { sid: c.sid, kb: 8 });
         if (c.L >= 5) zone({ x: p.x, y: p.y, r: 26, T: 1.5, every: .3, d: c.d * .3, sid: c.sid, look: 'holy' }); }); } },
     // 11/22 暗影黑雾（原暗影宝珠，id 不变）：在怪最密处放一团黑雾 5 秒，每 0.5 秒魔法伤害 + 减速；最多 2 团，再放就换掉剩得最少的那团
     orbs(c) { const p = dense(40, 220) || near(); if (!p) return; const fogs = zones.filter(z => z.look === 'fog'); if (fogs.length >= 2) { const old = fogs.sort((a, b) => (b.t / b.T) - (a.t / a.T))[0]; zones.splice(zones.indexOf(old), 1); }
@@ -432,9 +433,7 @@ window.SKILLS = (A) => {
       ctx.strokeStyle = `rgba(${col},.35)`; ctx.beginPath(); ctx.ellipse(X(z.x), Y(z.y), z.r * u, z.r * u / YS, 0, 0, 7); ctx.stroke();
       for (let k = 0; k < 6; k++) { const aa = Math.random() * 7, rr = Math.random() * z.r; pix(X(z.x) + Math.round(Math.cos(aa) * rr * u), Y(z.y) + Math.round(Math.sin(aa) * rr * u / YS) - (z.look === 'rain' ? Math.round(Math.random() * 8 * u) : 0), `rgba(${col},.35)`, z.look === 'rain' ? 1 : 2); } }
     for (const m of marks) if (m.k === 'stuck') { if(window.SPEAR_SKILL_FX?.stuck(ctx,m,X(m.x),Y(m.y),u,YS))continue; const ca = Math.cos(m.a), sa = Math.sin(m.a) / YS; for (let j = 0; j < 12; j++) pix(X(m.x) - Math.round(ca * j * 1.5 * u), Y(m.y) - Math.round((sa * j * 1.5 + j * .6) * u), j < 3 ? '#e8ecf4' : '#a89a80'); }
-    if (ch && ch.snow) { const h = H(); ctx.fillStyle = 'rgba(200,230,255,.10)'; ctx.beginPath(); ctx.ellipse(X(h.x), Y(h.y), ch.snow * u, ch.snow * u / YS, 0, 0, 7); ctx.fill(); }
     for (const f of followers) { const id=f.cast?.sid, h=H();if(id==='moonshower')window.BOW_SKILL_FX?.effect(ctx,{bow:'moon',skill:id,r:9,t:f.elapsed%.6,T:.6},X(h.x),Y(h.y)-60*u,u,1);if(id==='abyss'&&f.gate)window.STAFF_SKILL_FX?.effect(ctx,{staff:'abyss_gate',skill:id,r:f.gateRadius || 90,t:f.elapsed%.6,T:.6},X(f.gate.x),Y(f.gate.y),u,YS); if(id==='sworddomain')window.PIXEL_SKILL_FX?.domain(ctx,X(h.x),Y(h.y),44*f.scale,f.elapsed,u,YS); else if(id==='storm')window.PIXEL_SKILL_FX?.effect(ctx,{k:'swordArt',art:'storm',r:30*MR*f.scale,t:f.elapsed%.4,T:.4},X(h.x),Y(h.y),u,YS); }
-    if (ch && ch.gate) { const p = ch.gate; ctx.fillStyle = 'rgba(40,10,60,.55)'; ctx.beginPath(); ctx.ellipse(X(p.x), Y(p.y), 26 * u, 26 * u / YS, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#b07bff'; ctx.lineWidth = u; ctx.stroke(); }
   }
   function drawOver(ctx, X, Y, u) {
     ctx=window.FXTINT?FXTINT.context(ctx,A.character?.()||'m'):ctx;
@@ -454,7 +453,7 @@ window.SKILLS = (A) => {
       else if(windup.S?.w==='tome'||window.TOME_SKILL_FX?.mapping?.[windup.sk.id])window.TOME_SKILL_FX?.windup?.(ctx,wx,wy-18*u,u,wp,windup.a,H().f);
     }
     for (const o of orbs) { const x = X(o.x), y = Y(o.y); ctx.fillStyle = 'rgba(120,60,200,.35)'; ctx.beginPath(); ctx.arc(x, y, 6 * u, 0, 7); ctx.fill(); pix(x - 2 * u, y - 2 * u, '#2a0a40', 4); pix(x - u, y - u, '#c8a0ff', 2); }
-    for (const p of projs) { const x = X(p.x), y = Y(p.y), ca = Math.cos(p.a), sa = Math.sin(p.a) / YS, b = p.big || 1, career=p.cast?.career;if(p.sid&&career?.color&&!p.o?.extra){ctx.save();ctx.shadowColor=career.color;ctx.shadowBlur=7*u;}
+    for (const p of projs) { const x = X(p.x), y = Y(p.y), ca = Math.cos(p.a), sa = Math.sin(p.a) / YS, b = p.big || 1, career=p.cast?.career;if(p.sid&&career?.color&&!p.o?.extra){ctx.save();}
       if(window.HANDHELD_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.TOME_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}
       else if(window.BOW_SKILL_FX?.projectile(ctx,p,x,y,u,YS)){}

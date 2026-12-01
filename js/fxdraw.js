@@ -15,7 +15,9 @@ window.PIXEL_FX_DRAW = (() => {
   function cross(g,r,u,color){g.save();g.fillStyle=color;for(let d=-r;d<=r;d+=2){g.fillRect(d*u,d*u,3*u,3*u);g.fillRect(d*u,-d*u,3*u,3*u);}g.restore();}
   function sparks(g,r,u,t,color,n=12){g.save();g.fillStyle=color;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+t*.5,d=r*(i%2?.9:.6);g.fillRect(Math.round(Math.cos(a)*d)*u,Math.round(Math.sin(a)*d)*u,3*u,3*u);}g.restore();}
   // Shared additive glow for hits, explosions, and beams/pillars; disabled when localStorage 'xsyz-glow' === '0'.
-  let glowT=0,glowV=true;function glowOn(){const n=performance.now();if(n-glowT>1000){glowT=n;try{glowV=localStorage.getItem('xsyz-glow')!=='0';}catch{glowV=true;}}return glowV;}   // 每秒最多读一次设置，避免每个特效每帧都读 localStorage
+  let glowT=0,glowV=true;function glowOn(){const n=performance.now();if(n-glowT>1000){glowT=n;try{glowV=localStorage.getItem('xsyz-glow')!=='0';}catch{glowV=true;}}return glowV&&(window.__mobCount||0)<28;}
+  const GLOW_CACHE=new Map();
+  function glowSprite(color){let c=GLOW_CACHE.get(color);if(c)return c;c=document.createElement('canvas');c.width=64;c.height=64;const cg=c.getContext('2d'),gr=cg.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');cg.fillStyle=gr;cg.fillRect(0,0,64,64);if(GLOW_CACHE.size>64)GLOW_CACHE.clear();GLOW_CACHE.set(color,c);return c;}
   function glow(g,x,y,r,color,alpha=.42,opts){
     if(!glowOn()||alpha<=.01||!(r>0)||!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(r))return;
     const a=Math.max(0,Math.min(.5,alpha)),ys=opts?.ys||1,rot=opts?.a||0,rad=r*1.5;
@@ -28,18 +30,12 @@ window.PIXEL_FX_DRAW = (() => {
     if(rot)g.rotate(rot);
     if(opts?.beam){
       const L=opts.L||r*2,w=(opts.w||r)*1.5,hw=w/2;
-      const gr=g.createLinearGradient(0,-hw,0,hw);
-      gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,color);gr.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=gr;g.beginPath();g.rect(-hw*.35,-hw,L+hw*.7,w);g.fill();
+      g.drawImage(glowSprite(color),-hw*.35,-hw,L+hw*.7,w);
     }else if(opts?.pillar){
       const h=(opts.h||r*4)*1.15,hw=rad;
-      const gr=g.createLinearGradient(-hw,0,hw,0);
-      gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,color);gr.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=gr;g.beginPath();g.rect(-hw,-h,hw*2,h+rad*.35);g.fill();
+      g.drawImage(glowSprite(color),-hw,-h,hw*2,h+rad*.35);
     }else{
-      const gr=g.createRadialGradient(0,0,0,0,0,rad);
-      gr.addColorStop(0,color);gr.addColorStop(1,'rgba(0,0,0,0)');
-      g.fillStyle=gr;g.beginPath();g.arc(0,0,rad,0,Math.PI*2);g.fill();
+      g.drawImage(glowSprite(color),-rad,-rad,rad*2,rad*2);
     }
     g.restore();
   }

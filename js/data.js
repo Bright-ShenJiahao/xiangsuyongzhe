@@ -684,7 +684,7 @@ for (const [id,s] of Object.entries(DATA.skills)) if(!s.tags) {
   s.tags=[s.w==='sword'?'斩':s.w==='spear'?'刺':s.w==='bow'?'射':s.w==='gun'?'数码':fire.includes(id)?'火':ice.includes(id)?'冰':lightning.includes(id)?'雷':id==='pillar'?'圣光':s.w==='staff'?'奥术':'斩'];
 }
 
-Object.assign(DATA.skills.h_smite,{healCap:.005});Object.assign(DATA.skills.h_verdict,{healCap:.015});Object.assign(DATA.skills.d_reap,{healCap:.01});Object.assign(DATA.skills.d_siphon,{healCap:.015});Object.assign(DATA.skills.d_feast,{healCap:.02});Object.assign(DATA.skills.d_harvest,{healCap:.02});
+Object.assign(DATA.skills.h_smite,{healCap:.005});Object.assign(DATA.skills.h_verdict,{healCap:.015});Object.assign(DATA.skills.d_reap,{healCap:.01});Object.assign(DATA.skills.d_siphon,{healCap:.015});Object.assign(DATA.skills.d_blood,{healCap:.02});Object.assign(DATA.skills.d_feast,{healCap:.02});Object.assign(DATA.skills.d_harvest,{healCap:.02});
 
 // 各技能共用的熟练度成长；独有效果只列实际存在的等级分支。
 DATA.skillGrowthText = '通用熟练度：第2、4、6格各增加10%基础伤害；第7格前摇、后摇各缩短0.05秒（受攻速影响）。伤害还受属性、装备与敌方防御影响。';
