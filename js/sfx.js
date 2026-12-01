@@ -21,7 +21,9 @@
     excl: () => { tone(1568, 1568, .1, 'square', .07); tone(2093, 2093, .12, 'square', .06, .07); }, blipP: () => tone(960 + Math.random() * 140, 900, .045, 'square', .045), blipH: () => tone(520 + Math.random() * 60, 480, .05, 'square', .045), blipN: () => tone(300 + Math.random() * 50, 280, .055, 'square', .05),
     drone: () => { tone(110, 108, 2.6, 'triangle', .1); tone(165, 162, 2.6, 'sine', .05); tone(55, 55, 2.6, 'sine', .08); }, page: () => { noise(.28, .06, 1800); tone(500, 900, .2, 'sine', .02); },   /* 12/02 过场：标题低鸣 / 翻页 */
     door: () => { tone(90, 150, .6, 'sawtooth', .08); tone(180, 300, .6, 'sine', .08); noise(.5, .07, 250); }, whoosh: () => { noise(.55, .14, 500); tone(260, 1700, .55, 'sine', .08); }, step: () => { noise(.04, .08, 900); tone(130, 70, .05, 'triangle', .06); },
-    win: () => [659, 784, 988].forEach((f, i) => tone(f, f, .16, 'triangle', .1, i * .08)), jackpot: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f * 1.01, .22, 'triangle', .12, i * .09)) };
+    win: () => [659, 784, 988].forEach((f, i) => tone(f, f, .16, 'triangle', .1, i * .08)), jackpot: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f * 1.01, .22, 'triangle', .12, i * .09)),
+    stamp: () => { noise(.07, .28, 1100); tone(125, 36, .26, 'sine', .42); tone(68, 28, .3, 'triangle', .24); },
+    rankDrop: () => { tone(240, 110, .1, 'triangle', .14); tone(880, 1175, .14, 'square', .065, .07); } };
   // 12/02 过场环境音（不配 BGM）：calm 森林风声+鸟叫 / fire 火焰噼啪+低鸣 / work 兵营干活（锯木头、敲锤、劈斧）/ beam 天空裂开的上升嗡声。SFX.amb(mode)，SFX.amb('') 停
   let amb = null;
   function ambStop() { if (!amb || !AC) { amb = null; return; } const n = amb; amb = null; n.iv.forEach(clearInterval); n.g.gain.setTargetAtTime(0, AC.currentTime, .35); setTimeout(() => { n.srcs.forEach(x => { try { x.stop(); } catch (e) {} }); try { n.g.disconnect(); } catch (e) {} }, 1800); }
