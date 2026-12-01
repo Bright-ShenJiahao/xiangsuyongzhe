@@ -600,6 +600,7 @@
   }
   // 第 1 站第 3 段（小头目）开打前：公主露米娜在战场上现身，身前放 3 个光球（书 / 修炼 / 铜钱），走过去碰到哪个拿哪个。不暂停；
   // 这 5 秒不刷新怪，捡完或时间到小头目入场（没捡默认给书）。11/22 用户定 A 方案
+  const POT_IM = Object.assign(new Image(), { src: 'art/drop/potion.png' });
   const PRI = [['pbook', '技能书', '#8ad0ff', 'bk_wand'], ['xiu', '修炼', '#b98aff', 'xp'], ['pcoin', '40 铜钱', '#ffd860', 'coin']].map(([k, n, c, ic]) => { const im = new Image(); im.src = 'art/ui2/' + ic + '.png'; return { k, n, c, im }; });
   function princess() {
     if (!RUN.tipAttr) { RUN.tipAttr = 1; const w = DATA.weapons[RUN.weapon] || {}, at = DATA.attrs.find(x => x.id === w.type);   // 12/02：第一次见露米娜时提醒主技能吃哪个属性（选人界面那行小字已删）
@@ -1047,6 +1048,8 @@
   function coinDraw() {
     for (const o of G.gi) { if (o.kind === 'pot') { const x = X(o.x), gy = Y(o.y) - (6 + 2 * Math.sin(G.t * 5 + o.x)) * u, p = Math.max(1, u); if (o.t > 12) { o.got = 1; continue; } if (o.t > 9 && Math.floor(o.t * 8) % 2) continue;   // 12/1 小血瓶（像素画）
         ctx.fillStyle = 'rgba(30,15,5,.4)'; ctx.beginPath(); ctx.ellipse(x, Y(o.y) + u, 5 * u, 2 * u, 0, 0, 7); ctx.fill(); const B = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x + a * p), Math.round(gy + b * p), w * p, h * p); };
+        if (POT_IM.complete && POT_IM.naturalWidth) { const w = 18 * u * .75, h = 24 * u * .75; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .25 + .15 * Math.sin(G.t * 4 + o.x); ctx.fillStyle = '#ff3040'; ctx.beginPath(); ctx.arc(x, gy - h * .45, w * .8, 0, 7); ctx.fill(); ctx.restore();   // 12/02 新美术 art/drop/potion.png + 一圈红色微光
+          ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(POT_IM, Math.round(x - w / 2), Math.round(gy - h), Math.round(w), Math.round(h)); ctx.restore(); continue; }
         B('#2a1408', -4, -9, 8, 9); B('#2a1408', -2, -12, 4, 4); B('#d8303a', -3, -8, 6, 7); B('#ff7080', -2, -7, 2, 2); B('#c8b090', -1, -11, 2, 2); B('#8a5a2a', -2, -13, 4, 2); continue; }
       const bk = o.kind === 'book', x = X(o.x), gy = Y(o.y); o.c = o.c || BKS[Math.random() * BKS.length | 0];
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, gy - 54 * u, 0, gy); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(1, bk ? 'rgba(140,200,255,.45)' : 'rgba(255,200,90,.45)'); ctx.fillStyle = g; ctx.fillRect(x - 5 * u, gy - 54 * u, 10 * u, 54 * u); ctx.restore();
