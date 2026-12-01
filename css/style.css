@@ -1811,3 +1811,27 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 .lo .bag.oathrow > div.omain.full::after, .lo .bag.oathrow > div.osub.full::after { position: absolute; left: 3px; top: 2px; font: 11px WenKai, serif; padding: 0 3px; border-radius: 3px; z-index: 2; }
 .lo .bag.oathrow > div.omain.full::after { content: '主'; background: #ffd36a; color: #3a2410; }
 .lo .bag.oathrow > div.osub.full::after { content: '辅'; background: rgba(0, 0, 0, .55); color: #d8c8a0; }
+
+/* ===== 12/02 红白机风格（勇者斗恶龙式窗口）：先用在结算页，满意后推广到其他界面 ===== */
+@font-face { font-family: FCPix; src: url(../fonts/fusion-pixel-12.woff2) format('woff2'); font-display: swap; }   /* 缝合像素体 Fusion Pixel 12px，OFL 授权，见 fonts/fusion-pixel-OFL.txt */
+:root { --fc-bg: #000; --fc-line: #fcfcfc; --fc-text: #fcfcfc; --fc-dim: #bcbcbc; --fc-gold: #fcd800; --fc-red: #f83800; --fc-cyan: #3cbcfc; --fc-green: #58d854; }
+#result .box.fc, #result .box.fc * { font-family: FCPix, monospace !important; text-shadow: none !important; letter-spacing: 1px; -webkit-font-smoothing: none; font-smooth: never; }
+#result .box.fc { background: var(--fc-bg) !important; color: var(--fc-text); border: 4px solid var(--fc-line) !important; border-radius: 10px !important; box-shadow: 0 0 0 4px #000 !important; outline: none !important; padding: 18px 20px !important; }
+#result .box.fc::before, #result .box.fc::after { display: none !important; }
+#result .box.fc .rGrid > div, #result .box.fc .rBox, #result .box.fc .rGot { background: #000 !important; border: 3px solid var(--fc-line) !important; border-radius: 6px !important; box-shadow: none !important; }
+#result .box.fc h2#rTitle { color: var(--fc-text) !important; font-size: 34px !important; }
+#result .box.fc.rLose h2#rTitle { color: var(--fc-red) !important; }
+#result .box.fc h4 { color: var(--fc-gold) !important; }
+#result .box.fc small, #result .box.fc .rAt, #result .box.fc #rMsg, #result .box.fc .rTot { color: var(--fc-dim) !important; }
+#result .box.fc .rGrid b, #result .box.fc .rBar b, #result .box.fc .rTot b { color: var(--fc-text) !important; font-weight: 400 !important; }
+#result .box.fc .rTag { background: var(--fc-red) !important; color: #fff !important; border: 0 !important; border-radius: 0 !important; }
+#result .box.fc .rRank b { color: var(--fc-gold) !important; }
+#result .box.fc .rProg i, #result .box.fc .rBar i { background: #000 !important; border: 2px solid var(--fc-line) !important; border-radius: 0 !important; box-shadow: none !important; }
+#result .box.fc .rProg em { background: var(--fc-green) !important; border-radius: 0 !important; }
+#result .box.fc .rBar em { background: var(--fc-cyan) !important; border-radius: 0 !important; }
+#result .box.fc .rBar i span { color: #000 !important; mix-blend-mode: normal; }
+#result .box.fc .rSlot { background: #000 !important; border: 2px solid #7c7c7c !important; border-radius: 0 !important; }
+#result .box.fc .btn { filter: none !important; animation: none !important; background: #000 !important; color: var(--fc-text) !important; border: 3px solid var(--fc-line) !important; border-radius: 6px !important; box-shadow: none !important; padding: 8px 22px 8px 40px !important; position: relative; font-size: 20px !important; }
+#result .box.fc .btn::before { content: '▶'; position: absolute; left: 12px; color: var(--fc-text); animation: fcBlink 1s steps(1) infinite; }
+#result .box.fc .btn::after { display: none !important; }
+@keyframes fcBlink { 50% { opacity: 0; } }

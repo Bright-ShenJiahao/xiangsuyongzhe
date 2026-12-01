@@ -629,18 +629,18 @@
     const prog = r.win ? 1 : Math.min(.98, ((r.st || 1) - 1 + Math.max(0, r.wi || 0) / 4) / 9), pTxt = r.win ? '第一章 · 通关' : r.boss ? '首领战' : `第 ${r.st} 站 第 ${Math.max(0, r.wi) + 1} 波`;
     const D = Object.entries(r.dmg || {}).filter(([k, v]) => v > 0 && DATA.skills[k]).sort((a, b) => b[1] - a[1]), tot = D.reduce((a, b) => a + b[1], 0) || 1;
     const AT = Object.entries(S.attrs || {}).map(([k, v]) => `${(DATA.attrs.find(a => a.id === k) || {}).name || k} ${v}`).join('　');
-    bx.classList.toggle('rLose', !r.win); bx.classList.add('rNew');
+    bx.classList.toggle('rLose', !r.win); bx.classList.add('rNew', 'fc');   // 12/02 结算页改红白机（勇者斗恶龙）窗口风格
     bx.innerHTML = `<div class="rHead"><h2 id="rTitle">${r.challenge ? '挑战结束' : r.win ? '精灵拯救者' : '勇者倒下了'}</h2>${rspr(r.win ? 'seal_win' : 'seal_lose', 64)}<div class="rTag">${H ? H.name : ''} · ${W.name || ''}${r.challenge ? ' · 挑战' : ' · 第一章'}</div><div class="rRank">${rspr('rank' + rank, 76)}<b>${RN}</b></div></div>
       <p id="rMsg">${r.win ? '哥布林王倒下了，精灵森林重新安静下来。' : '眼前一黑……回到皇宫，变强之后再来。'}</p>
       <div class="rGrid"><div><small>用时</small><b>${mmss(r.time)}</b></div><div><small>击倒</small><b>${fmt(r.kills || 0)}</b></div><div><small>铜钱</small><b>${fmt(S.coins || 0)}</b></div><div><small>水晶</small><b>+${r.cry || 0}</b></div><div><small>等级</small><b>Lv ${r.lv || 1}</b></div><div class="rProg"><small>进度</small><i><em style="width:${Math.round(prog * 100)}%"></em></i><span>${pTxt}</span></div></div>
       <div class="rCols"><div class="rBox"><h4>构筑详情</h4><div class="rRow"><small>技能</small><span id="rSk"></span></div><div class="rRow"><small>印记</small><span id="rOa"></span></div><div class="rRow"><small>身法</small><span id="rMv"></span></div><div class="rRow"><small>宝物</small><span id="rIt"></span></div><div class="rAt">${AT}</div></div>
         <div class="rBox"><h4>伤害统计</h4><div id="rDmg">${D.slice(0, 6).map(([k, v]) => `<div class="rBar"><span class="rIc" data-sk="${k}"></span><i><em style="width:${Math.max(2, Math.round(v / D[0][1] * 100))}%"></em><span>${Math.round(v / tot * 100)}%</span></i><b>${fmt(v)}</b></div>`).join('') || '<p class="dim">这一局没有记录到伤害</p>'}</div><div class="rTot">总计 <b>${fmt(D.length ? tot : 0)}</b></div></div></div>
       <div class="rFoot"><div class="rGot"><small>本局收获</small><span>${(r.newT && r.newT.length ? r.newT.map(n => `新称号「${n}」`).join('、') : '') + (r.cry ? `${r.newT && r.newT.length ? '　' : ''}带回 ${r.cry} 水晶` : '') || '本局没有新收获'}</span></div>
-        <button class="btn" id="rHome">退出到主界面</button><button class="btn gold" id="rAgain">${r.challenge ? '再次挑战 ▶' : '继续游戏 ▶'}</button></div>`;
+        <button class="btn gold" id="rAgain">${r.challenge ? '再次挑战' : '回到皇宫'}</button></div>`;
     const put = (id, arr, n) => { const el = $(id); for (let i = 0; i < n; i++) { const o = arr[i], c = document.createElement('span'); c.className = 'rSlot'; if (o) { const ic = o.kind === 'book' || (!o.kind && DATA.skills[o.id]) ? skIcon(o.id) : window.CAMP?.iconOf(o.kind ? o : { kind: 'oath', ...o }); if (ic) c.appendChild(ic); if (o.lv) c.insertAdjacentHTML('beforeend', `<b>${o.lv}</b>`); } el.appendChild(c); } };
     try { put('rSk', (S.slots || []).map(s => s && { ...s, kind: 'book' }), Math.max(3, (S.slots || []).length)); put('rOa', (S.oath || []).map(o => o && { kind: 'oath', ...o }), 4); put('rMv', (S.mv || []).map(o => o && { kind: 'oath', ...o }), 1); put('rIt', S.items || [], Math.max(1, (S.items || []).length)); } catch (e) {}
     for (const e of bx.querySelectorAll('.rIc')) e.appendChild(skIcon(e.dataset.sk));
-    $('rAgain').onclick = () => { if ($('result').classList.contains('on')) again(); }; $('rHome').onclick = () => { BATTLE.stop(); overlay('result', false); show('title'); };
+    $('rAgain').onclick = () => { if ($('result').classList.contains('on')) again(); }; 
     overlay('result', true);
     if (r.newT && r.newT.length) try { EGG.chime(); } catch (e) {}
   }
