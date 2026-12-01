@@ -74,7 +74,7 @@ window.ESKILL = function (A) {
     const busy = foes.filter(z => z.es && !z.dead && z.tier === 'elite').length;
     for (const q of foes) if (q.hornT > 0) q.hornT -= dt;
     for (const z of foes) { const big = !z.dead && (z.tier === 'mini' || z.T.boss) && BOSS[z.type];
-      if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; A.say('哥布林皇帝狂暴了！裂缝扩大！'); for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
+      if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; z.flash = .8; z.jit = .6; A.say('哥布林皇帝狂暴了！裂缝扩大！'); for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
         if (!z.es) { if (z.ecd == null) z.ecd = R(1.5, 2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1); begin(z, L[Math.random() * L.length | 0]); } continue; } }
       if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= WARN[E.k]) { E.fired = 1; E.ft = E.t; fire(z); }

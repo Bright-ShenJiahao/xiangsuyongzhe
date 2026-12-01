@@ -352,11 +352,11 @@ window.DATA = {
     gob_troll: { name: '哥布林巨魔', pdef: 15, mdef: 5, hp: 40, spd: 22, reach: 74, arc: 150, r: 70, dmg: 16, wind: 1, cool: 2.4, dtype: 'phys', k: .6 },
     gob_giant: { name: '哥布林巨人', pdef: 22, mdef: 8, hp: 52, miniHp: 364, spd: 20, reach: 78, arc: 150, r: 78, dmg: 18, wind: 1, cool: 2.5, dtype: 'phys', k: .82, spr: 'gob_troll', tint: '#d87a50', reviveOnce: true, ai: 'boss' },
     gob_hero: { name: '哥布林勇士', pdef: 15, mdef: 10, hp: 20, miniHp: 140, spd: 54, reach: 58, arc: 85, r: 56, dmg: 11, wind: .45, cool: 1.4, dtype: 'phys', k: 1.08, spr: 'gob_blade', tint: '#d84040', ai: 'boss' },
-    gob_horn: { name: '哥布林吹号手', pdef: 5, mdef: 5, hp: 14, spd: 42, reach: 180, dmg: 4, wind: .6, cool: 2.5, dtype: 'phys', horn: true, spr: 'goblin', tint: '#e8c050', k: .96 },
+    gob_horn: { name: '哥布林吹号手', pdef: 5, mdef: 5, hp: 14, spd: 42, reach: 180, dmg: 4, wind: .6, cool: 2.5, dtype: 'phys', horn: true, spr: 'gob_horn', k: 1 },
     gob_chief: { name: '哥布林酋长', pdef: 20, mdef: 10, hp: 280, fixedHp: true, spd: 32, reach: 34, dmg: 10, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .68 },
     gob_paladin: { name: '哥布林圣骑士', pdef: 25, mdef: 20, hp: 308, fixedHp: true, spd: 36, reach: 34, dmg: 11, wind: .8, ai: 'boss', dtype: 'phys', nw: 4, k: .66 },
     gob_king: { name: '哥布林王', pdef: 30, mdef: 20, hp: 420, fixedHp: true, spd: 30, reach: 42, dmg: 14, wind: .85, boss: true, midBoss: true, dtype: 'phys' },
-    gob_emperor: { name: '哥布林皇帝', pdef: 25, mdef: 25, hp: 600, fixedHp: true, spd: 40, reach: 72, dmg: 16, wind: .8, boss: true, dtype: 'phys', spr: 'gob_king', tint: '#b868ff', k: 1.15 },
+    gob_emperor: { name: '哥布林皇帝', pdef: 25, mdef: 25, hp: 600, fixedHp: true, spd: 40, reach: 72, dmg: 16, wind: .8, boss: true, dtype: 'phys', spr: 'gob_emperor', spr2: 'gob_emperor2', k: .68 },
   },
   // 11/24 称号（精灵森林篇）：解锁后永久，选人界面佩戴 1 个，一加一减。need(rec, run) 判定解锁
   titles: [
