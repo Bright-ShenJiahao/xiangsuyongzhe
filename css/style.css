@@ -1921,3 +1921,8 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 #bossBars .bbx b { text-shadow: 1px 1px 0 #000, -1px 1px 0 #000; }
 #bossBars .bbar { background: rgba(0, 0, 0, .45) !important; border-color: rgba(124, 124, 124, .8) !important; }
 #tip { right: auto !important; width: max-content !important; max-width: 92vw; }
+/* 12/02 头目血条去掉外框和底色：只留名字 + 血条 */
+#bossBars .bbx, #bossBars .bbx.bbBoss { background: none !important; border: none !important; padding: 0 !important; }
+#bossBars .bbx b { text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000 !important; }
+#bossBars .bbar { border: 2px solid #000 !important; box-shadow: 0 0 0 1px rgba(252,252,252,.6); }
+#bossBars .bbx.bbBoss .bbar { box-shadow: 0 0 0 1px rgba(252,216,0,.8); height: 14px; }
