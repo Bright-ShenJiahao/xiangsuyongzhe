@@ -89,7 +89,7 @@
     setTimeout(() => { if(version!==slotVersion)return;if(!$('slotScr').classList.contains('on')){goBusy=0;return;}goBusy = 0; overlay('slotScr', false); SLOT.use(n);
       if (!has) { SLOT.wipe(n); store.set('name', name); store.set('pin', h); return tvOff(() => playStory(() => openPrep(true))); }   /* 11/25 新存档：电视开机 → 剧情故事书 → 选人 → 像素化 → 塔顶召唤 */
       if (!localStorage.getItem('xsyz-s' + n + '-name')) store.set('name', name);
-      tvOff(() => { const s = BATTLE.loadSave(); openHub('', () => { if (s) { lastBuild = s.opt.build || lastBuild; mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); } else { openPrep(true); startBattle(build()); } }); }); }, 450); }
+      tvOff(() => { openHub('', () => startBattle(palaceBuild())); }); }, 450); }
   for (const id of ['sName', 'sPin']) $(id).onkeydown = e => { if (e.key === 'Enter') { if (slotIns) slotGo(); else { $('sErr').className = 'slotErr ok'; $('sErr').textContent = '先点一个存档，或者把它拖进游戏机'; } } };
   $('sOk').onclick = () => slotGo(); $('sCon').onclick = () => { if (slotIns) slotGo(); };
   $('slotX').onclick = () => {slotVersion++;goBusy=0;overlay('slotScr', false);};
@@ -340,7 +340,15 @@
   const SK2 = { common: 'u_knives', tome: 'h_sword', scythe: 'd_return', gun: 'g_spread', sword: 'whirl', spear: 'sweep', bow: 'fan', staff: 'nova' }, P = { hero: 'm', weapon: 'sword', sk: 0, free: {}, habit: null, item: null, habitOpts: [], itemOpts: [], tab: 'w' };
   const attrsOf = () => { const o = {}; for (const a of DATA.attrs) o[a.id] = DATA.attrBase + (P.free[a.id] || 0); return o; };
   const used = () => Object.values(P.free).reduce((s, v) => s + v, 0);
-  const build = () => ({ book1: store.get('book1') || null, book2: store.get('book2') || null, title: store.get('title') || null, hero: P.hero, weapon: P.weapon, skill: P.sk ? SK2[P.weapon] : (DATA.weapons[P.weapon].start || P.weapon), attrs: attrsOf(), item: store.get('item') || P.item, habit: P.habit, pts: Math.max(0, DATA.attrFree - used()) });   // 没加完的点带进游戏，营地里再加
+  const build = () => ({ book1: store.get('book1') || null, book2: store.get('book2') || null, title: store.get('title') || null, hero: P.hero, weapon: P.weapon, skill: P.sk ? SK2[P.weapon] : (DATA.weapons[P.weapon].start || P.weapon), attrs: attrsOf(), item: store.get('item') || P.item, habit: P.habit, pts: Math.max(0, DATA.attrFree - used()) });   /* 没加完的点带进游戏，营地里再加 */
+  function palaceBuild() {
+    const w = store.get('weapon');
+    P.weapon = DATA.weapons[w] && !DATA.weapons[w].hidden ? w : 'sword';
+    P.sk = store.get('wsk') === '1' ? 1 : 0;
+    P.hero = ['f', 'e', 'v', 's', 'k', 'c', 'r', 'w', 'q', 'j'].includes(store.get('hero')) ? store.get('hero') : 'm';
+    P.free = {}; P.habit = null; P.item = null;
+    return build();
+  }
   function openPrep(fresh) {
     if (fresh || !P.itemOpts.length) {   // 新的一局：重新抽习惯和开局宝物，属性点清零（兵器记住上次选的）
       const w = store.get('weapon'); P.weapon = DATA.weapons[w] && !DATA.weapons[w].hidden ? w : 'sword'; P.sk = store.get('wsk') === '1' ? 1 : 0; P.hero = ['f', 'e', 'v', 's', 'k', 'c', 'r', 'w', 'q', 'j'].includes(store.get('hero')) ? store.get('hero') : 'm';
@@ -500,7 +508,7 @@
   // ================= 战斗 =================
   let lastBuild = null, tipT = 0, HC = {};
   // 11/24 过场：世界地图上，勇者从高空转着圈掉进精灵森林（然后战斗里再从森林上空掉下来）
-  function mapFall(b, go) { const c = DATA.chapters[0]; worldMap(() => {}); $('wmap').classList.add('fall'); $('wmTitle').textContent = ''; $('wmHint').textContent = '';
+  function mapFall(b, go) { const c = DATA.chapters[0]; worldMap({ fall: true }); $('wmap').classList.add('fall'); $('wmTitle').textContent = ''; $('wmHint').textContent = '';
     const wm = document.querySelector('#wmap .wm'), sc = $('wmScroll'); sc.scrollLeft = Math.max(0, c.x * sc.scrollWidth - sc.clientWidth / 2);
     const cv = document.createElement('canvas'); cv.className = 'wmFall'; cv.width = cv.height = 96; cv.style.left = c.x * 100 + '%'; cv.style.top = c.y * 100 + '%'; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
     try { SPR.drawHero(g, 'idle', 0, 48, 88, false, 2, { w: b.weapon || 'sword', c: b.hero || 'm' }); } catch (e) {} wm.appendChild(cv);
@@ -585,9 +593,9 @@
     else if (P.classList.contains('on')) { document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); P.classList.add('closing'); setTimeout(() => { P.classList.remove('closing'); overlay('pause', false); }, 200); }
   }
   $('bPause').onclick = () => togglePause(); $('pRes').onclick = () => { CAMP.commit(); togglePause(false); };
-  function confirmBox(t, m, yes, red, go) { $('cfT').textContent = t; $('cfM').textContent = m; const y = $('cfYes'); y.textContent = yes; y.classList.toggle('red', !!red); const close = () => { overlay('confirm', false); removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  function confirmBox(t, m, yes, red, go, noTxt = '取消') { $('cfT').textContent = t; $('cfM').textContent = m; $('cfNo').textContent = noTxt; const y = $('cfYes'); y.textContent = yes; y.classList.toggle('red', !!red); const close = () => { overlay('confirm', false); removeEventListener('keydown', esc, true); }, esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
     $('cfNo').onclick = close; y.onclick = () => { if(!$('confirm').classList.contains('on'))return;close(); go(); }; $('confirm').onclick = e => { if (e.target.id === 'confirm') close(); }; addEventListener('keydown', esc, true); overlay('confirm', true); $('cfNo').focus(); }
-  $('pRe').onclick = () => enterHub();   // 12/02 「重新开始」改成「回到皇宫备战」：存档后回皇宫，之后从这一站继续
+  $('pRe').onclick = () => confirmBox('回到皇宫？', '这一局将被放弃，技能书、宝物、铜钱、等级都会全部丢失。水晶会保留。', '确认回去', true, () => enterHub(), '返回战斗');
   $('pHome').onclick = () => confirmBox('回到主界面？', '进度保存在「本站开始时」，这一站获得的经验、铜钱和物品会丢失。', '回主界面', 0, () => { BATTLE.stop(); overlay('pause', false); show('title'); });
   const waveEnd = r => CAMP.open(r);
   // 一站打完：三张站点卡选一张（月圆之夜式，11/22）。卡：名字 · 等级/类型 · 圆形头像 · 说明 · 按钮
@@ -619,20 +627,98 @@
     [...str].forEach((ch, j) => { const g = PXG[ch]; if (!g) return; for (let i = 0; i < 35; i++) if (g[i] === '1') { const x = j * 7 + i % 5 + 1, y = (i / 5 | 0) + 1; o += `<rect x="${x - 1}" y="${y - 1}" width="4" height="3"/>`; d += `<rect x="${x}" y="${y + 1}" width="4" height="2"/>`; f += `<rect x="${x}" y="${y}" width="2" height="1"/>`; } });
     return `<svg class="pxn" viewBox="0 0 ${W} 10" style="width:${W / 10}em" shape-rendering="crispEdges">${ol === 0 ? '' : `<g fill="${ol || '#1e1008'}">${d}${o}</g>`}<g fill="${fg}">${f}</g></svg>`; }  let toastT = 0; function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
   $('bRoll').addEventListener('pointerdown', e => { e.stopPropagation(); BATTLE.roll(); });
-  // 11/22 卡带世界地图：打完一章出来，已通关的亮、下一章可选、其余被乱码盖着
-  function worldMap(done, soon) {   // 11/22 势力地图：领地染色 + 旗帜 + 关系；已平定的亮、下一章可选、其余锁着
-    const box = $('wmNodes'); box.innerHTML = ''; let pick = null; const cleared = 1;
-    $('wmTitle').textContent = '世界势力 · 选择下一章'; $('wmGo').disabled = true; $('wmHint').textContent = '点地图上的旗帜';
+  /* 世界地图与章节难度设置（皇宫时空门与通关金色大门共用） */
+  function readHeat() {
+    let raw = {};
+    try { raw = JSON.parse(store.get('heat') || '{}') || {}; } catch (e) {}
+    const clamp = v => Math.max(0, Math.min(3, Math.round(+v || 0)));
+    return { mob: clamp(raw.mob), dmg: clamp(raw.dmg), life: clamp(raw.life) };
+  }
+  function saveHeat(H) { store.set('heat', JSON.stringify(H)); }
+  function openDiffModal(chapter, onLaunch) {
+    const mod = $('wmDiff'), list = $('wmdList'), sum = $('wmdSum');
+    $('wmdT').textContent = `第 ${chapter.id} 章 · ${chapter.name} — 难度设置`;
+    const render = () => {
+      const H = readHeat(), tot = H.mob + H.dmg + H.life;
+      list.innerHTML = '';
+      for (const [k, name, desc] of [
+        ['mob', '怪更多', '每级：怪物数量 +15%'],
+        ['dmg', '更痛', '每级：怪物伤害 +15%'],
+        ['life', '命更少', '每级：自身最大生命 −10%']
+      ]) {
+        const row = document.createElement('div');
+        row.className = 'wmdRow';
+        row.innerHTML = `<img src="art/meta/heat${k}.png" onerror="this.style.display='none'" alt=""><div class="wmdInfo"><b>${name}</b><span class="dots">${'●'.repeat(H[k])}${'○'.repeat(3 - H[k])}</span><small>${desc}</small></div>`;
+        const ctrl = document.createElement('div');
+        ctrl.className = 'wmdCtrl';
+        for (const dl of [-1, 1]) {
+          const b = document.createElement('button');
+          b.className = 'btn mini';
+          b.textContent = dl < 0 ? '−' : '＋';
+          b.disabled = dl < 0 ? H[k] <= 0 : H[k] >= 3;
+          b.onclick = () => { H[k] += dl; saveHeat(H); render(); };
+          ctrl.appendChild(b);
+        }
+        row.appendChild(ctrl);
+        list.appendChild(row);
+      }
+      sum.innerHTML = `总热度：<b>${tot} / 9</b><small>${tot > 0 ? `水晶掉落 +${12 * tot}%　·　掉落率 +${4 * tot}%` : '标准难度（每点热度：水晶掉落 +12%，掉落率 +4%）'}</small>`;
+    };
+    render();
+    const close = () => mod.classList.remove('on');
+    $('wmdBack').onclick = close;
+    mod.onclick = e => { if (e.target.id === 'wmDiff') close(); };
+    $('wmdGo').onclick = () => { close(); overlay('wmap', false); if (onLaunch) onLaunch(chapter); };
+    mod.classList.add('on');
+    setTimeout(() => { try { $('wmdGo').focus({ preventScroll: true }); } catch (e) {} }, 20);
+  }
+  function worldMap(opts, soon) {
+    const cfg = typeof opts === 'function' ? { onBack: opts, onLaunch: opts, soon } : (opts || {});
+    const box = $('wmNodes'); box.innerHTML = '';
+    $('wmDiff').classList.remove('on');
+    $('wmTitle').textContent = '世界地图 · 选择章节';
+    $('wmHint').textContent = '点击第一章选择难度出发，第二章敬请期待';
     const flag = (o, st, rel) => `<div class="wf" style="--fc:${o.c}"><em>${o.sym}</em></div><b>${o.name}</b><small class="rel r-${rel}">${rel}</small>`;
-    for (const c of DATA.chapters) { const z = document.createElement('div'); z.className = 'wmz'; Object.assign(z.style, { left: (c.x - c.rx) * 100 + '%', top: (c.y - c.ry) * 100 + '%', width: c.rx * 200 + '%', height: c.ry * 200 + '%', '--fc': c.c }); box.appendChild(z); }
-    const cap = document.createElement('div'); cap.className = 'wmn cap'; cap.style.left = DATA.capital.x * 100 + '%'; cap.style.top = DATA.capital.y * 100 + '%'; cap.innerHTML = flag(DATA.capital, '', DATA.capital.rel); cap.onclick = () => toast('王都 · 公主在这里等你'); box.appendChild(cap);
-    DATA.chapters.forEach(c => { const d = document.createElement('div'), st = c.id <= cleared ? 'done' : c.id === cleared + 1 ? 'next soon' : 'lock', rel = st === 'done' ? '已通关' : c.id === cleared + 1 ? '敬请期待' : c.rel;
-      d.className = 'wmn ' + st; d.style.left = c.x * 100 + '%'; d.style.top = c.y * 100 + '%'; d.innerHTML = flag(c, st, rel);
-      d.onclick = () => { if (c.id === cleared + 1) return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (soon && st !== 'done') return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (st === 'lock') return toast(`第 ${c.id} 章 · ${c.land}：先打通前面的章节`); if (st === 'done') return toast('第一章已通关！');
-        for (const x of box.children) x.classList.remove('sel'); d.classList.add('sel'); pick = c; $('wmHint').textContent = c.intro ? `第 ${c.id} 章「${c.title || c.name}」· ${c.intro}` : `第 ${c.id} 章「${c.name}」· ${c.land} · 首领 ${c.boss}（制作中）`; $('wmGo').disabled = false; };
-      box.appendChild(d); });
-    $('wmGo').onclick = () => { overlay('wmap', false); done(pick); }; $('wmGo').disabled = false; $('wmGo').textContent = soon ? '回到主界面' : '继续 ▶'; $('wmHint').textContent = '第一章已通关，第二章敬请期待'; overlay('wmap', true);
-    const sc = $('wmScroll'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .45;
+    for (const c of DATA.chapters) {
+      const z = document.createElement('div');
+      z.className = 'wmz';
+      Object.assign(z.style, { left: (c.x - c.rx) * 100 + '%', top: (c.y - c.ry) * 100 + '%', width: c.rx * 200 + '%', height: c.ry * 200 + '%', '--fc': c.c });
+      box.appendChild(z);
+    }
+    const cap = document.createElement('div');
+    cap.className = 'wmn cap';
+    cap.style.left = DATA.capital.x * 100 + '%';
+    cap.style.top = DATA.capital.y * 100 + '%';
+    cap.innerHTML = flag(DATA.capital, '', DATA.capital.rel);
+    cap.onclick = () => toast('王都 · 公主在这里等你');
+    box.appendChild(cap);
+    DATA.chapters.forEach(c => {
+      const d = document.createElement('div');
+      const st = c.id === 1 ? 'open' : c.id === 2 ? 'soon' : 'lock';
+      const rel = c.id === 1 ? '可出发' : '敬请期待';
+      d.className = 'wmn ' + st;
+      d.style.left = c.x * 100 + '%';
+      d.style.top = c.y * 100 + '%';
+      d.innerHTML = flag(c, st, rel);
+      d.onclick = () => {
+        if (cfg.fall) return;
+        if (c.id === 1) {
+          for (const x of box.children) x.classList.remove('sel');
+          d.classList.add('sel');
+          openDiffModal(c, cfg.onLaunch);
+          return;
+        }
+        toast('敬请期待');
+      };
+      box.appendChild(d);
+    });
+    $('wmGo').disabled = false;
+    $('wmGo').textContent = cfg.backText || '返回皇宫';
+    $('wmGo').onclick = () => { $('wmDiff').classList.remove('on'); overlay('wmap', false); if (cfg.onBack) cfg.onBack(); };
+    overlay('wmap', true);
+    const sc = $('wmScroll');
+    const c1 = DATA.chapters[0];
+    sc.scrollLeft = Math.max(0, c1.x * sc.scrollWidth - sc.clientWidth * .35);
   }
 
   // 11/23 通关结算（战斗内像素风）：数字滚动、条长出来、最后盖印章；点一下跳到全部显示
@@ -654,8 +740,15 @@
       await w(300); if (skip) return; st.classList.add('on'); try { SFX.play('thud'); } catch (er) {} await w(180); V.classList.remove('shake'); void V.offsetWidth; V.classList.add('shake'); V.classList.add('done'); })();
     $('vGo').onclick = () => { overlay('vict', false); done(); };
   }
-  function nextChapter() { BATTLE.exportChapter(); const w = document.createElement('div'); w.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:95;opacity:0;transition:opacity .4s'; document.body.appendChild(w); requestAnimationFrame(() => w.style.opacity = 1);
-    setTimeout(() => { worldMap(() => { BATTLE.stop(); overlay('wmap', false); show('title'); }, true); w.style.opacity = 0; setTimeout(() => w.remove(), 450); }, 450); }
+  function nextChapter() {
+    BATTLE.exportChapter();
+    BATTLE.stop();
+    BATTLE.clearSave();
+    worldMap({
+      onLaunch: () => { BATTLE.clearSave(); startBattle(palaceBuild()); },
+      onBack: () => { openHub('', () => startBattle(palaceBuild())); }
+    });
+  }
   // 12/1 结算页（像素风，胜利 / 败北共用）：标题 + 火漆封印 + 评级徽章 + 数据格 + 构筑 + 伤害统计 + 两个按钮
   const RSH = { rank0: [0, 0, 126, 128], rank1: [128, 0, 126, 128], rank2: [256, 0, 103, 128], rank3: [361, 0, 125, 128], seal_win: [488, 0, 123, 150], seal_lose: [613, 0, 122, 150] };
   const rspr = (k, h) => { const [x, y, w, hh] = RSH[k], sc = h / hh; return `<span class="rsp" style="width:${Math.round(w * sc)}px;height:${h}px;background:url(art/ui2/result_sheet.png?v=1) -${Math.round(x * sc)}px -${Math.round(y * sc)}px/${Math.round(735 * sc)}px ${h}px no-repeat"></span>`; };
@@ -717,15 +810,40 @@
     return { n, st: r.st, boss: r.boss, win: r.win, wins: wins + (r.win ? 1 : 0), killer: r.killer, killerElite: r.killerElite, weapon: r.weapon, quick: !r.win && r.time < 60, stolen: r.stolen }; }
   // 11/24 从 iframe（塔顶 / 宫殿）回来：把键盘焦点拿回主页面，不然方向键没反应
   function refocus() { try { document.activeElement && document.activeElement.blur(); } catch (e) {} try { window.focus(); document.body.tabIndex = -1; document.body.focus({ preventScroll: true }); } catch (e) {} }
-  /* 11/25 传送阵：宫殿 ⇄ 高塔（同一个 iframe 换页面）；introDone 才是真正出发 */
-  function hubMsgs(f, go) { const on = e => { if(e.source!==f.contentWindow||e.origin!==location.origin)return;if (e.data === 'toTower') { f.src = 'demo/intro.html?game&visit&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); return; }
-      if(typeof e.data==='string'&&['challenge:daily','challenge:endless'].includes(e.data)){const begin=()=>{removeEventListener('message',on);f.style.display='none';f.src='about:blank';BATTLE.stop();BATTLE.clearSave();const mode=e.data.split(':')[1],date=CHALLENGE.date();const build={hero:'m',weapon:'sword',book1:DATA.weapons.sword.start||'sword',challenge:{mode,date,seed:CHALLENGE.seed(date)}};refocus();startBattle(build,true,true);};if(BATTLE.loadSave())confirmBox('开始挑战？','当前冒险将被挑战替换。挑战只记录成绩，不提供局外数值加成。','开始挑战',false,begin);else begin();return;}
+  /* 11/25 传送阵：宫殿 ⇄ 高塔（同一个 iframe 换页面）；openWorldMap 打开世界地图并选难度出发 */
+  function hubMsgs(f, go) {
+    const finishHub = () => { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); };
+    const on = e => {
+      if (e.source !== f.contentWindow || e.origin !== location.origin) return;
+      if (e.data === 'toTower') { f.src = 'demo/intro.html?game&visit&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); return; }
+      if (typeof e.data === 'string' && ['challenge:daily', 'challenge:endless'].includes(e.data)) {
+        const begin = () => { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; BATTLE.stop(); BATTLE.clearSave(); const mode = e.data.split(':')[1], date = CHALLENGE.date(); const build = { hero: 'm', weapon: 'sword', book1: DATA.weapons.sword.start || 'sword', challenge: { mode, date, seed: CHALLENGE.seed(date) } }; refocus(); startBattle(build, true, true); };
+        if (BATTLE.loadSave()) confirmBox('开始挑战？', '当前冒险将被挑战替换。挑战只记录成绩，不提供局外数值加成。', '开始挑战', false, begin);
+        else begin();
+        return;
+      }
       if (e.data === 'toPalace') { f.src = f.dataset.pal + '&v=' + Date.now(); return; }
-      if (typeof e.data === 'string' && e.data.startsWith('panel:')) { const b = document.querySelector(`[data-panel="${e.data.slice(6)}"]`); if (b) b.click(); return; }   // 11/27 宫殿菜单：设置/帮助/图鉴
+      if (typeof e.data === 'string' && e.data.startsWith('panel:')) { const b = document.querySelector(`[data-panel="${e.data.slice(6)}"]`); if (b) b.click(); return; }
       if (e.data === 'toTitle') { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); show('title'); return; }
-      if (e.data !== 'introDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f,on); }
-  // 11/27 调试：带着当前存档进宫殿（和「继续游戏」同一流程）
-  function enterHub() { try { BATTLE.saveNow(); BATTLE.stop(); } catch (e) {} for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); const s = BATTLE.loadSave(); openHub('', () => { if (s) { lastBuild = s.opt.build || lastBuild; mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); } else { openPrep(true); startBattle(build()); } }); }
+      if (e.data === 'openWorldMap') {
+        worldMap({
+          onLaunch: () => { BATTLE.clearSave(); finishHub(); },
+          onBack: () => { try { f.contentWindow.postMessage('palaceResume', location.origin); f.contentWindow.focus(); } catch (err) {} }
+        });
+        return;
+      }
+      if (e.data !== 'introDone') return;
+      BATTLE.clearSave();
+      finishHub();
+    };
+    bindFrameMessage(f, on);
+  }
+  /* 回皇宫 = 放弃本局：清除本局存档，保留水晶，再从时空门出发是全新一局 */
+  function enterHub() {
+    try { BATTLE.stop(); BATTLE.clearSave(); } catch (e) {}
+    for (const id of ['levelup', 'pause', 'result', 'camp', 'confirm']) overlay(id, false);
+    openHub('', () => startBattle(palaceBuild()));
+  }
   function openHub(qs, go) { const f = $('introF'); try { BGM.play('k1'); } catch (e) {} f.src = 'demo/palace.html?game&h=' + (store.get('hero') || 'm') + qs + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
     f.dataset.pal = f.src.replace(/&v=\d+$/, ''); hubMsgs(f, go); }
   function playTower(r, go) { let seen; try { seen = new Set(JSON.parse(store.get('linesSeen') || '[]')); } catch (e) { seen = new Set(); }
@@ -736,8 +854,8 @@
     f.dataset.pal = f.src.replace(/&v=\d+$/, ''); hubMsgs(f, go); }
   function again() { BATTLE.stop(); overlay('result', false); const r = lastRes || {};
     if(r.challenge)return startBattle({hero:'m',weapon:'sword',book1:DATA.weapons.sword.start||'sword',challenge:r.challenge},true,true);
-    if (!r.cont) return playTower(r, () => { openPrep(true); startBattle(build()); });   // 11/24 这局结束：回宫殿（男女已经跟着存档定了）
-    playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(lastBuild); }); }   // 11/24 有命：续关回本站开头；没命：新的一局
+    if (!r.cont) return playTower(r, () => startBattle(palaceBuild()));
+    playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(palaceBuild()); }); }
   // 11/22 切走自动暂停：只在正中间显示一个暂停图标（点一下 / 按任意键继续）；按 P 或点右上角才进备战页
   function softPause() { if (screen !== 'battle' || !BATTLE.active() || BATTLE.paused) return; BATTLE.pause(true); $('autoP').classList.add('on'); }
   function softResume() { if (!$('autoP').classList.contains('on')) return; $('autoP').classList.remove('on'); BATTLE.pause(false); }
@@ -769,11 +887,11 @@
     M.onclick = end; tick();
   }
   // 11/24 全界面键盘操作：方向键在按钮 / 卡片之间移动，Enter / 空格确认，Esc 关闭或返回；界面一打开就自动选中主按钮
-  { const FOC = 'button:not([disabled]), input, .card, .cart:not([disabled]), .fig, .cxi, .scard', CLOSE = '#tpX, #slotX, #cfNo, #pBack';
+  { const FOC = 'button:not([disabled]), input, .card, .cart:not([disabled]), .fig, .cxi, .scard', CLOSE = '#tpX, #slotX, #cfNo, #pBack, #wmdBack';
     const vis = e => e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
-    const layer = () => { if (vis($('introF'))) return null; let best = null, bz = -1; for (const e of document.querySelectorAll('.scr.on')) { if (!vis(e) && getComputedStyle(e).display === 'none') continue; const z = +getComputedStyle(e).zIndex || 0; if (z >= bz) { bz = z; best = e; } } return best; };
+    const layer = () => { const iz = vis($('introF')) ? (+getComputedStyle($('introF')).zIndex || 90) : -1; let best = null, bz = iz; for (const e of document.querySelectorAll('.scr.on')) { if (!vis(e) && getComputedStyle(e).display === 'none') continue; const z = +getComputedStyle(e).zIndex || 0; if (z > bz || (iz < 0 && z >= bz)) { bz = z; best = e; } } return best; };
     const items = L => [...L.querySelectorAll(FOC)].filter(vis);
-    const pick = L => { const I = items(L); return I.find(e => e.matches('.gold, #bStart, #sName')) || I.find(e => e.tagName === 'BUTTON' && !e.matches(CLOSE)) || I[0]; };
+    const pick = L => { if (L.id === 'confirm') return $('cfNo'); if (L.id === 'wmap' && $('wmDiff').classList.contains('on')) return $('wmdGo'); const I = items(L); return I.find(e => e.matches('.gold, #bStart, #sName')) || I.find(e => e.tagName === 'BUTTON' && !e.matches(CLOSE)) || I[0]; };
     let lastL = null; const auto = () => { const L = layer(); if (!L || L.id === 'battle') { lastL = L; return; } if (L === lastL && L.contains(document.activeElement)) return; lastL = L; const e = pick(L); if (e) { if (!e.matches('button, input')) e.tabIndex = 0; try { e.focus({ preventScroll: true }); } catch (x) {} } };
     new MutationObserver(() => setTimeout(auto, 30)).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
     addEventListener('keydown', e => { const L = layer(); if (!L || L.id === 'battle') return; const a = document.activeElement, inp = a && a.tagName === 'INPUT';

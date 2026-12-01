@@ -1979,3 +1979,39 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 .bondrow b i.bg3 { width: 24px; height: 28px; padding-top: 5px; box-sizing: border-box; background-image: url(../art/ui2/bond/badge3.png) !important; }
 .bondrow .bnext { color: #3a2410 !important; opacity: .8; } .bondrow.off .bnow { color: #d8ccb4 !important; } .bondrow b, .bondrow .bnow { text-shadow: 1px 1px 0 #1a0e06; }
 .bondrow .bnext { color: #2a1606 !important; opacity: 1; text-shadow: none; }
+
+/* 12/02 皇宫精简：世界地图与难度面板、回皇宫红色确认框、层级修复 */
+#wmap { z-index: 96; }
+#confirm { z-index: 120 !important; }
+#toast { z-index: 200 !important; }
+#confirm #cfYes.red { filter: hue-rotate(-38deg) saturate(1.85) brightness(.95); color: #fff4e8; text-shadow: 0 2px #4a0a04; }
+#confirm .cfoot .btn { white-space: nowrap; }
+@media (orientation: portrait), (max-width: 760px) {
+  #confirm .cfoot .btn { font-size: 18px; padding: 6px 14px; }
+}
+.wmn.open .wf { animation: wfPulse 1.1s ease-in-out infinite; filter: drop-shadow(0 0 8px #ffd86a); }
+.wmn.open b { background: rgba(76, 44, 14, .95); border-color: #ffd86a; color: #fff2b8; }
+.wmn.soon .wf { filter: grayscale(1) brightness(.75) drop-shadow(0 2px 3px #000a); }
+#wmDiff { position: fixed; inset: 0; z-index: 105; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .68); padding: 12px; }
+#wmDiff.on { display: flex; }
+#wmDiff .wmdBox { width: min(500px, 94vw) !important; height: auto !important; max-height: 88vh; overflow: auto; padding: 18px 20px !important; }
+#wmDiff .wmdRow { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid #4a3322; }
+#wmDiff .wmdRow img { width: 40px; height: 40px; object-fit: contain; flex: none; }
+#wmDiff .wmdInfo { flex: 1; min-width: 0; }
+#wmDiff .wmdInfo b { color: #ffe6a8; font-size: 17px; }
+#wmDiff .wmdInfo .dots { margin-left: 8px; color: #ffd77a; letter-spacing: 2px; font-size: 14px; }
+#wmDiff .wmdInfo small { display: block; color: #c8b890; font-size: 13px; margin-top: 2px; }
+#wmDiff .wmdCtrl { display: flex; align-items: center; gap: 6px; flex: none; }
+#wmDiff .wmdCtrl .btn.mini { min-width: 38px; min-height: 36px; font-size: 18px; padding: 0 8px; margin: 0; }
+#wmDiff #wmdSum { margin: 12px 2px 14px; padding: 10px 12px; background: rgba(20, 12, 6, .75); border: 2px solid #8a6430; border-radius: 6px; color: #ffe6a8; font-size: 15px; line-height: 1.6; text-align: center; }
+#wmDiff #wmdSum small { display: block; color: #c8b890; font-size: 13px; }
+#wmDiff .cfoot { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+#wmDiff .cfoot .sp { flex: 1; }
+#wmDiff #wmdGo { font-size: 24px; padding: 4px 34px; min-height: 48px; }
+#wmDiff #wmdBack { font-size: 15px; min-height: 40px; padding: 2px 14px; }
+@media (orientation: portrait), (max-width: 760px) {
+  #wmDiff .wmdBox { padding: 14px 12px !important; }
+  #wmDiff .wmdRow { padding: 8px 2px; gap: 8px; }
+  #wmDiff .wmdInfo b { font-size: 15px; }
+  #wmDiff #wmdGo { font-size: 20px; padding: 4px 24px; }
+}
