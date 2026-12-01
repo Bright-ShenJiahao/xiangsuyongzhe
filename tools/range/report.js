@@ -14,4 +14,9 @@ for (const [n, f] of bin) { const a = rows.filter(f).filter(x => x.crowdPs < 1e6
 md += '\n## 配合型（靶子一直挂着标记）\n\n| 技能 | 标记 | 群体每秒 | 单体每秒 |\n|---|---|---|---|\n';
 for (const r of res.filter(r => r.mode === 'combo_crowd')) { const s1 = res.find(x => x.mode === 'combo_single' && x.skill === r.skill);
   md += `| ${r.skill} ${meta[r.skill].name} | ${r.with} | ${(r.tot / secs).toFixed(0)} | ${s1 ? (s1.tot / secs).toFixed(0) : '-'} |\n`; }
+const defs = res.filter(r => r.mode === 'def_mitigation' && !r.error);
+if (defs.length) {
+  md += '\n## 控制 / 防御技能承伤减少率（同波 10 只怪 10 秒对比）\n\n| 技能 | 无技能承伤 | 有技能承伤 | 承伤减少率 |\n|---|---|---|---|\n';
+  for (const r of defs) md += `| ${r.skill} ${(meta[r.skill] || {}).name || ''} | ${Math.round(r.baseTaken)} | ${Math.round(r.withTaken)} | ${r.reducePct}% |\n`;
+}
 fs.writeFileSync('out/range_report.md', md); console.log(md);
