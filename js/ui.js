@@ -96,7 +96,9 @@
   $('bStart').onclick = () => slotPick();   // 11/24 只留「进入游戏」：旧卡带=直接开始，空卡带=起名字从零开始
   const contShow = () => { $('bCont').hidden = true; $('bStart').querySelector('span').textContent = '进入游戏'; };
   // 11/22 图鉴展示用小人（art/figure/<key>/0..3.png，比战斗小人大、更精细），有就替换图鉴里的那一个
-  const FIG = {}; fetch('art/figure/meta.json').then(r => r.json()).then(M => { for (const k in M) FIG[k] = M[k].map(([ax], i) => { const im = new Image(); im.src = `art/figure/${k}/${i}.png`; return { c: im, f: { ax } }; }); }).catch(() => {});
+  // 12/02 图鉴手办图改成第一次打开图鉴时才加载（约 3.6MB），加载时显示像素等待条
+  const FIG = {}; let FIGP = null; const loadFig = onP => FIGP || (FIGP = fetch('art/figure/meta.json').then(r => r.json()).then(M => { const all = []; for (const k in M) FIG[k] = M[k].map(([ax], i) => { const im = new Image(); all.push(new Promise(ok => { im.onload = im.onerror = ok; })); im.src = `art/figure/${k}/${i}.png`; return { c: im, f: { ax } }; });
+    let n = 0; all.forEach(p => p.then(() => onP && onP(++n / all.length))); return Promise.all(all); }).catch(() => {}));
 
   // 11/24 图鉴大分类：角色 / 技能书 / 宝物 / 印记 / 称号（收集式，没拿到的显示？？？）
   function codexTop(row, bar, cur) { const P0 = row.parentNode; P0.querySelectorAll('.cxtop').forEach(x => x.remove()); const top = document.createElement('div'); top.className = 'cxtop';
@@ -133,6 +135,7 @@
     g.insertAdjacentHTML('afterbegin', `<div class="cxcount">已收集 ${got} / ${tot}</div>`); body.innerHTML = ''; body.appendChild(g); body.scrollTop = 0; }
   const PANELS = {
     codex: ['图鉴', () => { PROGRESS.sync(); const d = document.createElement('div'); d.className = 'codex';
+      if (!FIGP || !window.__figOK) { const w = document.createElement('div'); w.className = 'cxWait'; const L = PXLOAD.mount(w, { label: '图鉴载入中', cells: 12 }); loadFig(v => L.set(v)).then(() => { window.__figOK = 1; L.done(); setTimeout(() => { if ($('tpanel').classList.contains('on') && $('tpTitle').textContent === '图鉴') { const b = document.querySelector('[data-panel="codex"]'); if (b) b.click(); } }, 200); }); return w; }
       // 11/22 手办收藏式（铃兰角色一览）：等距立体底座 + 循环播放的像素小人。底座分档：勇者金 / 首领红 / 远程蓝 / 近战灰
       const PED = { gold: ['#ffe9a8', '#e0b04a', '#a8741c', '#fff6c8'], red: ['#f6c0b8', '#c8564a', '#8a2a24', '#ffe0d8'], blue: ['#cfe0ff', '#5a86d0', '#2c4f94', '#eef4ff'], grey: ['#f2ede4', '#b8ae9c', '#857a68', '#ffffff'] };
       const ped = (t, lab) => { const [top, l, r, hi] = PED[t]; return `<svg class="ped" viewBox="0 0 100 62"><ellipse cx="50" cy="56" rx="46" ry="7" fill="rgba(0,0,0,.18)"/>
@@ -734,11 +737,18 @@
   function titleGate() { const t = $('title'); if (t.dataset.gated) return; t.dataset.gated = 1; $('tgate').textContent=touch?'点击屏幕开始':'点击屏幕或按任意键开始';t.classList.add('gate');
     const open = e => { if (e && e.target && e.target.closest && e.target.closest('.ttop')) { if (e.type === 'pointerdown') return; } if (!t.classList.contains('gate')) return; t.classList.remove('gate'); t.classList.add('gateIn'); setTimeout(() => t.classList.remove('gateIn'), 900); try { SFX.play('pick'); } catch (x) {} removeEventListener('pointerdown', open, true); removeEventListener('keydown', open, true); };
     addEventListener('pointerdown', open, true); addEventListener('keydown', open, true); }
-  const prog = v => { const b = document.getElementById('tbar'); if (b) b.style.width = Math.round(v * 100) + '%'; }; prog(.3);   // 11/22：不要加载页，主界面上直接载入
+  // 12/02 标题下的载入条：像素块一格一格亮，上面的小勇者可以用方向键来回跑。进度按已下载的文件数估（上次载入的文件数记在本地）
+  const TL = document.getElementById('tload'); let PXL = null; try { TL.querySelector('#tbar').style.display = 'none'; TL.querySelector('#ttx').style.display = 'none'; PXL = PXLOAD.mount(TL, { runner: true, label: '载入中', cells: 16 }); } catch (e) {}
+  fetch('art/loadrun/meta.json').then(r => r.json()).then(M => { const ks = Object.keys(M), c = ks[Math.random() * ks.length | 0]; if (PXL) PXL.setStrip('art/loadrun/' + c + '.png', M[c]); }).catch(() => {});   /* 12/02 随机一个勇者在载入条上跑 */
+  const EXP = +(localStorage.getItem('xsyz-loadN') || 0) || 320; let loadN = 0, loadDone = false;
+  const prog = v => { if (PXL) PXL.set(v); };
+  try { new PerformanceObserver(l => { if (loadDone) return; loadN += l.getEntries().length; prog(Math.min(.95, loadN / EXP)); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
+  prog(.05);   // 11/22：不要加载页，主界面上直接载入
   // 界面图（旧地图底、框件）在加载页里一起载完，进了页面就不会晚一拍才出来
   const UIPRE = ['map.webp', 'panel.png', 'card.png', 'q0.png', 'q1.png', 'q2.png', 'q3.png', 'slot.png', 'slot_sel.png', 'slot_lock.png', 'cell.png', 'btn.png', 'btn_gold.png', 'tab.png', 'tab_on.png', 'bar.png', 'pause.png', 'divider.png']
     .concat(Object.keys(window.UIART || {}).filter(k => (window.UIART[k][0] || 0) < 60).map(k => k + '.png'));
   const preUI = () => Promise.all([...new Set(UIPRE)].map(f => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = 'art/ui2/' + f; (window.__ui = window.__ui || []).push(im); })));
-  Promise.all([SPR.load(), preUI(), document.fonts ? document.fonts.load('20px WenKai').catch(() => {}) : 0, ...['m', 'f', 'p', 'e', 'v', 's', 'k', 'c', 'r', 'w', 'q', 'j'].map(k => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = 'art/portrait/' + k + '.webp'; }))]).then(() => { prog(1); document.getElementById('tload').classList.add('done'); $('bStart').disabled = false; contShow(); show('title'); requestAnimationFrame(loop); titleGate(); })
+  Promise.all([SPR.load(), preUI(), document.fonts ? document.fonts.load('20px WenKai').catch(() => {}) : 0]).then(() => { prog(1); loadDone = true; try { localStorage.setItem('xsyz-loadN', loadN); } catch (e) {} setTimeout(() => { if (PXL) PXL.done(); document.getElementById('tload').classList.add('done'); }, 350);
+    setTimeout(() => { for (const k of ['m', 'f', 'p', 'e', 'v', 's', 'k', 'c', 'r', 'w', 'q', 'j']) { const i = new Image(); i.src = 'art/portrait/' + k + '.webp'; (window.__pre = window.__pre || []).push(i); } }, 600); /* 12/02 立绘改成进标题后在后台预加载（选人页才用） */ $('bStart').disabled = false; contShow(); show('title'); requestAnimationFrame(loop); titleGate(); })
     .catch(e => { console.error(e); document.getElementById('ttx').textContent = '载入失败，请刷新'; });
 })();

@@ -1864,3 +1864,13 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 @media (max-width:760px),(orientation:portrait) { #result .rStamp { right: 20px; bottom: 80px; font-size: 26px; } }
 #result .box.rNew { position: relative; }
 #result .box.fc:not(.rLose) h2#rTitle { color: var(--fc-gold) !important; }
+/* 12/02 像素加载条（js/pxload.js） */
+#title .tload { height: auto !important; background: none !important; box-shadow: none !important; width: min(80vw, 340px) !important; }
+.pxl { display: flex; flex-direction: column; align-items: stretch; gap: 4px; width: 100%; font-family: FCPix, monospace; }
+.pxlRun { height: 40px; position: relative; } .pxlRun img { position: absolute; left: 0; bottom: 0; }
+.pxlRun { will-change: transform; } .pxl .pxlRun { display: block; width: 30px; }
+.pxlBar { display: flex; gap: 3px; padding: 3px; background: #000; border: 3px solid #fcfcfc; border-radius: 4px; }
+.pxlBar i { flex: 1; height: 12px; background: #202020 !important; position: static !important; width: auto !important; transition: none !important; }
+.pxlBar i.on { background: #fcd800 !important; box-shadow: inset 0 -3px 0 #c87800, inset 0 3px 0 #fcfc9c; }
+.pxlTx { text-align: center; color: #fcfcfc; font-size: 14px; text-shadow: 2px 2px 0 #000; letter-spacing: 2px; }
+.cxWait { min-height: 260px; display: flex; align-items: center; justify-content: center; } .cxWait .pxl { width: min(80%, 320px); }
