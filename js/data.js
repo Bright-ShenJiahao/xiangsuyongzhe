@@ -654,3 +654,12 @@ DATA.storyChapters = [{ id: 1, name: '第一章 · '+(DATA.chapters[0].title||DA
     for (const key of ['brief', 'desc']) if (typeof S[key] === 'string') S[key] = S[key].replace(/(\d+(?:\.\d+)?)伤/g, (m, n) => r1(+n * k) + '伤'); }
   window.DATA.balance = F;
 })();
+
+// 12/02 头目 / 精英的称号和名字（屏幕上方血条显示「称号 · 名字」）；参考西方奇幻风格，不用叠词
+DATA.bossNames = {
+  gob_emperor: ['裂隙之主', '莫尔加斯'], gob_king: ['腐冠之王', '格鲁巴克'], gob_chief: ['铁颚酋长', '拉格诺'], gob_paladin: ['白狼骑士', '塞弗里克'],
+  gob_giant: ['宫门守卫', '布隆德'], gob_troll: ['祭坛屠夫', '莫格罗'], gob_hero: ['禁卫百夫长', '卡瑞克'], gob_necro: ['唤骨祭司', '维克萨'],
+  gob_shaman: ['浊泉巫婆', '默拉'], gob_drum: ['战鼓督军', '托姆巴尔'], gob_archer: ['林梢冷箭', '斯里克'], gob_bomb: ['爆破手', '法兹尔'],
+  gob_wolf: ['猎场头领', '瓦尔格'], gob_boar: ['冲撞队长', '博格达'], gob_rock: ['泥岩巨像', '格兰尼克'], wolf_free: ['银背头狼', '芬里斯'],
+  gob_blade: ['碎刃', '斯卡格'], gob_shield: ['铁壁', '霍尔德'], gob_mage: ['焦焰术士', '泽格'], gob_thrower: ['碎石手', '戈恩'], gob_ghost: ['林中怨灵', '欧瑞斯'],
+};
