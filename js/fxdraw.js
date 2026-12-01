@@ -15,7 +15,7 @@ window.PIXEL_FX_DRAW = (() => {
   function cross(g,r,u,color){g.save();g.fillStyle=color;for(let d=-r;d<=r;d+=2){g.fillRect(d*u,d*u,3*u,3*u);g.fillRect(d*u,-d*u,3*u,3*u);}g.restore();}
   function sparks(g,r,u,t,color,n=12){g.save();g.fillStyle=color;for(let i=0;i<n;i++){const a=i/n*Math.PI*2+t*.5,d=r*(i%2?.9:.6);g.fillRect(Math.round(Math.cos(a)*d)*u,Math.round(Math.sin(a)*d)*u,3*u,3*u);}g.restore();}
   // Shared additive glow for hits, explosions, and beams/pillars; disabled when localStorage 'xsyz-glow' === '0'.
-  function glowOn(){try{return localStorage.getItem('xsyz-glow')!=='0';}catch{return true;}}
+  let glowT=0,glowV=true;function glowOn(){const n=performance.now();if(n-glowT>1000){glowT=n;try{glowV=localStorage.getItem('xsyz-glow')!=='0';}catch{glowV=true;}}return glowV;}   // 每秒最多读一次设置，避免每个特效每帧都读 localStorage
   function glow(g,x,y,r,color,alpha=.42,opts){
     if(!glowOn()||alpha<=.01||r<=0)return;
     const a=Math.max(0,Math.min(.5,alpha)),ys=opts?.ys||1,rot=opts?.a||0,rad=r*1.5;
