@@ -100,9 +100,10 @@
   const FIG = {}; let FIGP = null; const loadFig = onP => FIGP || (FIGP = fetch('art/figure/meta.json').then(r => r.json()).then(M => { const all = []; for (const k in M) FIG[k] = M[k].map(([ax], i) => { const im = new Image(); all.push(new Promise(ok => { im.onload = im.onerror = ok; })); im.src = `art/figure/${k}/${i}.png`; return { c: im, f: { ax } }; });
     let n = 0; all.forEach(p => p.then(() => onP && onP(++n / all.length))); return Promise.all(all); }).catch(() => {}));
 
-  // 11/24 图鉴大分类：角色 / 技能书 / 宝物 / 印记 / 称号（收集式，没拿到的显示？？？）
+  function linkTerms(s) { if (!s || !DATA.terms) return s || ''; let out = String(s); for (const [k] of DATA.terms) out = out.replace(new RegExp(k, 'g'), `<u class="termLink" data-term="${k}">${k}</u>`); return out; }
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.termLink'); if (!t) return; e.stopPropagation(); const hit = (DATA.terms || []).find(x => x[0] === t.dataset.term); if (hit) toast(`${hit[0]}：${hit[1]}`); });
   function codexTop(row, bar, cur) { const P0 = row.parentNode; P0.querySelectorAll('.cxtop').forEach(x => x.remove()); const top = document.createElement('div'); top.className = 'cxtop';
-    for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['title', '称号'], ['find', '发现'], ['ev', '奇遇'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
+    for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['term', '术语'], ['title', '称号'], ['find', '发现'], ['ev', '奇遇'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
       b.onclick = () => { if (k === cur) return; if (k === 'char') return document.querySelector('[data-panel="codex"]').click(); cur = k; top.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); bar.style.display = 'none'; const sd = row.querySelector('.cxside'); if (sd) sd.style.display = 'none'; codexList(k); }; top.appendChild(b); }
     (bar.style.display === 'none' ? row : bar).insertAdjacentElement('beforebegin', top); }
   function codexList(k) { const body = $('tpBody'), g = document.createElement('div'); g.className = 'cxlist'; let got = 0, tot = 0;
@@ -123,8 +124,32 @@
       card(has,has?im:null,m.name,'第 '+n+' 站',['哥布林已经在森林边缘安了家。','精灵的第一道防线被烧成焦土，哥布林在残垣上搭起了哨塔。','哥布林在林边盖起了兵营，操练场上画着列队的旧白线。','精灵的猎场被改成了驯狼场，地上都是狼的脚印。','精灵的圣泉被抽干，只剩泥滩。','精灵村落被烧成废墟，月光漏下来。','精灵的草场成了哥布林的驯兽场。','宫门紧闭，哥布林在皇宫外围守住了最后一道防线。','精灵王宫的大殿，王座上坐着哥布林。'][n-1]);
       if(!has) g.lastChild.querySelector('.ic').textContent='？';
     }
-    if (k === 'book') { const note=document.createElement('div');note.className='cxh';note.textContent=DATA.skillGrowthText;g.appendChild(note); }
-    if (k === 'book') for (const sys of ['剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀']) { g.insertAdjacentHTML('beforeend', `<div class="cxh">— ${sys} —</div>`); for (const [id, S] of Object.entries(DATA.skills)) if (S.sys === sys) card(SEEN.has('s:' + id), own('art/ui2/sk/' + id + '.png'), S.name, `${S.sys} · ${DATA.tierName[S.tier]} · ${S.dt === 'magic' ? '魔法' : '物理'}`, `${S.desc}${['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `<br><span class="lv">Lv${x.slice(1)}：${S[x]}</span>`).join('')}`); }
+    if (k === 'term') {
+      for (const [name, desc] of DATA.terms || []) { tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; e.innerHTML = `<div class="ic tt">词</div><div><b>${name}</b><small>战斗术语</small><p>${desc}</p></div>`; g.appendChild(e); }
+    }
+    if (k === 'book') {
+      const fbar = document.createElement('div'); fbar.className = 'cxfbar';
+      let fSys = '全部', fTier = 0;
+      const renderBooks = () => {
+        g.querySelectorAll('.cxi,.cxh.bkSec').forEach(e => e.remove());
+        const syss = fSys === '全部' ? ['剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀'] : [fSys];
+        for (const sys of syss) {
+          const list = Object.entries(DATA.skills).filter(([, S]) => S.sys === sys && (!fTier || S.tier === fTier));
+          if (!list.length) continue;
+          g.insertAdjacentHTML('beforeend', `<div class="cxh bkSec">— ${sys} —</div>`);
+          for (const [id, S] of list) {
+            const hits = S.hitCap > 1 ? S.hitCap : (S.tick && S.duration ? Math.max(1, Math.round(S.duration / S.tick)) : 1);
+            const cyc = ((S.wu || .4) + (S.rc || .4)).toFixed(2);
+            const lvStr = ['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `Lv${x.slice(1)}：${S[x]}`).join('；') || '随熟练度提升伤害';
+            const bodyTxt = `<b>基础数值</b>：伤害 ${S.dmg} · 间隔 ${cyc}s · 射程 ${S.rg || 200} · 命中 ${hits}次<br><b>出招方式</b>：${S.brief || S.desc}<br><b>特殊效果</b>：${linkTerms(S.desc)}<br><b>修炼效果</b>：${lvStr}`;
+            card(SEEN.has('s:' + id), own('art/ui2/sk/' + id + '.png'), S.name, `${S.sys} · ${DATA.tierName[S.tier]} · ${S.dt === 'magic' ? '魔法' : '物理'}`, bodyTxt);
+          }
+        }
+      };
+      for (const s of ['全部', '剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀']) { const b = document.createElement('button'); b.className = 'btn mini' + (s === '全部' ? ' gold' : ''); b.textContent = s; b.onclick = () => { fSys = s; fbar.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); }; b.dataset.fs = s; fbar.appendChild(b); }
+      for (const [ti, tn] of [[0, '全阶'], [1, '1阶'], [2, '2阶'], [3, '3阶'], [4, '4阶']]) { const b = document.createElement('button'); b.className = 'btn mini' + (ti === 0 ? ' gold' : ''); b.textContent = tn; b.onclick = () => { fTier = ti; fbar.querySelectorAll('[data-ft]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); }; b.dataset.ft = ti; fbar.appendChild(b); }
+      g.appendChild(fbar); renderBooks();
+    }
     if (k === 'item') for (const it of DATA.startItems.slice().sort((a, b) => DATA.itemTier(a) - DATA.itemTier(b))) { const tr = DATA.itemTier(it); card(SEEN.has('i:' + it.id), own('art/ui2/' + it.id + '.png'), it.name, '宝物 · ' + DATA.tierName[DATA.itemTier(it)], typeof it.d === 'function' ? it.d(1) : (it.desc || '')); g.lastChild.classList.add('t' + tr); }
     if (k === 'oath') for (const [id, O] of Object.entries(DATA.oaths)) { const ic = own('art/ui2/oath/' + id + '.png'); ic.classList.add('oimg'); card(SEEN.has('o:' + id), ic, O.name, O.mv ? '身法印记' : '誓约印记', O.d(DATA.oathLv[4]) + '<br><span class="lv">（满级效果）</span>'); }
     if (k === 'job' && window.JOBS) { const FN = { sword: '剑', spear: '枪', bow: '弓', staff: '法杖', gun: '掌机', common: '通用', tome: '圣典', scythe: '镰刀' };
@@ -242,7 +267,8 @@
       d.appendChild(choice('特效强度','quality',[['high','高'],['medium','中'],['low','低']]));
       d.appendChild(mkSlider('光效亮度',()=>PREFS.get().brightness,v=>PREFS.set('brightness',v)));
       if(!touch){d.appendChild(choice('操控方式','control',[['keyboard','键盘'],['mouse','鼠标']]));const note=document.createElement('p');note.className='control-note';note.textContent='键盘：WASD 移动，空格翻滚。鼠标：按住左键朝光标走，越远越快；右键朝光标翻滚，空格仍可翻滚。';d.appendChild(note);}
-      d.appendChild(mkToggle('屏幕震动', 'xsyz-shake'));
+      d.appendChild(mkToggle('镜头震动', 'xsyz-shake'));
+      d.appendChild(mkToggle('闪光', 'xsyz-flash'));
       d.appendChild(mkToggle('伤害数字', 'xsyz-dmgnum'));
       d.appendChild(mkToggle('技能发光', 'xsyz-glow'));
       d.appendChild(mkToggle('画面暗角', 'xsyz-atmos'));
@@ -595,12 +621,12 @@
     const flag = (o, st, rel) => `<div class="wf" style="--fc:${o.c}"><em>${o.sym}</em></div><b>${o.name}</b><small class="rel r-${rel}">${rel}</small>`;
     for (const c of DATA.chapters) { const z = document.createElement('div'); z.className = 'wmz'; Object.assign(z.style, { left: (c.x - c.rx) * 100 + '%', top: (c.y - c.ry) * 100 + '%', width: c.rx * 200 + '%', height: c.ry * 200 + '%', '--fc': c.c }); box.appendChild(z); }
     const cap = document.createElement('div'); cap.className = 'wmn cap'; cap.style.left = DATA.capital.x * 100 + '%'; cap.style.top = DATA.capital.y * 100 + '%'; cap.innerHTML = flag(DATA.capital, '', DATA.capital.rel); cap.onclick = () => toast('王都 · 公主在这里等你'); box.appendChild(cap);
-    DATA.chapters.forEach(c => { const d = document.createElement('div'), st = c.id <= cleared ? 'done' : c.id === cleared + 1 ? 'next' : 'lock', rel = st === 'done' ? '已平定' : c.rel;
+    DATA.chapters.forEach(c => { const d = document.createElement('div'), st = c.id <= cleared ? 'done' : c.id === cleared + 1 ? 'next soon' : 'lock', rel = st === 'done' ? '已通关' : c.id === cleared + 1 ? '敬请期待' : c.rel;
       d.className = 'wmn ' + st; d.style.left = c.x * 100 + '%'; d.style.top = c.y * 100 + '%'; d.innerHTML = flag(c, st, rel);
-      d.onclick = () => { if (soon && st !== 'done') return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (st === 'lock') return toast(`第 ${c.id} 章 · ${c.land}：先打通前面的章节`); if (st === 'done') return toast('这里已经恢复平静了');
+      d.onclick = () => { if (c.id === cleared + 1) return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (soon && st !== 'done') return toast(`第 ${c.id} 章「${c.name}」· 敬请期待`); if (st === 'lock') return toast(`第 ${c.id} 章 · ${c.land}：先打通前面的章节`); if (st === 'done') return toast('第一章已通关！');
         for (const x of box.children) x.classList.remove('sel'); d.classList.add('sel'); pick = c; $('wmHint').textContent = c.intro ? `第 ${c.id} 章「${c.title || c.name}」· ${c.intro}` : `第 ${c.id} 章「${c.name}」· ${c.land} · 首领 ${c.boss}（制作中）`; $('wmGo').disabled = false; };
       box.appendChild(d); });
-    $('wmGo').onclick = () => { overlay('wmap', false); done(pick); }; if (soon) { $('wmGo').disabled = false; $('wmGo').textContent = '回到主界面'; $('wmHint').textContent = '其他章节敬请期待'; } else $('wmGo').textContent = '继续 ▶'; overlay('wmap', true);
+    $('wmGo').onclick = () => { overlay('wmap', false); done(pick); }; $('wmGo').disabled = false; $('wmGo').textContent = soon ? '回到主界面' : '继续 ▶'; $('wmHint').textContent = '第一章已通关，第二章敬请期待'; overlay('wmap', true);
     const sc = $('wmScroll'); sc.scrollLeft = (sc.scrollWidth - sc.clientWidth) * .45;
   }
 
@@ -748,7 +774,7 @@
       if ((e.key === 'Enter' || e.key === ' ') && a && L.contains(a) && !a.matches('button, input')) { e.preventDefault(); e.stopImmediatePropagation(); a.click(); }
     }, true); }
   try { document.querySelector('#hud .hp').appendChild($('coins')); } catch (e) {}   /* 11/25 铜钱挪到血条下面、等级右边，和等级同一种框 */
-  window.UI = { playEnding, enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
+  window.UI = { linkTerms, playEnding, enterHub, openPrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), openPrep, get screen() { return screen; } };
   BATTLE.init(cv);
   /* 11/25 加载完：只剩发光的 logo，玩家点一下（浏览器规定点过才能放 BGM）→ 「进入游戏」冒出来 */
   function titleGate() { const t = $('title'); if (t.dataset.gated) return; t.dataset.gated = 1; $('tgate').textContent=touch?'点击屏幕开始':'点击屏幕或按任意键开始';t.classList.add('gate');

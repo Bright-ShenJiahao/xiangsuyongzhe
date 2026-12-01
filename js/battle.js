@@ -175,7 +175,7 @@
     hero.ob = {}; while (RUN.oath.length < DATA.oathSize) RUN.oath.push(null); RUN.oath.forEach((o, i) => { if (o && DATA.oaths[o.id] && (!DATA.oaths[o.id].w || DATA.heldWeapons(RUN).has(DATA.oaths[o.id].w))) hero.ob[o.id] = DATA.oathLv[Math.min(5, o.lv || 1) - 1] * (i === 0 ? 1 : .5); }); for (const o of RUN.mv || []) if (o && DATA.oaths[o.id]) hero.ob[o.id] = DATA.oathLv[Math.min(5, o.lv || 1) - 1]; if (OB('traveler')) hero.eva += .01;
     { const rn = hero.rune; if (rn && rn.t > 0) { if (rn.k === 'rage') m.dmg *= 1.25; if (rn.k === 'haste') m.spd *= 1.3; if (rn.k === 'wind') m.move *= 1.3; } }   /* 11/27 符文（10 秒，可超上限） */
     m.spd *= 1 + .08 * OB('jifeng'); hero.rollMax *= 1 - .08 * OB('qingyu'); hero.rollMul = 1 + .15 * OB('youlong');
-    { const st = DATA.setOf(RUN.slots), F = {}; for (const t of Object.values(st.on)) for (const [k, v] of Object.entries(t[1])) F[k] = (F[k] || 0) + v; hero.setF = F;   // 11/24 流派羁绊
+    { const st = DATA.setOf(RUN.slots), F = {}; RUN._bonds ||= {}; for (const [sys, t] of Object.entries(st.on)) { for (const [k, v] of Object.entries(t[1])) F[k] = (F[k] || 0) + v; if ((RUN._bonds[sys] || 0) < t[0] && G && G.waveOn && !G.fe) { RUN._bonds[sys] = t[0]; banner(`★ 羁绊达成：${sys} ${t[0]}本（${t[2]}）`, 2.4); } } hero.setF = F;
       if (F.dmg) m.dmg *= 1 + F.dmg; if (hero.fx) for (const k of Object.keys(F)) if (/^s(spd|rng|dmg)_/.test(k)) hero.fx[k] = (hero.fx[k] || 0) + F[k];
       const pd = (c.pdef || 0) + (F.pdef || 0), md = (c.mdef || 0) + (F.mdef || 0); hero.pIn = 1 - Math.min(.5, pd / (pd + 100)); hero.mIn = 1 - Math.min(.5, md / (md + 100)); }
     hero.rollN0 = 1; if (hero.rollN == null || hero.rollN > hero.rollN0) hero.rollN = hero.rollN0; hero.eva += .01 * ML('eva') + (TT().eva || 0); hero.critP += TT().crit || 0; hero.critM += TT().crit || 0; m.move *= 1 + (TT().move || 0); if (hero.fx) hero.fx.coinMul = (hero.fx.coinMul || 0) + (TT().coin || 0); if (TT().take) { hero.pIn *= 1 + TT().take; hero.mIn *= 1 + TT().take; } if (hero.fx && ML('disc')) hero.fx.shop = (hero.fx.shop || 0) - .05 * ML('disc');   // 局外：三格翻滚、闪避
@@ -1205,7 +1205,21 @@
   function recordScore(win){
     if(RUN.challenge){CHALLENGE.record(RUN,G,win);return;}
     const damage=Object.values(RUN.dmgAll||{}).reduce((a,b)=>a+b,0);let r={};try{r=JSON.parse(localStorage.getItem('xsyz-rec')||'{}');}catch{}
-    r.maxDamage=Math.max(r.maxDamage||0,damage);if(win){r.fastestWin=Math.min(r.fastestWin||Infinity,G.t);if(!RUN.winRecorded){r.wins=(r.wins||0)+1;r.runs=(r.runs||0)+1;r.kills=(r.kills||0)+Math.max(0,G.kills-(RUN.recK||0));r.elites=(r.elites||0)+(RUN.elites||0);RUN.recK=G.kills;RUN.elites=0;RUN.winRecorded=true;}}localStorage.setItem('xsyz-rec',JSON.stringify(r));PROGRESS.sync();
+    r.maxDamage=Math.max(r.maxDamage||0,damage);if(win){r.fastestWin=Math.min(r.fastestWin||Infinity,G.t);if(!RUN.winRecorded){r.wins=(r.wins||0)+1;r.runs=(r.runs||0)+1;r.kills=(r.kills||0)+Math.max(0,G.kills-(RUN.recK||0));r.elites=(r.elites||0)+(RUN.elites||0);RUN.recK=G.kills;RUN.elites=0;RUN.winRecorded=true;}}localStorage.setItem('xsyz-rec',JSON.stringify(r));
+    try {
+      if (!RUN.logRecorded) {
+        RUN.logRecorded = true;
+        const log = JSON.parse(localStorage.getItem('xsyz-log') || '[]');
+        const H = DATA.heroes.find(h => h.id === RUN.hero), W = DATA.weapons[RUN.weapon];
+        const slots = (RUN.slots || []).filter(Boolean).map(s => `${(DATA.skills[s.id] || {}).name || s.id} Lv${profL(s)}`);
+        log.unshift({ date: new Date().toISOString().slice(0, 10), hero: RUN.hero, heroName: H ? H.name : RUN.hero, weapon: RUN.weapon, weaponName: W ? W.name : RUN.weapon, st: G.st, time: Math.round(G.t), kills: G.kills, slots, cause: win ? '通关' : (G.killer || '未知敌人'), win: !!win });
+        localStorage.setItem('xsyz-log', JSON.stringify(log.slice(0, 50)));
+        const hw = JSON.parse(localStorage.getItem('xsyz-hw') || '{}'), k = `${RUN.hero}|${RUN.weapon}`;
+        hw[k] = hw[k] || { runs: 0, wins: 0 }; hw[k].runs++; if (win) hw[k].wins++;
+        localStorage.setItem('xsyz-hw', JSON.stringify(hw));
+      }
+    } catch (e) {}
+    PROGRESS.sync();
   }
   let BID = 0;   // 12/02 头目血条用的编号
   function resObj(cont = 0, sellG = 0, sellB = 0) { return Object.assign({ vs: vicStats() }, { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }); }
@@ -1397,7 +1411,7 @@
         const bob = st === 'run' ? -u : 0, lunge = st === 'strike' ? z.f * 4 * u : st === 'hurt' && !B ? -z.f * 2 * u : 0;
         const air = z.cc && z.cc.k === 'air' ? rd(Math.sin(Math.min(1, 1 - z.cc.t / z.cc.T) * PI) * 18 * u) : 0;
         const spType = z.T.spr || z.type;
-        SPR.draw(ctx, spType, n, 0, X(z.x) + lunge + (z.jit > 0 && !z.dead ? (Math.floor(z.jit * 60) % 2 ? 2 : -2) * u : 0), Y(z.y) + bob - air, z.f < 0, u, { v: z.v, k: z.k, white: z.flash > 0 && !z.dead ? .6 : z.T.bomb && z.st === 'wind' && Math.floor(z.t * 12) % 2 ? .7 : 0, alpha: a * (z.T.ghost ? .72 : 1) });
+        SPR.draw(ctx, spType, n, 0, X(z.x) + lunge + (z.jit > 0 && !z.dead ? (Math.floor(z.jit * 60) % 2 ? 2 : -2) * u : 0), Y(z.y) + bob - air, z.f < 0, u, { v: z.v, k: z.k, white: localStorage.getItem('xsyz-flash') === '0' ? 0 : (z.flash > 0 && !z.dead ? .6 : z.T.bomb && z.st === 'wind' && Math.floor(z.t * 12) % 2 ? .7 : 0), alpha: a * (z.T.ghost ? .72 : 1) });
         if (!z.dead && z.T.tint) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = z.enraged ? .32 : .16; ctx.fillStyle = z.enraged ? '#ff3020' : z.T.tint; ctx.beginPath(); ctx.ellipse(X(z.x), Y(z.y), 14 * z.k * u, 14 * z.k * u / YS, 0, 0, 7); ctx.fill(); ctx.restore(); }
         if (!z.dead && z.T.horn && !z.hornDone) { hornIcon(X(z.x) + z.f * 10 * u, Y(z.y) - 22 * u); const bw = 24 * u, bx = X(z.x) - bw / 2, by = Y(z.y) - 44 * u; ctx.fillStyle = '#1a0e06'; ctx.fillRect(bx - u, by - u, bw + 2 * u, 4 * u); ctx.fillStyle = '#ffcf40'; ctx.fillRect(bx, by, rd(bw * Math.min(1, (z.hornCast || 0) / 6)), 2 * u); }
         if (!z.dead && z.bubble) { z.bubble.t -= .016; if (z.bubble.t > 0) say(X(z.x), Y(z.y) - rd(52 * z.k) * u, [z.bubble.txt], 0); else z.bubble = null; }

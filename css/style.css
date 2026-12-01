@@ -1899,6 +1899,15 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
   #result .box.rNew.fc { min-height: min(620px, 90vh); max-height: 94vh; overflow-y: auto; }
   #result .box.rNew.fc .rHead h2 { font-size: 24px; }
 }
+/* 12/02 羁绊标签、技能卡结构、术语链接与筛选、世界地图第二章变灰 */
+.bondbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bondbar .bond { font: 12px Pix, monospace; padding: 3px 8px; border-radius: 4px; cursor: pointer; border: 1px solid #5a4830; background: #261e16; color: #a89880; }
+.bondbar .bond.on { border-color: #ffd45a; background: linear-gradient(180deg, #5a3e12, #382408); color: #ffe690; box-shadow: 0 0 6px rgba(255,212,90,.35); }
+.skSec { margin-top: 5px; font-size: 12px; line-height: 1.45; }
+.skSec > b { color: #ffd45a; margin-right: 4px; }
+.termLink { color: #8ad8ff; text-decoration: underline dotted; cursor: pointer; }
+.cxfbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.wmn.soon { filter: grayscale(1); opacity: .65; }
 /* 12/02 屏幕上方头目血条（红白机风格）：电脑最多 3 条并排，手机最多 2 条并缩小 */
 #bossBars { position: absolute; top: 80px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 6; pointer-events: none; align-items: flex-start; }
 #bossBars .bbx { width: 280px; background: #000; border: 3px solid #fcfcfc; border-radius: 6px; padding: 4px 8px 6px; font-family: FCPix, monospace; }

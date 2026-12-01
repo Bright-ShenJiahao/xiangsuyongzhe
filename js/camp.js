@@ -61,7 +61,6 @@
   function loadout(box) {
     const r = R(), h = B().hero(); box.innerHTML = '';
     document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); const wrap = document.createElement('div'); wrap.className = 'lo gearlo'; box.appendChild(wrap);
-    { const st = DATA.setOf(r.slots), bar = document.createElement('div'); bar.className = 'setbar'; bar.innerHTML = Object.keys(DATA.sets).map(sys => { const n = st.n[sys] || 0, t = st.on[sys], nx = DATA.sets[sys].find(x => x[0] > n); return n ? `<span class="${t ? 'on' : ''}"><b>${sys} ${n}/${nx ? nx[0] : DATA.sets[sys][DATA.sets[sys].length - 1][0]}</b> ${t ? t[2] : '再 ' + (nx[0] - n) + ' 本：' + nx[2]}</span>` : ''; }).join(''); if (bar.innerHTML) wrap.before(bar); }   // 11/24 羁绊一览
     const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol'; Rt.className = 'lor'; wrap.append(L, Rt);
     let cyc = 0; r.slots.slice(0, r.open).forEach(s => { if (s) cyc += B().skillInfo(s).cd; });
     L.insertAdjacentHTML('beforeend', `<h4>技能栏 <small>按 1→2→3 顺序轮流自动出手 · 一轮约 ${cyc.toFixed(1)} 秒</small></h4>`);
@@ -86,6 +85,10 @@
     const lockCells = (grid, n, tip) => { for (let k = 0; k < n; k++) { const d = document.createElement('div'); d.className = 'lk'; d.dataset.tip = tip; grid.appendChild(d); } };
     L.insertAdjacentHTML('beforeend', `<h4>宝物 ${r.gear.filter(Boolean).length}/${r.gear.length} <small>放在这里就生效</small></h4>`);
     const gg = document.createElement('div'); gg.className = 'bag gear'; L.appendChild(gg); cell(gg, r.gear, 'g'); lockCells(gg, 1, '未解锁的宝物格：以后开放');
+    { const st = DATA.setOf(r.slots), bbar = document.createElement('div'); bbar.className = 'bondbar';
+      const items = Object.keys(DATA.sets).map(sys => { const n = st.n[sys] || 0, on = st.on[sys], L0 = DATA.sets[sys], nx = L0.find(x => x[0] > n), goal = nx ? nx[0] : L0[L0.length - 1][0]; return { sys, n, on, goal, tip: L0.map(x => `${x[0]}本：${x[2]}`).join(' ｜ ') }; }).filter(x => x.n > 0).sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.n - a.n);
+      for (const x of items) { const sp = document.createElement('button'); sp.type = 'button'; sp.className = 'bond ' + (x.on ? 'on' : 'off'); sp.textContent = `${x.sys} ${x.n}/${x.goal}`; sp.title = x.tip; sp.onclick = e => { e.stopPropagation(); toast(`${x.sys}羁绊 · ${x.tip}`); }; bbar.appendChild(sp); }
+      if (items.length) L.appendChild(bbar); }
     { const nb = r.bag.filter(Boolean).length, tot = r.bag.length; Rt.insertAdjacentHTML('beforeend', `<h4>物品栏 <span class="bagN${tot - nb <= 2 ? ' warn' : ''}">${nb}/${tot}</span> <small>拖到左边才生效 · 不要的点开丢弃</small></h4>`); }
     const bg = document.createElement('div'); bg.className = 'bag'; Rt.appendChild(bg); cell(bg, r.bag, 'b'); lockCells(bg, 4, '未解锁的物品格：以后开放');
     { const now = {}; let k = 0; L.querySelectorAll('.slots > div, .oathrow > div:not(.gap), .gear > div').forEach((el, i) => { el.style.setProperty('--k', k++); const key = i, v = el.classList.contains('has') ? el.innerHTML : ''; now[key] = v; if (prevFill && v && prevFill[key] !== v) el.classList.add('put'); }); prevFill = now; }
@@ -111,10 +114,14 @@
   }
   function fillInfo(info, box, withBtn, q) {
     const r = R(), cur = curOf(q || sel); if (!cur) return; const t = thing(cur); if (cur.kind === 'book') { const w = document.createElement('span'); w.className = 'ic'; w.appendChild(UI.careerIcon(cur)); info.appendChild(w); } else info.appendChild(iconEl(t));
-    let txt = `<b class="${t.tier ? 'tn' + t.tier : ''}">${t.name}</b> <small>${t.sub}</small><br>${t.desc}`;
-    if (cur.kind === 'book' && !cur.job) { const S = SK[cur.id], k = B().skillInfo(cur); const AN = { str: '力量', agi: '敏捷', int: '智力' }[S.type], av = (B().hero().A || {})[S.type] || 0;
-      txt += `<span class="kst"><span>${(() => { const n = S.hitCap > 1 ? S.hitCap : (S.tick && S.duration ? Math.max(1, Math.round(S.duration / S.tick)) : 1), one = Math.round(k.dmg); return n > 1 ? `单段 <b>${one}</b> × ${n} 段 ≈ <b>${Math.round(k.dmg * n)}</b>（同目标）` : `伤害 <b>${one}</b>`; })()}</span><span>${S.dt === 'magic' ? '魔法' : '物理'}</span><span>前摇 ${k.wu.toFixed(2)}s</span><span>后摇 ${k.rc.toFixed(2)}s</span>${S.hold ? `<span>持续 ${S.hold}s</span>` : ''}</span>`
-        + (AN ? `<span class="katt a-${S.type}">受<b>${AN}</b>加成 · 每点 +6%（现在 +${av * 6}%）</span>` : '') + `<small>${DATA.skillGrowthText}</small>` + `<small>熟练 Lv${k.L}${k.next ? `（${k.xp}/${k.next}）` : '（已练满）'}</small>` + ['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `<small class="${k.L >= +x.slice(1) ? 'on' : 'off'}">Lv${x.slice(1)}：${S[x]}</small>`).join(''); }
+    let txt = `<b class="${t.tier ? 'tn' + t.tier : ''}">${t.name}</b> <small>${t.sub}</small>`;
+    if (cur.kind === 'book' && !cur.job) { const S = SK[cur.id], k = B().skillInfo(cur), n = S.hitCap > 1 ? S.hitCap : (S.tick && S.duration ? Math.max(1, Math.round(S.duration / S.tick)) : 1), AN = { str: '力量', agi: '敏捷', int: '智力' }[S.type], av = (B().hero().A || {})[S.type] || 0;
+      const lvStr = ['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `<small class="${k.L >= +x.slice(1) ? 'on' : 'off'}">Lv${x.slice(1)}：${S[x]}</small>`).join('') || '<small>熟练度提升伤害与手感</small>';
+      txt += `<div class="skSec"><b>基础数值</b><span class="kst"><span>伤害 <b>${Math.round(k.dmg)}</b>${S.dt === 'magic' ? '(魔)' : '(物)'}</span><span>间隔 ${(k.wu + k.rc).toFixed(2)}s</span><span>射程 ${S.rg || 200}</span><span>命中 ${n}次</span></span>${AN ? `<span class="katt a-${S.type}">受<b>${AN}</b>加成 +${av * 6}%</span>` : ''}</div>`
+        + `<div class="skSec"><b>出招方式</b><div>${S.brief || S.desc}</div></div>`
+        + `<div class="skSec"><b>特殊效果</b><div>${window.UI?.linkTerms ? UI.linkTerms(S.desc) : S.desc}</div></div>`
+        + `<div class="skSec"><b>修炼效果</b><small>熟练 Lv${k.L}${k.next ? `（${k.xp}/${k.next}）` : '（已练满）'}</small>${lvStr}</div>`; }
+    else txt += `<br>${t.desc}`;
     const p = document.createElement('p'); p.innerHTML = txt; info.appendChild(p);
     if (!withBtn) return; const cs = sel;
     const btns = document.createElement('div'); btns.className = 'lob'; info.appendChild(btns);
