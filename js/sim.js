@@ -31,7 +31,7 @@
         if (steps % every === 0 && !G.paused && !G.fe) { const ob = B.sim.obs(); const x = feat(ob); if (o.w) { const y = mlp(o.w, x); a = [Math.tanh(y[0]), Math.tanh(y[1]), y[2] > 0 ? 1 : 0]; } else a = SCRIPT(ob); hpSum += ob.hp; nObs++; if (a[2]) rolls++; }
         B.sim.step(1, dt, a[0], a[1], steps % every === 0 && a[2]); steps++; if (steps > 400000) break; }
       const R = B.run(), h = B.hero(), g = B.g() || G;
-      return { hero: o.hero || 'm', weapon: o.weapon || 'sword', seed: o.seed || 1, win: !!VIC, over: g.over || null, st: g.st, wi: g.wi, t: +g.t.toFixed(1), kills: g.kills, lv: g.lv, hpAvg: nObs ? +(hpSum / nObs).toFixed(3) : 0, rolls, steps,
+      return { hero: o.hero || 'm', weapon: o.weapon || 'sword', seed: o.seed || 1, win: !!VIC, over: g.over || null, st: g.st, wi: g.wi, t: +g.t.toFixed(1), taken: Math.round(g.taken || 0), kills: g.kills, lv: g.lv, hpAvg: nObs ? +(hpSum / nObs).toFixed(3) : 0, rolls, steps,
         dmg: R.dmgAll || {}, slots: R.slots.filter(Boolean).map(s => s.id + ':' + s.lv), score: g.st * 120 + Math.max(0, g.wi) * 35 + g.kills * .6 + g.t * .05 + (VIC ? 2000 : 0) };
     },
     // 单怪测试：关掉刷怪，在勇者身边放 n 只同种怪，打到死光 / 勇者倒下 / 限时。st = 按第几站的血量倍率

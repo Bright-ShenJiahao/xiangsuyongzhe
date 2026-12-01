@@ -5,7 +5,7 @@ const SHARD = +process.env.SHARD || 0, SHARDS = +process.env.SHARDS || 1, NP = +
 (async () => {
   const w = JSON.parse(fs.readFileSync(process.env.WEIGHTS || 'out/weights.json')).w, P = await pool(NP), L = await P.pages[0].evaluate('SIMAPI.lists()');
   const meta = await P.pages[0].evaluate(() => Object.fromEntries(Object.entries(DATA.skills).map(([k, s]) => [k, { rg: s.rg, sys: s.sys, tier: s.tier, w: s.w, cyc: (s.wu || 0) + (s.rc || 0), dmg: s.dmg }])));
-  const fn = o => { const B = window.BATTLE, orig = B.run; let last = null; B.run = () => { last = orig(); return last; }; const r = SIMAPI.run(o); B.run = orig; r.taken = last ? last.taken : null; return r; };
+  const fn = o => SIMAPI.run(o);
   let jobs = []; for (const k of L.skills) for (let s = 0; s < N; s++) jobs.push({ fn, arg: { w, weapon: k.w, book1: k.id, seed: 7100 + s, maxT: MAXT }, tag: k });
   jobs = jobs.filter((_, i) => i % SHARDS === SHARD); console.log('risk jobs', jobs.length); const t0 = Date.now();
   const res = await P.run(jobs, i => { if (i % 50 === 0) console.log(i, ((Date.now() - t0) / 60000).toFixed(1) + 'min'); });
