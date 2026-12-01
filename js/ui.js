@@ -443,7 +443,8 @@
     DM.clock += dt;
     const shared = ['h_pages','h_sword','g_fast','g_spread'].includes(id), demoFX=P.weapon==='tome'?window.TOME_SKILL_FX:window.HANDHELD_SKILL_FX;
     const span=id==='h_pages'?450:id==='g_fast'?350:id==='g_spread'?220:220;
-    const u = shared ? Math.min(2,(W-20)/span,(H-24)/(id==='h_sword'?210:id==='g_spread'?160:100)) : Math.min(Math.max(2, Math.min(3, Math.floor(H / 70))), W/64), hx = W / 2, hy = shared ? (id==='g_spread'?H/2+4*u:H-24-8*u) : H / 2 + 20 * u, F = SKF.get(id), CAST = 2.6, T = DM.clock % CAST;
+    // 12/02：圣典/掌机原来按弹道射程缩小整个画面，人物变小。现在和其他兵器同一比例，飞行物飞出画面即可；勇者靠左站，留出飞行距离。
+    const u = Math.min(Math.max(2, Math.min(3, Math.floor(H / 70))), W/64), hx = shared && id!=='h_sword' ? W * .3 : W / 2, hy = H / 2 + 20 * u, F = SKF.get(id), CAST = 2.6, T = DM.clock % CAST;
     let n, i;
     if (T < .02) DM.casted = 0;
     if (T < .25) { const q = SKF.pick(F, 'wu', T); if (q) { n = q[0]; i = q[1]; } }
