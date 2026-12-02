@@ -1,6 +1,6 @@
 /* 12/02 BGM：非战斗保留原 art/bgm/*.mp3；战斗 5 首采用截然不同的调式、节拍、音色与律动 */
 (() => {
-  const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3', bh: 'art/bgm/b_hot.m4a', bl: 'art/bgm/b_light.m4a', bc: 'art/bgm/b_calm.m4a' };   /* 12/02 Gemini 战斗曲（单声道 40k 压小），设置里可选 */
+  const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3', bh: 'art/bgm/b_hot.m4a', bl: 'art/bgm/b_light.m4a', bc: 'art/bgm/b_calm.m4a', bf: 'art/bgm/boss_fierce.m4a', be: 'art/bgm/boss_eerie.m4a', bp: 'art/bgm/boss_epic.m4a' };   /* 12/03 战斗曲与 3 首首领曲（单声道 40k 压小） */
   const SCENE = { title: 't1', prep: 't1', battle: null };
   const N = {
     C2:65.41, Cs2:69.30, Db2:69.30, D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, Ab2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
@@ -181,12 +181,22 @@
   const unlock = () => { unlocked = true; start(); };
   addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
 
+  let lastBoss = null;
+  function bossTrack(bt, isPh2) {
+    const pick = localStorage.getItem('xsyz-bgmBoss') || 'auto';
+    if (pick === 'chip') return 'bt5';
+    if (pick === 'bf' || pick === 'be' || pick === 'bp') return pick;
+    if (isPh2 || bt === 'gob_emperor2') return 'bp';
+    if (bt === 'gob_king' || bt === 'gob_necro' || bt === 'gob_shaman' || bt === 'gob_paladin') return 'be';
+    return 'bf';
+  }
   window.BGM = {
     play(id, ms) { outMs = ms || 600; want = id || null; start(); },
     scene(s) { if (s in SCENE) this.play(SCENE[s]); },
-    battle(st, isBoss) { const pick = localStorage.getItem('xsyz-bgmBattle') || 'chip', G3 = ['bh', 'bl', 'bc'], gm = pick === 'rand' ? G3[Math.random() * 3 | 0] : G3.includes(pick) ? pick : null; const id = isBoss ? 'bt5' : gm || (st <= 2 ? 'bt1' : st <= 4 ? 'bt2' : st <= 6 ? 'bt3' : 'bt4'); ph2 = false; this.play(id, 500); },
+    battle(st, isBoss, bt) { const pick = localStorage.getItem('xsyz-bgmBattle') || 'chip', G3 = ['bh', 'bl', 'bc'], gm = pick === 'rand' ? G3[Math.random() * 3 | 0] : G3.includes(pick) ? pick : null; if (isBoss) lastBoss = bt || lastBoss || null; else lastBoss = null; const id = isBoss ? bossTrack(lastBoss, false) : gm || (st <= 2 ? 'bt1' : st <= 4 ? 'bt2' : st <= 6 ? 'bt3' : 'bt4'); ph2 = false; this.play(id, 500); },
     battleChoice() { if (cur && /^bt[1-4]$|^b[hlc]$/.test(cur)) this.battle(+(window.BATTLE && BATTLE.g && BATTLE.g() && BATTLE.g().st) || 1, false); },
-    phase2(on) { const v = !!on; if (ph2 === v) return; ph2 = v; if (cur === 'bt5') runChip('bt5'); },
+    bossChoice() { if (cur && (cur === 'bt5' || /^b[fep]$/.test(cur))) this.play(bossTrack(lastBoss, ph2), 450); },
+    phase2(on) { const v = !!on; if (ph2 === v) return; ph2 = v; if (cur === 'bt5') runChip('bt5'); else if (ph2 && /^b[fep]$/.test(cur)) this.play(bossTrack(lastBoss || 'gob_emperor', true), 450); },
     duck(on) { ducked = !!on; if (au) fade(au, mp3Target(), 300); if (CHIP[cur]) syncChip(300); },
     get vol() { return vol; },
     set vol(v) { vol = Math.max(0, Math.min(1, v)); try { localStorage.setItem('xsyz-bgmVol', vol); } catch (e) {} if (au) fade(au, mp3Target(), 200); if (CHIP[cur]) syncChip(200); }

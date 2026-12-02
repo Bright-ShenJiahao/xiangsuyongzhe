@@ -299,7 +299,7 @@
     if(ENDLESS_RUN)ENDLESS_RUN.spawned(z);clampG(z); foes.push(z); if (JC) JC.spawned(z);
     if(tier==='elite'&&DATA.eliteLines[type]&&!(RUN.eliteTalkSeen||[]).includes(type)){(RUN.eliteTalkSeen||=[]).push(type);(G.eliteTalkQueue||=[]).push(z);}
     if (T.boss || tier === 'mini') { bossLine(z, 'enter'); try { SFX.bossEnter && SFX.bossEnter(z.type); } catch (e) {} }
-    if (T.boss) { try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} }
+    if (T.boss || tier === 'mini') { try { window.BGM && BGM.battle && BGM.battle(G.st, true, type); } catch (e) {} }
     return z;
   }
   // ---------- 怪身上的状态 ----------
@@ -753,7 +753,7 @@
     if(RUN.challenge?.mode==='endless'&&G.waveOn){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);}
     G.wi++; G.wave++; const W = STN().waves[G.wi], PT = DATA.phaseT[G.st - 1] || [30, 32, 32, 35]; if(G.wi===0)careerReminder();
     if(RIFT_GOODS.has(riftAPI(),'first'))RIFT_GOODS.state(riftAPI()).firstUntil=G.t+5;Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] }); if (G.wi === 0 && RUN.watch) { RUN.watch = 0; hero.rShield = 1; nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '守夜护盾', t: 0, col: '#9fdcff' }); }
-    if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} return; }
+    if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); try { window.BGM && BGM.battle && BGM.battle(G.st, true, typeof W.boss === 'string' ? W.boss : (MAP.boss || 'gob_emperor')); } catch (e) {} return; }
     const swarmMul = G.route === 'swarm' ? 1.4 : 1;
     let all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * (DATA.countMul || 1) * swarmMul)).fill(c)));
     {const F=ENCOUNTERS.fx(encAPI());if(F.quiet?.chapter===(RUN.chapter||1)&&G.st>=F.quiet.st&&G.st<=F.quiet.until&&G.wi>0)all=all.slice(0,Math.ceil(all.length*.5));if(ENCOUNTERS.at(encAPI(),'easy'))all=all.slice(0,Math.ceil(all.length*.9));if(ENCOUNTERS.at(encAPI(),'horn')&&G.wi===0)all=all.concat(all.slice());}
