@@ -2325,3 +2325,34 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #camp.fshop .shelf .card .ic img { width: 44px !important; height: 44px !important; object-fit: contain; image-rendering: pixelated; }
 #camp.fshop .cbox { background-color: #2a1a0e !important; }
 #camp.fshop .shelf .card.cat-book .shopCat { top: 30px; }
+
+/* 12/03 设置页像素化 */
+.pxset { max-width: 680px !important; gap: 16px !important; font-family: FCPix, WenKai, monospace; }
+.pxset .pxgrp { border: 14px solid transparent; border-image: url('../art/ui2/px/panel.png') 16 fill stretch; image-rendering: pixelated; padding: 2px 6px 6px; display: flex; flex-direction: column; gap: 2px; }
+.pxset .pxgrp h4 { margin: 0 0 4px; color: #fcd800; font: 16px FCPix, WenKai, monospace; letter-spacing: .15em; border-bottom: 2px dashed #8a6a38; padding-bottom: 4px; }
+.pxset .pxrow { flex-wrap: nowrap !important; background: none !important; border: none !important; box-shadow: none !important; padding: 7px 2px !important; border-bottom: 1px solid #ffffff14 !important; gap: 10px !important; }
+.pxset .pxrow:last-child { border-bottom: none !important; }
+.pxset .pxrow > label { flex: 0 0 7em !important; min-width: 0 !important; font: 15px FCPix, WenKai, monospace !important; color: #ffd890; letter-spacing: .04em; }
+.pxset .pxopts { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.pxset .pxopts .pxsl { flex: 1; min-width: 120px; height: 12px; border-radius: 0; image-rendering: pixelated; }
+.pxset .btn.mini { border-radius: 0 !important; background: none !important; box-shadow: none !important; border: 8px solid transparent !important; border-image: url('../art/ui2/px/btn.png') 14 fill stretch !important; image-rendering: pixelated; padding: 0 8px !important; min-width: 58px; height: 34px; font: 14px FCPix, WenKai, monospace !important; color: #f4e2b8 !important; outline: none !important; }
+.pxset .btn.mini.gold { border-image: url('../art/ui2/px/btn_gold.png') 14 fill stretch !important; color: #3a2408 !important; }
+.pxset .btn.mini.pxsub { margin-left: auto; min-width: 0; color: #c8b088 !important; }
+.pxset .control-note { margin: 2px 0 4px 7.6em; font-size: 12px; color: #c8b088; }
+@media (orientation: portrait), (max-width: 760px) { .pxset .pxrow > label { flex-basis: 5.2em !important; font-size: 13px !important; } .pxset .btn.mini { min-width: 48px; height: 32px; font-size: 13px !important; } .pxset .control-note { margin-left: 0; } }
+/* 12/03 设置页修正：分组改纯像素双线框；手机上标签单独一行 */
+.pxset .pxgrp { border: none !important; border-image: none !important; background: #1c130b; box-shadow: 0 0 0 2px #140d08, 0 0 0 4px #8a6a38, 0 0 0 6px #140d08, 4px 6px 0 6px #0006; padding: 10px 14px 6px !important; margin: 6px; }
+@media (orientation: portrait), (max-width: 760px) {
+  .pxset .pxrow { flex-wrap: wrap !important; row-gap: 6px !important; }
+  .pxset .pxrow > label { flex: 0 0 100% !important; }
+  .pxset .btn.mini { min-width: 0; padding: 0 10px !important; }
+  .pxset .pxopts .pxsl { min-width: 0; }
+}
+.pxset .btn.mini:not(.gold) { filter: saturate(.25) brightness(.75); }
+/* 12/03 选人页：恢复介绍栏（名字·称号 / 一句话 / 特性 / 台词），属性数值不显示 */
+#prep .pnHead { display: block !important; margin: 4px 0 6px; padding: 8px 14px; background: rgba(255,255,255,.35); border-left: 4px solid #b8862a; }
+#prep .pnHead #hInfo { gap: 3px; } #prep .pnHead .pills { display: none !important; }
+#prep .pnHead .pnName { flex-wrap: wrap; gap: 4px 12px; } #prep .pnHead .pnName h5 { font-size: 26px !important; }
+#prep .pnHead .pnName span { font-size: 14px; color: #5a4020; }
+#prep .pnHead .hquote { font-size: 13px; color: #7a6040; font-style: italic; }
+@media (orientation: portrait), (max-width: 760px) { #prep .pnHead { padding: 6px 10px; } #prep .pnHead .pnName h5 { font-size: 20px !important; } #prep .pnHead .pnName span, #prep .pnHead .hperk { font-size: 12px !important; } #prep .pnHead .hquote { font-size: 11px; } }

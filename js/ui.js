@@ -393,7 +393,7 @@
         };
         row.append(lb, exp, imp); d.appendChild(row);
       }
-      LEADERBOARD.settings(d);return d; }],   /* 设置复用像素行，英雄榜昵称与自动上传并列。 */
+      LEADERBOARD.settings(d);pxSetLayout(d);return d; }],   /* 设置复用像素行，英雄榜昵称与自动上传并列。 */
     help: ['帮助', () => { const d = document.createElement('div'); d.className = 'help';   // 11/24 帮助：游戏规则分页
       const H = [['基础', `深夜两点，你被吸进了一盘 999 合 1 的卡带。打倒第 6 站的哥布林王、第 9 站的哥布林皇帝，裂缝才会合上。<br>· 移动：${touch ? '按住屏幕拖动' : 'WASD 或方向键'}。<br>· 攻击是自动的：技能栏里的技能书按顺序轮流放出，你只管走位。<br>· 打怪拿经验升级，升级、宝箱、商店都能拿到新的技能书和宝物。<br>· 暂停：${touch ? '右上角 II' : 'P 或 Esc'}。`],
         ['翻滚和身法', `· 翻滚：${touch ? '右下角按钮' : '空格'}。翻滚时无敌，可以穿过敌人的攻击。<br>· 翻滚有 1 格，用掉后 2 秒回满；身法「二段滚」等能多加一格。按钮满格时会发光。<br>· 身法印记会给翻滚加效果。只有<b>满格时那一滚</b>才会触发效果，纯数值的（翻滚距离、回格速度）一直有效。<br>· 暗影步：在敌人出招前一刻翻滚，会化成黑影。`],
@@ -446,6 +446,25 @@
     }
     renderPrep(); setTab(P.tab); show('prep');
   }
+
+  /* 12/03 设置页像素化重排：每行「固定宽标签 + 右侧选项区」，分成声音/画面/操作/其他四组；重置提示并入新手提示行 */
+  function pxSetLayout(d) {
+    const rows = [...d.children], byName = {}, note = d.querySelector('.control-note');
+    for (const r of rows) { if (!r.classList.contains('pxrow')) continue; const lb = r.querySelector(':scope > label');
+      if (lb) { lb.style.flex = ''; byName[lb.textContent.trim()] = r; }
+      const opts = document.createElement('div'); opts.className = 'pxopts';
+      for (const c of [...r.children]) if (c !== lb) { if (c.classList?.contains('pxchoices')) { opts.append(...c.children); c.remove(); } else { c.style.marginLeft = ''; opts.appendChild(c); } }
+      r.appendChild(opts);
+      for (const b of opts.querySelectorAll('button[aria-pressed]')) { const sync = () => opts.querySelectorAll('button[aria-pressed]').forEach(x => x.classList.toggle('gold', x.getAttribute('aria-pressed') === 'true')); b.addEventListener('click', () => setTimeout(sync)); sync(); } }
+    const reset = rows.find(r => r.classList.contains('pxrow') && !r.querySelector(':scope > label')), tut = byName['新手提示'];
+    if (reset && tut) { const b = reset.querySelector('button'); b.classList.add('pxsub'); tut.querySelector('.pxopts').appendChild(b); reset.remove(); }
+    const G = [['声音', ['音乐', '战斗音乐', '首领音乐', '音效']], ['画面', ['天气效果', '特效强度', '光效亮度', '镜头震动', '闪光', '伤害数字', '技能发光', '画面暗角', '全屏模式']], ['操作', ['操控方式', '新手提示']]], used = new Set();
+    const frag = [];
+    for (const [t, names] of G) { const box = document.createElement('section'); box.className = 'pxgrp'; box.innerHTML = `<h4>${t}</h4>`; for (const n of names) { const r = byName[n]; if (!r) continue; used.add(r); box.appendChild(r); if (n === '操控方式' && note) box.appendChild(note); } frag.push(box); }
+    const other = document.createElement('section'); other.className = 'pxgrp'; other.innerHTML = '<h4>其他</h4>';
+    for (const r of [...d.children]) if (r.classList.contains('pxrow') && !used.has(r)) other.appendChild(r);
+    frag.push(other); d.replaceChildren(...frag.filter(b => b.children.length > 1));
+  }
   function setTab(t) { P.tab = t; $('prep').dataset.t = t; for (const b of $('ptabs').children) b.classList.toggle('on', b.dataset.t === t); for (const c of document.querySelectorAll('#prep .pc')) c.classList.toggle('on', c.dataset.t === t); }
   for (const b of $('ptabs').children) b.onclick = () => setTab(b.dataset.t);
   const pct = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
@@ -457,7 +476,7 @@
     { const h = DATA.heroes.find(x => x.id === P.hero), c0 = DATA.calc(build()), W0 = DATA.weapons[P.weapon];   // 11/22 角色卡（铃兰式：人物 + 属性 + 兵器槽）
       $('pPort').src = `art/portrait/${P.hero}.webp`;
       const PL = (ic, n, v) => `<div><span>${piH(ic, 1)}${n}</span><b>${v}</b></div>`, dmgA = W0.type === 'agi' ? 'agi' : W0.type === 'int' ? 'int' : 'str';
-      $('hInfo').innerHTML = `<div class="pnName"><h5>${h.name}</h5><span>${h.desc}</span></div><div class="hperk">◆ ${h.pn ? h.pn + ' · ' : '特长 · '}${h.perk}</div>
+      $('hInfo').innerHTML = `<div class="pnName"><h5>${h.name}${h.title && h.title !== h.name ? ' · ' + h.title : ''}</h5><span>${h.desc}</span></div><div class="hperk">◆ ${h.pn ? h.pn + ' · ' : '特长 · '}${h.perk}</div>${h.quote ? `<div class="hquote">「${h.quote}」</div>` : ''}
         <div class="pills">${PL('hp', '生命', c0.hp)}${PL(dmgA, W0.name + '伤害', pct(c0.dmg - 1))}${PL('guard', '物防 / 魔防', c0.pdef + ' / ' + c0.mdef)}${PL('move', '移速', pct(c0.move - 1))}${PL('crit', '暴击率', Math.round(c0.critP * 100) + '% / ' + Math.round(c0.critM * 100) + '%')}${PL('move', '闪避', Math.round(c0.eva * 100) + '%')}${PL('xp', '经验', pct(c0.xp - 1))}</div>`; }
     // 起手兵器
     const ws = $('wSel'); ws.innerHTML = '';
