@@ -955,7 +955,7 @@
     addEventListener('pointerdown', open, true); addEventListener('keydown', open, true); }
   // 12/02 标题下的载入条：像素块一格一格亮，上面的小勇者可以用方向键来回跑。进度按已下载的文件数估（上次载入的文件数记在本地）
   const TL = document.getElementById('tload'); let PXL = null; try { TL.querySelector('#tbar').style.display = 'none'; TL.querySelector('#ttx').style.display = 'none'; PXL = window.__PXL || PXLOAD.mount(TL, { runner: true, label: '载入中', cells: 16 }); } catch (e) {}
-  fetch('art/loadrun/meta.json').then(r => r.json()).then(M => { const ks = Object.keys(M), c = ks[Math.random() * ks.length | 0]; if (PXL) PXL.setStrip('art/loadrun/' + c + '.png', M[c]); }).catch(() => {});   /* 12/02 随机一个勇者在载入条上跑 */
+  if (!window.__pxlRun) fetch('art/loadrun/meta.json').then(r => r.json()).then(M => { const ks = Object.keys(M), c = ks[Math.random() * ks.length | 0]; if (PXL) PXL.setStrip('art/loadrun/' + c + '.png', M[c]); }).catch(() => {});   /* 12/02 随机一个勇者在载入条上跑 */
   const EXP = +(localStorage.getItem('xsyz-loadN') || 0) || 320; let loadN = 0, loadDone = false;
   const prog = v => { if (PXL) PXL.set(v); };
   try { new PerformanceObserver(l => { if (loadDone) return; loadN += l.getEntries().length; prog(Math.min(.95, loadN / EXP)); }).observe({ type: 'resource', buffered: true }); } catch (e) {}
