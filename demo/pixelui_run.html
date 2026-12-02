@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素风面板示意（局内备战）</title>
+<style>
+/* 12/02 示意图：精致像素风面板。真正做的时候框件换成生图切出来的像素边框，这里先用 CSS 阶梯描边模拟 */
+@font-face { font-family: FCPix; src: url(../fonts/fusion-pixel-12.woff2) format('woff2'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; font-family: FCPix, monospace; color: #f4e6c4; -webkit-font-smoothing: none; image-rendering: pixelated;
+  background: #120c08 url(../art/map/forest.webp) 50% 50% / cover no-repeat; display: flex; align-items: center; justify-content: center; padding: 16px; }
+body::before { content: ''; position: fixed; inset: 0; background: rgba(10, 6, 4, .62); }
+.pn { position: relative; width: min(980px, 100%); padding: 22px 24px 20px;
+  background: repeating-linear-gradient(0deg, #3a2a1c 0 4px, #36271a 4px 8px), #3a2a1c;
+  box-shadow: 0 0 0 4px #1a0f08, 0 0 0 8px #c89238, 0 0 0 12px #6a4318, 0 0 0 16px #1a0f08, 12px 12px 0 16px rgba(0,0,0,.45); }
+.pn::before, .pn::after { content: ''; position: absolute; width: 28px; height: 28px; background:
+  linear-gradient(#ffd860, #ffd860) 0 0/28px 4px no-repeat, linear-gradient(#ffd860, #ffd860) 0 0/4px 28px no-repeat, linear-gradient(#e85a3a, #e85a3a) 8px 8px/8px 8px no-repeat; }
+.pn::before { top: -12px; left: -12px; } .pn::after { top: -12px; right: -12px; transform: scaleX(-1); }
+.hd { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.hd h1 { font-size: 24px; color: #ffd860; text-shadow: 2px 2px 0 #1a0f08; letter-spacing: 2px; }
+.hd .cry { margin-left: auto; font-size: 18px; color: #9fe8ff; text-shadow: 2px 2px 0 #1a0f08; }
+.x { width: 36px; height: 36px; background: #5a2014; color: #ffe9a8; font: 20px FCPix; border: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #a8442a, inset -3px -3px 0 #3a1008; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab { padding: 8px 22px 6px; font: 16px FCPix; color: #c8b090; background: #2a1e14; border: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 3px 0 #4a3624, 0 -2px 0 #6a4318; }
+.tab.on { color: #2a1606; background: #e8b850; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #ffe9a8, inset -3px -3px 0 #a87428, 0 -2px 0 #ffd860; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.box { background: #241910; padding: 12px 14px; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #120c08, inset -2px -2px 0 #4a3624; }
+.box h2 { font-size: 16px; color: #ffd860; margin-bottom: 10px; display: flex; gap: 8px; align-items: baseline; text-shadow: 2px 2px 0 #1a0f08; }
+.box h2 small { font-size: 12px; color: #a89070; text-shadow: none; }
+.slots { display: flex; gap: 8px; margin-bottom: 12px; }
+.sl { position: relative; width: 56px; height: 56px; background: #1a120a; box-shadow: inset 0 0 0 2px #0c0805, inset 3px 3px 0 #0c0805, 0 0 0 2px #8a6630; }
+.sl img { width: 100%; height: 100%; padding: 6px; }
+.sl.on { box-shadow: inset 0 0 0 2px #0c0805, 0 0 0 2px #ffd860, 0 0 0 4px #1a0f08; }
+.sl .t { position: absolute; right: -2px; bottom: -2px; padding: 0 3px; font-size: 10px; background: #3a6cd8; color: #fff; box-shadow: 0 0 0 2px #0c0805; }
+.sl.lk::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; filter: grayscale(.2); }
+.bond { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #4a3414; font-size: 13px; color: #ffe08a;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 2px 0 #7a5424; }
+.bond i { font-style: normal; background: #c8342a; color: #fff; padding: 0 5px; box-shadow: 0 0 0 2px #1a0f08; }
+.attr { font-size: 12px; color: #c8b090; margin-bottom: 8px; letter-spacing: 1px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 14px; }
+.stats div { display: flex; justify-content: space-between; border-bottom: 2px dotted #4a3624; padding: 3px 0; }
+.stats b { color: #fff4d0; font-weight: normal; }
+.stats .up b { color: #8ef08a; }
+.note { margin-top: 14px; font-size: 12px; color: #a89070; text-align: center; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .pn { padding: 18px 14px 16px; } .hd h1 { font-size: 20px; } .tab { padding: 8px 14px 6px; } .sl { width: 48px; height: 48px; } .stats { grid-template-columns: 1fr; } }
+.bag { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.bag .sl { width: 100%; height: auto; aspect-ratio: 1; }
+body::before { z-index: 0; background: rgba(10, 6, 4, .7) !important; } .pn { z-index: 1; }
+.foot { display: flex; gap: 10px; margin-top: 16px; justify-content: flex-end; }
+.btn { padding: 9px 18px 7px; font: 15px FCPix; color: #ffe9a8; background: #4a3420; border: 0; cursor: pointer; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #7a5a34, inset -3px -3px 0 #2a1a0c; }
+.btn.go { color: #2a1606; background: #e8b850; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #ffe9a8, inset -3px -3px 0 #a87428; }
+.btn.red { background: #6a2414; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #a8442a, inset -3px -3px 0 #3a1008; }
+.hp { font-size: 13px; color: #c8b090; margin-left: 12px; }
+</style></head><body>
+<div class="pn">
+  <div class="hd"><h1>暂停 · 备战</h1><span class="hp">第 3 站 · 林中兵营　Lv 12</span><span class="cry">● 铜钱 86</span></div>
+  <div class="tabs"><button class="tab on">技能</button><button class="tab">属性</button><button class="tab">装备</button></div>
+  <div class="grid">
+    <div class="box">
+      <h2>技能栏 <small>按 1→2→3 顺序轮流出手 · 一轮约 2.3 秒</small></h2>
+      <div class="slots">
+        <div class="sl on"><img src="../art/ui2/sk/sword.png" alt=""><span class="t">5</span></div>
+        <div class="sl"><img src="../art/ui2/sk/whirl.png" alt=""><span class="t">3</span></div>
+        <div class="sl"><img src="../art/ui2/sk/wave.png" alt=""><span class="t">1</span></div>
+        <div class="sl"></div><div class="sl lk"></div>
+      </div>
+      <div class="bond" style="margin-bottom:6px">⚔ 剑 <i>3</i> 剑系伤害 +12%，物防 +10　<span style="color:#c8a060">5 本：伤害 +28%</span></div>
+      <div class="bond" style="background:#2e2418;color:#c8b090">🔥 法杖 <i style="background:#6a5a48">1</i> 再 2 本：法杖伤害 +12%</div>
+    </div>
+    <div class="box">
+      <h2>物品栏 <small>3 / 16 · 拖到左边技能栏才生效</small></h2>
+      <div class="bag">
+        <div class="sl"><img src="../art/ui2/sk/staff.png" alt=""><span class="t">1</span></div>
+        <div class="sl"><img src="../art/ui2/sk/fan.png" alt=""><span class="t">2</span></div>
+        <div class="sl"><img src="../art/ui2/blade_oil.png" alt=""></div>
+        <div class="sl"></div><div class="sl"></div><div class="sl"></div>
+        <div class="sl"></div><div class="sl"></div><div class="sl"></div><div class="sl"></div><div class="sl"></div><div class="sl"></div>
+        <div class="sl"></div><div class="sl"></div><div class="sl lk"></div><div class="sl lk"></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn red">回到皇宫（放弃本局）</button><button class="btn">回主界面</button><button class="btn go">继续游戏 ▶</button></div>
+  <p class="note">示意图：背景是当前战斗画面压暗；边框、页签、按钮正式版换成像素框件</p>
+</div>
+</body></html>
