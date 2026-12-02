@@ -669,7 +669,7 @@
     if(RUN.challenge?.mode==='endless'&&G.st>=DATA.stations.length)G.st=1;
     applyStationMap(); { const SL = (DATA.stationLines || {})[G.st]; const L = SL ? (RUN.hero === 'e' ? SL.e : SL.h) : (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L, lumina: SL && SL.p || '' } : null; }
     G.wi = -1; Object.assign(G, { firstArm: true, prayerUsed: false, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false, forgeT: 0 });
-    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${MAP.wx ? ' · ' + MAP.wx : ''}`, 2); G.paused = false; try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
+    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${!MAP.indoor && !wxOff() && G.wxRoll ? ' · ' + WXN[WX || G.wxRoll] : ''}`, 2); G.paused = false; try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
   }
   function nextPhase() {
     if(RUN.challenge?.mode==='endless'&&G.waveOn){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);}
@@ -1325,7 +1325,9 @@
   }
 
   // ---------- 11/23 地图氛围：光柱 / 火光火星 / 落叶 / 萤火虫，位置全部取自地图本身（MAP.amb，原图像素） ----------
-  const AMB = { leaves: [], flies: [], sparks: [], rain: [], snow: [], splash: [] }; let WX = (()=>{try{return localStorage.getItem('xsyz-wx')||''}catch(e){return ''}})();   // 12/02 天气样板：'' 跟地图 / rain / snow
+  const AMB = { leaves: [], flies: [], sparks: [], rain: [], snow: [], splash: [] }; let WX = (()=>{try{return localStorage.getItem('xsyz-wx')||''}catch(e){return ''}})();
+  const WXN = { sun: '晴', rain: '雨', storm: '雷雨', snow: '雪' }, wxOff = () => { try { return localStorage.getItem('xsyz-wxOff') === '1'; } catch (e) { return false; } };
+  function curWX() { if (WX) return WX; if (wxOff() || !G) return ''; const w = G.wxRoll; return w && w !== 'sun' ? w : ''; }   // 12/02 每站随机天气；调试按钮优先；设置里可关   // 12/02 天气样板：'' 跟地图 / rain / snow
   // 11/23 照三国终章：火用 8 帧火焰序列图（盖在地图画的火上），落叶用桑叶图，光柱用 shaft 图
   const CI = {}; const CAMPI = n => CI[n] || (CI[n] = Object.assign(new Image(), { src: 'art/camp/' + n + '.png' }));
   const FXI = {}; const fxi = n => FXI[n] || (FXI[n] = Object.assign(new Image(), { src: 'art/fx/map/' + n + '.webp' })); const okI = i => i.complete && i.naturalWidth;
@@ -1377,7 +1379,7 @@
       ctx.globalAlpha = 1; }
     AMB.leaves = AMB.leaves.filter(l => l.t < 12);
     // 11/26 雨丝：斜着落的短线，落到地面溅一个小圈
-    const inD = MAP.indoor, wxStorm = WX === 'storm' && !inD, wxRain = (WX === 'rain' && !inD) || wxStorm || (!WX && A.rain), wxSnow = WX === 'snow' && !inD;   // 12/02 室内地图（第 9 站大殿）不下雨雪
+    const inD = MAP.indoor, CW = curWX(), wxStorm = CW === 'storm' && !inD, wxRain = (CW === 'rain' && !inD) || wxStorm || (!CW && A.rain), wxSnow = CW === 'snow' && !inD;   // 12/02 室内地图（第 9 站大殿）不下雨雪
     if (wxRain || wxSnow) { ctx.save(); ctx.fillStyle = wxStorm ? 'rgba(12,20,40,.34)' : wxRain ? 'rgba(20,35,60,.22)' : 'rgba(170,190,230,.16)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // 整体压暗偏冷
     if (wxRain) { const n = wxStorm ? 300 : 200; if (AMB.rain.length > n) AMB.rain.length = n; while (AMB.rain.length < n) AMB.rain.push({ x: R(-60, W + 60), y: R(-H, H), v: R(560, 900) * (wxStorm ? 1.25 : 1), L: R(12, 22), a: R(.5, .85) });
       ctx.save(); ctx.lineWidth = Math.max(1, u * .6);
@@ -1388,13 +1390,15 @@
       if (wxStorm) { AMB.lt = (AMB.lt ?? R(2, 4)) - dt; if (AMB.lt <= 0) { AMB.lt = R(4, 8); AMB.fl = .35; const pts = [], k = Math.max(1, u); let x = R(W * .1, W * .9), y = 0; while (y < H * R(.2, .32)) { pts.push([x, y]); x += R(-14, 14) * k; y += R(8, 16) * k; } AMB.bolt = pts; try { SFX.play('rock'); } catch (e) {} }   // 雷雨：天空劈一道像素闪电
         if (AMB.fl > 0) { AMB.fl -= dt; const a = Math.min(1, AMB.fl / .35); const g = ctx.createLinearGradient(0, 0, 0, H * .4); g.addColorStop(0, `rgba(220,230,255,${.55 * a})`); g.addColorStop(1, 'rgba(220,230,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4);
           if (AMB.bolt && AMB.fl > .15) { const k = Math.max(1, u); ctx.save(); ctx.strokeStyle = '#f4f8ff'; ctx.lineWidth = 2 * k; ctx.shadowColor = '#9fc8ff'; ctx.shadowBlur = 8 * k; ctx.beginPath(); AMB.bolt.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore(); } } }
-      else if (WX === 'rain' && !inD) { AMB.lt = (AMB.lt ?? R(6, 12)) - dt; if (AMB.lt <= 0) { AMB.lt = R(8, 16); AMB.fl = .25; } if (AMB.fl > 0) { AMB.fl -= dt; ctx.fillStyle = `rgba(220,230,255,${AMB.fl * .9})`; ctx.fillRect(0, 0, W, H * .22); } } }   // 远处闪电：只亮天空一条，不闪全屏
-    if (wxSnow) { const n = 190; while (AMB.snow.length < n) { const z = Math.random() < .45 ? 1 : Math.random() < .75 ? 2 : 3; AMB.snow.push({ x: R(0, W), y: R(-H, H), v: R(22, 48), ph: R(0, 7), z, a: z === 1 ? R(.35, .55) : R(.7, 1) }); }   // 12/02 雪：三层，近处是十字大雪花，阵风吹斜
-      AMB.gust = (AMB.gust ?? 0) + dt; const wind = 18 + Math.max(0, Math.sin(AMB.gust * .35)) * 55, k = Math.max(1, u);
-      for (const f of AMB.snow) { f.y += f.v * (.5 + f.z * .45) * dt * H / 800; f.x += (Math.sin(G.t * 1.1 + f.ph) * 10 + wind) * dt * (.4 + f.z * .3); if (f.y > H + 8) { f.y = R(-40, -4); f.x = R(-W * .2, W); } if (f.x > W + 8) f.x = -8;
-        const x = Math.round(f.x), y = Math.round(f.y); ctx.fillStyle = `rgba(248,252,255,${f.a})`;
-        if (f.z === 3) { ctx.fillRect(x - k, y, 3 * k, k); ctx.fillRect(x, y - k, k, 3 * k); } else ctx.fillRect(x, y, f.z * k, f.z * k); }
-      const g = ctx.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, 'rgba(235,242,255,0)'); g.addColorStop(1, 'rgba(235,242,255,.16)'); ctx.fillStyle = g; ctx.fillRect(0, H * .78, W, H * .22); }   // 地面一层薄雪雾
+      else if (CW === 'rain' && !inD) { AMB.lt = (AMB.lt ?? R(6, 12)) - dt; if (AMB.lt <= 0) { AMB.lt = R(8, 16); AMB.fl = .25; } if (AMB.fl > 0) { AMB.fl -= dt; ctx.fillStyle = `rgba(220,230,255,${AMB.fl * .9})`; ctx.fillRect(0, 0, W, H * .22); } } }   // 远处闪电：只亮天空一条，不闪全屏
+    if (wxSnow) { const n = 260; while (AMB.snow.length < n) { const r = Math.random(), z = r < .35 ? 1 : r < .7 ? 2 : r < .92 ? 3 : 4; AMB.snow.push({ x: R(0, W), y: R(-H, H), v: R(20, 44), ph: R(0, 7), z, a: z === 1 ? R(.4, .6) : R(.75, 1), rot: R(0, 7) }); }   // 12/02 雪（A）：更大更多，近处大片雪花慢慢转，整体偏白
+      ctx.fillStyle = 'rgba(235,242,255,.08)'; ctx.fillRect(0, 0, W, H);
+      AMB.gust = (AMB.gust ?? 0) + dt; const wind = 16 + Math.max(0, Math.sin(AMB.gust * .35)) * 50, k = Math.max(1, u);
+      for (const f of AMB.snow) { f.y += f.v * (.45 + f.z * .4) * dt * H / 800; f.x += (Math.sin(G.t * 1.1 + f.ph) * 12 + wind) * dt * (.35 + f.z * .28); f.rot += dt * (f.z === 4 ? 1.4 : 0); if (f.y > H + 12) { f.y = R(-40, -4); f.x = R(-W * .2, W); } if (f.x > W + 12) f.x = -12;
+        const x = Math.round(f.x), y = Math.round(f.y); ctx.fillStyle = `rgba(250,253,255,${f.a})`;
+        if (f.z === 4) { ctx.save(); ctx.translate(x, y); ctx.rotate(Math.round(f.rot / (PI / 4)) * PI / 4); const L = 3 * k; ctx.fillRect(-L, -k / 2, 2 * L + k, k); ctx.fillRect(-k / 2, -L, k, 2 * L + k); ctx.fillStyle = `rgba(250,253,255,${f.a * .6})`; ctx.fillRect(-2 * k, -2 * k, k, k); ctx.fillRect(2 * k, -2 * k, k, k); ctx.fillRect(-2 * k, 2 * k, k, k); ctx.fillRect(2 * k, 2 * k, k, k); ctx.restore(); }
+        else if (f.z === 3) { ctx.fillRect(x - k, y, 3 * k, k); ctx.fillRect(x, y - k, k, 3 * k); } else ctx.fillRect(x, y, f.z * k, f.z * k); }
+      const g = ctx.createLinearGradient(0, H * .72, 0, H); g.addColorStop(0, 'rgba(235,242,255,0)'); g.addColorStop(1, 'rgba(235,242,255,.2)'); ctx.fillStyle = g; ctx.fillRect(0, H * .72, W, H * .28); }
   }
   const BKI = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' };
   function slotOf(o) { if (o.kind === 'book') { const S = DATA.skills[o.id]; return { src: 'art/ui2/' + BKI[S.sys] + '.png', name: S.name, rare: S.tier >= 3 }; } const it = DATA.startItems.find(i => i.id === o.id) || {}; return { src: 'art/ui2/' + o.id + '.png', name: it.name || '宝物', em: it.icon, rare: (it.price || 0) >= 44 }; }
@@ -1706,7 +1710,7 @@
         if (B && z.st === 'wind' && Math.floor(z.t * 12) % 2) SPR.draw(ctx, spType, n, 0, X(z.x), Y(z.y), z.f < 0, u, { k: z.k, white: .35 });
       }
     }
-    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(X(hero.x), Y(hero.y) - 56 * u, ['露米娜：' + G.enter.lumina], -G.enter.t0-3); else G.enter = null; }
+    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(Math.round(ctx.canvas.width / 2), Math.round(118 * u), ['露米娜（传音）：' + G.enter.lumina], -G.enter.t0-3);   /* 12/02 公主不在场：台词不挂在勇者头上，改成屏幕上方传音 */ else G.enter = null; }
     for (const o of shots) {
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
@@ -2035,7 +2039,7 @@
     return L;
   }
   function applyStationMap(force) {   // 11/25 第 4–6 站换成森林深处
-    const id = (DATA.stationMap || {})[G.st] || 'field', m = DATA.maps.find(x => x.id === id) || DATA.maps[0], chg = force || m !== MAP;
+    const id = (DATA.stationMap || {})[G.st] || 'field', m = DATA.maps.find(x => x.id === id) || DATA.maps[0], chg = force || m !== MAP; if (G.wxSt !== G.st) { G.wxSt = G.st; const r = Math.random(); G.wxRoll = m.indoor ? '' : r < .5 ? 'sun' : r < .72 ? 'rain' : r < .84 ? 'storm' : 'snow'; AMB.rain.length = 0; AMB.snow.length = 0; }
     if (chg) { G.runes = (G.runes || []).filter(r => !r.sp); MAP = m; SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img; fit(); cam.snap = true; jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; warns.length = 0; }
     if (MAP.zone) { const q = MAPW / 1672; MECH.setMap(MAP.zone, q, G.st); hero.x = MAP.zone.start[0] * q; hero.y = MAP.zone.start[1] * q; hero.lx = hero.ly = null; hero.rootT = 0; cam.snap = true; }
     else { MECH.off(); if (chg) { const g = MAP.ground; hero.x = MAPW / 2; hero.y = (g.y0 + g.y1) / 2; hero.lx = hero.ly = null; } }
