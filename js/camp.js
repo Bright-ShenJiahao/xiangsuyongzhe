@@ -451,8 +451,8 @@
           if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
             r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
-            if (o.banned) { d.classList.add('sold'); btnTo(d, '撤销排除', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已撤销排除（金币不退）'); render(); }, 'ban'); }
-            else if (r.banLeft > 0) btnTo(d, `排除 · 5金（剩${r.banLeft}次）`, () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已从本局掉落与商店排除'); render(); }, 'ban');
+            if (o.banned) { d.classList.add('sold'); btnTo(d, '解除封印', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除封印（铜钱不退）'); render(); }, 'ban'); }
+            else if (r.banLeft > 0) btnTo(d, `封印 5金·剩${r.banLeft}`, () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已封印：本局掉落与商店排除'); render(); }, 'ban');
           }
         }
         g.appendChild(d); });
@@ -465,7 +465,7 @@
   }
   // 卡片：图标 · 名字 · 类别 · 分隔线 · 说明（说明区固定高度、垂直居中，按钮永远在最下面对齐）
   function card(t, o) { const d = document.createElement('div'); d.className = 'card ' + o.kind + (t.tier ? ' ct' + t.tier : ''); d.appendChild(iconEl(t)); d.insertAdjacentHTML('beforeend', `<b class="${t.tier ? 'tn' + t.tier : ''}">${t.name}</b><small>${t.sub}</small><i class="hr"></i><p class="desc" title="${String(t.desc).replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">${t.brief || t.desc}</p>`); return d; }
-  function btnTo(d, label, fn, gold) { let f = d.querySelector('.cb'); if (!f) { f = document.createElement('div'); f.className = 'cb'; d.appendChild(f); } const b = document.createElement('button'); b.className = 'btn mini' + (gold ? ' gold' : ''); b.innerHTML = label; b.onclick = fn; f.appendChild(b); }
+  function btnTo(d, label, fn, gold) { let f = d.querySelector('.cb'); if (!f) { f = document.createElement('div'); f.className = 'cb'; d.appendChild(f); } const b = document.createElement('button'); b.className = 'btn mini' + (gold === 'ban' ? ' ban' : gold ? ' gold' : ''); b.innerHTML = label; b.onclick = fn; f.appendChild(b); }
   function rollXiu(n) {
     const out = [], ids = shuffle(DATA.attrs.map(a => a.id));
     for (let k = 0; k < n; k++) { let x = Math.random(), q = 0; for (let j = DATA.rarity.length - 1; j > 0; j--) { if (x < DATA.rarity[j].p) { q = j; break; } x -= DATA.rarity[j].p; }

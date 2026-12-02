@@ -387,3 +387,11 @@
   border: 8px solid transparent !important; border-image: url(../art/ui2/px/tab_off.png) 22 fill / 11px stretch !important; padding: 6px 18px 4px !important;
 }
 .ctabs button.on, .ctabs button.active, .ptabs button.on, .ptabs button.active { border-image-source: url(../art/ui2/px/tab_on.png) !important; color: #2a1606 !important; }
+
+/* 12/02 商店：价格统一贴底同一行；「封印」做成卡片顶上的小按钮 */
+#camp.fshop .shelf .card { position: relative !important; padding-top: 26px !important; }
+#camp.fshop .shelf .card .cb { margin-top: auto !important; }
+#camp.fshop .shelf .card .btn.ban { position: absolute !important; top: 4px; right: 4px; left: 4px; margin: 0 !important; padding: 1px 4px !important;
+  font: 11px FCPix, monospace !important; line-height: 1.4 !important; min-height: 0 !important; height: auto !important; white-space: nowrap;
+  color: #e8d0ff !important; background: #3a1c4a !important; border: 0 !important; border-image: none !important; box-shadow: 0 0 0 2px #1a0f08 !important; }
+#camp.fshop .shelf .card .btn.ban::before, #camp.fshop .shelf .card .btn.ban::after { display: none !important; }
