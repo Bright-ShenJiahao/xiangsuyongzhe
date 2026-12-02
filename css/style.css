@@ -2015,3 +2015,5 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
   #wmDiff .wmdInfo b { font-size: 15px; }
   #wmDiff #wmdGo { font-size: 20px; padding: 4px 24px; }
 }
+
+body.wmdOn .wmn, body.wmdOn #wmap .cap { visibility: hidden; }

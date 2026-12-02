@@ -250,7 +250,7 @@ const totalUpLevels = () => ALL_UP_IDS.reduce((s, id) => s + (+owned[id] || 0), 
 const actualCost = base => Math.ceil(base * (1 + .1 * totalUpLevels()));
 
 const NPC = [
-  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。时空门就在我身边，准备好了就出发吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['露米娜', '公主的祝福'] },
+  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['露米娜', '公主的祝福'] },
   { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '出发前想带哪几本，尽管来找我挑。'], up: 'mage', upName: '技能书', tag: ['大法师', '技能书'] },
   { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '国库', rec: 1, tag: ['大臣', '国库'] },
   { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['我是卫队长。想学翻滚和闪避，站过来。', '他们几个只会站岗，真本事得找我。', '又回来了？来，再练一遍。'], up: 's', upName: '战斗训练', tag: ['卫队长', '战斗训练'] },
@@ -735,18 +735,18 @@ function drawTag(x, y, line1, line2, glow) {
   g.scale(sc, sc);
   g.textAlign = 'center';
   g.lineJoin = 'round';
-  g.globalAlpha = .5 + .5 * k;
-  g.font = 'bold 22px WenKai, sans-serif';
+  g.globalAlpha = .8 + .2 * k;   /* 12/02 原来太淡太小看不清 */
+  g.font = 'bold 34px WenKai, sans-serif';
   g.lineWidth = 5;
   g.strokeStyle = '#2a1404';
-  g.strokeText(line1, 0, -22);
+  g.strokeText(line1, 0, -30);
   g.fillStyle = '#ffe6a8';
-  g.fillText(line1, 0, -22);
-  g.font = '16px WenKai, sans-serif';
-  g.lineWidth = 4;
-  g.strokeText(line2, 0, 0);
+  g.fillText(line1, 0, -30);
+  g.font = 'bold 26px WenKai, sans-serif';
+  g.lineWidth = 5;
+  g.strokeText(line2, 0, 6);
   g.fillStyle = '#ffdca0';
-  g.fillText(line2, 0, 0);
+  g.fillText(line2, 0, 6);
   g.restore();
 }
 
@@ -1095,7 +1095,7 @@ function loop(n) {
   const bn = [b1, b2].filter(Boolean).map(id => (DATA.skills[id] || {}).name || id).join(' + ');
   const tn = (DATA.titles.find(t => t.id === LS.get('title')) || { name: '无称号' }).name;
   $('hud').innerHTML = GAME
-    ? `💎 水晶 ${crystal}${CONT ? `　❤ 还剩 ${CONT} 条命` : ''}<br><small>本次携带：${bn} · ${tn}（找大法师换书）</small>`
+    ? `💎 水晶 ${crystal}${CONT ? `　❤ 还剩 ${CONT} 条命` : ''}`
     : `皇宫据点<br>💎 水晶 ${crystal}<br><small>WASD 移动 · 站在人物或传送门上转满圈触发</small>`;
 }
 

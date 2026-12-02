@@ -665,17 +665,17 @@
       sum.innerHTML = `总热度：<b>${tot} / 9</b><small>${tot > 0 ? `水晶掉落 +${12 * tot}%　·　掉落率 +${4 * tot}%` : '标准难度（每点热度：水晶掉落 +12%，掉落率 +4%）'}</small>`;
     };
     render();
-    const close = () => mod.classList.remove('on');
+    const close = () => { mod.classList.remove('on'); document.body.classList.remove('wmdOn'); };
     $('wmdBack').onclick = close;
     mod.onclick = e => { if (e.target.id === 'wmDiff') close(); };
     $('wmdGo').onclick = () => { close(); overlay('wmap', false); if (onLaunch) onLaunch(chapter); };
-    mod.classList.add('on');
+    mod.classList.add('on'); document.body.classList.add('wmdOn');   /* 12/02 弹难度面板时藏地图上的章节牌，免得压在面板上 */
     setTimeout(() => { try { $('wmdGo').focus({ preventScroll: true }); } catch (e) {} }, 20);
   }
   function worldMap(opts, soon) {
     const cfg = typeof opts === 'function' ? { onBack: opts, onLaunch: opts, soon } : (opts || {});
     const box = $('wmNodes'); box.innerHTML = '';
-    $('wmDiff').classList.remove('on');
+    $('wmDiff').classList.remove('on'); document.body.classList.remove('wmdOn');
     $('wmTitle').textContent = '世界地图 · 选择章节';
     $('wmHint').textContent = '点击第一章选择难度出发，第二章敬请期待';
     const flag = (o, st, rel) => `<div class="wf" style="--fc:${o.c}"><em>${o.sym}</em></div><b>${o.name}</b><small class="rel r-${rel}">${rel}</small>`;
@@ -714,7 +714,7 @@
     });
     $('wmGo').disabled = false;
     $('wmGo').textContent = cfg.backText || '返回皇宫';
-    $('wmGo').onclick = () => { $('wmDiff').classList.remove('on'); overlay('wmap', false); if (cfg.onBack) cfg.onBack(); };
+    $('wmGo').onclick = () => { $('wmDiff').classList.remove('on'); document.body.classList.remove('wmdOn'); overlay('wmap', false); if (cfg.onBack) cfg.onBack(); };
     overlay('wmap', true);
     const sc = $('wmScroll');
     const c1 = DATA.chapters[0];
