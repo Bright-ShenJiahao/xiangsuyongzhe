@@ -2316,3 +2316,12 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   #camp.fshop .cards.shelf { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
 }
 #camp.fshop .shelf .card p { overflow-wrap: anywhere; word-break: break-all; overflow: hidden; }
+
+/* 12/03 商店：分类角标、像素图标、面板不透明 */
+#camp.fshop .shelf .card { position: relative; }
+#camp.fshop .shelf .card .shopCat { position: absolute; left: 6px; top: 6px; z-index: 2; font: 11px FCPix, monospace; font-style: normal; color: #fff; padding: 1px 5px; border: 1px solid #0008; box-shadow: 1px 1px 0 #0006; }
+#camp.fshop .shelf .card.cat-item .shopCat { background: #b8862a; } #camp.fshop .shelf .card.cat-book .shopCat { background: #3f62b8; }
+#camp.fshop .shelf .card.cat-oath .shopCat { background: #9c3434; } #camp.fshop .shelf .card.cat-manual .shopCat { background: #6a4a9c; } #camp.fshop .shelf .card.cat-sup .shopCat { background: #3f8a52; }
+#camp.fshop .shelf .card .ic img { width: 44px !important; height: 44px !important; object-fit: contain; image-rendering: pixelated; }
+#camp.fshop .cbox { background-color: #2a1a0e !important; }
+#camp.fshop .shelf .card.cat-book .shopCat { top: 30px; }

@@ -653,7 +653,7 @@
         for (let i = 0; i < n; i++) { const v = i === n - 1 ? Math.max(1, rem) : per; rem -= v; queue.push({ kind, v, src }); }
       };
       addItems('coin', sum.coins || 0, 5, 'art/ui2/coin.png');
-      addItems('cry', sum.cry || 0, 3, 'art/ui2/crystal.png');
+      addItems('cry', sum.cry || 0, 3, 'art/meta/crystal.png');
       addItems('book', sum.books || 0, 3, 'art/ui2/bk_sword.png');
       if (!queue.length) return;
       let chip = document.getElementById('settleChip');
@@ -1051,7 +1051,8 @@
     if (!r.cont) return playTower(r, () => startBattle(palaceBuild()));
     playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(palaceBuild()); }); }
   // 11/22 切走自动暂停：只在正中间显示一个暂停图标（点一下 / 按任意键继续）；按 P 或点右上角才进备战页
-  function softPause() { if (screen !== 'battle' || !BATTLE.active() || BATTLE.paused) return; BATTLE.pause(true); $('autoP').classList.add('on'); }
+  function softPause() { if (screen !== 'battle' || !BATTLE.active() || BATTLE.paused || document.querySelector('.ov.on, #camp.on, #levelup.on, #pause.on, #result.on')) return;   // 12/03 商店等界面打开时不自动暂停（会盖住按钮卡死）
+    BATTLE.pause(true); $('autoP').classList.add('on'); }
   function softResume() { if (!$('autoP').classList.contains('on')) return; $('autoP').classList.remove('on'); BATTLE.pause(false); }
   $('autoP').addEventListener('pointerdown', e => { e.stopPropagation(); softResume(); }); addEventListener('keydown', e => { if ($('autoP').classList.contains('on') && e.key !== 'p' && e.key !== 'P') softResume(); }, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden) softPause(); });
