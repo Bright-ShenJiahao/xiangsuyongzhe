@@ -2310,3 +2310,9 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 /* 12/03 操作提示放大、更清楚 */
 #tip { font-size: 20px !important; padding: 8px 22px !important; background: rgba(0,0,0,.55) !important; }
 @media (orientation: portrait), (max-width: 760px) { #tip { font-size: 17px !important; } }
+/* 12/03 商人货架：PC 固定 2 行 6 列，面板加宽；说明文字不溢出格子 */
+@media (orientation: landscape) and (min-width: 761px) {
+  #camp.fshop .cbox { width: min(1280px, 97vw) !important; max-width: none !important; max-height: 92vh !important; }
+  #camp.fshop .cards.shelf { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+}
+#camp.fshop .shelf .card p { overflow-wrap: anywhere; word-break: break-all; overflow: hidden; }

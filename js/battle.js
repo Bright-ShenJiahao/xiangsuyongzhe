@@ -972,6 +972,7 @@
     if (o.k === 'fire') { if (o.out) return; if (SKUL(o, 22)) o.st += dt; else o.st = 0; if (o.st > 1) { const h0 = hero.hp; healHero(hero.maxHp * .5); nums.push({ x: hero.x, y: hero.y - 44 * K, v: Math.round(hero.hp - h0), t: 0, col: '#7cff8a' }); const bo = ['whet', 'medi', 'watch'][Math.random() * 3 | 0]; let bt = ''; if (bo === 'whet') { RUN.whetSt = G.st + 1; bt = '磨刀：下一站技能伤害 +15%'; } else if (bo === 'watch') { RUN.watch = 1; bt = '守夜：下一站开局有一层护盾'; } else { for (const sk of JOBS.skills(RUN)) if (sk) sk.xp = Math.min(DATA.prof[6], (sk.xp || 0) + DATA.prof[6] * .2); bt = '冥想：已装备的书熟练度大幅提升'; } toastMsg('回复 50% 生命 · ' + bt);   /* 12/02 篝火：回血 + 随机一项 */ o.out = G.t; showRoute(true); } }
   }
   // 奇遇场景物（临时：代码画的像素小景，等出图替换）
+  const REST_IC = { chest: Object.assign(new Image(), { src: 'art/ui2/chest.png' }), fire: Object.assign(new Image(), { src: 'art/camp/fire_base.png' }) };
   const EVI = {}; const evi = n => EVI[n] || (EVI[n] = Object.assign(new Image(), { src: 'art/ev/' + n + '.png' }));
   function evSpr(n, x, y, dx) { const im = evi(n); if (!im.complete || !im.naturalWidth) return false; ctx.imageSmoothingEnabled = false; ctx.drawImage(im, x + (dx || 0) * u - im.naturalWidth * u / 2, y - im.naturalHeight * u, im.naturalWidth * u, im.naturalHeight * u); return true; }
   const EV_RED=new Set();
@@ -1042,7 +1043,14 @@
   function fieldDraw() {
     const f = G.fe; if (!f) return; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const label = (t, x, y, col, sz) => { ctx.font = `${Math.round((sz || 6) * u)}px WenKai, Pix, serif`; ctx.lineWidth = 2 * u; ctx.strokeStyle = '#1a1008'; ctx.strokeText(t, x, y); ctx.fillStyle = col || '#fff3d0'; ctx.fillText(t, x, y); };
-    for(const o of f.restStops||[]){ctx.save();ctx.fillStyle='rgba(255,213,123,.15)';ctx.fillRect(X(o.x)-16*u,Y(o.y)-8*u,32*u,16*u);ctx.strokeStyle='#d6af65';ctx.lineWidth=u;ctx.strokeRect(X(o.x)-16*u,Y(o.y)-8*u,32*u,16*u);label(o.c.tag,X(o.x),Y(o.y)-17*u,'#ffe2a0',6);ctx.restore();}
+    for(const o of f.restStops||[]){   // 12/03 休整踏板：改用符文石板 + 浮空图标（原来是占位方框）
+      const px=X(o.x),py=Y(o.y),b0=evi('pl_g'),b1=evi('pl_g1'),w=64*u*.8,h=28*u*.8,pr=Math.min(1,o.st/.6),k=o.c.k,bob=Math.sin(G.t*3+o.x)*2*u;ctx.save();
+      if(b0.complete&&b0.naturalWidth)ctx.drawImage(b0,px-w/2,py-h/2,w,h);
+      if(pr>0&&b1.complete&&b1.naturalWidth){ctx.save();ctx.beginPath();ctx.moveTo(px,py);ctx.arc(px,py,w,-PI/2,-PI/2+PI*2*pr);ctx.closePath();ctx.clip();ctx.drawImage(b1,px-w/2,py-h/2,w,h);ctx.restore();}
+      const ic=k==='chest'?REST_IC.chest:k==='fire'?REST_IC.fire:k==='shop'?evi('mer0'):null,top=py-8*u+bob;
+      if(ic&&ic.complete&&ic.naturalWidth){const sz=k==='fire'?26:20,kk=sz/Math.max(ic.naturalWidth,ic.naturalHeight)*u,iw=ic.naturalWidth*kk,ih=ic.naturalHeight*kk;ctx.drawImage(ic,px-iw/2,top-ih,iw,ih);}
+      else{ctx.font=`${Math.round(16*u)}px FCPix, Pix, monospace`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#3a2408';ctx.fillText('?',px+u,top+u);ctx.fillStyle='#ffd85a';ctx.fillText('?',px,top);}
+      label(o.c.tag,px,py+h/2+9*u,'#ffe2a0',7);ctx.restore();}
     if(f.careerGlyph&&CAMP?.careerReady?.()){const q=f.careerGlyph,x=X(q.x),y=Y(q.y),info=CAMP.careerInfo?.();ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55+.35*Math.sin(G.t*4);ctx.strokeStyle=hero.jobColor||'#ffd86c';ctx.lineWidth=3*u;ctx.beginPath();ctx.ellipse(x,y,22*u,22*u/YS,0,0,PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,15*u,15*u/YS,0,0,PI*2);ctx.stroke();ctx.fillStyle='rgba(255,210,80,.18)';ctx.beginPath();ctx.ellipse(x,y,19*u,19*u/YS,0,0,PI*2);ctx.fill();ctx.restore();label('转职',x,y-43*u,'#ffe08a',9);if(info){const im=IMG[info.crest]||(IMG[info.crest]=Object.assign(new Image(),{src:info.crest}));if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-12*u,y-12*u,24*u,24*u);}label('E / 点击',x,y+25*u,'#fff0cc',6);}
     const ring = (o, r, p, col) => { if (p <= 0) return; ctx.strokeStyle = col; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r * u, r * u / YS, 0, -PI / 2, -PI / 2 + PI * 2 * Math.min(1, p)); ctx.stroke(); };
     for (const d of f.doors.filter(d=>!d.delayUntil||G.t>=d.delayUntil)) { const c = d.c, k = c.k, rs = c.rest, ev = k === 'event', bo = k === 'boss', el = k === 'elite' || k === 'blood' || k === 'rift';   // 11/23 传送门：纯代码画的旋涡，只写类型
