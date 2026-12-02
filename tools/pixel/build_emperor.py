@@ -23,7 +23,7 @@ def anchor(im, name):
 
 NAMES = ['idle0', 'idle1'] + [f'walk{i}' for i in range(6)] + ['windup', 'strike', 'recover', 'hurt', 'fall', 'down']
 # 屏幕高（像素格）：哥布林王 idle 约 87；皇帝一阶段 130（1.5 倍）、二阶段再大 15%；吹号手和普通哥布林一样 40 + 羽毛
-JOBS = [('gob_emperor', 'art/src/gob_emperor1.png', 130, 140), ('gob_emperor2', 'art/src/gob_emperor2.png', 130 * 1.15, 150), ('gob_horn', 'art/src/gob_horn.png', 46, 101)]
+JOBS = [('gob_emperor', 'art/src/gob_emperor1.png', 130, 140), ('gob_emperor2', 'art/src/gob_emperor2.png', 130 * 1.15, 150), ('gob_horn', 'art/src/gob_horn.png', 46, 101), ('gob_giant', 'art/src/gob_giant.png', 125, 130), ('gob_hero', 'art/src/gob_hero.png', 50, 110)]   # 巨人比皇帝小一点（k .68）；勇士比刀手高一点
 fj = json.load(open('art/goblin/frames.json')); M = json.load(open('art/figure/meta.json'))
 for id_, src, h, fh in JOBS:
   F, P, _ = run(src); assert len(F) == 14, (id_, len(F))
