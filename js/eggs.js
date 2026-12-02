@@ -16,9 +16,9 @@
     pl.innerHTML = `<small>获得称号</small><b>${name}</b><i>${desc}</i>`; requestAnimationFrame(() => pl.classList.add('on')); clearTimeout(plT); plT = setTimeout(() => pl.classList.remove('on'), 3800); chime(); }
   function unlockTitle(id) {try{const own=JSON.parse(localStorage.getItem('xsyz-titles')||'[]');if(own.includes(id))return false;const title=window.DATA?.titles?.find(t=>t.id===id),n=title?.reward||5;own.push(id);localStorage.setItem('xsyz-titles',JSON.stringify(own));localStorage.setItem('xsyz-crystal',String((+localStorage.getItem('xsyz-crystal')||0)+n));return true;}catch(e){return false;}}
   function grant(){if(unlockTitle('curious'))plaque('好奇宝宝','在高塔和宫殿找齐5个隐藏的小发现 · 水晶 +5');}
-  window.EGG = { unlockTitle, LIST, has: id => !!get()[id], count: () => LIST.filter(e => get()[e.id]).length, plaque, chime,
+  window.EGG = { unlockTitle, LIST, has: id => !!get()[id], count: () => LIST.filter(e => !e.bonus&&get()[e.id]).length, plaque, chime,
     find(id) { const e = LIST.find(x => x.id === id); if (!e || get()[id]) return null; const o = get(); o[id] = 1; localStorage.setItem('xsyz-eggs', JSON.stringify(o));
       localStorage.setItem('xsyz-crystal',String((+localStorage.getItem('xsyz-crystal')||0)+10)); try { SEEN.add('f:' + id); } catch (x) {}
-      tone(1175, .12, 0, .05); tone(1568, .2, .08, .05); if (this.count() >= LIST.length) setTimeout(grant, 1500); return {...e,coin:0,crystal:10}; },
+      tone(1175, .12, 0, .05); tone(1568, .2, .08, .05); if (this.count() >= LIST.filter(e=>!e.bonus).length) setTimeout(grant, 1500); return {...e,coin:0,crystal:10}; },
     ring(g, x, y, p) { g.save(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y, 22, 8, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffd77a'; g.shadowColor = '#ffb83a'; g.shadowBlur = 6; g.beginPath(); g.ellipse(x, y, 22, 8, 0, -Math.PI / 2, -Math.PI / 2 + 6.2832 * p); g.stroke(); g.restore(); } };
 })();
