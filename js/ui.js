@@ -393,7 +393,7 @@
         };
         row.append(lb, exp, imp); d.appendChild(row);
       }
-      return d; }],   // 11/29 像素风设置项（音量滑条+震动+伤害数字+全屏+存档备份）
+      LEADERBOARD.settings(d);return d; }],   /* 设置复用像素行，英雄榜昵称与自动上传并列。 */
     help: ['帮助', () => { const d = document.createElement('div'); d.className = 'help';   // 11/24 帮助：游戏规则分页
       const H = [['基础', `深夜两点，你被吸进了一盘 999 合 1 的卡带。打倒第 6 站的哥布林王、第 9 站的哥布林皇帝，裂缝才会合上。<br>· 移动：${touch ? '按住屏幕拖动' : 'WASD 或方向键'}。<br>· 攻击是自动的：技能栏里的技能书按顺序轮流放出，你只管走位。<br>· 打怪拿经验升级，升级、宝箱、商店都能拿到新的技能书和宝物。<br>· 暂停：${touch ? '右上角 II' : 'P 或 Esc'}。`],
         ['翻滚和身法', `· 翻滚：${touch ? '右下角按钮' : '空格'}。翻滚时无敌，可以穿过敌人的攻击。<br>· 翻滚有 1 格，用掉后 2 秒回满；身法「二段滚」等能多加一格。按钮满格时会发光。<br>· 身法印记会给翻滚加效果。只有<b>满格时那一滚</b>才会触发效果，纯数值的（翻滚距离、回格速度）一直有效。<br>· 暗影步：在敌人出招前一刻翻滚，会化成黑影。`],
@@ -936,7 +936,7 @@
     try { put('rSk', (S.slots || []).map(s => s && { ...s, kind: 'book' }), Math.max(3, (S.slots || []).length)); put('rOa', (S.oath || []).map(o => o && { kind: 'oath', ...o }), 4); put('rMv', (S.mv || []).map(o => o && { kind: 'oath', ...o }), 1); put('rIt', S.items || [], Math.max(1, (S.items || []).length)); } catch (e) {}
     for (const e of bx.querySelectorAll('.rIc')) e.appendChild(skIcon(e.dataset.sk));
     $('rAgain').onclick = () => { if (!$('result').classList.contains('on')) return; if (r.onGo) { overlay('result', false); r.onGo(); return; } again(); }; 
-    overlay('result', true);
+    overlay('result', true);LEADERBOARD.attach(r,bx);
     { /* 12/02 出场动画（胜负通用）：数字从 0 滚起来 → 伤害/成长条长出来 → 评级落下 → 胜利盖「通关」章+小号 / 失败低沉三音。点一下直接到最终结果 */
       let skip = false; const W = ms => new Promise(ok => setTimeout(ok, ms)), nums = [...bx.querySelectorAll('[data-n]')], bars = [...bx.querySelectorAll('em[data-w]')], rkEl = bx.querySelector('.rRank'), titleEl = bx.querySelector('#rTitle');
       bx.querySelectorAll('.rStamp').forEach(e => e.remove()); let stp = null; if (r.win && !r.challenge) { stp = document.createElement('div'); stp.className = 'rStamp'; stp.textContent = '通 关'; bx.appendChild(stp); }

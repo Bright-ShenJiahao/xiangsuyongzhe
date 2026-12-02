@@ -151,6 +151,7 @@
       boom: (x, y, r) => fx.push({ k: 'boom', x, y, t: 0, T: .45, r }), slash: z => { for (let i = 0; i < 5; i++) parts.push({ x: z.x, y: z.y - 14 * K, vx: R(-60, 60) * K, vy: R(-60, 0) * K, t: 0, T: .3, col: '#fff', g: 0 }); } });
     ESK.reset();
     if (o.resume) { const S = o.resume; Object.assign(RUN, JSON.parse(JSON.stringify(S.RUN))); Object.assign(G, S.G); DATA.normalizeItems(RUN); JOBS.normalize(RUN); if (!RUN.mv?.[0] || DATA.oaths[RUN.mv[0].id]?.retired) RUN.mv = [{ kind: 'oath', id: 'traveler', lv: 1, mv: true }]; RUN.lives = 1; recompute(); hero.hp = Math.max(1, Math.round(hero.maxHp * Math.min(1, S.hp || 1))); }
+    RUN.usedDebug=!!(RUN.usedDebug||new URLSearchParams(location.search).has('debug'));RUN.rankRunId ||= crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
     if(!matchMedia('(pointer:coarse)').matches&&PREFS.get().control==='mouse'&&!localStorage.getItem('xsyz-mouseHint')){localStorage.setItem('xsyz-mouseHint','1');UI.feed('按住左键移动，越远越快；右键或空格翻滚。');}
     DATA.normalizeItems(RUN); JOBS.normalize(RUN);careerColorSync();if(RUN.challenge?.mode==='endless'){RUN.coins=0;RUN.slots.length=6;if(b.item&&DATA.startItems.some(i=>i.id===b.item))RUN.gear[0]={kind:'item',id:b.item};ENDLESS_RUN=ENDLESS.create(endlessAPI());ENDLESS_RUN.start();return;} nextWave(); if (!o.resume || o.drop) { G.drop = { t: 0 }; if(G.enter)G.enter.t0=null; SFX.play('fall'); }
   }
@@ -1384,7 +1385,7 @@
   function healHero(n) {if(ENDLESS_RUN)n*=Math.max(.4,1-.02*Math.max(0,ENDLESS_RUN.S.wave-19))*(1+ENDLESS_RUN.S.heal); if (!hero || hero.dead || n <= 0) return 0; const h0 = hero.hp; hero.hp = Math.min(hero.maxHp, hero.hp + n * Math.max(0, 1 + ((hero.fx || {}).healMul || 0))); return hero.hp - h0; }
   function update(dt) {
     { const dc = RUN.coins - (G.lastC == null ? RUN.coins : G.lastC); if (dc > 0) G.earned = (G.earned || 0) + dc; G.lastC = RUN.coins; }
-    G.t += dt; hero.t += dt; if (G.lvUpT > 0) G.lvUpT -= dt;
+    if(G.god)RUN.usedDebug=true;G.t += dt; hero.t += dt; if (G.lvUpT > 0) G.lvUpT -= dt;
     if ((G.crT = (G.crT || 0) - dt) <= 0) { G.crT = 1; const ok = !!(window.CAMP && CAMP.careerReady && CAMP.careerReady()); if (ok && !G.crOk) { banner('可以转职了！打开备战页点「转职」', 3); SFX.play('lv'); UI.newDot(); } G.crOk = ok; }   // 11/27 转职提醒：条件刚满足时提示一次，暂停键亮红点
     if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0; coinTick(dt);   // 11/22 连击：3 秒没杀到怪就断
     if (G.drop) { G.drop.t += dt; hero.inv = Math.max(hero.inv, .2); if (G.drop.t >= DROP_T && !G.drop.land) { G.drop.land = 1; if(G.enter&&G.enter.t0==null)G.enter.t0=G.t+.45; G.shake = Math.max(G.shake, .7); SFX.play('pon');
@@ -1475,7 +1476,7 @@
     PROGRESS.sync();
   }
   let BID = 0;   // 12/02 头目血条用的编号
-  function resObj(cont = 0, sellG = 0, sellB = 0) { return Object.assign({ vs: vicStats() }, { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }); }
+  function resObj(cont = 0, sellG = 0, sellB = 0) { return Object.assign({runId:RUN.rankRunId,usedDebug:!!(RUN.usedDebug||G.god),rankedEligible:!RUN.usedDebug&&!G.god&&!new URLSearchParams(location.search).has('debug'),chapter:RUN.chapter||1,health:Math.max(0,hero.hp), vs: vicStats() }, { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3).map(b=>b?{...b,rankLevel:profL(b),...(b.job?{job:{...b.job,children:b.job.children.map(c=>({...c,rankLevel:profL(c)}))}}:{})}:null), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.eq?.main?.w||RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }); }
   function end() {
     recordScore(G.over==='win');
     if(ENDLESS_RUN){const result={...resObj(),...ENDLESS_RUN.result(),challenge:RUN.challenge,cont:0,win:false};ENDLESS_RUN.stop();UI.result(result);return;}
@@ -2089,5 +2090,7 @@
       station: () => { if (!G || G.endT != null || !G.waveOn) return; const n = STN().waves.length; G.wi = STN().waves[n - 1].boss ? n - 2 : n - 1; G.q = []; warns.length = 0; foes.forEach(z => !z.dead && !z.T.boss && kill(z)); G.cleared = true; G.timeout = false; banner('本站胜利', 1); G.endT = .6; },
       boss: () => G && (foes.forEach(z => !z.dead && kill(z)), G.st = DATA.stations.length, G.wi = 1, nextWave()), god: () => G && (G.god = !G.god), clear: () => G && (G.q = [], warns.length = 0, foes.forEach(z => !z.T.boss && !z.dead && kill(z)), G.wt = Math.max(G.wt, G.T - .1)), skip: () => G && G.W && (G.wt = G.T), st: n => G && (G.st = n, G.wi = -1), lvl: () => G && addXp(need() / (hero.xpMul || 1) - G.xp + .01), win: () => G && (G.boss ? kill(G.boss) : (G.st = DATA.stations.length, G.wi = 1, nextWave(), bossIn(), kill(G.boss))), heal: () => hero && (hero.hp = hero.maxHp), route: () => G && (G.paused = true, showRoute()), spawn: (t, tier) => G && spawn(t, { x: hero.x + R(60, 120) * K * (Math.random() < .5 ? -1 : 1), y: hero.y + R(-20, 20) * K }, tier), state: () => ({ G, hero, foes, RUN, u, s, W, H }) },
   };
+  /* 调试修改资格一经污染不可恢复，关闭上帝模式也不会重新取得资格。 */
+  for(const [name,fn]of Object.entries(BATTLE.debug)){if(['state','endlessEnvironment','endlessMaps'].includes(name)||typeof fn!=='function')continue;BATTLE.debug[name]=function(...args){if(RUN)RUN.usedDebug=true;const value=fn(...args);if(RUN){RUN.usedDebug=true;if(G)saveRun();}return value;};}
 })();
 

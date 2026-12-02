@@ -3,7 +3,7 @@
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}};
   const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
   const mobile=()=>matchMedia('(pointer:coarse)').matches;
-  window.PREFS={get(){return {quality:mobile()?'medium':'high',brightness:.7,control:'keyboard',tutorial:true,...read('xsyz-settings',{})};},set(k,v){const p=this.get();p[k]=v;write('xsyz-settings',p);window.dispatchEvent(new Event('preferenceschange'));}};
+  window.PREFS={get(){return {quality:mobile()?'medium':'high',brightness:.7,control:'keyboard',tutorial:true,leaderboardAuto:true,...read('xsyz-settings',{})};},set(k,v){const p=this.get();p[k]=v;write('xsyz-settings',p);window.dispatchEvent(new Event('preferenceschange'));}};
   let prefs=PREFS.get(),downgraded=false,slow=0,last=0,parity=0,warmUntil=0;
   const colorCtx=document.createElement('canvas').getContext('2d'),colorCache=new Map();
   const transparent={addColorStop(){},toString(){return 'rgba(0,0,0,0)';}};
