@@ -933,10 +933,10 @@ img.skic { padding: 0 !important; background: none !important; box-shadow: none 
 #hud .clock small { font-size: 13px; color: #d8c8a8; text-shadow: 1px 1px 0 #000; margin-left: 4px; }
 #hud .clock.warn b { color: #ff8a6a; animation: clkW .5s ease-in-out infinite alternate; } @keyframes clkW { to { transform: scale(1.08); } }
 #hud .top .kills { display: none !important; }
-#combo { position: fixed; right: 18px; top: 34%; z-index: 6; display: grid; justify-items: end; pointer-events: none; font-family: WenKai, serif; color: #f4ecd8; }
+#combo { position: fixed; right: max(18px, env(safe-area-inset-right)); top: 34%; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none; font-family: WenKai, serif; color: #f4ecd8; }
 #combo b { font-size: 54px; line-height: 1; font-weight: 400; text-shadow: 3px 3px 0 #1a1008, -1px -1px 0 #1a1008, 2px -1px 0 #1a1008, -1px 2px 0 #1a1008; }
 #combo span { font-size: 22px; color: #e8c070; margin: -2px 0 10px; text-shadow: 2px 2px 0 #1a1008; } #combo #cN, #combo .cl { opacity: 0; transition: opacity .3s; } #combo.on #cN, #combo.on .cl { opacity: 1; } #combo.fade #cN, #combo.fade .cl { opacity: .45; }
-#combo #cN { font-size: 46px; } #combo.cb1 #cN { color: #ffe08a; } #combo.cb2 #cN { color: #ffb050; font-size: 54px; } #combo.cb3 #cN { color: #ff7040; font-size: 62px; } #combo.cb4 #cN { color: #ff4a6a; font-size: 70px; }
+#combo #cN { font-size: 46px; transform-origin: right center; } #combo.cb1 #cN { color: #ffe08a; } #combo.cb2 #cN { color: #ffb050; font-size: 54px; } #combo.cb3 #cN { color: #ff7040; font-size: 62px; } #combo.cb4 #cN { color: #ff4a6a; font-size: 70px; }
 #combo #cN.pop { animation: cPop .18s ease-out; } @keyframes cPop { from { transform: scale(1.35); } }
 @media (orientation: portrait), (max-width: 760px) { #hud .top .hp { width: 62vw; bottom: 150px; height: 20px; } #hud .top .lv { width: 60vw; top: calc(8px + env(safe-area-inset-top)); } #hud .top .clock { top: calc(24px + env(safe-area-inset-top)); } #hud .clock b { font-size: 24px; } #hud .clock em { font-size: 18px; }
   #combo { top: 22%; right: 8px; } #combo b { font-size: 34px; } #combo span { font-size: 14px; } #combo #cN { font-size: 30px; } }
@@ -945,7 +945,7 @@ img.skic { padding: 0 !important; background: none !important; box-shadow: none 
 @media (orientation: portrait), (max-width: 760px) { #hud .top .lv { width: 46vw; left: 33%; } #hud .top .clock { left: 33%; } }
 
 /* 11/23 像素数字 + 左下播报 */
-.pxn { height: 1em; display: block; image-rendering: pixelated; }
+.pxn { height: 1em; width: auto; display: block; image-rendering: pixelated; }
 #hud .clock b { font-size: 40px; line-height: 1; } #combo b { line-height: 1; } #combo #kN { font-size: 64px; } #combo #cN { font-size: 50px; } #combo.cb2 #cN { font-size: 56px; } #combo.cb3 #cN { font-size: 62px; } #combo.cb4 #cN { font-size: 70px; }
 #combo span { margin: 4px 0 10px; }
 #feed { position: fixed; left: 14px; bottom: 74px; z-index: 6; display: flex; flex-direction: column; gap: 4px; pointer-events: none; max-width: 46vw; }

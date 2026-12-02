@@ -1,7 +1,7 @@
 /* 12/02 BGM：非战斗保留原 art/bgm/*.mp3；战斗 5 首采用截然不同的调式、节拍、音色与律动 */
 (() => {
   const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3', bh: 'art/bgm/b_hot.m4a', bl: 'art/bgm/b_light.m4a', bc: 'art/bgm/b_calm.m4a', bf: 'art/bgm/boss_fierce.m4a', be: 'art/bgm/boss_eerie.m4a', bp: 'art/bgm/boss_epic.m4a' };   /* 12/03 战斗曲与 3 首首领曲（单声道 40k 压小） */
-  const SCENE = { title: 't1', prep: 't1', battle: null };
+  const SCENE = { title: 't1', prep: 't1' }; /* 12/03 去掉 battle:null，防止 show('battle') 掐掉刚启动的第 1 站战斗曲 */
   const N = {
     C2:65.41, Cs2:69.30, Db2:69.30, D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, Ab2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
     C3:130.81, Cs3:138.59, Db3:138.59, D3:146.83, Eb3:155.56, E3:164.81, F3:174.61, Fs3:185.00, G3:196.00, Gs3:207.65, Ab3:207.65, A3:220.00, Bb3:233.08, B3:246.94,
