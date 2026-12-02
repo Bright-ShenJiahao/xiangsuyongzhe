@@ -370,6 +370,231 @@ window.SKILLS = (A) => {
       for(let i=0;i<cnt;i++){const q=P(p.x,p.y,i*2*PI/cnt,36);actor({kind:'grave',sid:c.sid,x:q.x,y:q.y,T:3,every:.5,maxTicks:6,
         tick:o=>{scytheFx(c,'grave_pulse',{x:o.x,y:o.y,r:38,t:0,T:.5});for(const z of F())if(inCircle(z,o,38)&&!active.graveTargets?.has(z)){active.graveTargets ||= new Set();active.graveTargets.add(z);A.mark('curse',z,c);}}});}
     },
+    /* ---- 12/02 新增 11 本技能书（大范围、吸血鬼幸存者式外扩/远砸/穿透） ---- */
+    sword_burst(c) {
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), L = 135 * k0, w = 28 * k0, cnt = c.L >= 5 ? 4 : 3;
+      const run = (origin, grp) => {
+        for (let wave = 0; wave < 4; wave++) {
+          wait(wave * .11, () => {
+            const pt = grp ? origin : { x: H().x, y: H().y };
+            const fs = F(), baseA = fs.length ? A.ang(pt, fs[wave % fs.length]) : R(0, PI * 2);
+            for (let j = 0; j < cnt; j++) {
+              const a = baseA + (j * PI * 2 / cnt) + R(-.35, .35);
+              actor({ kind: 'sword_spike', sid: c.sid, x: pt.x, y: pt.y, a, L, w, T: .22 });
+              hitAll(z => inLine(z, pt, a, L, w), c.d, Object.assign({ sid: c.sid, kb: 10 }, grp ? { hitGroup: grp } : {}));
+            }
+            if (wave === 3 && c.L >= 7) {
+              const br = 110 * k0;
+              actor({ kind: 'shock_ring', sid: c.sid, x: pt.x, y: pt.y, r0: 20, r1: br, col: '#8ef5ff', T: .28 });
+              hitAll(z => inCircle(z, pt, br), c.d * 1.4, { sid: c.sid, kb: 16, extra: true });
+            }
+          });
+        }
+      };
+      const h0 = { x: H().x, y: H().y };
+      run(h0, null);
+      dropPts([h0], 70, 220).forEach((q, k) => run(q, 'drop_' + k));
+    },
+    sword_gale(c) {
+      const h = H(), n = (c.L >= 7 ? 6 : 4) + Q('shot'), r = 16 * (c.L >= 3 ? 1.25 : 1) * area();
+      const base = c.a;
+      for (let i = 0; i < n; i++) {
+        const a = i === 0 ? base : base + i * (PI * 2 / n) + R(-.28, .28);
+        shoot({ x: h.x, y: h.y - 12 * K, a, v: 340, life: 1.5, r, pierce: 999, d: c.d, sid: c.sid, look: 'swordgale', kb: 12, o: c.L >= 5 ? { bleed: 1 } : {} });
+      }
+    },
+    frost_arrow(c) {
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), r = 68 * k0, slowN = c.L >= 5 ? 3 : 2;
+      const launch = (pt, grp) => {
+        if (!pt) return;
+        const h = H(), a = A.ang(h, pt), dist0 = Math.max(40, D2(h, pt)), travel = Math.min(.38, dist0 / 480);
+        shoot({ x: h.x, y: h.y - 16 * K, a, v: dist0 / Math.max(.08, travel), life: travel, r: 10, pierce: 999, d: 0, sid: c.sid, look: 'frostarrow',
+          onEnd: () => {
+            actor({ kind: 'frost_burst', sid: c.sid, x: pt.x, y: pt.y, r, T: .38 });
+            hitAll(z => inCircle(z, pt, r), c.d, Object.assign({ sid: c.sid, dt: 'magic', kb: 8, slow: slowN, slowP: [.35, 2] }, grp ? { hitGroup: grp } : {}));
+            zone({ x: pt.x, y: pt.y, r, T: 2, every: .5, d: c.d * .28, sid: c.sid, look: 'frostmist', o: Object.assign({ dt: 'magic', slow: 1, slowP: [.3, .6] }, grp ? { hitGroup: grp + '_m' } : {}),
+              end: c.L >= 7 ? z0 => { actor({ kind: 'frost_burst', sid: c.sid, x: z0.x, y: z0.y, r: r * 1.1, T: .35 }); hitAll(q => inCircle(q, z0, r * 1.1), c.d * .9, { sid: c.sid, dt: 'magic', kb: 12, extra: true }); } : null });
+          } });
+      };
+      const p0 = dense(55, 220) || (near() && { x: near().x, y: near().y }) || P(H().x, H().y, c.a, 130);
+      launch(p0, null);
+      dropPts([p0], 60, 220).forEach((q, k) => launch(q, 'drop_' + k));
+    },
+    meteor_arrows(c) {
+      const h = H(), n = 1 + Q('shot'), k0 = (c.L >= 3 ? 1.25 : 1) * area(), baseSplit = c.L >= 7 ? 12 : 8;
+      const explode = (p, hitTarget) => {
+        if (p.burstDone) return;
+        p.burstDone = true;
+        const q = { x: p.x, y: p.y + 12 * K }, br = 44 * k0;
+        actor({ kind: 'meteor_burst', sid: c.sid, x: q.x, y: q.y, r: br, T: .32 });
+        hitAll(z => z !== hitTarget && inCircle(z, q, br), c.d * .55, { sid: c.sid, kb: 10, extra: true });
+        const isBig = !!(hitTarget && (hitTarget.tier || hitTarget.T?.boss));
+        const cnt = isBig ? baseSplit * 2 : baseSplit;
+        for (let j = 0; j < cnt; j++) {
+          const sa = p.a + j * (PI * 2 / cnt);
+          shoot({ x: p.x, y: p.y, a: sa, v: 320, life: .55 * k0, r: 9, pierce: c.L >= 5 ? 2 : 1, d: c.d * .42, sid: c.sid, look: 'bigarrow', kb: 6, skip: hitTarget, o: { extra: true } });
+        }
+      };
+      for (let i = 0; i < n; i++) {
+        const a = c.a + (i - (n - 1) / 2) * .18;
+        shoot({ x: h.x, y: h.y - 16 * K, a, v: 360, life: .62, r: 13, pierce: 0, d: c.d, sid: c.sid, look: 'meteorarrow', kb: 14, onHit: (p, z) => explode(p, z), onEnd: p => explode(p, null) });
+      }
+    },
+    prayer_ring(c) {
+      actors = actors.filter(o => !(o.kind === 'prayer_ring' && o.sid === c.sid));
+      const r = 90 * (c.L >= 3 ? 1.25 : 1) * area(), dur = (c.L >= 5 ? 4 : 3) * (1 + .3 * Q('summon')), mt = Math.round(dur / .5);
+      actor({ kind: 'prayer_ring', sid: c.sid, x: H().x, y: H().y, r, T: dur, every: .5, maxTicks: mt, pulse: 0,
+        update: (o, dt) => { o.x = H().x; o.y = H().y; if (o.pulse > 0) o.pulse = Math.max(0, o.pulse - dt * 3); },
+        tick: o => { o.pulse = 1; hitAll(z => inCircle(z, o, o.r), c.d, { sid: c.sid, dt: 'magic', kb: 3, maxHits: mt, on: z => A.mark('judgment', z, c) }); },
+        end: o => { if (c.L >= 7) { actor({ kind: 'shock_ring', sid: c.sid, x: o.x, y: o.y, r0: o.r * .4, r1: o.r * 1.25, col: '#ffe88a', T: .32 }); hitAll(z => inCircle(z, o, o.r * 1.25), c.d * 1.5, { sid: c.sid, dt: 'magic', kb: 14, extra: true, on: z => A.mark('judgment', z, c) }); } } });
+    },
+    gospel_bell(c) {
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), rings = c.L >= 7 ? [100, 148, 188] : [100, 148];
+      const dropBell = (pt, grp) => {
+        if (!pt) return;
+        actor({ kind: 'gospel_bell', sid: c.sid, x: pt.x, y: pt.y, r: 54 * k0, T: .72 });
+        wait(.18, () => {
+          actor({ kind: 'shock_ring', sid: c.sid, x: pt.x, y: pt.y, r0: 14, r1: 54 * k0, col: '#ffd860', T: .28 });
+          hitAll(z => inCircle(z, pt, 54 * k0), c.d * .85, Object.assign({ sid: c.sid, dt: 'magic', kb: 10, cc: ['stun', .4], on: z => { if (c.L >= 5) A.mark('judgment', z, c); } }, grp ? { hitGroup: grp } : {}));
+        });
+        rings.forEach((rad, wi) => {
+          wait(.34 + wi * .18, () => {
+            const rr = rad * k0;
+            actor({ kind: 'shock_ring', sid: c.sid, x: pt.x, y: pt.y, r0: Math.max(20, rr - 48), r1: rr, col: '#fff0a8', T: .3 });
+            hitAll(z => inCircle(z, pt, rr), c.d * .45, Object.assign({ sid: c.sid, dt: 'magic', kb: wi === rings.length - 1 && c.L >= 7 ? 20 : 6, on: z => { if (c.L >= 5) A.mark('judgment', z, c); } }, grp ? { hitGroup: grp } : {}));
+          });
+        });
+      };
+      const p0 = dense(60, 220) || (near() && { x: near().x, y: near().y }) || H();
+      dropBell(p0, null);
+      dropPts([p0], 65, 220).forEach((q, k) => dropBell(q, 'drop_' + k));
+    },
+    seraph_wings(c) {
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), r = 165 * k0, half = 1.45;
+      const sweep = (side, dm = 1, o = {}) => {
+        const hh = H(), a = o.a ?? A.aimNow(c.a);
+        actor({ kind: 'seraph_wings', sid: c.sid, x: hh.x, y: hh.y, a, r, half, side, T: .32 });
+        hitAll(z => inFan(z, hh, a, r, half), c.d * dm, Object.assign({ sid: c.sid, dt: 'magic', kb: 14, on: z => { if (c.L >= 5) A.mark('judgment', z, c); } }, o));
+        return a;
+      };
+      const a0 = sweep(1, 1);
+      wait(.16, () => {
+        sweep(-1, 1, { a: a0 });
+        if (c.L >= 7) {
+          const hh = H();
+          for (let i = 0; i < 5; i++) shoot({ x: hh.x, y: hh.y - 16 * K, a: a0 + (i - 2) * .22, v: 340, life: .65, r: 10, pierce: 99, d: c.d * .55, sid: c.sid, look: 'beam', o: { dt: 'magic', extra: true } });
+        }
+      });
+      aftershock(.2, (k, dm) => sweep(k % 2 ? 1 : -1, dm, { a: a0, extra: true, hitGroup: 'aftershock_' + k }));
+    },
+    final_judgment(c) {
+      actors = actors.filter(o => !(o.kind === 'judgment_storm' && o.sid === c.sid));
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), arm = 135 * k0, w = 36 * k0, drops = 1 + Q('drop');
+      const strikeCross = (pt, dm = 1, big = false, grp = null) => {
+        const L = big ? arm * 1.45 : arm, W0 = big ? w * 1.4 : w;
+        actor({ kind: 'judgment_cross', sid: c.sid, x: pt.x, y: pt.y, L, w: W0, big, T: .36 });
+        for (const z of F()) {
+          const hit = [0, PI / 2, PI, PI * 1.5].some(dir => inLine(z, pt, dir, L, W0)) || inCircle(z, pt, W0 * .9);
+          if (!hit) continue;
+          const judged = (z.judgmentT || 0) > 0;
+          A.hurt(z, c.d * dm * (judged ? 2 : 1), pt, 8, c.sid, Object.assign({ dt: 'magic', detonate: judged }, grp ? { hitGroup: grp } : {}, big ? { extra: true } : {}));
+        }
+        if (c.L >= 5 && !big) zone({ x: pt.x, y: pt.y, r: 44 * k0, T: 1.5, every: .5, d: c.d * .35, sid: c.sid, look: 'holy', o: { dt: 'magic', extra: true } });
+      };
+      actor({ kind: 'judgment_storm', sid: c.sid, x: H().x, y: H().y, T: 3, every: .25, maxTicks: 12,
+        tick: () => {
+          const fs = F();
+          if (!fs.length) return;
+          const judgedList = fs.filter(z => (z.judgmentT || 0) > 0);
+          for (let k = 0; k < drops; k++) {
+            const pick = judgedList.length ? judgedList[Math.random() * judgedList.length | 0] : fs[Math.random() * fs.length | 0];
+            const pt = { x: pick.x + R(-14, 14) * K, y: pick.y + R(-10, 10) * K };
+            strikeCross(pt, 1, false, k ? 'drop_' + k : null);
+          }
+        },
+        end: () => {
+          if (c.L >= 7) {
+            const pt = dense(60, 260) || H();
+            strikeCross(pt, 2.4, true, null);
+          }
+        } });
+    },
+    thousand_spears(c) {
+      const k0 = (c.L >= 3 ? 1.25 : 1) * area(), waves = c.L >= 7 ? [68, 120, 172, 215] : [68, 120, 172];
+      const erupt = (pt, grp) => {
+        waves.forEach((rad, wi) => {
+          wait(wi * .15, () => {
+            const rr = rad * k0, inner = wi === 0 ? 0 : waves[wi - 1] * k0 * .6;
+            actor({ kind: 'spear_spikes', sid: c.sid, x: pt.x, y: pt.y, r: rr, rIn: inner, T: .38 });
+            const hit = [];
+            hitAll(z => inCircle(z, pt, rr) && D2(z, pt) >= inner * .7, c.d, Object.assign({ sid: c.sid, kb: 10, cc: ['air', .55], airVuln: true, on: z => hit.push(z) }, grp ? { hitGroup: grp } : {}));
+            if (c.L >= 5 && hit.length) wait(.55, () => { for (const z of hit) if (!z.dead) A.hurt(z, c.d * .4, z, 0, c.sid, { extra: true }); });
+          });
+        });
+      };
+      const h0 = { x: H().x, y: H().y };
+      erupt(h0, null);
+      dropPts([h0], 80, 220).forEach((q, k) => erupt(q, 'drop_' + k));
+    },
+    undead_march(c) {
+      const h = H(), a = c.a, k0 = (c.L >= 3 ? 1.25 : 1) * area(), width = 128 * k0, soldiers = 5 + Q('summon') * 2, distMax = 285, spd = 240;
+      const launchLine = (sx, sy, dir, dm, allowReturn) => {
+        const hitSet = new Set();
+        actor({ kind: 'ghost_march', sid: c.sid, x: sx, y: sy, sx, sy, a: dir, width, soldiers, dist: 0, distMax, T: distMax / spd + .08,
+          update: (o, dt) => {
+            o.dist += spd * dt;
+            o.x = o.sx + Math.cos(o.a) * o.dist * K;
+            o.y = o.sy + Math.sin(o.a) * o.dist * K / YS;
+            for (const z of F()) {
+              if (hitSet.has(z)) continue;
+              const dx = (z.x - o.x) / K, dy = (z.y - o.y) * YS / K;
+              const al = Math.abs(dx * Math.cos(o.a) + dy * Math.sin(o.a)), sd = Math.abs(-dx * Math.sin(o.a) + dy * Math.cos(o.a));
+              if (al < 24 && sd < o.width * .52 + 8) {
+                hitSet.add(z);
+                if (A.hurt(z, c.d * dm, o, 12, c.sid, { dt: 'magic', extra: dm < 1 }) !== false) { A.mark('curse', z, c); z.curseSummon = true; }
+              }
+            }
+          },
+          end: o => {
+            if (allowReturn && c.L >= 5) launchLine(o.x, o.y, dir + PI, .65, false);
+            if (!allowReturn || c.L < 5) {
+              if (c.L >= 7) { A.summon({ x: o.x, y: o.y }); A.summon({ x: o.x + 18 * K, y: o.y }); }
+            }
+          } });
+      };
+      launchLine(h.x, h.y, a, 1, true);
+    },
+    rolling_pipe(c) {
+      const h = H(), cnt = 1 + Q('summon'), k0 = (c.L >= 3 ? 1.25 : 1) * area(), maxB = c.L >= 7 ? 2 : 1, maxDist = 255;
+      for (let i = 0; i < cnt; i++) {
+        const a0 = c.a + (i - (cnt - 1) / 2) * .32;
+        actor({ kind: 'rolling_pipe', sid: c.sid, x: h.x, y: h.y, a: a0, v: 255, r: 28 * k0, w: 50 * k0, dist: 0, bounces: 0, maxB, hitSet: new Set(), T: 3.4,
+          update: (o, dt) => {
+            const step = o.v * dt;
+            o.x += Math.cos(o.a) * step * K;
+            o.y += Math.sin(o.a) * step * K / YS;
+            o.dist += step;
+            const prevX = o.x, prevY = o.y;
+            A.clamp(o);
+            const hitWall = Math.hypot(o.x - prevX, o.y - prevY) > 2 * K;
+            if (o.dist >= maxDist || hitWall) {
+              if (o.bounces < o.maxB) {
+                o.bounces++; o.dist = 0; o.a += PI; o.hitSet.clear();
+                if (c.L >= 5) o.v *= 1.25;
+                actor({ kind: 'shock_ring', sid: c.sid, x: o.x, y: o.y, r0: 10, r1: 36 * k0, col: '#ffd860', T: .22 });
+              } else { o.dead = true; return; }
+            }
+            const dm = o.bounces > 0 && c.L >= 5 ? 1.25 : 1;
+            for (const z of F()) {
+              if (o.hitSet.has(z)) continue;
+              if (inCircle(z, o, o.r)) {
+                o.hitSet.add(z);
+                A.hurt(z, c.d * dm, o, 18, c.sid, Object.assign({ kb: 18 }, i ? { hitGroup: 'summon_' + i } : {}));
+              }
+            }
+          } });
+      }
+    },
   });
   function summonSkeleton(p, opts={}) {
     const minions=actors.filter(o=>o.kind==='skeleton'&&!o.dead);
@@ -414,6 +639,101 @@ window.SKILLS = (A) => {
       else if(o.kind==='ko'){for(const [i,n] of ['ko_k','ko_dot','ko_o','ko_dot'].entries())gunImage(ctx,n,x+(i-1.5)*18*u,y-20*u*(1-Math.min(1,o.t/.3)),u);}
       else if(o.kind==='claw'){gunImage(ctx,'claw'+Math.min(2,Math.floor(o.t*5)),x,y-12*u,u);}
       else if(o.kind==='poison'||o.kind==='plague'){ctx.strokeStyle='rgba(130,210,80,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||28)*u,(o.r||28)*u/YS,0,0,2*PI);ctx.stroke();for(let j=0;j<5;j++)rect(x+Math.cos(j*1.4+o.t)*20*u,Y(o.y)+Math.sin(j*1.4+o.t)*10*u,1,2,'rgba(130,210,80,.35)');}
+      /* 12/02 新增 11 本技能书的代码占位特效（高辨识度形状与配色） */
+      else if (o.kind === 'sword_spike') {
+        const p = Math.min(1, o.t / o.T), al = 1 - p * .8, len = o.L * Math.min(1, p * 3.5) * u, wid = o.w * .45 * u * (1 - p * .4);
+        ctx.save(); ctx.translate(x, Y(o.y) - 8 * u); ctx.scale(1, 1 / YS); ctx.rotate(o.a); ctx.globalAlpha = al;
+        ctx.fillStyle = '#5ee8ff'; ctx.beginPath(); ctx.moveTo(0, -wid); ctx.lineTo(len, 0); ctx.lineTo(0, wid); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(0, -wid * .42); ctx.lineTo(len * .92, 0); ctx.lineTo(0, wid * .42); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      } else if (o.kind === 'shock_ring') {
+        const p = Math.min(1, o.t / o.T), rr = (o.r0 + (o.r1 - o.r0) * p) * u;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p); ctx.strokeStyle = o.col || '#ffd860'; ctx.lineWidth = Math.max(2, 4 * u * (1 - p * .5));
+        ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.stroke(); ctx.restore();
+      } else if (o.kind === 'frost_burst') {
+        const p = Math.min(1, o.t / o.T), rr = o.r * (.45 + .6 * p) * u;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.fillStyle = 'rgba(135,225,255,.32)'; ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = '#d8f6ff'; ctx.lineWidth = 2.5 * u;
+        for (let k = 0; k < 6; k++) { const aa = k * PI / 3 + p * .4; ctx.beginPath(); ctx.moveTo(x, Y(o.y)); ctx.lineTo(x + Math.cos(aa) * rr, Y(o.y) + Math.sin(aa) * rr / YS); ctx.stroke(); }
+        ctx.restore();
+      } else if (o.kind === 'meteor_burst') {
+        const p = Math.min(1, o.t / o.T), rr = o.r * (.4 + .75 * p) * u;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p);
+        ctx.fillStyle = 'rgba(255,190,65,.38)'; ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.stroke();
+        ctx.restore();
+      } else if (o.kind === 'prayer_ring') {
+        const rr = o.r * u, pul = o.pulse || 0;
+        ctx.save();
+        ctx.fillStyle = `rgba(255,235,140,${.10 + .16 * pul})`; ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = `rgba(255,230,120,${.65 + .35 * pul})`; ctx.lineWidth = (2 + 2 * pul) * u;
+        ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr, rr / YS, 0, 0, 2 * PI); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,220,.7)'; ctx.lineWidth = 1.5 * u;
+        ctx.beginPath(); ctx.ellipse(x, Y(o.y), rr * .78, rr * .78 / YS, 0, 0, 2 * PI); ctx.stroke();
+        for (let k = 0; k < 8; k++) { const aa = o.t * 1.4 + k * PI / 4; rect(x + Math.cos(aa) * rr * .89 - u, Y(o.y) + Math.sin(aa) * rr * .89 / YS - u, 2.5, 2.5, '#fff8c8'); }
+        ctx.restore();
+      } else if (o.kind === 'gospel_bell') {
+        const fallP = Math.min(1, o.t / .18), al = Math.max(0, 1 - Math.max(0, o.t - .35) / .37);
+        const by = Y(o.y) - (1 - fallP) * 140 * u - 16 * u;
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.fillStyle = '#e8b030'; ctx.beginPath(); ctx.arc(x, by - 12 * u, 14 * u, PI, 0); ctx.lineTo(x + 20 * u, by + 10 * u); ctx.lineTo(x - 20 * u, by + 10 * u); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#fff5b8'; ctx.lineWidth = 2 * u; ctx.stroke();
+        ctx.fillStyle = '#fff3a0'; ctx.beginPath(); ctx.arc(x, by + 12 * u, 4 * u, 0, 2 * PI); ctx.fill();
+        ctx.restore();
+      } else if (o.kind === 'seraph_wings') {
+        const p = Math.min(1, o.t / o.T), al = Math.max(0, 1 - p);
+        const sweepA = o.a + o.side * (-o.half + o.half * 2 * Math.min(1, p * 1.6));
+        ctx.save(); ctx.translate(x, Y(o.y) - 10 * u); ctx.scale(1, 1 / YS); ctx.globalAlpha = al;
+        ctx.fillStyle = 'rgba(255,245,175,.28)'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, o.r * u, o.a - o.half, o.a + o.half); ctx.closePath(); ctx.fill();
+        for (let k = -2; k <= 2; k++) { const fa = sweepA + k * .14, fl = o.r * (1 - Math.abs(k) * .1) * u; ctx.strokeStyle = k === 0 ? '#ffffff' : '#ffe478'; ctx.lineWidth = (5 - Math.abs(k)) * u; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(fa) * fl, Math.sin(fa) * fl); ctx.stroke(); }
+        ctx.restore();
+      } else if (o.kind === 'judgment_cross') {
+        const p = Math.min(1, o.t / o.T), al = Math.max(0, 1 - p * .9), L = o.L * u, W0 = o.w * u * (1 - p * .35);
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.fillStyle = o.big ? 'rgba(255,215,90,.42)' : 'rgba(255,235,130,.36)';
+        ctx.fillRect(x - L, Y(o.y) - W0 / (2 * YS), L * 2, W0 / YS);
+        ctx.fillRect(x - W0 / 2, Y(o.y) - L / YS, W0, L * 2 / YS);
+        ctx.fillStyle = 'rgba(255,255,235,.85)';
+        ctx.fillRect(x - W0 * .22, Y(o.y) - 160 * u, W0 * .44, 160 * u);
+        ctx.strokeStyle = '#fff7c2'; ctx.lineWidth = 2 * u;
+        ctx.strokeRect(x - L, Y(o.y) - W0 / (2 * YS), L * 2, W0 / YS);
+        ctx.strokeRect(x - W0 / 2, Y(o.y) - L / YS, W0, L * 2 / YS);
+        ctx.restore();
+      } else if (o.kind === 'spear_spikes') {
+        const p = Math.min(1, o.t / o.T), al = Math.max(0, 1 - p * .9), rise = Math.min(1, p * 4), cnt = 14, rr = (o.r + o.rIn) * .5;
+        ctx.save(); ctx.globalAlpha = al;
+        ctx.strokeStyle = 'rgba(215,235,255,.55)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(x, Y(o.y), o.r * u, o.r * u / YS, 0, 0, 2 * PI); ctx.stroke();
+        for (let k = 0; k < cnt; k++) {
+          const aa = k * 2 * PI / cnt + (o.r * .02), sx = x + Math.cos(aa) * rr * u, sy = Y(o.y) + Math.sin(aa) * rr * u / YS, h0 = 34 * rise * u;
+          ctx.fillStyle = '#c8ddf0'; ctx.beginPath(); ctx.moveTo(sx - 3.5 * u, sy); ctx.lineTo(sx, sy - h0); ctx.lineTo(sx + 3.5 * u, sy); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - .8 * u, sy - h0, 1.6 * u, h0 * .7);
+        }
+        ctx.restore();
+      } else if (o.kind === 'ghost_march') {
+        const perpX = -Math.sin(o.a), perpY = Math.cos(o.a) / YS;
+        ctx.save(); ctx.globalAlpha = .82;
+        for (let k = 0; k < o.soldiers; k++) {
+          const off = (k - (o.soldiers - 1) / 2) * (o.width / Math.max(1, o.soldiers - 1));
+          const sx = x + perpX * off * u, sy = Y(o.y) + perpY * off * u, bob = Math.sin(o.t * 16 + k) * 3 * u;
+          ctx.fillStyle = 'rgba(135,75,210,.55)'; ctx.beginPath(); ctx.ellipse(sx, sy, 10 * u, 5 * u, 0, 0, 2 * PI); ctx.fill();
+          ctx.fillStyle = '#9a68e8'; ctx.fillRect(sx - 6 * u, sy - 22 * u + bob, 12 * u, 18 * u);
+          ctx.fillStyle = '#c8f5e8'; ctx.fillRect(sx - 4 * u, sy - 28 * u + bob, 8 * u, 7 * u);
+          ctx.fillStyle = '#50ffd8'; ctx.fillRect(sx - 2 * u, sy - 26 * u + bob, 2 * u, 2 * u); ctx.fillRect(sx + 1 * u, sy - 26 * u + bob, 2 * u, 2 * u);
+        }
+        ctx.restore();
+      } else if (o.kind === 'rolling_pipe') {
+        /* 原创复古工业金属蓝灰滚动管道（带铆钉与黄黑警示环，非马里奥绿管） */
+        const pw = o.w * u, pr = 14 * u, spin = (o.t * 12) % 1;
+        ctx.save(); ctx.translate(x, Y(o.y) - 10 * u); ctx.rotate(o.a + PI / 2);
+        ctx.fillStyle = '#3a4f66'; ctx.fillRect(-pw / 2, -pr, pw, pr * 2);
+        ctx.fillStyle = '#5f7e9e'; ctx.fillRect(-pw / 2 + 2 * u, -pr + 2 * u, pw - 4 * u, pr * .7);
+        ctx.fillStyle = '#9ac0de'; ctx.fillRect(-pw / 2 + 2 * u, -pr + (2 + spin * 14) * u, pw - 4 * u, 3 * u);
+        ctx.fillStyle = '#f2c138'; ctx.fillRect(-pw / 2 + 4 * u, -pr, 5 * u, pr * 2); ctx.fillRect(pw / 2 - 9 * u, -pr, 5 * u, pr * 2);
+        ctx.fillStyle = '#1b2430'; ctx.fillRect(-pw / 2, -pr - 2 * u, 4 * u, pr * 2 + 4 * u); ctx.fillRect(pw / 2 - 4 * u, -pr - 2 * u, 4 * u, pr * 2 + 4 * u);
+        ctx.strokeStyle = '#d4e8f8'; ctx.lineWidth = 1.5 * u; ctx.strokeRect(-pw / 2, -pr, pw, pr * 2);
+        ctx.restore();
+      }
     }
   }
 
@@ -471,7 +791,7 @@ window.SKILLS = (A) => {
         for (let j = 0; j < 14; j++) { const aa = j * 2.4 + z.t * (j % 2 ? 1.2 : -.9), rr = z.r * (.25 + .7 * ((j * 37) % 10) / 10); pix(x + Math.round(Math.cos(aa) * rr * u), y + Math.round(Math.sin(aa) * rr * u / YS) - Math.round(((z.t * 10 + j * 3) % 8) * u), j % 3 ? 'rgba(154,80,224,' + (.8 * k) + ')' : 'rgba(30,8,40,' + (.9 * k) + ')', 2 * u); }
         continue; }
       if(z.look==='wind'&&DATA.skills[z.sid]?.sys==='剑'){window.PIXEL_SKILL_FX?.effect(ctx,{k:'swordArt',art:'ring',r:z.r,t:z.t%.3,T:.3},X(z.x),Y(z.y),u,YS);continue;}
-      const col = { fire: '255,110,40', rain: '200,210,230', holy: '255,240,170', spark: '255,240,120', wind: '220,230,240' }[z.look] || '255,255,255';
+      const col = { fire: '255,110,40', rain: '200,210,230', holy: '255,240,170', spark: '255,240,120', wind: '220,230,240', frostmist: '130,225,255' }[z.look] || '255,255,255';
       ctx.strokeStyle = `rgba(${col},.35)`; ctx.beginPath(); ctx.ellipse(X(z.x), Y(z.y), z.r * u, z.r * u / YS, 0, 0, 7); ctx.stroke();
       for (let k = 0; k < 6; k++) { const aa = Math.random() * 7, rr = Math.random() * z.r; pix(X(z.x) + Math.round(Math.cos(aa) * rr * u), Y(z.y) + Math.round(Math.sin(aa) * rr * u / YS) - (z.look === 'rain' ? Math.round(Math.random() * 8 * u) : 0), `rgba(${col},.35)`, z.look === 'rain' ? 1 : 2); } }
     for (const m of marks) if (m.k === 'stuck') { if(window.SPEAR_SKILL_FX?.stuck(ctx,m,X(m.x),Y(m.y),u,YS))continue; const ca = Math.cos(m.a), sa = Math.sin(m.a) / YS; for (let j = 0; j < 12; j++) pix(X(m.x) - Math.round(ca * j * 1.5 * u), Y(m.y) - Math.round((sa * j * 1.5 + j * .6) * u), j < 3 ? '#e8ecf4' : '#a89a80'); }
@@ -504,6 +824,19 @@ window.SKILLS = (A) => {
       else if(DATA.skills[p.sid]?.sys==='剑'&&p.look==='crescent'&&window.PIXEL_SKILL_FX?.projectile(ctx,p,x,y,u)){}
       else if(p.sid==='guard'&&p.look==='sword'&&window.PIXEL_SKILL_FX){PIXEL_SKILL_FX.sword(ctx,x,y,p.a,u,20,true,'guard',p.t);}
       else if(p.look==='gunmissile'||p.look==='gunshell'){gunImage(ctx,p.look==='gunshell'?'shell':'missile'+(Math.floor(p.t*10)%2),x,y,u,p.a+PI/2);}
+      else if (p.look === 'swordgale') {
+        ctx.save(); ctx.translate(x, y); ctx.scale(1, 1 / YS); ctx.rotate(p.a);
+        const rr = (p.r || 16) * u;
+        ctx.strokeStyle = '#62ecff'; ctx.lineWidth = 4 * u; ctx.beginPath(); ctx.arc(-rr * .3, 0, rr, -1.1, 1.1); ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.arc(-rr * .2, 0, rr * .85, -1, 1); ctx.stroke();
+        ctx.restore();
+      } else if (p.look === 'frostarrow' || p.look === 'meteorarrow') {
+        const isIce = p.look === 'frostarrow';
+        ctx.save(); ctx.translate(x, y); ctx.rotate(Math.atan2(sa, ca));
+        ctx.fillStyle = isIce ? '#9cecff' : '#ffd24c'; ctx.fillRect(-16 * u, -3 * u, 26 * u, 6 * u);
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(16 * u, 0); ctx.lineTo(6 * u, -7 * u); ctx.lineTo(6 * u, 7 * u); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
       else if (p.look === 'crescent') { for (let j = -6 * b; j <= 6 * b; j++) { const off = (1 - (j / (6 * b)) ** 2) * 4 * b; pix(x + Math.round((-sa * j + ca * off) * u), y + Math.round((ca * j + sa * off) * u), Math.abs(j) < 2 * b ? '#ffffff' : '#bfe8ff'); } }
       else if (p.look === 'arrow' || p.look === 'bigarrow' || p.look === 'feather' || p.look === 'spear' || p.look === 'sword') { const n = p.look === 'bigarrow' ? 22 : p.look === 'spear' ? 16 : 9, q = p.look === 'bigarrow' ? 2 * b : 1, c1 = p.look === 'feather' ? '#9ff0c8' : p.look === 'bigarrow' ? '#fff6c0' : '#e8ecf4';
         FXTINT.physical(ctx,()=>{for (let j = 0; j < n; j++) pix(x - Math.round(ca * j * 1.5 * u), y - Math.round(sa * j * 1.5 * u), j < 2 ? c1 : j > n - 3 ? '#e8e0c8' : p.look === 'bigarrow' ? '#ffe9a0' : '#8a5a2a', q);}); }

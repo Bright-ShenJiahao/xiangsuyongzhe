@@ -10,16 +10,24 @@ window.DATA = {
     bow: { name: '弓', skill: '速射', icon: 'bow', type: 'agi', desc: '远程直线箭，射最近的敌人，能穿过一个。', cd: .55, dmg: 4, range: 153, pierce: 1, sys: '弓' },
     staff: { name: '法杖', skill: '火球术', icon: 'fire', type: 'int', desc: '砸向远处的敌群，落地炸开一圈。', cd: 1.5, dmg: 9, range: 135, boom: 30, sys: '法杖' },
   },
-  // 11/25 装备：本局有效，通关自动卖给士兵 / 大法师换水晶；三阶（t=1/2/3）。st=[各阶数值]，fx 进 calc，dmgP/dmgM 为物理 / 法术招式伤害
+  /* 12/02 永久装备（皇宫兵器库直买，6 部位每防具部位含力量/敏捷/智力三流派分支，保留旧 id 兼容旧档） */
   gearSlots: { helm: '头盔', armor: '铠甲', belt: '腰带', boots: '鞋子', acc: '配饰' },
   gear: {
-    helmP: { slot: 'helm', tag: '头盔', g: '盔', names: ['皮盔', '铁盔', '精钢盔'], st: [{ pdef: 1, dmgP: .03 }, { pdef: 2, dmgP: .05 }, { pdef: 3, dmgP: .07 }] },
-    helmM: { slot: 'helm', tag: '头盔', g: '帽', names: ['布帽', '法帽', '贤者帽'], st: [{ mdef: 1, dmgM: .03 }, { mdef: 2, dmgM: .05 }, { mdef: 3, dmgM: .07 }] },
-    plate: { slot: 'armor', tag: '铠甲', g: '甲', img: 'art/ui2/heavy_armor.png', names: ['皮甲', '锁甲', '板甲'], st: [{ pdef: 2, hp: 10 }, { pdef: 4, hp: 20 }, { pdef: 6, hp: 32 }] },
-    robe: { slot: 'armor', tag: '铠甲', g: '袍', names: ['布袍', '法袍', '星辉袍'], st: [{ mdef: 2, hp: 10 }, { mdef: 4, hp: 20 }, { mdef: 6, hp: 32 }] },
-    belt: { slot: 'belt', tag: '腰带', g: '带', names: ['皮带', '铁扣带', '金腰带'], st: [{ hp: 12 }, { hp: 24 }, { hp: 40 }] },
-    boots: { slot: 'boots', tag: '鞋子', g: '靴', img: 'art/ui2/boots.png', names: ['皮靴', '疾行靴', '疾风靴'], st: [{ agi: 1 }, { agi: 2 }, { agi: 3 }] },
-    ring: { slot: 'acc', tag: '配饰', g: '戒', names: ['铜戒', '银戒', '智者之戒'], st: [{ int: 1 }, { int: 2 }, { int: 3 }] },
+    helmP: { slot: 'helm', style: 'str', icon: 'helmP', tag: '头盔', g: '盔', names: ['皮盔', '铁盔', '精钢盔'], st: [{ pdef: 1, dmgStr: .03 }, { pdef: 2, dmgStr: .05 }, { pdef: 3, dmgStr: .07 }] },
+    helmA: { slot: 'helm', style: 'agi', icon: 'helmP', tag: '头盔', g: '帽', names: ['猎帽', '游侠帽', '疾风兜帽'], st: [{ agi: 1, dmgAgi: .03 }, { agi: 2, dmgAgi: .05 }, { agi: 3, dmgAgi: .07 }] },
+    helmM: { slot: 'helm', style: 'int', icon: 'helmM', tag: '头盔', g: '帽', names: ['布帽', '法帽', '贤者帽'], st: [{ mdef: 1, dmgInt: .03 }, { mdef: 2, dmgInt: .05 }, { mdef: 3, dmgInt: .07 }] },
+    plate: { slot: 'armor', style: 'str', icon: 'plate', tag: '铠甲', g: '甲', img: 'art/ui2/heavy_armor.png', names: ['皮甲', '锁甲', '板甲'], st: [{ pdef: 2, hp: 10, dmgStr: .02 }, { pdef: 4, hp: 20, dmgStr: .04 }, { pdef: 6, hp: 32, dmgStr: .06 }] },
+    leather: { slot: 'armor', style: 'agi', icon: 'plate', tag: '铠甲', g: '衣', names: ['轻皮衣', '影行衣', '幻影轻甲'], st: [{ agi: 1, hp: 8, dmgAgi: .02 }, { agi: 2, hp: 16, dmgAgi: .04 }, { agi: 3, hp: 26, dmgAgi: .06 }] },
+    robe: { slot: 'armor', style: 'int', icon: 'robe', tag: '铠甲', g: '袍', names: ['布袍', '法袍', '星辉袍'], st: [{ mdef: 2, hp: 10, dmgInt: .02 }, { mdef: 4, hp: 20, dmgInt: .04 }, { mdef: 6, hp: 32, dmgInt: .06 }] },
+    belt: { slot: 'belt', style: 'str', icon: 'belt', tag: '腰带', g: '带', names: ['皮带', '铁扣带', '金腰带'], st: [{ str: 1, hp: 10, dmgStr: .02 }, { str: 2, hp: 20, dmgStr: .04 }, { str: 3, hp: 32, dmgStr: .06 }] },
+    beltA: { slot: 'belt', style: 'agi', icon: 'belt', tag: '腰带', g: '带', names: ['轻革带', '疾步带', '追风腰带'], st: [{ agi: 1, hp: 8, dmgAgi: .02 }, { agi: 2, hp: 16, dmgAgi: .04 }, { agi: 3, hp: 26, dmgAgi: .06 }] },
+    beltM: { slot: 'belt', style: 'int', icon: 'belt', tag: '腰带', g: '带', names: ['织纹带', '秘法带', '星辰腰带'], st: [{ int: 1, hp: 8, dmgInt: .02 }, { int: 2, hp: 16, dmgInt: .04 }, { int: 3, hp: 26, dmgInt: .06 }] },
+    bootsS: { slot: 'boots', style: 'str', icon: 'boots', tag: '鞋子', g: '靴', names: ['铁靴', '重战靴', '泰坦战靴'], st: [{ str: 1, pdef: 1, dmgStr: .02 }, { str: 2, pdef: 2, dmgStr: .04 }, { str: 3, pdef: 4, dmgStr: .06 }] },
+    boots: { slot: 'boots', style: 'agi', icon: 'boots', tag: '鞋子', g: '靴', img: 'art/ui2/boots.png', names: ['皮靴', '疾行靴', '疾风靴'], st: [{ agi: 1, dmgAgi: .03 }, { agi: 2, dmgAgi: .05 }, { agi: 3, dmgAgi: .07 }] },
+    bootsM: { slot: 'boots', style: 'int', icon: 'boots', tag: '鞋子', g: '履', names: ['布履', '魔纹靴', '星步靴'], st: [{ int: 1, mdef: 1, dmgInt: .02 }, { int: 2, mdef: 2, dmgInt: .04 }, { int: 3, mdef: 4, dmgInt: .06 }] },
+    bracer: { slot: 'acc', style: 'str', icon: 'ring', tag: '配饰', g: '腕', names: ['铁护腕', '战神护腕', '霸王护腕'], st: [{ str: 1, dmgStr: .03 }, { str: 2, dmgStr: .05 }, { str: 3, dmgStr: .07 }] },
+    charmA: { slot: 'acc', style: 'agi', icon: 'ring', tag: '配饰', g: '饰', names: ['羽饰', '鹰眼吊坠', '追影徽章'], st: [{ agi: 1, dmgAgi: .03 }, { agi: 2, dmgAgi: .05 }, { agi: 3, dmgAgi: .07 }] },
+    ring: { slot: 'acc', style: 'int', icon: 'ring', tag: '配饰', g: '戒', names: ['铜戒', '银戒', '智者之戒'], st: [{ int: 1, dmgInt: .03 }, { int: 2, dmgInt: .05 }, { int: 3, dmgInt: .07 }] },
   },
   // 武器三阶：加成该武器系所有招式伤害
   weaponNames: { gun: ['旧掌机','改装掌机','终极掌机'], common: ['旅人手套','冒险手套','大师手套'], sword: ['铁剑', '精钢剑', '传说之剑'], spear: ['铁枪', '精钢枪', '传说之枪'], bow: ['木弓', '复合弓', '传说之弓'], staff: ['木杖', '秘银杖', '传说之杖'] },
@@ -29,7 +37,7 @@ window.DATA = {
   stoneNames: ['', '低阶', '中阶', '高阶'],
   // 回塔顶自动结算的价格（水晶）
   sellWeapon: [1, 3, 8], sellGear: [1, 2, 4], sellStone: [0, 1, 2, 5], sellBook: [0, 1, 2, 4, 6],
-  statLabel: { pdef: '物防', mdef: '魔防', hp: '生命', agi: '敏捷', int: '智力', dmgP: '物理招式伤害', dmgM: '法术招式伤害' },
+  statLabel: { pdef: '物防', mdef: '魔防', hp: '生命', str: '力量', agi: '敏捷', int: '智力', con: '体魄', end: '耐力', dmgP: '物理招式伤害', dmgM: '法术招式伤害', dmgStr: '剑·枪伤害', dmgAgi: '弓·掌机伤害', dmgInt: '法杖·圣典·镰刀伤害' },
   // 属性：开局各 3 点，另有 5 点自由分配（备战页）
   attrs: [
     { id: 'str', name: '力量', desc: '剑、枪招式伤害 +6%、物防 +1、物理暴击伤害 +2% / 点' },
@@ -199,7 +207,7 @@ window.DATA = {
     staff: { name: '火球术', brief: '火球落地爆炸', rg: 198, sys: '法杖', w: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 9, desc: '砸向怪最密处爆炸，点燃。', l3: '爆炸范围 +25%', l5: '留下火海 2 秒', l7: '一次砸 2 颗' },
     nova: { name: '霜冻新星', brief: '身边炸开寒气', rg: 52, sys: '法杖', w: 'staff', tier: 1, icon: 'nova', type: 'int', dt: 'magic', wu: .3, rc: .45, dmg: 8, frame: 'big', desc: '以自己为中心炸开寒气，叠 1 层缓滞（叠满 4 层冻结）。', l3: '范围 +25%', l5: '一次叠 2 层', l7: '飞出 8 根冰刺' },
     chain: { name: '闪电链', brief: '闪电链弹射', rg: 180, sys: '法杖', w: 'staff', tier: 1, icon: 'fire', type: 'int', dt: 'magic', wu: .3, rc: .4, dmg: 6, desc: "命中最近敌人后继续寻找附近目标，最多再弹3名；每跳伤害衰减15%，对缓滞目标每层额外 +15%。", l3: '弹 5 只', l5: '弹跳不衰减', l7: '同时两道' },
-    pillar: { name: '圣光惩戒', brief: '圣光柱砸目标', rg: 216, sys: '法杖', w: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 12, desc: '0.5 秒后在怪脚下降下光柱。', l3: '同时 2 道', l5: "落点留下1.5秒圣光区，持续造成30%技能伤害" },
+    pillar: { name: '天降光柱', brief: '圣光柱砸目标', rg: 216, sys: '法杖', w: 'staff', tier: 2, icon: 'fire', type: 'int', dt: 'magic', wu: .4, rc: .4, dmg: 12, desc: '0.5 秒后在怪脚下降下光柱。', l3: '同时 2 道', l5: "落点留下1.5秒圣光区，持续造成30%技能伤害" },
     orbs: { name: '暗影黑雾', brief: '怪堆里放黑雾', rg: 198, sys: '法杖', w: 'staff', tier: 2, icon: 'nova', type: 'int', dt: 'magic', wu: .3, rc: .3, dmg: 4, desc: "在敌群处放置黑雾5秒，最多同时2团；雾内每0.5秒造成魔法伤害，首次有效命中施加30%减速。", l3: '黑雾变大 +25%', l5: '雾里的怪被诅咒', l7: '雾散时炸开' },
     thunder: { name: '雷霆之怒', brief: '连劈 4 道落雷', rg: 216, sys: '法杖', w: 'staff', tier: 3, icon: 'fire', type: 'int', dt: 'magic', wu: .6, rc: .5, dmg: 6, frame: 'big', desc: "在敌群附近依次落下最多4道雷；同一目标最多受击4次。对缓滞目标，每次释放的首次有效雷击伤害 +30%。", l5: "落雷处留下1.5秒雷区，与落雷共享命中上限", l7: '最后一道巨大天雷' },
     blizzard: { name: '暴风雪', brief: '跟着走的暴风雪', rg: 80, sys: '法杖', w: 'staff', tier: 3, icon: 'nova', type: 'int', dt: 'magic', wu: .4, rc: .4, hold: 2.5, dmg: 4, frame: 'big', desc: '2.5 秒内周围不断落下冰锥叠缓滞，跟着你走。', l3: '范围 +25%', l5: '持续 3.5 秒', l7: '结束时冻住的怪碎裂' },
@@ -512,27 +520,27 @@ window.DATA = {
   [['fieldmist', 'forest_mist'], ['fieldrain', 'forest_rain']].forEach(([id, img]) => window.DATA.maps.push(Object.assign({}, f, { id, img: 'art/map/' + img + '.webp', hidden: true, open: false, wx: id === 'fieldrain' ? '雨' : '薄雾', amb: Object.assign({}, f.amb, { rays: [] }, id === 'fieldrain' ? { rain: 1, leaf: null, flies: null } : {}) }))); })();
 window.DATA.calc = function (b) {
   const DATA = window.DATA;
-  const fx = {}, add = o => { for (const k in (o || {})) fx[k] = (fx[k] || 0) + o[k]; };
+  const fx = {}, ga = b.ga || {}, add = o => { for (const k in (o || {})) fx[k] = (fx[k] || 0) + o[k]; };
   for (const e of (b.items || [b.item])) { const id = e && e.id || e, it = DATA.startItems.find(i => i.id === id) || {}, m = 1;
     const f = {}; for (const k in (it.fx || {})) { f[k] = it.fx[k] * (it.d ? m : 1); if (it.cap && it.cap[k] != null) f[k] = it.cap[k] < 0 ? Math.max(it.cap[k], f[k]) : Math.min(it.cap[k], f[k]); } add(f); add(it.cost); } add(b.gfx); add((DATA.habits.find(h => h.id === b.habit) || {}).fx);
   const A = {}; for (const a of DATA.attrs) A[a.id] = (b.attrs && b.attrs[a.id] || 0) + (b.train && b.train[a.id] || 0) + (fx[a.id] || 0);
   const W = DATA.weapons[b.weapon] || DATA.weapons.sword, type = W.type || 'str';
   const out = {
     A, fx,
-    dmg: 1 + .06 * A[type] + (fx.dmg || 0),        // 起手兵器那一系的伤害倍率
-    spd: Math.min(1.3, 1 + .02 * A.agi + (fx.spd || 0)),                    // 出手速度倍率（冷却 ÷ 它）
+    dmg: 1 + .06 * A[type] + (fx.dmg || 0),
+    spd: Math.min(1.3, 1 + .02 * A.agi + (fx.spd || 0)),
     area: Math.min(1.25, Math.max(.8, 1 + .02 * A.int + (fx.area || 0))),
     move: 1 + (fx.move || 0),
-    // 11/24 暴击分物理 / 魔法：暴击率 1% 起（物理 + 敏捷 1%/点，魔法 + 智力 1%/点，上限 60%）；暴击伤害 150% 起（物理 + 力量 2%/点，魔法 + 智力 2%/点）
     critP: Math.min(.6, Math.max(0, .01 + .01 * A.agi + (fx.crit || 0) + (fx.critP || 0))), critM: Math.min(.6, Math.max(0, .01 + .01 * A.int + (fx.crit || 0) + (fx.critM || 0))),
     critMulP: 1.5 + .02 * A.str + (fx.critMul || 0) + (fx.critMulP || 0), critMulM: 1.5 + .02 * A.int + (fx.critMul || 0) + (fx.critMulM || 0),
-    eva: Math.min(.25, Math.max(0, .005 * A.agi + (fx.eva || 0))),   // 闪避：物理、魔法都能躲；敏捷 0.5%/点，上限 25%
-    // 防御：受到的伤害 × 100 / (100 + 防御)，最多减 50%。物防 = 耐力 × 4 + 力量 × 1，魔防 = 耐力 × 4 + 智力 × 1，再加宝物
+    eva: Math.min(.25, Math.max(0, .005 * A.agi + (fx.eva || 0))),
     pdef: Math.max(0, 4 * A.end + A.str + (fx.pdef || 0)), mdef: Math.max(0, 4 * A.end + A.int + (fx.mdef || 0)),
-    hp: Math.round((55 + 10 * A.con + (fx.hp || 0)) * (1 + (fx.hpMul || 0))),
-    xp: 1 + (fx.xp || 0), coin: fx.coin || 0, pick: 1 + (fx.pick || 0),
+    hp: Math.round((55 + 10 * A.con + (fx.hp || 0)) * (1 + (fx.hpMul || 0) + (ga.hpMul || 0))),
+    xp: 1 + (fx.xp || 0) + (ga.xp || 0), coin: fx.coin || 0, pick: 1 + (fx.pick || 0),
+    prof: 1 + (ga.prof || 0), boss: ga.boss || 0, dot: 1 + (ga.dot || 0), takeRed: ga.takeRed || 0,
   };
-  const r = c => Math.min(.5, c / (c + 100)); out.pIn = 1 - r(out.pdef); out.mIn = 1 - r(out.mdef);   // pIn / mIn：受到物理 / 魔法伤害的倍率
+  const r = c => Math.min(.5, c / (c + 100)), tMul = Math.max(.3, 1 - (ga.takeRed || 0));
+  out.pIn = (1 - r(out.pdef)) * tMul; out.mIn = (1 - r(out.mdef)) * tMul;
   return out;
 };
 // 能掉 / 能买的书：还没拿到的；第一章初阶、中阶一直有，高阶第 4 站起（精英、小头目随时可能掉），宗师第一章不出
@@ -668,7 +676,9 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
   DATA.oathPool = r => {const held=typeof r==='string'?new Set([r]):DATA.heldWeapons(r);return Object.keys(DATA.oaths).filter(id=>id!=='traveler'&&!DATA.oaths[id].retired&&(!DATA.oaths[id].w||held.has(DATA.oaths[id].w)));};
   DATA.affixes.push(
     ['标签增伤',[4,8,12],'tag'],['标记目标伤害',[3,6,10],'marked'],['闪避',[1,2,4],'eva'],
-    ['移速',[2,4,6],'move'],['翻滚回格',[3,6,10],'roll'],['铜钱获得',[3,6,10],'coin']);
+    ['移速',[2,4,6],'move'],['翻滚回格',[3,6,10],'roll'],['铜钱获得',[3,6,10],'coin'],
+    ['生命上限',[4,8,14],'hpMul'],['受击减伤',[2,4,7],'takeRed'],['对首领伤害',[5,10,18],'boss'],
+    ['技能书熟练度',[6,12,20],'prof'],['经验获取',[4,8,14],'xp'],['异常与持续伤害',[6,12,20],'dot']);
   DATA.weaponTags = w => [...new Set(Object.values(DATA.skills).filter(s=>s.w===w).flatMap(s=>s.tags||[]))];
   DATA.rollAffix = (r,used=new Set(),grade) => {
     const choices=DATA.affixes.map((a,i)=>i).filter(i=>!used.has(i)&&(DATA.affixes[i][2]!=='tag'||DATA.weaponTags(r.weapon).length));
@@ -791,12 +801,15 @@ DATA.terms = [
     /* 剑 */
     sword: 'slash', whirl: 'slash', guard: 'summon', wave: 'shot', phantom: 'slash',
     flash: 'slash', storm: 'summon', holysword: 'drop', huntingblade: 'shot', sworddomain: 'summon',
+    sword_burst: 'drop', sword_gale: 'shot',
     /* 枪 */
     spear: 'slash', sweep: 'slash', javelin: 'shot', hundred: 'slash', rising: 'slash',
     drill: 'shot', leap: 'drop', dragon: 'summon', meteorjavelins: 'drop', returningthrust: 'slash', knightcharge: 'slash',
+    thousand_spears: 'drop',
     /* 弓 */
     bow: 'shot', fan: 'shot', homing: 'shot', rain: 'drop', barrage: 'shot',
     pierce: 'shot', cyclone: 'shot', starfall: 'drop', falcondive: 'summon', moonshower: 'drop',
+    frost_arrow: 'drop', meteor_arrows: 'shot',
     /* 法杖 */
     staff: 'drop', nova: 'drop', chain: 'shot', pillar: 'drop', orbs: 'drop',
     thunder: 'drop', blizzard: 'summon', abyss: 'summon', magicmissiles: 'shot', fireburst: 'drop',
@@ -804,10 +817,85 @@ DATA.terms = [
     /* 圣典 */
     h_pages: 'shot', h_sword: 'drop', h_smite: 'drop', h_shield: 'summon', h_water: 'drop',
     h_beam: 'summon', h_verdict: 'drop', h_seraph: 'slash',
+    prayer_ring: 'summon', gospel_bell: 'drop', seraph_wings: 'slash', final_judgment: 'drop',
     /* 镰刀 */
     d_reap: 'slash', d_return: 'shot', d_curse: 'drop', d_hook: 'shot', d_siphon: 'summon',
-    d_burst: 'drop', d_blood: 'slash', d_death: 'drop', d_feast: 'drop', d_harvest: 'slash', d_grave: 'summon'
+    d_burst: 'drop', d_blood: 'slash', d_death: 'drop', d_feast: 'drop', d_harvest: 'slash', d_grave: 'summon',
+    undead_march: 'summon',
+    /* 掌机补齐 */
+    rolling_pipe: 'summon'
   };
+  /* 12/02 新增 11 本技能书（对齐每系至少 12 本，含 Lv3/Lv5/Lv7 修炼与占位图标 reuseIcon） */
+  const NEW11 = {
+    sword_burst: {
+      name: '剑气喷发', sys: '剑', w: 'sword', tier: 2, type: 'str', dt: 'phys', icon: 'sword', reuseIcon: 'wave',
+      wu: .35, rc: .45, rg: 160, dmg: 5.5, hitCap: 4, tags: ['斩'], poolV2: true,
+      brief: '四周连刺 4 波大范围剑气', desc: '身边四周凭空刺出多道剑气，连刺 4 下，随机刺向周围怪群。',
+      l3: '剑气长度与宽度 +25%', l5: '每波多刺出 1 道剑气', l7: '第 4 波额外触发全周剑气震爆'
+    },
+    sword_gale: {
+      name: '乱舞剑风', sys: '剑', w: 'sword', tier: 2, type: 'str', dt: 'phys', icon: 'sword', reuseIcon: 'whirl',
+      wu: .3, rc: .45, rg: 240, dmg: 11.5, tags: ['斩'], poolV2: true,
+      brief: '向 4 个方向齐发穿透剑风', desc: '向随机 4 个方向发射高速宽幅剑气，直飞屏幕边缘并穿透沿途敌人。',
+      l3: '剑气宽度 +25%', l5: '命中附加流血', l7: '发射方向增至 6 个'
+    },
+    frost_arrow: {
+      name: '霜华之矢', sys: '弓', w: 'bow', tier: 2, type: 'agi', dt: 'magic', icon: 'bow', reuseIcon: 'nova',
+      wu: .4, rc: .45, rg: 220, dmg: 5.5, tags: ['射', '冰'], poolV2: true,
+      brief: '冰箭落地炸开寒气并叠缓滞', desc: '射出冰箭砸向怪群炸开大范围寒气，叠加缓滞并留存 2 秒寒霜领域。',
+      l3: '寒气与冰雾范围 +25%', l5: '落地爆炸额外多叠 1 层缓滞', l7: '冰雾结束时引发碎冰二次爆发'
+    },
+    meteor_arrows: {
+      name: '流星散矢', sys: '弓', w: 'bow', tier: 3, type: 'agi', dt: 'phys', icon: 'bow', reuseIcon: 'fan',
+      wu: .5, rc: .5, rg: 250, dmg: 18, tags: ['射'], poolV2: true,
+      brief: '远射大箭炸裂 8 支散矢', desc: '大箭射向远处炸开分裂出 8 支穿透小箭，命中精英或首领时分裂翻倍。',
+      l3: '爆炸范围与小箭射程 +25%', l5: '小箭可额外穿透 2 名敌人', l7: '基础分裂增至 12 支小箭'
+    },
+    prayer_ring: {
+      name: '祈祷之环', sys: '圣典', w: 'tome', pose: 'staff', tier: 1, type: 'int', dt: 'magic', icon: 'fire', reuseIcon: 'h_water',
+      wu: .3, rc: .4, rg: 180, dmg: 4.2, tick: .5, duration: 3, hitCap: 6, tags: ['圣光'], poolV2: true,
+      brief: '3 秒圣光环持续伤害并挂审判', desc: '围绕自身展开 3 秒祈祷光环，每 0.5 秒造成大范围圣光伤害并施加审判。',
+      l3: '光环半径 +25%', l5: '光环持续延长至 4 秒', l7: '结束时圣光震爆并额外造成一次伤害'
+    },
+    gospel_bell: {
+      name: '福音圣钟', sys: '圣典', w: 'tome', pose: 'staff', tier: 2, type: 'int', dt: 'magic', icon: 'fire', reuseIcon: 'h_smite',
+      wu: .4, rc: .45, rg: 220, dmg: 8.5, hitCap: 3, tags: ['圣光'], poolV2: true,
+      brief: '天降圣钟外扩声波并眩晕', desc: '天降大钟砸地眩晕敌人 0.4 秒，钟声一圈圈向外扩散冲击整片怪群。',
+      l3: '钟声外扩半径 +25%', l5: '外扩声波命中同时施加审判', l7: '声波扩散增至 3 圈并震退敌人'
+    },
+    seraph_wings: {
+      name: '熾天之翼', sys: '圣典', w: 'tome', pose: 'staff', tier: 3, type: 'int', dt: 'magic', icon: 'fire', reuseIcon: 'h_seraph',
+      wu: .5, rc: .55, rg: 185, dmg: 9, hitCap: 2, tags: ['圣光'], poolV2: true,
+      brief: '展开巨型光翼横扫大片扇形', desc: '身后展开炽白光翼向前方交叉抽打两下，扫荡超大扇形范围内的敌人。',
+      l3: '光翼扫荡范围 +25%', l5: '光翼命中附加审判', l7: '第二击向前喷射 5 枚穿透圣羽'
+    },
+    final_judgment: {
+      name: '终焉审判', sys: '圣典', w: 'tome', pose: 'staff', tier: 4, type: 'int', dt: 'magic', icon: 'fire', reuseIcon: 'h_verdict',
+      wu: .7, rc: .7, rg: 260, dmg: 5.5, tick: .25, duration: 3, hitCap: 12, tags: ['圣光'], poolV2: true,
+      brief: '3 秒十字光柱轰击，审判目标双倍伤', desc: '3 秒内连续降下巨型十字光柱轰击怪群，优先锁定审判目标且伤害翻倍。',
+      l3: '十字光柱宽度与长度 +25%', l5: '落点留下 1.5 秒圣焰持续灼烧', l7: '结束时降下超大终焉十字轰击怪群'
+    },
+    thousand_spears: {
+      name: '千枪地刺', sys: '枪', w: 'spear', tier: 3, type: 'str', dt: 'phys', icon: 'spear', reuseIcon: 'rising',
+      wu: .5, rc: .5, rg: 180, dmg: 9.2, hitCap: 2, tags: ['刺'], poolV2: true,
+      brief: '地面连爆 3 波地刺向外推并挑飞', desc: '身边地面刺出密林长枪向外推进 3 波，大范围伤害并将敌人挑飞。',
+      l3: '每波地刺半径 +25%', l5: '挑飞目标落地额外受到震地伤害', l7: '向外推进增至 4 波地刺'
+    },
+    undead_march: {
+      name: '亡者行军', sys: '镰刀', w: 'scythe', pose: 'sword', tier: 3, type: 'int', dt: 'magic', icon: 'sword', reuseIcon: 'd_grave',
+      wu: .55, rc: .55, rg: 240, dmg: 18.5, hitCap: 2, tags: ['黑暗'], poolV2: true,
+      brief: '幽魂士兵列阵踏过怪群并挂诅咒', desc: '召唤一列幽魂士兵沿直线踏过怪群，施加诅咒且死亡时有几率化作骷髅。',
+      l3: '幽魂军阵宽度 +25%', l5: '行军至终点后折返再踏一次', l7: '行军结束额外召唤 2 只骷髅助战'
+    },
+    rolling_pipe: {
+      name: '滚动管道', sys: '掌机', w: 'gun', pose: 'bow', tier: 2, type: 'agi', dt: 'phys', icon: 'bow', reuseIcon: 'g_tank',
+      wu: .4, rc: .45, rg: 240, dmg: 6.2, hitCap: 3, tags: ['数码'], poolV2: true,
+      brief: '复古金属管道向前碾压并撞边弹回', desc: '掷出像素金属管道向前高速滚动碾过整排怪物，撞到边缘后弹回一次。',
+      l3: '管道宽度与碾压范围 +25%', l5: '弹回后的碾压伤害与速度 +25%', l7: '最多可撞边弹回 2 次'
+    }
+  };
+  for (const s of Object.values(NEW11)) s.placeholderIcon = true;
+  Object.assign(DATA.skills, NEW11);
   DATA.skillQty = Q;
   for (const id of Object.keys(DATA.skills)) DATA.skills[id].qty = Q[id] || 'drop';
 })();

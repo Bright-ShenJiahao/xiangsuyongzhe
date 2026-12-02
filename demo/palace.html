@@ -86,6 +86,17 @@ body.narrow #mnBtn{display:block}
 #panel .reel { display: flex; justify-content: center; padding: 20px 0; }
 #panel .reel .win { width: 140px; height: 110px; border: 3px solid #ffd77a; background: #1a0e06; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #panel .reel img.bk { width: 56px; height: 56px; }
+.upTopRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.upTopRow .note{margin:0;flex:1;min-width:180px}
+.respecBtn{padding:5px 12px!important;font-size:13px;background:#53261b!important;border-color:#d88a52!important;color:#ffe2b8!important}
+.respecBtn:hover:not([disabled]){background:#6f3222!important;border-color:#ffd77a!important}
+#cfmMask{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
+#cfmMask>div{width:min(90vw,400px);background:#2a1d14;border:3px solid #ffd77a;border-radius:8px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.75);color:#f3e6c8}
+#cfmMask h4{margin:0 0 8px;color:#ffd77a;font-size:17px}
+#cfmMask p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#e6d8b4}
+#cfmMask .cfmBtns{display:flex;justify-content:flex-end;gap:10px}
+#cfmMask button{font:14px WenKai,serif;padding:6px 16px;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:5px;cursor:pointer}
+#cfmMask button.ok{background:#733220;border-color:#ffd77a;color:#fff}
 .upGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
 .up{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #4a3322}
 .upGrid .up{padding:6px 8px;border:1px solid #4a3322;border-radius:6px;background:#20150d;gap:7px}
@@ -155,6 +166,7 @@ body.narrow #mnBtn{display:block}
 </div>
 <div id="bub"></div>
 <div id="panel"><div id="pbox"><div class="phdr"><h3 id="pt"></h3><button id="pc" title="关闭">✕</button></div><div id="pl"></div></div></div>
+<div id="cfmMask"><div><h4 id="cfmT"></h4><p id="cfmM"></p><div class="cfmBtns"><button id="cfmNo">取消</button><button id="cfmYes" class="ok">确认</button></div></div></div>
 <script src="js/slot.js"></script><script src="js/eggs.js"></script><script src="js/portal.js"></script><script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/jobs.js"></script><script src="js/extra.js"></script>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -217,23 +229,20 @@ const UP = {
     ['iron', '减伤', '受到伤害 −3%', [40, 60, 90, 130]],
     ['aid', '每站回血', '每打完一站，回复最大生命 4%', [40, 70, 100]],
     ['xp', '突破', '技能书升级所需经验 −5%', [30, 50, 80]],
-    ['healup', '治愈之光', '所有回血效果（血瓶、篝火、每站回血等）+10%', [30, 55, 85]],
-    ['laststand', '背水庇护', '生命低于 30% 时，受到伤害再 −10%', [35, 60, 95]],
     ['prayer', '危急祈祷', '每站首次生命低于 30% 时，立刻回复 15%（1 级）/ 25%（2 级）生命', [50, 90]],
     ['lvheal', '成长之光', '每次升级回复最大生命 5%', [30, 55, 85]],
-    ['lightshield', '光盾', '一局开始后，前 N 次受到的攻击被完全挡住（N = 等级，用完不再补）', [45, 80, 120]]
+    ['lifeflow', '生命涌动', '每 10 秒回复 1%/2%/3% 最大生命', [45, 80, 120]]
   ],
   c: [
     ['coin', '开局铜钱', '开局铜钱 +20', [20, 40, 60]],
     ['disc', '折扣', '局内商店价格 −5%', [35, 60, 90]],
     ['shelf', '货架', '局内商店多 1 个格子', [80]],
-    ['drop', '幸运', '掉落率 +3%', [30, 50, 75, 100]],
+    ['drop', '幸运', '掉落率 +6%', [40, 85]],
     ['reroll', '重投', '每局多 1 次重投（商店和修炼）', [40, 80]],
     ['chest', '宝箱', '宝箱多 1 个选项', [120]],
-    ['xpg', '成长', '经验获取 +3%', [25, 40, 60, 90]],
+    ['xpg', '成长', '经验获取 +6%', [35, 75]],
     ['greed', '贪婪', '局内铜钱获取 +10%', [30, 55, 85]],
     ['banup', '排除', '商店「排除」次数 +1（基础每局 3 次）', [45, 85]],
-    ['interest', '利息', '每打完一站，按身上铜钱 5%/级 给利息（单次上限 15 铜钱）', [35, 65, 100]],
     ['cryup', '水晶收成', '每局结算获得的水晶 +5%', [40, 70, 110]],
     ['regular', '熟客', '局内商店出现「技能栏已有系」的书的概率 +5%', [35, 60, 95]],
     ['potstock', '血瓶常备', '局内商店每次必定有一瓶回血药水', [70]]
@@ -261,15 +270,37 @@ const UP = {
 };
 
 const UP_ICON = {
-  xp: 'xp', healup: 'heal_up', laststand: 'backwater', prayer: 'pray', lvheal: 'grow', lightshield: 'shield',
-  coin: 'coin', disc: 'disc', greed: 'greed', banup: 'ban', interest: 'interest', cryup: 'crystal', regular: 'regular', potstock: 'potion',
+  xp: 'xp', prayer: 'pray', lvheal: 'grow', lifeflow: 'heal_up',
+  coin: 'coin', disc: 'disc', greed: 'greed', banup: 'ban', cryup: 'crystal', regular: 'regular', potstock: 'potion',
   rollcd: 'rollcd', haste: 'cast_spd', qty_shot: 'qty_shot', qty_slash: 'qty_slash', qty_drop: 'qty_drop', qty_summon: 'qty_summon'
 };
 
-/* 旧存档兼容与退款：被删强化按原已花水晶退回；三格翻滚换算为翻滚冷却 2 级 */
+let metaSpent = (() => { try { return JSON.parse(LS.get('metaSpent') || '{}'); } catch (e) { return {}; } })();
+const saveMetaSpent = () => { if (GAME) LS.set('metaSpent', JSON.stringify(metaSpent)); };
+const groupUpLevels = grp => (UP[grp] || []).reduce((s, u) => s + (+owned[u[0]] || 0), 0);
+const actualCost = (base, grp) => Math.ceil(base * (1 + .1 * groupUpLevels(grp)));
+const estGroupSpent = grp => {
+  const costs = [];
+  for (const [id, , , arr] of UP[grp] || []) {
+    const lv = Math.min(arr.length, +owned[id] || 0);
+    for (let i = 0; i < lv; i++) costs.push(arr[i]);
+  }
+  return costs.reduce((acc, base, i) => acc + Math.ceil(base * (1 + .1 * i)), 0);
+};
+const groupRefund = grp => {
+  const lv = groupUpLevels(grp);
+  if (lv <= 0) return 0;
+  const rec = +metaSpent[grp] || 0;
+  return rec > 0 ? rec : estGroupSpent(grp);
+};
+
+/* 旧存档兼容与退款：被删强化按原已花水晶退回；光盾转生命涌动；幸运/成长按原级÷2向上取整换算并退差价 */
 let refundNote = 0;
 (function migrateMeta() {
-  const REFUND = { rev: [50], shield: [40, 70, 110], grit: [40, 70, 110], gift: [90], ex: [40], step: [70], first: [30, 50, 80] };
+  const REFUND = {
+    rev: [50], shield: [40, 70, 110], grit: [40, 70, 110], gift: [90], ex: [40], step: [70], first: [30, 50, 80],
+    healup: [30, 55, 85], laststand: [35, 60, 95], interest: [35, 65, 100]
+  };
   let changed = false, back = 0;
   for (const [k, costs] of Object.entries(REFUND)) {
     const lv = Math.max(0, Math.min(costs.length, +owned[k] || 0));
@@ -284,6 +315,27 @@ let refundNote = 0;
     delete owned.roll3;
     changed = true;
   } else if ('roll3' in owned) { delete owned.roll3; changed = true; }
+  if (owned.lightshield > 0) {
+    owned.lifeflow = Math.max(+owned.lifeflow || 0, Math.min(3, +owned.lightshield || 0));
+    delete owned.lightshield;
+    changed = true;
+  } else if ('lightshield' in owned) { delete owned.lightshield; changed = true; }
+  if (LS.get('metaV2') !== '1') {
+    const HALF = { drop: [[30, 50, 75, 100], [40, 85]], xpg: [[25, 40, 60, 90], [35, 75]] };
+    for (const [k, [oldC, newC]] of Object.entries(HALF)) {
+      const oldLv = Math.max(0, Math.min(oldC.length, +owned[k] || 0));
+      if (oldLv > 0) {
+        const newLv = Math.min(newC.length, Math.ceil(oldLv / 2));
+        let oldSum = 0, newSum = 0;
+        for (let i = 0; i < oldLv; i++) oldSum += oldC[i];
+        for (let i = 0; i < newLv; i++) newSum += newC[i];
+        if (oldSum > newSum) back += oldSum - newSum;
+        owned[k] = newLv;
+        changed = true;
+      }
+    }
+    if (GAME) LS.set('metaV2', '1');
+  }
   if (changed) {
     crystal += back;
     refundNote = back;
@@ -294,10 +346,6 @@ let refundNote = 0;
     }
   }
 })();
-
-const ALL_UP_IDS = [...UP.p, ...UP.c, ...UP.s].map(u => u[0]);
-const totalUpLevels = () => ALL_UP_IDS.reduce((s, id) => s + (+owned[id] || 0), 0);
-const actualCost = base => Math.ceil(base * (1 + .1 * totalUpLevels()));
 
 const NPC = [
   { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
@@ -426,7 +474,7 @@ const libAdd = id => {
   try { SEEN.add('s:' + id); } catch (e) {}
 };
 const spend = c => { crystal -= c; if (GAME) LS.set('crystal', crystal); };
-const bkIc = (id, cls = '') => { const ru = DATA.skills[id]?.reuseIcon || ''; return `<img class="bk ${cls}" src="art/ui2/sk/${id}.png" ${ru ? `onerror="this.onerror=null;this.src='art/ui2/sk/${ru}.png'"` : ''} alt="">`; };
+const bkIc = (id, cls = '') => { const S0 = DATA.skills[id], ru = S0?.reuseIcon || '', srcId = S0?.placeholderIcon && ru ? ru : id; return `<img class="bk ${cls}" src="art/ui2/sk/${srcId}.png" ${ru && srcId !== ru ? `onerror="this.onerror=null;this.src='art/ui2/sk/${ru}.png'"` : ''} alt="">`; };
 const DRAW = { 2: 60, 3: 110 };
 const slotCap = k => Math.max(1, Math.min(3, +owned['slot' + k + 'T'] || 1));
 const curBooks = () => {
@@ -470,18 +518,50 @@ $('panel').onclick = e => { if (e.target.id === 'panel') $('panel').style.displa
   el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
 
+function palaceConfirm(title, text, okLabel, onOk) {
+  $('cfmT').textContent = title;
+  $('cfmM').textContent = text;
+  $('cfmYes').textContent = okLabel || '确认';
+  $('cfmMask').style.display = 'flex';
+  const close = () => { $('cfmMask').style.display = 'none'; };
+  $('cfmNo').onclick = close;
+  $('cfmMask').onclick = e => { if (e.target.id === 'cfmMask') close(); };
+  $('cfmYes').onclick = () => { close(); onOk && onOk(); };
+}
+
 let capTab = 'train', armWp = '', armNote = '';
-function renderUpGrid(L, list, reopen) {
-  const totLv = totalUpLevels();
+const GRP_NAME = { p: '公主的祝福', c: '经济强化', s: '战斗训练' };
+function renderUpGrid(L, grp, reopen) {
+  const list = UP[grp] || [];
+  const totLv = groupUpLevels(grp);
+  const refund = groupRefund(grp);
+  const topRow = document.createElement('div');
+  topRow.className = 'upTopRow';
   const note = document.createElement('p');
   note.className = 'note';
-  note.textContent = `已购强化总级数：${totLv} · 当前价格倍率 ×${(1 + .1 * totLv).toFixed(1)}（每买 1 级，所有强化基础价 +10%）`;
-  L.appendChild(note);
+  note.textContent = `本处已购：${totLv} 级 · 当前价格倍率 ×${(1 + .1 * totLv).toFixed(1)}（仅影响${GRP_NAME[grp] || '本处'}，每买 1 级 +10%）`;
+  const rBtn = document.createElement('button');
+  rBtn.className = 'respecBtn';
+  rBtn.textContent = totLv > 0 ? `免费洗点（退 💎 ${refund}）` : '免费洗点';
+  rBtn.disabled = totLv <= 0;
+  rBtn.onclick = () => {
+    palaceConfirm('确认免费洗点？', `将重置「${GRP_NAME[grp]}」的全部 ${totLv} 级强化，按实际花费全额退还 ${refund} 水晶。`, `确认洗点 (+💎${refund})`, () => {
+      crystal += refund;
+      for (const [id] of list) delete owned[id];
+      metaSpent[grp] = 0;
+      if (GAME) { LS.set('crystal', crystal); LS.set('meta', JSON.stringify(owned)); saveMetaSpent(); }
+      msg = `已重置「${GRP_NAME[grp]}」，退还 ${refund} 水晶`;
+      msgT = 2.6;
+      reopen();
+    });
+  };
+  topRow.append(note, rBtn);
+  L.appendChild(topRow);
   const grid = document.createElement('div');
   grid.className = 'upGrid';
   L.appendChild(grid);
-  for (const [id, name, desc, cost] of list || []) {
-    const lv = owned[id] || 0, max = cost.length, c = lv < max ? actualCost(cost[lv]) : 0, d = document.createElement('div');
+  for (const [id, name, desc, cost] of list) {
+    const lv = owned[id] || 0, max = cost.length, c = lv < max ? actualCost(cost[lv], grp) : 0, d = document.createElement('div');
     d.className = 'up';
     const ic = UP_ICON[id] || id;
     d.innerHTML = `<img class="upi" src="art/meta/${ic}.png" onerror="this.style.display='none'" alt=""><div><b>${name}</b> ${'●'.repeat(lv)}${'○'.repeat(max - lv)}<small>${desc}</small></div>`;
@@ -492,7 +572,8 @@ function renderUpGrid(L, list, reopen) {
     b.onclick = () => {
       crystal -= c;
       owned[id] = lv + 1;
-      if (GAME) { LS.set('crystal', crystal); LS.set('meta', JSON.stringify(owned)); }
+      metaSpent[grp] = (+metaSpent[grp] || 0) + c;
+      if (GAME) { LS.set('crystal', crystal); LS.set('meta', JSON.stringify(owned)); saveMetaSpent(); }
       reopen();
     };
     d.appendChild(b);
@@ -500,7 +581,7 @@ function renderUpGrid(L, list, reopen) {
   }
 }
 
-const fmtGearSt = st => Object.entries(st || {}).map(([k, v]) => `${DATA.statLabel[k] || k} +${k === 'dmgP' || k === 'dmgM' ? Math.round(v * 100) + '%' : v}`).join(' · ');
+const fmtGearSt = st => Object.entries(st || {}).map(([k, v]) => `${DATA.statLabel[k] || k} +${k.startsWith('dmg') ? Math.round(v * 100) + '%' : v}`).join(' · ');
 const ARM_WEAPONS = ['sword', 'spear', 'bow', 'staff', 'tome', 'scythe', 'gun'];
 const TIER_LBL = ['', '一阶', '二阶', '三阶'];
 
@@ -520,7 +601,7 @@ function captainPanel(tab) {
   }
   L.appendChild(tabs);
   if (capTab === 'train') {
-    renderUpGrid(L, UP.s, () => captainPanel('train'));
+    renderUpGrid(L, 's', () => captainPanel('train'));
     return;
   }
 
@@ -593,16 +674,18 @@ function captainPanel(tab) {
   }
   L.appendChild(wg);
 
-  /* 2. 防具与配饰（头盔 / 铠甲 / 腰带 / 鞋子 / 配饰） */
+  /* 2. 防具与配饰（5 个部位 × 力量/敏捷/智力三流派分支，价格 40 / 100 / 400 水晶） */
   const s2 = document.createElement('div');
   s2.className = 'sec';
-  s2.textContent = '防具与配饰（价格 40 / 100 / 400 水晶）';
+  s2.textContent = '防具与配饰（力量·剑枪 / 敏捷·弓掌机 / 智力·杖典镰，40 / 100 / 400 水晶）';
   L.appendChild(s2);
   const aPrices = DATA.armoryPrice.armor;
   const gearList = [
-    ['helmP', '头盔 · 物理'], ['helmM', '头盔 · 法术'],
-    ['plate', '铠甲 · 重甲'], ['robe', '铠甲 · 法袍'],
-    ['belt', '腰带'], ['boots', '鞋子'], ['ring', '配饰']
+    ['helmP', '头盔 · 力量（剑·枪）'], ['helmA', '头盔 · 敏捷（弓·掌机）'], ['helmM', '头盔 · 智力（法杖·圣典·镰刀）'],
+    ['plate', '铠甲 · 力量（剑·枪）'], ['leather', '铠甲 · 敏捷（弓·掌机）'], ['robe', '铠甲 · 智力（法杖·圣典·镰刀）'],
+    ['belt', '腰带 · 力量（剑·枪）'], ['beltA', '腰带 · 敏捷（弓·掌机）'], ['beltM', '腰带 · 智力（法杖·圣典·镰刀）'],
+    ['bootsS', '鞋子 · 力量（剑·枪）'], ['boots', '鞋子 · 敏捷（弓·掌机）'], ['bootsM', '鞋子 · 智力（法杖·圣典·镰刀）'],
+    ['bracer', '配饰 · 力量（剑·枪）'], ['charmA', '配饰 · 敏捷（弓·掌机）'], ['ring', '配饰 · 智力（法杖·圣典·镰刀）']
   ];
   for (const [gid, subTitle] of gearList) {
     const G0 = DATA.gear[gid];
@@ -615,9 +698,10 @@ function captainPanel(tab) {
     gr.className = 'armGrid3';
     for (let t = 1; t <= 3; t++) {
       const price = aPrices[t - 1];
+      const icKey = G0.icon || gid;
       const card = document.createElement('div');
       card.className = 'armCard t' + t;
-      card.innerHTML = `<img src="art/ui2/g_${gid}${t}.png" alt=""><b>${G0.names[t - 1]}</b><small>${TIER_LBL[t]} · ${fmtGearSt(G0.st[t - 1])}</small>`;
+      card.innerHTML = `<img src="art/ui2/g_${icKey}${t}.png" alt=""><b>${G0.names[t - 1]}</b><small>${TIER_LBL[t]} · ${fmtGearSt(G0.st[t - 1])}</small>`;
       const btn = document.createElement('button');
       btn.textContent = gs.gbag.length >= bagMax ? '物品栏满' : `💎 ${price}`;
       btn.disabled = crystal < price || gs.gbag.length >= bagMax;
@@ -672,7 +756,7 @@ function panel(n) {
   if (n.id === 'm') return magePanel();
   if (n.id === 's') { armNote = ''; return captainPanel('train'); }
   const L = openPanel(n.upName + `　（水晶 ${crystal}）`, true);
-  renderUpGrid(L, UP[n.up] || [], () => panel(n));
+  renderUpGrid(L, n.up, () => panel(n));
 }
 
 let PSEL = 1;

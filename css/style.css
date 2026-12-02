@@ -2018,8 +2018,14 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 
 body.wmdOn .wmn, body.wmdOn #wmap .cap { visibility: hidden; }
 /* 皇宫内复用备战界面（勇者属性：技能 / 属性 / 装备） */
+#confirm { z-index: 190 !important; }
 #pause:not(.palaceMode) #pClose, #pause:not(.palaceMode) #pCloseX { display: none !important; }
 #pause.palaceMode { z-index: 97 !important; }
+.eqD .slot.eqCur, .bag .eqI.eqCur { outline: 2px solid #ffd860; box-shadow: 0 0 12px rgba(255,216,96,.75); }
+.eqActBox { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #6b4e2b; display: flex; flex-direction: column; gap: 6px; }
+.eqAffRow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.eqBtnRow { display: flex; gap: 6px; flex-wrap: wrap; }
+.eqBtnRow .btn.mini.danger { background: #5a1f18; border-color: #d85a4a; color: #ffd4cc; }
 #pause.palaceMode .pTop, #pause.palaceMode #pHome, #pause.palaceMode #pRe, #pause.palaceMode #pRes, #pause.palaceMode #careerEntry { display: none !important; }
 #pause.palaceMode #pCoin { margin-left: auto; }
 #pause.palaceMode #pClose, #pause.palaceMode #pCloseX { display: inline-flex !important; align-items: center; justify-content: center; }
