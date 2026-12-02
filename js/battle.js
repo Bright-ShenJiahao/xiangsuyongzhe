@@ -1176,12 +1176,11 @@
     if (n >= DATA.stations.length) { const bc = [{ k: 'boss', av: 'gob_emperor', name: '哥布林皇帝', sub: '首领', desc: '王座后就是紫色裂缝，最终决战！', btn: '挑战' }]; if (G.fe) { setDoors(bc, () => { G.fe = null; go('boss'); }); const d = G.fe.doors[0]; d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '哥布林皇帝'; return; } return UI.route({ st: n, cards: bc }, () => go('boss')); }
     let cards;
     if (forcedCards && forcedCards.length) cards = forcedCards;
-    else if (combatOnly) cards = buildBattleDoors(n);
+    else if (combatOnly) { const b = buildBattleDoors(n); cards = [...b.filter(c => !c.extra).slice(0, 2), ...b.filter(c => c.extra)]; }   // 12/03 休整完回来：只剩 2 扇战斗门
     else {
       const bDoors = buildBattleDoors(n);
       const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数', lbl: '休整', tag: ({ chest: '宝箱', fire: '篝火', shop: '特价商店', event: '奇遇' })[R0.k] || '' }, R0));
-      cards = bDoors;
-      if(G.fe&&!G.fe.restUsed){G.fe.restStops=rs.slice(0,3).map((c,i)=>{const p={x:G.fe.pr.x+(i-1)*72*K,y:G.fe.pr.y+140*K};clampG(p);return {...p,c,st:0};});}
+      cards = shuffle([bDoors.filter(c => !c.extra)[0], ...rs.slice(0, 2)]).concat(bDoors.filter(c => c.extra));   // 12/03 改回：休整也是门。第一轮 1 战斗门 + 2 休整门
     }
     const pick = c => {
       if(c.extra&&!G.fe){RUN._savedDoors=cards.filter(x=>x!==c);}
