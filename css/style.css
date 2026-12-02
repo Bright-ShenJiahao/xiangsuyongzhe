@@ -2182,3 +2182,10 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   .cxbDet { display: none !important; }
   .cxbGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 6px; }
 }
+
+/* Route rewards and shop offers remain usable on short portrait screens. */
+.oathBox { max-height: calc(100dvh - 24px); overflow-y: auto; box-sizing: border-box; }
+.oathCard { min-width: 0; overflow-wrap: anywhere; border-radius: 0; }
+.card.sale { outline: 2px solid #f7c956; outline-offset: -3px; }
+.card .sale-tag { white-space: nowrap; font-family: Pix, WenKai, monospace; }
+@media(max-width:560px) { .oathCard span { width:100%; } .oathBox h3 {font-size:16px;} }

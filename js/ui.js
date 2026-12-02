@@ -1058,7 +1058,7 @@
       const mvTag = O.mv ? '身法印记' : '誓约印记';
       const descTxt = typeof O.d === 'function' ? O.d(1) : (O.desc || O.d || '');
       card.innerHTML = `<img src="art/ui2/oath/${id}.png" alt="" onerror="this.style.visibility='hidden'"><b>${O.name}</b><small>${mvTag}</small><span>${descTxt}</span>`;
-      card.onclick = () => { m.remove(); try { SFX.play('pick'); } catch (e) {} cb && cb(id); };
+      card.onclick = () => { if(!m.isConnected)return;m.remove(); try { SFX.play('pick'); } catch (e) {} cb && cb(id); };
       g.appendChild(card);
     }
     m.appendChild(b); document.body.appendChild(m);

@@ -140,10 +140,10 @@ window.ESKILL = function (A) {
   function pixRing(ctx, x, y, r, u, col, alpha = .85, dashA = 6, dashB = 5, off = 0, lw = 2.5) {
     if (r <= 1 || alpha <= 0) return;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, Math.round(lw * u / 2));
-    ctx.setLineDash([Math.max(2, Math.round(dashA * u / 2)), Math.max(2, Math.round(dashB * u / 2))]);
-    ctx.lineDashOffset = off * u;
-    ctx.beginPath(); ctx.ellipse(Math.round(x), Math.round(y), Math.round(r), Math.max(1, Math.round(r / YS)), 0, 0, 2 * PI); ctx.stroke();
+    const cell=Math.max(1,Math.round(u/2)),thick=Math.max(cell,Math.round(lw*u/2)),steps=Math.max(24,Math.ceil(2*PI*r/cell));
+    const cycle=Math.max(1,(dashA+dashB)*u/2),dash=Math.max(cell,dashA*u/2);
+    ctx.fillStyle=col;
+    for(let i=0;i<steps;i++){const arc=i/steps*2*PI*r;if(((arc+off*u)%cycle+cycle)%cycle>=dash)continue;const angle=i/steps*2*PI;ctx.fillRect(Math.round((x+Math.cos(angle)*r)/cell)*cell,Math.round((y+Math.sin(angle)*r/YS)/cell)*cell,thick,thick);}
     ctx.restore();
   }
   function drawCrackSeg(ctx, e, X, Y, u) {

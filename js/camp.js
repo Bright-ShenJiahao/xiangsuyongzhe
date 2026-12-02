@@ -16,7 +16,7 @@
     // 出售：书半价（22 / 34 / 52 → 11 / 17 / 26），宝物拿基价的 35%
     if (o.job) return { tier: o.job.final ? 4 : 3, icon: UI.careerIcon(o), name: JOBS.name(o), sub: o.job.final ? '最终职业书' : '职业书', desc: `<b>职业效果：</b>${JOBS.desc(o)}<br>` + JOBS.leaves(o).map(s => `· <b>${SK[s.id].name}</b> Lv${JOBS.level(s)}：${SK[s.id].brief || ''}`).join('<br>') + (o.job.final ? '<br><small>最终职业书，已是最高形态</small>' : `<br><small>职业进度 ${Math.min(o.job.progress || 0, JOBS.PROGRESS_MAX)}/${JOBS.PROGRESS_MAX}（这本书完整放一次 +1；练满后可和另一本练满的职业书最终转职）</small>`), sell: null };   // 11/27 原技能简介 + 职业效果 + 进度
     if (o.kind === 'manual') return { icon: UI.pi(o.id === 'master' ? 'bk_staff' : 'bk_sword'), name: JOBS.manuals[o.id].name, sub: '手册 · 拖到技能上使用', desc: JOBS.manuals[o.id].desc, sell: 0 };
-    if (o.kind === 'book') { const S = SK[o.id], st = DATA.setOf(R().slots), n = st.n[S.sys] || 0, L = DATA.sets[S.sys], nx = L && L.find(t => t[0] > n); return { tier: S.tier, icon: UI.bookOf(o.id), name: S.name, sub: `${S.sys} · ${DATA.tierName[S.tier]}`, desc: S.desc + (L ? `<br><small class="${st.on[S.sys] ? 'on' : 'off'}">${S.sys}系羁绊 ${n}/${nx ? nx[0] : L[L.length - 1][0]}${nx ? '：' + nx[2] : '（已满）'}</small>` : ''), brief: S.brief, sell: null }; }   /* 11/25 技能书不能在营地卖：带回宫殿，死了还有命就能带回去，让大法师换水晶 */
+    if (o.kind === 'book') { const S = SK[o.id], st = DATA.setOf(R().slots), n = st.n[S.sys] || 0, L = DATA.sets[S.sys], nx = L && L.find(t => t[0] > n); return { tier: S.tier, icon: UI.bookOf(o.id), name: S.name, sub: `${S.sys} · ${DATA.tierName[S.tier]}`, desc: S.desc + (L ? `<br><small class="${st.on[S.sys] ? 'on' : 'off'}">${S.sys}系羁绊 ${n}/${nx ? nx[0] : L[L.length - 1][0]}${nx ? '：' + nx[2] : '（已满）'}</small>` : ''), brief: S.brief, sell: null }; }   /* 局内技能书只能解锁购买或拆解，不能卖钱或带回皇宫。 */
     if (o.kind === 'oup') return { icon: UI.pi('reroll'), name: '印记升级 +1', sub: '裂缝里的符文', desc: '随机让一个已装备、未满级的誓约印记升 1 级', sell: 0 };
     if (o.kind === 'oath') { const O = DATA.oaths[o.id], L = Math.min(5, o.lv || 1), ic = UI.pi('oath/' + o.id); ic.classList.add('oimg');
       return { icon: ic, name: O.name, sub: `${O.mv ? '身法印记' : '誓约印记'} · Lv${L}`, desc: O.d(DATA.oathLv[L - 1]) + (L < 5 ? `<br><small class="off">下一级：${O.d(DATA.oathLv[L])}</small>` : '<br><small class="on">已满级</small>'), sell: 10 + 6 * L }; }
@@ -248,7 +248,7 @@
       if (cur.kind === 'book') btn('装上', () => { const j = r.slots.slice(0, r.open).indexOf(null); if (j < 0) return toast('技能格满了：拖到一个技能格上替换'); pick({ t: 's', i: j }, box); }, true);
       if (cur.kind === 'book' && cs.t === 'b' && !cur.job && !isPalace()) btn('拆解', () => {
         const srcS = SK[cur.id]; if (!srcS) return;
-        const baseXp = 5;
+        const baseXp = 5; /* 同系10，异系5；不发铜钱。 */
         const targets = [];
         for (const s0 of r.slots.slice(0, r.open)) {
           if (!s0) continue;
@@ -262,6 +262,7 @@
         }
         if (!targets.length) return toast('已装备的技能书都已满级，无法拆解');
         const applySalvage = item => {
+          if(r.bag[cs.i]!==cur||!JOBS.skills(r).includes(item.lf)||JOBS.level(item.lf)>=7)return false;
           const prevL = JOBS.level(item.lf);
           item.lf.xp = Math.min(DATA.prof[6], (item.lf.xp || 0) + item.add);
           r.bag[cs.i] = null; sel = null;
@@ -524,7 +525,7 @@
       return RL; }
     const L = items.concat(books), ok = DATA.oathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
     /* 12/02 商店固定有 1 个印记格（特价商人 2 个） */
-    if (rep.disc && ok.length) { L.splice(0, 2, pk(), pk()); } else if (ok.length) L.splice(2, 1, pk());
+    if(ok.length)L.push(pk());
     L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
     if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
     if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st > 8 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });

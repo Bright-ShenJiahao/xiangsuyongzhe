@@ -12,7 +12,7 @@
   const ENEMY_ART = Object.fromEntries('club claw bolt_mage bolt_shaman bolt_necro rock hit_spark arrow'.split(' ').map(n=>[n,Object.assign(new Image(),{src:'art/fx/enemy/'+n+'.png'})]));
   const ENEMY_MELEE = {goblin:'club',gob_drum:'club',skeleton:'club',gob_shield:'club',wolf_free:'claw',gob_kid:'claw',gob_wolf:'claw',gob_boar:'claw'};
   function enemyArt(name,frame,x,y,scale=u/2,a=0,flip=false,anchor) {
-    const I=ENEMY_ART[name];if(!I?.naturalWidth)return;const fw=I.naturalWidth/4,fh=I.naturalHeight,p=anchor||[fw/2,fh/2];
+    const I=ENEMY_ART[name];if(!I?.naturalWidth)return;scale=Math.min(u/2,scale);const fw=I.naturalWidth/4,fh=I.naturalHeight,p=anchor||[fw/2,fh/2];
     ctx.save();ctx.shadowBlur=0;ctx.imageSmoothingEnabled=false;ctx.translate(rd(x),rd(y));if(a)ctx.rotate(a);if(flip)ctx.scale(-1,1);
     ctx.drawImage(I,Math.min(3,Math.max(0,frame))*fw,0,fw,fh,-p[0]*scale,-p[1]*scale,fw*scale,fh*scale);ctx.restore();
   }
@@ -265,7 +265,7 @@
     try { SEEN.add('e:' + type); } catch (e) {}
     const T = DATA.enemies[type], TT = tier ? DATA.tiers[tier] : null, p = at || spawnPos();
     const baseHp = T.fixedHp ? T.hp : (tier === 'mini' && T.miniHp) ? T.miniHp : Math.ceil(T.hp * (T.boss ? 1 : (DATA.stations[G.st - 1] || {}).hp || 1) * (TT ? TT.hp : 1));
-    const hp = (G.route === 'swarm' && !T.boss && !tier) ? Math.max(1, Math.round(baseHp * .85)) : baseHp;
+    const hp = (G.route === 'swarm' && !T.boss) ? Math.max(1, Math.round(baseHp * .85)) : baseHp;
     const z = { type, T, tier, x: p.x, y: p.y, hp, maxHp: hp, f: 1, t: R(0, 1), st: 'run', cd: R(.3, 1), flash: 0, kbx: 0, kby: 0, kbT: 0,
       v: T.boss ? 0 : Math.random() * 3 | 0, k: T.boss ? (T.k || 1) : (TT ? TT.size : R(.94, 1.06)) * (T.k || 1), shieldHp: T.shield || 0, sumT: 3, as: R(.85, 1.15), sp: T.spd * R(.9, 1.1),
       dmgMul: (TT ? TT.dmg : 1) * (1 + .15 * HT('dmg')) * (G.route === 'blood' ? 1.25 : 1), reachMul: TT && TT.reach || 1, windAdd: TT && TT.wind || 0, hornCast: 0 };
@@ -427,6 +427,11 @@
       SFX.play('pick');
     }
     if(d>0&&hero.fx.thorn&&G.t-(hero.thornAt??-99)>=3){hero.thornAt=G.t;const w=DATA.weapons[RUN.weapon],sk={id:w.start||RUN.weapon,xp:0};const power=skillDmg(DATA.skills[sk.id],sk)*1.5;for(const z of foes)if(!z.dead&&dist(z,hero)<50)hurt(z,power,hero,0,sk.id,{extra:true});fx.push({k:'ring',x:hero.x,y:hero.y,t:0,T:.3,r:50});}
+    if (hero.hp <= 0 && G.extra && G.extra.k === 'dodge') {
+      /* 12/02 躲避存活额外关：死了不算死，回血并回到本站剩余门 */
+      hero.hp = Math.max(Math.round(hero.maxHp * .3), Math.round(G.extra.hpBefore || hero.maxHp * .5));
+      hero.inv = 1.2; finishExtraStage(false); return;
+    }
     if(hero.hp<=0&&hero.fx.doll&&(RUN.dollUsed||0)<2){RUN.dollUsed=(RUN.dollUsed||0)+1;hero.hp=Math.min(hero.maxHp,10);hero.inv=.5;if(RUN.dollUsed>=2){RUN.gear=RUN.gear.map(o=>o?.id==='doll'?null:o);recompute();}saveRun();UI.feed(RUN.dollUsed>=2?'替身木偶破碎了':'替身木偶挡下致命一击');return;}
     SFX.play("hurt");
     if (hero.hp <= 0 && RUN.save) { RUN.save = false; hero.hp = hero.maxHp * .5; hero.inv = 2; banner('复活羽毛燃尽了！', 1.6); return; }
@@ -440,11 +445,6 @@
       for (const z of foes) if (!z.dead && dist(z, hero) < 105 && !z.T.boss) { const a = ang(hero, z); z.kbx = Math.cos(a) * 52 * K; z.kby = Math.sin(a) * 52 * K / YS; z.kbT = .35; }
       nums.push({ x: hero.x, y: hero.y - 56 * K, txt: '当场复活！', t: 0, col: '#ffe88a', big: true });
       SFX.play('lv'); return;
-    }
-    if (hero.hp <= 0 && G.extra && G.extra.k === 'dodge') {
-      /* 12/02 躲避存活额外关：死了不算死，回血并回到本站剩余门 */
-      hero.hp = Math.max(Math.round(hero.maxHp * .3), Math.round(G.extra.hpBefore || hero.maxHp * .5));
-      hero.inv = 1.2; finishExtraStage(false); return;
     }
     if (hero.hp <= 0) { { const k = damageHero.src; G.killer = k && k.type; G.killerElite = !!(k && k.tier); }   /* 记下被谁打死 */
       hero.hp = 0; hero.dead = true; hero.deadT = 0; G.loseT = 3.6; G.deadR = 0; G.shake = Math.max(G.shake, .45); addEventListener('pointerdown', () => { if (G && hero.dead && G.deadR > .4) G.loseT = 0; }, { once: true }); }
@@ -736,11 +736,11 @@
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
   /* 12/02 三种额外关：守点(60s) / 躲避存活(30s, 不计死) / 乱码裂缝(45s, 全精英, 每章≤2次) */
   function startExtraStage(k) {
-    G.fe = null; foes.length = 0; shots.length = 0; warns.length = 0; ESK && ESK.reset(); SK && SK.reset();
+    G.returnField=G.fe; G.fe = null; foes.length = 0; shots.length = 0; warns.length = 0; ESK && ESK.reset(); SK && SK.reset();
     hero.cs = null; hero.sequence = null;
     const g = MAP.ground, cy = (g.y0 + g.y1) / 2, [gl, gr] = ground(cy), cx = (gl + gr) / 2;
     const T = k === 'hold' ? 60 : k === 'dodge' ? 30 : 45;
-    if (k === 'rift') RUN.riftCount = (RUN.riftCount || 0) + 1;
+    if (k === 'rift') { RUN.riftChapter=RUN.chapter||1; RUN.riftCount = (RUN.riftCount || 0) + 1; }
     G.route = k; G.waveOn = true; G.paused = false; G.ready = 1.4; G.wt = 0; G.T = T; G.W = { extra: k }; G.q = []; G.endT = null;
     G.extra = { k, cx, cy, r: 78, outT: 0, spT: 0, hazT: .6, stage: 0, spawned: 0, hpBefore: hero.hp };
     if (k === 'hold') { hero.x = cx; hero.y = cy; banner('守点挑战 · 守住圆圈 60 秒！', 2.4); }
@@ -792,7 +792,7 @@
         warnSpawn({ type: pool[Math.random() * pool.length | 0], tier: 'elite' });
       }
       if (E.spawned >= 5 && !alive.length && !warns.length) return finishExtraStage(true);
-      if (G.wt >= G.T) return finishExtraStage(true);
+      if (G.wt >= G.T) return finishExtraStage(false);
     }
   }
   function finishExtraStage(win) {
@@ -819,8 +819,10 @@
       }
     } else if (E && E.k === 'dodge') {
       banner('躲避挑战失败（不计死亡），返回路线', 2.4);
+    } else if(E) { banner('挑战超时，返回路线',2.4);
     }
     try { window.BGM && BGM.duck(true); } catch (e) {}
+    if(G.returnField){const f=G.returnField;G.returnField=null;G.fe=f;f.items.push(...loot.map((o,i)=>({...o,x:f.pr.x+(i-(loot.length-1)/2)*30*K,y:f.pr.y+88*K,st:0})));f.warn=0;const saved=RUN._savedDoors;RUN._savedDoors=null;showRoute(true,saved);return;}
     fieldEnd(loot, 0, { resumeSavedDoors: true });
   }
   function extraDraw() {
@@ -932,7 +934,7 @@
   function xiuOrbs() { const P = G.fe.pr, L = CAMP.rollXiu(3 + (hero.fx.xiuOpt || 0)); P.orbs = L.map((o, i) => Object.assign({ x: P.x + (i - (L.length - 1) / 2) * 40 * K, y: P.y + 40 * K, st: 0 }, o)); P.cr = P.cr || { x: P.x + (L.length / 2 + .6) * 40 * K, y: P.y + 40 * K, st: 0, n: 0 }; }
   // 11/22 不打仗的门：宝箱 / 篝火 / 特价商人在原地演出（奇遇还是弹卡片）
   function fieldRest(k) {
-    const f = G.fe, [, gr0] = ground(f.pr.y), x = gr0 - 70 * K, y = f.pr.y; f.doors = [];   // 11/23 休整和奇遇一样摆在右边
+    const f = G.fe; f.restUsed=true;f.restStops=[]; const [, gr0] = ground(f.pr.y), x = gr0 - 70 * K, y = f.pr.y; f.doors = [];   // 11/23 休整和奇遇一样摆在右边
     if (k === 'shop') { RUN.shop = null; RUN.rr = 0; f.mer2 = { x, y, st: 0 }; return showRoute(true); }
     if (k === 'event') { const g = MAP.ground, [, gr] = ground(f.pr.y), used = RUN.evUsed || (RUN.evUsed = []), L = DATA.events.filter(e => !used.includes(e.id)), E = (L.length ? L : DATA.events)[Math.random() * (L.length || DATA.events.length) | 0]; used.push(E.id); try { SEEN.add('ev:' + E.id); } catch (e) {}
       const ex = gr - 70 * K, ey = f.pr.y; f.rest = { k: 'ev', E, x: ex, y: ey, st: 0, t: 0 };
@@ -1087,6 +1089,7 @@
       const c = P.cr; if (c) { if (!SKUL(c, 20)) c.lock = false; if (SKUL(c, 14) && !c.lock) c.st += dt; else c.st = 0;
         if (c.st > .5) { c.st = 0; const free = 2 + (hero.fx.xiuReroll || 0) + ML('reroll'), cost = c.n < free ? 0 : 5 * (c.n - free + 1); c.lock = true; if (cost && RUN.coins < cost) toastMsg('铜钱不够'); else { RUN.coins -= cost; c.n++; const keep = c; xiuOrbs(); P.cr = keep; } } }
     }
+    for(const o of f.restStops||[]){o.st=SKUL(o,16)?o.st+dt:0;if(o.st>.6){fieldRest(o.c.k);return;}}
     const M = f.mer; if (M.st < 0) { if (!SKUL(M, 30)) M.st = 0; } else if (SKUL(M, 24)) M.st += dt; else M.st = 0;   // 离开商店后要先走开才能再进
     if (M.st > .4) { M.st = -99; G.lock = true; CAMP.open({ st: G.st, wi: 0, kills: 0, coins: 0, xp: 0, lv: G.lv, dmg: {}, loot: [], title: '矮人商人', tab: 'shang', only: 'shang', field: 1, goText: '离开 ▶', after: () => { G.lock = false; M.st = -1; M.dealT = G.t + 1.6; } }); return; }
     if (M.st < 0 && !SKUL(M, 24)) M.st = 0;
@@ -1102,6 +1105,7 @@
   function fieldDraw() {
     const f = G.fe; if (!f) return; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const label = (t, x, y, col, sz) => { ctx.font = `${Math.round((sz || 6) * u)}px WenKai, Pix, serif`; ctx.lineWidth = 2 * u; ctx.strokeStyle = '#1a1008'; ctx.strokeText(t, x, y); ctx.fillStyle = col || '#fff3d0'; ctx.fillText(t, x, y); };
+    for(const o of f.restStops||[]){ctx.save();ctx.fillStyle='rgba(255,213,123,.15)';ctx.fillRect(X(o.x)-16*u,Y(o.y)-8*u,32*u,16*u);ctx.strokeStyle='#d6af65';ctx.lineWidth=u;ctx.strokeRect(X(o.x)-16*u,Y(o.y)-8*u,32*u,16*u);label(o.c.tag,X(o.x),Y(o.y)-17*u,'#ffe2a0',6);ctx.restore();}
     if(f.careerGlyph&&CAMP?.careerReady?.()){const q=f.careerGlyph,x=X(q.x),y=Y(q.y),info=CAMP.careerInfo?.();ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55+.35*Math.sin(G.t*4);ctx.strokeStyle=hero.jobColor||'#ffd86c';ctx.lineWidth=3*u;ctx.beginPath();ctx.ellipse(x,y,22*u,22*u/YS,0,0,PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,15*u,15*u/YS,0,0,PI*2);ctx.stroke();ctx.fillStyle='rgba(255,210,80,.18)';ctx.beginPath();ctx.ellipse(x,y,19*u,19*u/YS,0,0,PI*2);ctx.fill();ctx.restore();label('转职',x,y-43*u,'#ffe08a',9);if(info){const im=IMG[info.crest]||(IMG[info.crest]=Object.assign(new Image(),{src:info.crest}));if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-12*u,y-12*u,24*u,24*u);}label('E / 点击',x,y+25*u,'#fff0cc',6);}
     const ring = (o, r, p, col) => { if (p <= 0) return; ctx.strokeStyle = col; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r * u, r * u / YS, 0, -PI / 2, -PI / 2 + PI * 2 * Math.min(1, p)); ctx.stroke(); };
     for (const d of f.doors.filter(d=>!d.delayUntil||G.t>=d.delayUntil)) { const c = d.c, k = c.k, rs = c.rest, ev = k === 'event', bo = k === 'boss', el = k === 'elite' || k === 'blood' || k === 'rift';   // 11/23 传送门：纯代码画的旋涡，只写类型
@@ -1202,13 +1206,14 @@
       { k: 'hold', extra: true, av: main, lbl: '守点', tag: '守圈60s｜修炼手册', name: '额外关 · 守点', sub: '不占站数', desc: '守住圆圈 60 秒，离圈持续掉血；奖励修炼手册。', btn: '进入', col: [75, 210, 135] },
       { k: 'dodge', extra: true, av: main, lbl: '躲避存活', tag: '活30s｜败不计死', name: '额外关 · 躲避存活', sub: '不占站数', desc: '30 秒躲避机关技能，活下来得宝物；死了不计死亡。', btn: '进入', col: [85, 190, 255] },
     ];
+    if(RUN.riftChapter!==(RUN.chapter||1)){RUN.riftChapter=RUN.chapter||1;RUN.riftCount=0;}
     if ((RUN.riftCount || 0) < 2) extras.push({ k: 'rift', extra: true, av: et, lbl: '乱码裂缝', tag: '全精英45s｜印记+书', name: '额外关 · 乱码裂缝', sub: '不占站数', desc: '只出精英，限时 45 秒；奖励印记 + 水晶 + 稀有书。', btn: '进入', col: [195, 70, 255] });
     const out = [normal], used = new Set(['fight']);
-    if (n >= 3 && Math.random() < .28) {
+    if (G.st >= 3 && Math.random() < .28) {
       const ex = extras[Math.random() * extras.length | 0];
       out.push(ex); used.add(ex.k);
     }
-    const weighted = [[blood, .42], [swarm, .42], [mist, .16]];
+    const weighted = [[blood, .42], [swarm, .42], ...(G.st>=3?[[mist,.16]]:[])];
     while (out.length < 3) {
       const cand = weighted.filter(([c]) => !used.has(c.k));
       if (!cand.length) break;
@@ -1228,9 +1233,11 @@
     else {
       const bDoors = buildBattleDoors(n);
       const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数', lbl: '休整', tag: ({ chest: '宝箱', fire: '篝火', shop: '特价商店', event: '奇遇' })[R0.k] || '' }, R0));
-      cards = shuffle([bDoors.find(c => c.k === 'fight') || bDoors[0], Math.random() < .5 ? (bDoors.find(c => c.k !== 'fight') || rs[1]) : rs[1], rs[0]]);
+      cards = bDoors;
+      if(G.fe&&!G.fe.restUsed){G.fe.restStops=rs.slice(0,3).map((c,i)=>{const p={x:G.fe.pr.x+(i-1)*72*K,y:G.fe.pr.y+140*K};clampG(p);return {...p,c,st:0};});}
     }
     const pick = c => {
+      if(c.extra&&!G.fe){RUN._savedDoors=cards.filter(x=>x!==c);}
       if (c.rest) { if (G.fe) return fieldRest(c.k); G.paused = true; return doRest(c.k); }
       if (c.extra) return startExtraStage(c.k);
       G.fe = null; G.eliteType = c.et; return go(c.k);
@@ -1512,9 +1519,9 @@
     try { const R0 = JSON.parse(localStorage.getItem('xsyz-rec') || '{}'); R0.best = Math.max(R0.best || 0, G.over === 'win' ? 99 : G.st); R0.kills = (R0.kills || 0) + Math.max(0, G.kills - (RUN.recK || 0)); if (G.over === 'win'&&!RUN.winRecorded) R0.wins = (R0.wins || 0) + 1; else R0.deaths = (R0.deaths || 0) + 1; R0.runs = (R0.runs || 0) + (cont||RUN.winRecorded ? 0 : 1); R0.elites = (R0.elites || 0) + (RUN.elites || 0); RUN.elites = 0; localStorage.setItem('xsyz-rec', JSON.stringify(R0));
       const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id); (RUN.newT = RUN.newT || []).push(t.name); } localStorage.setItem('xsyz-titles', JSON.stringify(own));
       if (cont) { const S = loadSave(); if (S) { S.RUN.recK = S.G.kills || 0; S.RUN.elites = 0; S.RUN.newT = RUN.newT || []; localStorage.setItem(SAVE, JSON.stringify(S)); } } } catch (e) {}   // 续关：已记过的击杀 / 精英不重复记，新称号留到结算页   // 11/24 称号解锁   // 11/24 大臣的战绩
-    /* 通关不再卖装备和强化石，只保留卖技能书与宝物换水晶 */
+    /* 技能书只解锁购买或拆解，不兑换局外货币。 */
     let sellG = 0, sellB = 0; if (G.over === 'win') { gs();
-      sellB = RUN.bag.reduce((a, x) => a + (x && x.kind === 'book' && DATA.skills[x.id] ? DATA.sellBook[DATA.skills[x.id].tier] || 1 : x && x.kind === 'item' ? 1 : 0), 0);
+      sellB = RUN.bag.reduce((a, x) => a + (x && x.kind === 'item' ? 1 : 0), 0);
       if (sellB) { try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + sellB); } catch (e) {} RUN.cry = (RUN.cry || 0) + sellB; applyCrystalBonus(sellB); } }
     if (!cont && !RUN.cryBonusDone) { RUN.cryBonusDone = true; applyCrystalBonus(RUN.cry || 0); }
     if (!cont) clearSave(); const RES = resObj(cont, sellG, sellB);
@@ -1558,7 +1565,7 @@
   /* 12/01 氛围：四周压暗（暗角）+ 英雄脚下一圈暖光，纯画面效果，缓存渐变不吃性能 */
   let VIG = null;
   function atmos() {
-    if (localStorage.getItem('xsyz-atmos') === '0') return;
+    if (localStorage.getItem('xsyz-atmos') === '0' && G?.route!=='mist') return;
     if (!VIG || VIG.w !== W || VIG.h !== H) { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
       const gr = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .26, W / 2, H / 2, Math.hypot(W, H) * .54); gr.addColorStop(0, 'rgba(14,6,26,0)'); gr.addColorStop(1, `rgba(14,6,26,${H > W ? .32 : .45})`);   /* 12/02 边缘调淡（0.72→0.45，手机竖屏 0.32），看得清边上来的怪 */ g.fillStyle = gr; g.fillRect(0, 0, W, H); VIG = { w: W, h: H, c }; }
     const wk = MAP && MAP.wx === '雨' ? .45 : MAP && MAP.wx === '薄雾' ? .6 : 1;   // 雾、雨天的底图本身已经偏暗偏灰，暗角减轻，别叠成一团
