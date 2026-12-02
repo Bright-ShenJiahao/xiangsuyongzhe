@@ -350,6 +350,8 @@
         sync(); row.append(lb, btn); return row;
       };
       const choice=(name,key,options)=>{const row=document.createElement('div');row.className='pxrow';const label=document.createElement('label');label.textContent=name;const group=document.createElement('div');group.className='pxchoices';for(const [id,text] of options){const b=document.createElement('button');b.className='btn mini';b.textContent=text;b.setAttribute('aria-pressed',String(PREFS.get()[key]===id));b.onclick=()=>{PREFS.set(key,id);for(const button of group.children)button.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');};group.appendChild(b);}row.append(label,group);return row;};
+      d.appendChild(choice('新手提示','tutorial',[[true,'开'],[false,'关']]));
+      { const row=document.createElement('div');row.className='pxrow';const btn=document.createElement('button');btn.className='btn mini';btn.textContent='重置提示';btn.onclick=()=>{BATTLE.resetHints();toast('新手提示已重置');};row.appendChild(btn);d.appendChild(row); }
       d.appendChild(choice('特效强度','quality',[['high','高'],['medium','中'],['low','低']]));
       d.appendChild(mkSlider('光效亮度',()=>PREFS.get().brightness,v=>PREFS.set('brightness',v)));
       if(!touch){d.appendChild(choice('操控方式','control',[['keyboard','键盘'],['mouse','鼠标']]));const note=document.createElement('p');note.className='control-note';note.textContent='键盘：WASD 移动，空格翻滚。鼠标：按住左键朝光标走，越远越快；右键朝光标翻滚，空格仍可翻滚。';d.appendChild(note);}

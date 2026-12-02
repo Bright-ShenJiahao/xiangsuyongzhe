@@ -26,7 +26,8 @@
   }
   function iconEl(t) { const s = document.createElement('span'); s.className = 'ic' + (t.tier ? ' tr t' + t.tier : ''); if (t.icon) s.appendChild(t.icon); else s.textContent = t.emoji; return s; }
   // 学会一本书：已经有这一招就升一级，否则放进背包
-  function learn(o, quiet) { if (o && ['book', 'item', 'oath'].includes(o.kind)) { const r0 = R(); (r0.got = r0.got || []).push({ kind: o.kind, id: o.id }); } try { if (o && o.id) SEEN.add({ book: 's:', item: 'i:', oath: 'o:' }[o.kind] + o.id); } catch (e) {}
+  function learn(o,quiet){const ok=learnCore(o,quiet);if(ok&&!isPalace()&&o.kind==='book')B().hint?.('book');if(ok&&!isPalace()&&o.kind==='oath'&&!DATA.oaths[o.id]?.mv)B().hint?.('oath');return ok;}
+  function learnCore(o, quiet) { if (o && ['book', 'item', 'oath'].includes(o.kind)) { const r0 = R(); (r0.got = r0.got || []).push({ kind: o.kind, id: o.id }); } try { if (o && o.id) SEEN.add({ book: 's:', item: 'i:', oath: 'o:' }[o.kind] + o.id); } catch (e) {}
     const r = R(); const toast = quiet ? () => {} : toast0;
     if (o.kind === 'book') {
       const has = JOBS.skills(r).find(s => s.id === o.id);
@@ -464,6 +465,7 @@
         if (!rep.pickOne) btnTo(d, '丢弃', () => { loot.splice(i, 1); render(); }); g.appendChild(d); });
       body.insertAdjacentHTML('beforeend', rep.pickOne ? '<p class="dim center">只能选一本，选了另外两本就消失</p>' : '<p class="dim center">没处理的战利品出发时就没了；局内不能卖，带回去才能卖给大法师</p>');
     } else if (tab === 'shang') {
+      if(!isPalace())B().hint?.('shop');
       if(rep.rift){RIFT_GOODS.shop(body,B().riftAPI());return;}
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();

@@ -297,6 +297,7 @@
     if(ENCOUNTERS.at(encAPI(),'danger'))z.dmgMul*=1.15;
     z.sp0 = z.sp;z.takenStart=G.taken||0;
     if(ENDLESS_RUN)ENDLESS_RUN.spawned(z);clampG(z); foes.push(z); if (JC) JC.spawned(z);
+    if(tier==='elite')hint('elite');if(T.boss||tier==='mini')hint('boss');
     if(tier==='elite'&&DATA.eliteLines[type]&&!(RUN.eliteTalkSeen||[]).includes(type)){(RUN.eliteTalkSeen||=[]).push(type);(G.eliteTalkQueue||=[]).push(z);}
     if (T.boss || tier === 'mini') { bossLine(z, 'enter'); try { SFX.bossEnter && SFX.bossEnter(z.type); } catch (e) {} }
     if (T.boss || tier === 'mini') { try { window.BGM && BGM.battle && BGM.battle(G.st, true, type); } catch (e) {} }
@@ -785,14 +786,40 @@
       if (hit || p.t >= p.T) { const o = hit || p.orbs[Math.random() * p.orbs.length | 0]; p.done = o; p.t2 = 0; toastMsg(doEvent(o.k)); for (let k = 0; k < 20; k++) { const an = R(0, PI * 2); parts.push({ x: o.x, y: o.y, vx: Math.cos(an) * 60 * K, vy: Math.sin(an) * 60 * K, t: 0, T: .6, col: o.c, g: 0 }); } }
     } else if ((p.t2 += dt) > 1.2) { G.pr = null; nextPhase(); }
   }
-  function luminaCall(txt, t) {   // 12/02 传音框：像素框 + 露米娜小头像（裁她的像素小人上半身）+ 名字 + 台词，淡入淡出
-    const a = Math.min(1, t / .25, (3 - t) / .3); if (a <= 0) return; const fs = Math.round(7 * u), cw = ctx.canvas.width;
-    ctx.save(); ctx.font = `${fs}px WenKai, Pix, serif`; const tw = Math.min(ctx.measureText(txt).width, cw * .7), av = 30 * u, pad = 5 * u, bw = av + tw + pad * 3, bh = av + pad * 2, bx = Math.round((cw - bw) / 2), by = Math.round(70 * u + (1 - a) * -8 * u);
+  const LUMINA_HINTS={"start": "用方向键移动，技能会自己轮流出手。危险的时候按空格翻滚！", "book": "拿到新书了！把它拖进技能栏，就会轮到它出手。", "bless": "到我这里来，我给你赐福——选一个你需要的力量。", "doors": "前面有三扇门。走进你想去的那一扇，门上写着它的代价和奖励。", "warning": "看到地上的红色了吗？那是攻击要落下的地方，快离开！", "level3": "这本书变强了！用得越多，技能越厉害，Lv3、5、7 都会进化。", "bond": "同一系的书凑齐 3 本，会激活羁绊！", "career": "两本同系的书都练满了……可以合成一转职业书了！", "oath": "这是誓约印记，它会一直守护你，最多能升到 5 级。", "shop": "不想要的书可以封印，以后就不会再刷出来了。", "rest": "这里不用打仗，好好休息一下。", "extra": "这是额外的关卡，打完会回到刚才的门前。", "lowhp": "你伤得好重……找找地上的血瓶，或者先躲一躲。", "elite": "发光的那个是精英，比普通的强，但掉的东西也更好。", "boss": "首领来了！注意它头上的「！」，那是它要放大招了。"};
+
+  /* 教学只提示，不改变任何系统的开放和数值。记录由存档槽自动隔离。 */
+  function hintState(){return G.guide||(G.guide={queue:[],active:null,seen:hintSeen()});}
+  function hintSeen(){try{return JSON.parse(localStorage.getItem('xsyz-luminaHints')||'[]');}catch(e){return [];}}
+  function hint(id){if(!G||!LUMINA_HINTS[id]||PREFS.get().tutorial===false)return;const h=hintState();if(h.seen.includes(id)||h.active?.id===id||h.queue.includes(id))return;h.queue.push(id);}
+  function resetHints(){localStorage.removeItem('xsyz-luminaHints');if(G)G.guide={queue:[],active:null,seen:hintSeen()};}
+  function hintBlocked(){return G.paused||G.lock||G.over||hero.dead||G.drop||G.enter||G.bossT!=null||G.ready>0||G.t<(G.bossTalkUntil||0)||foes.some(z=>(z.T.boss||z.tier==='mini')&&(z.bubble?.t>0||z.arrival))||warns.some(z=>DATA.enemies[z.type]?.boss||z.tier==='mini');}
+  function hintsTick(dt){
+    if(PREFS.get().tutorial===false){G.guide={queue:[],active:null,seen:hintSeen()};return;}
+    const state=hintState();state.poll=(state.poll||0)-dt;
+    if(!hero.dead&&state.poll<=0){state.poll=.15;hint('start');if(hero.hp<hero.maxHp*.3)hint('lowhp');
+      const books=(RUN.slots||[]).filter(Boolean).flatMap(b=>JOBS.leaves(b)),families={};
+      for(const b of books){if(profL(b)>=3)hint('level3');const sys=DATA.skills[b.id]?.sys;if(sys)families[sys]=(families[sys]||0)+1;}
+      if(Object.values(families).some(n=>n>=3))hint('bond');
+      if(window.CAMP?.careerReady?.())hint('career');
+      if([...(RUN.oath||[]),...(RUN.bag||[])].some(o=>o?.kind==='oath'&&!DATA.oaths[o.id]?.mv))hint('oath');
+      if(foes.some(z=>!z.dead&&z.tier==='elite'))hint('elite');
+      if(foes.some(z=>!z.dead&&(z.T.boss||z.tier==='mini')))hint('boss');
+      if(tele.length||ESK?.hasWarning?.()||foes.some(z=>!z.dead&&z.type==='gob_archer'&&z.st==='wind'&&z.T.wind+z.windAdd-z.t<=.4)||(G.cp||[]).some(c=>c.k==='archer'))hint('warning');
+    }
+    const h=hintState();h.show=false;if(hintBlocked())return;
+    if(!h.active&&h.queue.length)h.active={id:h.queue.shift(),t:0};
+    if(h.active){h.active.t+=dt;h.show=true;if(h.active.t>=3.5){const seen=h.seen;if(!seen.includes(h.active.id)){seen.push(h.active.id);localStorage.setItem('xsyz-luminaHints',JSON.stringify(seen));}h.active=null;h.show=false;}}
+  }
+  function hintsDraw(){const h=G.guide;if(!h?.show||!h.active)return;let txt=LUMINA_HINTS[h.active.id];if(h.active.id==='start'&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches))txt=txt.replace('方向键','摇杆').replace('空格','翻滚按钮');luminaCall(txt,h.active.t,3.5);}
+  function luminaCall(txt, t, duration = 3) {   /* 传音框复用头像、姓名及淡入淡出，长句按屏宽换行。 */
+    const a = Math.min(1, t / .25, (duration - t) / .3); if (a <= 0) return; const fs = Math.round(7 * u), cw = ctx.canvas.width;
+    ctx.save(); ctx.font = `${fs}px WenKai, Pix, serif`; const av = 30 * u, pad = 5 * u, limit = Math.max(fs * 4, Math.min(cw * .7, cw - av - pad * 5)), lines = []; let line = ''; for (const ch of txt) { if (line && ctx.measureText(line + ch).width > limit) { lines.push(line); line = ''; } line += ch; } if (line) lines.push(line); const tw = Math.max(...lines.map(l => ctx.measureText(l).width)), bw = av + tw + pad * 3, bh = Math.max(av + pad * 2, 10 * u + lines.length * fs * 1.4 + pad * 2), bx = Math.round((cw - bw) / 2), by = Math.round(Math.min(70 * u, ctx.canvas.height * .12) + (1 - a) * -8 * u);
     ctx.globalAlpha = a; ctx.fillStyle = 'rgba(24,16,30,.9)'; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = '#c8a8ff'; ctx.lineWidth = Math.max(1, u); ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.strokeRect(bx + 2 * u, by + 2 * u, bw - 4 * u, bh - 4 * u);
     const ax = bx + pad, ay = by + pad; ctx.fillStyle = '#3a2a4a'; ctx.fillRect(ax, ay, av, av); ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, av, av); ctx.clip(); SPR.drawHero(ctx, 'idle', 0, ax + av / 2, ay + av * 1.45, false, u * 1.1, { w: 'staff', c: 'p' }); ctx.restore();
     if (Math.floor(G.t * 4) % 2) { ctx.fillStyle = '#c8a8ff'; ctx.fillRect(ax + av - 4 * u, ay + 2 * u, 2 * u, 2 * u); }   // 传音信号灯
     ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e6d4ff'; ctx.font = `${Math.round(6 * u)}px WenKai, Pix, serif`; ctx.fillText('露米娜 · 传音', ax + av + pad, ay);
-    ctx.fillStyle = '#fff4e0'; ctx.font = `${fs}px WenKai, Pix, serif`; ctx.fillText(txt, ax + av + pad, ay + av - fs - u, tw); ctx.restore(); }
+    ctx.fillStyle = '#fff4e0'; ctx.font = `${fs}px WenKai, Pix, serif`; lines.forEach((l,i)=>ctx.fillText(l, ax + av + pad, ay + 10 * u + i * fs * 1.4)); ctx.restore(); }
   function princessDraw() {
     const p = G.pr; if (!p) return; const fade = p.done ? Math.max(0, 1 - p.t2 / 1.2) : Math.min(1, p.t / .6);
     ctx.save(); ctx.globalAlpha = fade;
@@ -817,7 +844,7 @@
   function extraAPI(){return {K,YS,hero:()=>hero,g:()=>G,foes:()=>foes,spawn,walk:walkPt,clamp:clampG,say:toastMsg,heal:healHero,hurtHero:(d,z)=>{damageHero.src=z;damageHero(d,z?.T?.dtype||'magic');},coin:(x,y,v)=>G.gc.push({x,y,v,t:0,h:0,vh:80,vx:0}),particle:p=>parts.push(p)};}
   function switchExtraMap(k){const keys=['props','cl','tw','sky','xtal','horn','decor','birds','cp','cages','barracks','palace','runes','gi','gc'];EXTRA_BACKUP={map:MAP,image:MIMG,w:MAPW,h:MAPH,x:hero.x,y:hero.y,boss:NEWBOSS,values:Object.fromEntries(keys.map(k=>[k,G[k]]))};MAP=EXTRA_STAGES.map(k);MAPW=MAP.w;MAPH=MAP.h;MIMG=new Image();MIMG.src=MAP.img;SPR.setGrade(MAP.grade);NEWBOSS=null;for(const k of keys)G[k]=['xtal','barracks','palace'].includes(k)?null:k==='horn'?-1:[];MECH.setMap(MAP.zone,MAPW/1672,G.st);hero.x=MAP.zone.start[0]*1.5;hero.y=MAP.zone.start[1]*1.5;fit();cam.snap=true;}
   function restoreExtraMap(){const b=EXTRA_BACKUP;if(!b)return;RUN.coins+=G.gc.reduce((n,c)=>n+(c.v||0),0);MAP=b.map;MIMG=b.image;MAPW=b.w;MAPH=b.h;NEWBOSS=b.boss;Object.assign(G,b.values);hero.x=b.x;hero.y=b.y;if(MAP.zone)MECH.setMap(MAP.zone,MAPW/1672,G.st);else MECH.off();SPR.setGrade(MAP.grade);fit();cam.snap=true;EXTRA_BACKUP=null;EXTRA_SCENE=null;}
-  function startExtraStage(k){G.returnField=G.fe;G.fe=null;foes.length=0;shots.length=0;warns.length=0;ESK.reset();SK.reset();hero.cs=null;hero.sequence=null;const hp=hero.hp;switchExtraMap(k);if(k==='rift'&&!G.keyExtra){RUN.riftChapter=RUN.chapter||1;RUN.riftCount=(RUN.riftCount||0)+1;}G.route=k;G.waveOn=true;G.paused=false;G.ready=1.4;G.wt=0;G.T=k==='hold'?60:k==='dodge'?50:45;G.W={extra:k};G.q=[];G.endT=null;G.extra={k,hpBefore:hp};EXTRA_SCENE=EXTRA_STAGES.create(k,extraAPI());banner(MAP.name+' · '+G.T+'秒',2.4);BGM.duck(false);}
+  function startExtraStage(k){hint('extra');G.returnField=G.fe;G.fe=null;foes.length=0;shots.length=0;warns.length=0;ESK.reset();SK.reset();hero.cs=null;hero.sequence=null;const hp=hero.hp;switchExtraMap(k);if(k==='rift'&&!G.keyExtra){RUN.riftChapter=RUN.chapter||1;RUN.riftCount=(RUN.riftCount||0)+1;}G.route=k;G.waveOn=true;G.paused=false;G.ready=1.4;G.wt=0;G.T=k==='hold'?60:k==='dodge'?50:45;G.W={extra:k};G.q=[];G.endT=null;G.extra={k,hpBefore:hp};EXTRA_SCENE=EXTRA_STAGES.create(k,extraAPI());banner(MAP.name+' · '+G.T+'秒',2.4);BGM.duck(false);}
   function extraTick(dt){G.wt+=dt;const result=EXTRA_SCENE?.tick(dt);if(typeof result==='boolean')finishExtraStage(result);}
   function finishExtraStage(win){const E=G.extra;G.extra=null;G.waveOn=false;G.W=null;G.route='fight';foes.length=0;shots.length=0;warns.length=0;ESK.reset();SK.reset();restoreExtraMap();const loot=[];if(win&&E){if(E.k==='hold'){RUN.xiu=(RUN.xiu||0)+1;banner('守护成功！额外赐福 +1',2.4);}else if(E.k==='dodge'){const pool=ITEMS();if(pool.length)loot.push({kind:'item',id:pool[Math.floor(Math.random()*pool.length)].id});RUN.coins+=25;banner('斗兽场存活成功！宝物与观众打赏',2.4);}else{const op=DATA.oathPool(RUN);if(op.length)loot.push({kind:'oath',id:op[Math.floor(Math.random()*op.length)]});addCrystal(6,hero.x,hero.y);const id=randBook(3)||randBook(2)||randBook(1);if(id)loot.push({kind:'book',id});banner('数据裂隙清除！印记 +6水晶 +稀有书',2.4);}}else banner('额外关失败，不计死亡，返回原站',2.4);BGM.duck(true);if(G.returnField){const f=G.returnField;G.returnField=null;G.fe=f;f.items.push(...loot.map((o,i)=>({...o,x:f.pr.x+(i-(loot.length-1)/2)*30*K,y:f.pr.y+88*K,st:0})));f.warn=0;const saved=RUN._savedDoors;RUN._savedDoors=null;showRoute(true,saved);}else fieldEnd(loot,0,{resumeSavedDoors:true});saveRun();}
   function extraDraw(){EXTRA_SCENE?.draw(ctx,X,Y,u);}
@@ -914,12 +941,13 @@
     stationEnd();
   }
   const PCV = new Map(); function portalCv(d) { let c = PCV.get(d); if (!c) { c = document.createElement('canvas'); c.width = 40; c.height = 52; PCV.set(d, c); } return c; }
-  function setDoors(cards, pick) { const f = G.fe, n = cards.length, cx = f.pr.x, y = MAP.ground.y0 + 4 * K; f.doors = cards.map((c, i) => ({ delayUntil: G.palace?G.palace.openAt+1:0, c, x: cx + (i - (n - 1) / 2) * 110 * K, y, st: 0 })); f.pick = pick; }
+  function setDoors(cards, pick) {if(cards.length===3)hint('doors'); const f = G.fe, n = cards.length, cx = f.pr.x, y = MAP.ground.y0 + 4 * K; f.doors = cards.map((c, i) => ({ delayUntil: G.palace?G.palace.openAt+1:0, c, x: cx + (i - (n - 1) / 2) * 110 * K, y, st: 0 })); f.pick = pick; }
   const SKUL = (o, r) => Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < r * K;
   function merchantSpeech(kind){const M=G.fe?.mer;if(!M)return;M.speech=DATA.merchantLines[kind];M.speechUntil=G.t+3;}
-  function xiuOrbs() { const P = G.fe.pr, L = CAMP.rollXiu(3 + (hero.fx.xiuOpt || 0)); P.orbs = L.map((o, i) => Object.assign({ x: P.x + (i - (L.length - 1) / 2) * 40 * K, y: P.y + 40 * K, st: 0 }, o)); P.cr = P.cr || { x: P.x + (L.length / 2 + .6) * 40 * K, y: P.y + 40 * K, st: 0, n: 0 }; }
+  function xiuOrbs() {hint('bless'); const P = G.fe.pr, L = CAMP.rollXiu(3 + (hero.fx.xiuOpt || 0)); P.orbs = L.map((o, i) => Object.assign({ x: P.x + (i - (L.length - 1) / 2) * 40 * K, y: P.y + 40 * K, st: 0 }, o)); P.cr = P.cr || { x: P.x + (L.length / 2 + .6) * 40 * K, y: P.y + 40 * K, st: 0, n: 0 }; }
   // 11/22 不打仗的门：宝箱 / 篝火 / 特价商人在原地演出（奇遇还是弹卡片）
   function fieldRest(k) {
+    if(k!=='shop')hint('rest');
     const f = G.fe; f.restUsed=true;f.restStops=[]; const [, gr0] = ground(f.pr.y), x = gr0 - 70 * K, y = f.pr.y; f.doors = [];   // 11/23 休整和奇遇一样摆在右边
     if (k === 'shop') { RUN.shop = null; RUN.rr = 0; f.mer2 = { x, y, st: 0 }; return showRoute(true); }
     if(k==='event'){const used=RUN.evUsed||(RUN.evUsed=[]),E=ENCOUNTERS.select(encAPI(),RUN.evForce);RUN.evForce=null;used.push(E.id);SEEN.add('ev:'+E.id);f.rest=ENCOUNTERS.create(encAPI(),E,x,y);toastMsg('奇遇：'+E.name);saveRun();return;}
@@ -1171,6 +1199,7 @@
     return picked[Math.random() * picked.length | 0];
   }
   function doRest(k) {
+    if(k!=='shop')hint('rest');
     const back = () => { G.paused = false; showRoute(true); }, base = { st: G.st, wi: 0, kills: 0, coins: 0, xp: 0, lv: G.lv, dmg: {}, loot: [], after: back, goText: '回到路线 ▶' };
     if(k==='chest'){if(!G.fe)fieldEnd([]);G.paused=false;return fieldRest('chest');}
     if(k==='fire'){if(!G.fe)fieldEnd([]);G.paused=false;return fieldRest('fire');}
@@ -1734,6 +1763,7 @@
     atmos();
     if (G.drop) dropFx();
     if (joy.on&&!joy.mouse) { const dpr = W / innerWidth; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(joy.sx * dpr, joy.sy * dpr, 40 * dpr, 0, 7); ctx.fill(); const rect=cv.getBoundingClientRect(),sx=joy.mouse?rect.left+X(hero.x)*rect.width/W:joy.sx,sy=joy.mouse?rect.top+Y(hero.y)*rect.height/H:joy.sy,jx = joy.x - sx, jy = joy.y - sy, d = Math.hypot(jx, jy), k = Math.min(1, 40 / (d || 1)); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc((joy.sx + jx * k) * dpr, (joy.sy + jy * k) * dpr, 18 * dpr, 0, 7); ctx.fill(); }
+    hintsDraw();
     UI.hud({ wx: MAP.wx, fe: !!G.fe, combo: G.combo || 0, comboT: G.comboT || 0, roll: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd) / (hero.rollMax || 1.5), rollT: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd), rollN: hero.rollN, rollN0: hero.rollN0, lvUp: G.lvUpT > 0, hp: hero.hp, maxHp: hero.maxHp, lv: G.lv, xp: G.xp, need: G.lv >= DATA.econ.maxLv ? 0 : need(), kills: G.kills, st: G.st, sts: DATA.stations.length, wi: G.wi, left: G.W && !G.W.boss ? Math.max(0, G.T - G.wt) : null, bossWave: !!(G.W && G.W.boss), coins: RUN.coins, gunCombo: hero.jobCombo || 0, gunComboMax: JOBS.hasFinal(RUN,'gun|gun') ? 20 : OB('mark_gun')?15:10, slots: RUN.slots, open: RUN.open, next: nextSlot(), xiu: RUN.xiu, bossOut: G.bossOut, boss: G.boss && !G.boss.dead ? G.boss.hp / G.boss.maxHp : null, bosses: foes.filter(z => !z.dead && (z.T.boss || z.tier === 'mini')).sort((a, b) => (b.T.boss ? 1 : 0) - (a.T.boss ? 1 : 0)).map(z => { if (!z.bid) z.bid = ++BID; const nm = (DATA.bossNames || {})[z.type]; return { id: z.bid, t: nm ? nm[0] : (z.T.boss ? '首领' : '头目'), n: nm ? nm[1] : z.T.name, p: Math.max(0, z.hp / z.maxHp), b: !!z.T.boss }; }), banner: G.banner ? G.banner.t : '' });
   }
   // 蓄力类前摇：脚下画金色预警（断罪一击半圆、穿甲重矢长线、震地跃击圆圈 + 地裂）
@@ -1758,7 +1788,7 @@
     if (!G.paused && !G.over) { G._rawDt = dt; if (G.hitStop > 0) { G.hitStop -= dt; dt *= .2; } else if (G.slowMo > 0) { G.slowMo -= dt; dt *= .35; }   // 暗影步/精英死亡慢动作
       if (hero.dead) { G.deadR = (G.deadR || 0) + dt; G.loseT -= dt; if (G.loseT <= 0 && !G.over) { G.over = 'lose'; end(); if (G) draw(); return; } dt *= G.deadR < .3 ? .06 : G.deadR < 1.3 ? .35 : 1; }   // 11/23 倒下：骤停 → 慢动作 → 正常
       update(dt); }
-    draw();
+    hintsTick(dt);draw();
   }
 
   // ---------- 11/26 场内可砸的物件 + 4–6 站高崖上的投石车 / 弓手 / 法师（够不着，只会放远程；位置都是地图像素 1672×941） ----------
@@ -2037,7 +2067,7 @@
       return { hp: h.hp / h.maxHp, x: h.x / MAPW, y: h.y / MAPH, rollN: h.rollN, rollN0: h.rollN0, roll: h.roll > 0 ? 1 : 0, foes: al, n: foes.filter(z => !z.dead).length, st: G.st, wi: G.wi, t: G.t, kills: G.kills, lv: G.lv, over: G.over, fe: !!G.fe, dead: !!h.dead }; },
     pol: {}, setPol(p) { SIM.pol = p; }
   };
-  window.BATTLE = { sim: SIM, healHero: n => healHero(n),
+  window.BATTLE = { hint, resetHints, sim: SIM, healHero: n => healHero(n),
     init, start, frame, fit, roll, saveRun,
     careerChanged() {if(RUN.careerCount)titleFlag('career');if(RUN.finalCareer)titleFlag('finalcareer');if(JOBS.skills(RUN).some(s=>JOBS.level(s)>=7))titleFlag('masterbook');liveTitles(); hero.cs = null; hero.sequence = null; SK.chEnd(); careerColorSync(); recompute(); saveRun(); },
     saveCareer() { saveRun(); },

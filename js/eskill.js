@@ -275,7 +275,7 @@ window.ESKILL = function (A) {
       for (let i = -1; i <= 1; i++) shots.push({o, k: 'orb', x: cx, y: cy - 16 * C, a: aim + i * .32, v: 120 * C, t: 0, r: 7, d: dBase * .85, life: 4 });
     }
   }
-  return {emit:o=>shots.push(o), tick, drawUnder, drawOver, reset, hazard, impact: play, cast: (z,k) => { k=k||MAP[z.type]; if (!k || !(MAP[z.type]===k || (BOSS[z.type]||[]).includes(k) || (BOSS2[z.type]||[]).includes(k))) return false; begin(z,k); return true; }, cleanse: () => { if(st.grab)play('chain_ring',hero().x,hero().y,{frame:3,T:.18});st.grab=0;st.grabT=0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
+  return {hasWarning:()=>marks.some(m=>!m.done&&!['hook','grab','curse','bones','horn','shield'].includes(m.move)&&(m.k==='circle'||m.k==='line'||m.k==='fan')),emit:o=>shots.push(o), tick, drawUnder, drawOver, reset, hazard, impact: play, cast: (z,k) => { k=k||MAP[z.type]; if (!k || !(MAP[z.type]===k || (BOSS[z.type]||[]).includes(k) || (BOSS2[z.type]||[]).includes(k))) return false; begin(z,k); return true; }, cleanse: () => { if(st.grab)play('chain_ring',hero().x,hero().y,{frame:3,T:.18});st.grab=0;st.grabT=0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
 };
 
 /* 屏幕外来弹先给边缘预警，短暂停留后进入画面。 */
