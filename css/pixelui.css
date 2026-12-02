@@ -370,3 +370,8 @@
 @media (max-width: 760px) {
   .px-panel { border-width: 18px !important; border-image-width: 36px !important; border-image-outset: 4px !important; }
 }
+/* 12/02 暂停·备战三页切换时面板大小固定，不再跳动（内容多时在里面滚动） */
+@media (min-width: 761px) {
+  #pause .cbox, #camp:not(.fshop) .cbox { box-sizing: border-box !important; height: min(640px, 72vh) !important; max-height: 72vh !important;   /* 面板本身有 zoom≈1.28，实际约 92vh */ display: flex !important; flex-direction: column !important; }
+  #pause .cbox > .cbody, #camp:not(.fshop) .cbox > .cbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+}
