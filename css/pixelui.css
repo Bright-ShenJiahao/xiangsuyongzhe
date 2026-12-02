@@ -395,3 +395,9 @@
   font: 11px FCPix, monospace !important; line-height: 1.4 !important; min-height: 0 !important; height: auto !important; white-space: nowrap;
   color: #e8d0ff !important; background: #3a1c4a !important; border: 0 !important; border-image: none !important; box-shadow: 0 0 0 2px #1a0f08 !important; }
 #camp.fshop .shelf .card .btn.ban::before, #camp.fshop .shelf .card .btn.ban::after { display: none !important; }
+/* 12/02 技能说明「基础数值」几格等高、文字垂直居中对齐（伤害数字大，原来把那一格撑高了） */
+.kst { display: flex !important; flex-wrap: wrap; align-items: stretch; gap: 4px; }
+.kst > span { display: inline-flex !important; align-items: center; height: 26px; line-height: 1 !important; padding: 0 6px !important; box-sizing: border-box; }
+.kst > span b { font-size: 15px !important; line-height: 1 !important; margin: 0 2px; }
+.cxbStats { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
+.cxbStats > span { display: inline-flex; align-items: center; height: 26px; line-height: 1; }
