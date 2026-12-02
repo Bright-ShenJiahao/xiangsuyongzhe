@@ -2433,3 +2433,23 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #camp.fshop .fsDet { height: 410px !important; }
 #camp.fshop .fsDet .fdBan { font-size: 11px !important; }
 @media (orientation: portrait), (max-width: 760px) { #camp.fshop .fsDet { height: 300px !important; } }
+
+/* 12/03 战斗 HUD 精简：击倒/连击收精致，矮横屏（手机横屏）左上角等比缩小不遮倒计时、右侧不碰翻滚键 */
+#combo #kN { font-size: 46px; }
+#combo #cN { font-size: 38px; }
+#combo.cb2 #cN { font-size: 42px; }
+#combo.cb3 #cN { font-size: 46px; }
+#combo.cb4 #cN { font-size: 50px; }
+#combo span { font-size: 16px; margin: 2px 0 6px; }
+@media (max-height: 520px) and (orientation: landscape) {
+  #hud .top .hp { transform: scale(.74) !important; transform-origin: left top !important; left: 34px !important; top: calc(10px + env(safe-area-inset-top)) !important; }
+  #hud .top .clock { top: calc(10px + env(safe-area-inset-top)) !important; }
+  #hud .clock b { font-size: 26px !important; }
+  #combo { top: 20%; right: max(12px, env(safe-area-inset-right)); }
+  #combo #kN { font-size: 32px; }
+  #combo #cN { font-size: 26px; }
+  #combo.cb2 #cN { font-size: 28px; }
+  #combo.cb3 #cN { font-size: 31px; }
+  #combo.cb4 #cN { font-size: 34px; }
+  #combo span { font-size: 13px; margin: 2px 0 5px; }
+}
