@@ -998,10 +998,10 @@ DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b
  DATA.enemies.gob_tamer.spr2='gob_tamer2';
  DATA.enemies.gob_tamer2={...DATA.enemies.gob_tamer,name:'徒步驯兽师',spr:'gob_tamer2',spd:30};DATA.bossNames.gob_tamer2=DATA.bossNames.gob_tamer;
  Object.assign(DATA.bossLines,{
- gob_beacon:{enter:'警戒火，烧光入侵者！',half:'警戒号！弓手上塔！',skill:'火箭齐射！',die:'烽火……熄了……'},
- gob_tamer:{enter:'黑狼，咬碎他！',half:'畜生！竟敢甩下我！',skill:'狼群，冲锋！',die:'我的狼……去哪了……'},
- gob_burner:{enter:'这座村子还没烧干净！',half:'别让泥水碰到我！',skill:'让火盆吞没你！',die:'火……怎么灭了……'},
- gob_riftpriest:{enter:'亡魂，献上你们的力量！',half:'裂缝，赐我新的仆从！',skill:'灵魂锁链，收紧！',die:'裂隙……抛弃了我……'},
+ gob_beacon:{enter:'哨塔点火！把这家伙钉死在焦土上！',half:'烽火不灭……援军马上就到！',skill:'警戒号！所有弓手，放箭！',die:'烽火……灭了……'},
+ gob_tamer:{enter:'我的狼饿了三天了——上！',half:'没用的畜生！……那我亲自来！',skill:'全体——咬住他！',die:'狼……都散了……'},
+ gob_burner:{enter:'这个村子还没烧干净呢！',half:'哈哈哈！再烧旺一点！',skill:'火盆，炸吧！',die:'啊……火……熄了……'},
+ gob_riftpriest:{enter:'仪式不容打断，外来者！',half:'精灵的亡魂……都是我的祭品！',skill:'裂缝，开！',die:'仪式……还没……完成……'},
  gob_blade:{enter:'这片林子，归哥布林了！',half:'刀……还没钝呢！',skill:'看我的回旋斩！',die:'大哥……我先走一步……'}
  });
 })();
