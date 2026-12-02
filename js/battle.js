@@ -956,7 +956,7 @@
     if(k==='event'){const used=RUN.evUsed||(RUN.evUsed=[]),E=ENCOUNTERS.select(encAPI(),RUN.evForce);RUN.evForce=null;used.push(E.id);SEEN.add('ev:'+E.id);f.rest=ENCOUNTERS.create(encAPI(),E,x,y);toastMsg('奇遇：'+E.name);saveRun();return;}
     f.rest = { k, x, y, st: 0, t: 0 };
     if (k === 'chest') {   /* 12/02 宝箱从天而降：勇者前方落地（先出影子 → 咻 → 咚 + 尘土 → 叮） */
-      const dir = hero.x < MAPW / 2 ? 1 : -1, p = { x: hero.x + dir * 95 * K, y: hero.y + R(-12, 12) * K }; clampG(p); f.rest.x = p.x; f.rest.y = p.y; f.rest.drop = 0;
+      f.rest.drop = 0;   // 12/03 改回落在右边（和奇遇、篝火同一位置），不落在勇者脚下的门口
       try { SFX.play('whoosh'); } catch (e) {} toastMsg('天上掉下来一个宝箱！'); }
   }
   const encAPI=()=>({K,YS,run:()=>RUN,g:()=>G,hero:()=>hero,foes:()=>foes,spawn,walk:walkPt,clamp:clampG,recompute,heal:healHero,save:saveRun,items:ITEMS,rift:riftAPI,resetSkills:()=>{SK.reset();hero.cs=null;hero.sequence=null;},skillDamage:skillDmg,damage:(z,d)=>hurt(z,d,hero,0,null,{extra:true}),say:toastMsg,give:o=>{if(!CAMP.learn(o,true)){const p=walkPt(hero.x+20*K,hero.y);if(G.fe)G.fe.items.push({...o,...p,st:0});else G.gi.push({...o,...p,t:0});}gotFeed(o);}});
