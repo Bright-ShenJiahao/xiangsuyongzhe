@@ -58,6 +58,36 @@
              'B2','B3','Cs2','Cs3','D2','D3','E2','E3','Cs2','Cs3','Gs2','Cs3','Fs2','Fs3','Fs2','Cs3'],
       arp:  ['Fs4','A4','Cs5','Fs5','E4','Gs4','B4','E5','D4','Fs4','A4','D5','Cs4','Fs4','Gs4','Cs5'],
       drum: 'khs.kks.khs.kks.khs.kks.ksssksss'
+    },
+    /* ⑥ 额外关·斗兽场：A多利亚 FC 热血竞技场（156 BPM，双脉冲号角主音+三角波疾走贝斯） */
+    ex_arena: {
+      bpm: 156, cut: 3100, gain: .9, style: 'fc_arena',
+      mel:  ['A4','-','C5','E5','A5','-','G5','E5','Fs5','E5','D5','C5','B4','-','E5','-',
+             'A4','B4','C5','D5','E5','-','A5','G5','Fs5','G5','A5','E5','A5','-','-','-'],
+      bass: ['A2','E3','A2','E3','G2','D3','G2','D3','D2','A2','D2','A2','E2','B2','E2','G2',
+             'A2','E3','A2','E3','C3','G3','C3','G3','D2','A2','E2','B2','A2','E2','A2','-'],
+      arp:  ['A3','C4','E4','A4','G3','B3','D4','G4','D4','Fs4','A4','D5','E4','Gs4','B4','E5'],
+      drum: 'k.shk.shk.shksssk.shk.shksksksss'
+    },
+    /* ⑦ 额外关·守护公主：E小调 FC 骑士守卫战（140 BPM，急促心跳琶音+坚定方波主旋律+军鼓） */
+    ex_guard: {
+      bpm: 140, cut: 2500, gain: .9, style: 'fc_guard',
+      mel:  ['E5','-','B4','G4','A4','-','B4','C5','B4','A4','G4','Fs4','G4','-','B4','-',
+             'E5','-','Fs5','G5','Fs5','E5','D5','B4','C5','B4','A4','Fs4','E4','-','-','-'],
+      bass: ['E2','E2','B2','E2','C2','C2','G2','C2','G2','G2','D3','G2','B2','B2','Fs2','B2',
+             'E2','E2','B2','E2','D2','D2','A2','D2','C2','C2','B2','Fs2','E2','B2','E2','-'],
+      arp:  ['E4','G4','B4','G4','C4','E4','G4','E4','G3','B3','D4','B3','Fs3','B3','Eb4','B3'],
+      drum: 'k.s.k.s.k.s.k.ssk.s.k.s.k.sks.ss'
+    },
+    /* ⑧ 额外关·数据裂隙：G#小调 FC 盗版卡带乱码电子脉冲（168 BPM，高速故障跳音+切分噪音鼓） */
+    ex_rift: {
+      bpm: 168, cut: 3400, gain: .86, style: 'fc_rift',
+      mel:  ['Gs5','D5','B4','Gs4','Bb4','B4','D5','Gs5','Fs5','Cs5','Bb4','Fs4','Eb5','-','Bb4','-',
+             'B4','D5','Gs5','B5','Bb5','Gs5','Fs5','D5','Cs5','D5','Fs5','Eb5','Gs5','-','-','-'],
+      bass: ['Gs2','Gs3','Gs2','Eb3','Gs2','Gs3','D2','D3','Fs2','Fs3','Cs2','Cs3','Eb2','Eb3','Bb2','Eb3',
+             'E2','E3','Fs2','Fs3','Gs2','Gs3','D2','D3','Cs2','Cs3','Eb2','Eb3','Gs2','Eb2','Gs2','-'],
+      arp:  ['Gs4','B4','D5','Gs5','D5','B4','Gs4','Eb5','Fs4','Bb4','Cs5','Fs5','Eb4','Gs4','Bb4','Eb5'],
+      drum: 'khshk.shkhs.kssskhshk.shkssskhss'
     }
   };
 
@@ -155,6 +185,18 @@
       } else if (tr.style === 'forge') {
         if (m && m !== '-' && N[m]) { tone(N[m], baseDur * 1.5, 'sawtooth', .16, .02); tone(N[m] * .5, baseDur * 1.5, 'triangle', .22, .02); }
         if (b && b !== '-' && N[b]) tone(N[b], baseDur * 1.1, 'sawtooth', .16, .01);
+      } else if (tr.style === 'fc_arena') {
+        if (m && m !== '-' && N[m]) { tone(N[m], baseDur * .9, 'square', .19, .004); tone(N[m] * .5, baseDur * .6, 'square', .07, .004); }
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * 1.15, 'triangle', .34, .006);
+        if (tr.arp) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * .45, 'square', .08, .003); }
+      } else if (tr.style === 'fc_guard') {
+        if (m && m !== '-' && N[m]) { tone(N[m], baseDur * 1.1, 'square', .16, .008); tone(N[m], baseDur * .9, 'triangle', .14, .008); }
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * 1.25, 'triangle', .32, .008);
+        if (tr.arp) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * .5, 'square', .075, .003); }
+      } else if (tr.style === 'fc_rift') {
+        if (m && m !== '-' && N[m]) tone(N[m], baseDur * .72, step % 4 === 3 ? 'sawtooth' : 'square', .18, .002);
+        if (b && b !== '-' && N[b]) tone(N[b], baseDur * .75, 'triangle', .30, .004);
+        if (tr.arp) { const ap = tr.arp[step % tr.arp.length]; if (N[ap]) tone(N[ap], baseDur * .38, 'square', .10, .002); }
       } else {
         if (m && m !== '-' && N[m]) tone(N[m], baseDur * .95, 'square', .17, .005);
         if (b && b !== '-' && N[b]) tone(N[b], baseDur * .8, 'sawtooth', .18, .005);
@@ -195,6 +237,7 @@
     scene(s) { if (s in SCENE) this.play(SCENE[s]); },
     battle(st, isBoss, bt) { const pick = localStorage.getItem('xsyz-bgmBattle') || 'chip', G3 = ['bh', 'bl', 'bc'], gm = pick === 'rand' ? G3[Math.random() * 3 | 0] : G3.includes(pick) ? pick : null; if (isBoss) lastBoss = bt || lastBoss || null; else lastBoss = null; const id = isBoss ? bossTrack(lastBoss, false) : gm || (st <= 2 ? 'bt1' : st <= 4 ? 'bt2' : st <= 6 ? 'bt3' : 'bt4'); ph2 = false; this.play(id, 500); },
     battleChoice() { if (cur && /^bt[1-4]$|^b[hlc]$/.test(cur)) this.battle(+(window.BATTLE && BATTLE.g && BATTLE.g() && BATTLE.g().st) || 1, false); },
+    extra(k) { const id = k === 'hold' ? 'ex_guard' : k === 'dodge' ? 'ex_arena' : 'ex_rift'; ph2 = false; this.play(id, 350); },
     bossChoice() { if (cur && (cur === 'bt5' || /^b[fep]$/.test(cur))) this.play(bossTrack(lastBoss, ph2), 450); },
     phase2(on) { const v = !!on; if (ph2 === v) return; ph2 = v; if (cur === 'bt5') runChip('bt5'); else if (ph2 && /^b[fep]$/.test(cur)) this.play(bossTrack(lastBoss || 'gob_emperor', true), 450); },
     duck(on) { ducked = !!on; if (au) fade(au, mp3Target(), 300); if (CHIP[cur]) syncChip(300); },
