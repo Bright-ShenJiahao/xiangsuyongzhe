@@ -1171,12 +1171,7 @@
     const shortcut=ENCOUNTERS.fx(encAPI()).shortcut;if(shortcut?.chapter===(RUN.chapter||1)&&shortcut.st===n&&!shortcut.used)out.push({k:'rift',shortcut:true,key:true,extra:true,lbl:'逃兵捷径',tag:'数据裂隙｜额外关',name:'逃兵的捷径',sub:'不占站数',btn:'进入'});
     const goods=RIFT_GOODS.state(riftAPI());if(goods.owned.includes('key')&&n>=goods.keyStart&&n<goods.keyStart+2&&!goods.keyUsed?.includes(n))out.push({k:'rift',key:true,extra:true,lbl:'钥匙裂缝',tag:'全精英45s｜额外奖励',name:'钥匙裂缝',sub:'不占次数',btn:'进入'});return shuffle(out);
   }
-  const REST_TOTAL = 10;   // 12/03 每章休整门总数（8 次选门 × 3 扇 = 24 扇里），平衡测试后再调
-  function restQuota(n) {   // 第 n 站前这次选门放几扇休整门：按剩余配额随机分到剩余轮次，每轮 0–2
-    const rounds = DATA.stations.length - 1, idx = Math.max(0, n - 2), left = rounds - idx;
-    if (!RUN.restPlan || RUN.restPlan.ch !== (RUN.chapter || 1)) { let q = Math.min(REST_TOTAL, rounds * 2); const plan = Array(rounds).fill(0); while (q > 0) { const i = Math.random() * rounds | 0; if (plan[i] < 2) { plan[i]++; q--; } } RUN.restPlan = { ch: RUN.chapter || 1, plan }; }
-    return left > 0 ? RUN.restPlan.plan[idx] || 0 : 0;
-  }
+  const REST_P = .4;   // 12/03 每扇门是休整门的概率
   function showRoute(combatOnly, forcedCards) {
     const n = G.st + 1, go = route => { if (RUN.robElite && route === 'fight') { route = 'blood'; G.eliteType = 'gob_blade'; } RUN.robElite = 0; G.st++; G.wi = -1; G.route = route; nextWave(); };
     if (n >= DATA.stations.length) { const bc = [{ k: 'boss', av: 'gob_emperor', name: '哥布林皇帝', sub: '首领', desc: '王座后就是紫色裂缝，最终决战！', btn: '挑战' }]; if (G.fe) { setDoors(bc, () => { G.fe = null; go('boss'); }); const d = G.fe.doors[0]; d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '哥布林皇帝'; return; } return UI.route({ st: n, cards: bc }, () => go('boss')); }
@@ -1186,7 +1181,7 @@
     else {
       const bDoors = buildBattleDoors(n, 3);
       const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数', lbl: '休整', tag: ({ chest: '宝箱', fire: '篝火', shop: '特价商店', event: '奇遇' })[R0.k] || '' }, R0));
-      const r = restQuota(n), fights = bDoors.filter(c => !c.extra);   // 12/03 整章配额：8 次选门共 REST_TOTAL 扇休整门，每轮 0–2 扇，至少 1 扇战斗门；额外关是第 4 扇不占配额
+      const r = [0, 1, 2].filter(() => Math.random() < REST_P).length, fights = bDoors.filter(c => !c.extra);   // 12/03 每扇门各自随机：休整 0–3 扇都可能，普通战斗也不一定有；选了休整后必定出 3 扇战斗门；额外关是第 4 扇
       cards = shuffle([...fights.slice(0, 3 - r), ...rs.slice(0, r)]).concat(bDoors.filter(c => c.extra));   // 12/03 改回：休整也是门。第一轮 1 战斗门 + 2 休整门
     }
     const pick = c => {
