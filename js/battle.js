@@ -144,7 +144,7 @@
     ESK.reset();
     if (o.resume) { const S = o.resume; Object.assign(RUN, JSON.parse(JSON.stringify(S.RUN))); Object.assign(G, S.G); DATA.normalizeItems(RUN); JOBS.normalize(RUN); if (!RUN.mv?.[0] || DATA.oaths[RUN.mv[0].id]?.retired) RUN.mv = [{ kind: 'oath', id: 'traveler', lv: 1, mv: true }]; RUN.lives = 1; recompute(); hero.hp = Math.max(1, Math.round(hero.maxHp * Math.min(1, S.hp || 1))); }
     if(!matchMedia('(pointer:coarse)').matches&&PREFS.get().control==='mouse'&&!localStorage.getItem('xsyz-mouseHint')){localStorage.setItem('xsyz-mouseHint','1');UI.feed('按住左键移动，越远越快；右键或空格翻滚。');}
-    DATA.normalizeItems(RUN); JOBS.normalize(RUN);careerColorSync(); nextWave(); if (!o.resume || o.drop) { G.drop = { t: 0 }; SFX.play('fall'); }
+    DATA.normalizeItems(RUN); JOBS.normalize(RUN);careerColorSync(); nextWave(); if (!o.resume || o.drop) { G.drop = { t: 0 }; if(G.enter)G.enter.t0=null; SFX.play('fall'); }
   }
   // 11/23 存档：每站开打时自动存（勇者状态 + 本局全部构筑）；通关或败北时删掉
   const SAVE = 'pxyz.save1';
@@ -1197,7 +1197,7 @@
     G.t += dt; hero.t += dt; if (G.lvUpT > 0) G.lvUpT -= dt;
     if ((G.crT = (G.crT || 0) - dt) <= 0) { G.crT = 1; const ok = !!(window.CAMP && CAMP.careerReady && CAMP.careerReady()); if (ok && !G.crOk) { banner('可以转职了！打开备战页点「转职」', 3); SFX.play('lv'); UI.newDot(); } G.crOk = ok; }   // 11/27 转职提醒：条件刚满足时提示一次，暂停键亮红点
     if (G.comboT > 0 && (G.comboT -= dt) <= 0) G.combo = 0; coinTick(dt);   // 11/22 连击：3 秒没杀到怪就断
-    if (G.drop) { G.drop.t += dt; hero.inv = Math.max(hero.inv, .2); if (G.drop.t >= DROP_T && !G.drop.land) { G.drop.land = 1; G.shake = Math.max(G.shake, .7); SFX.play('pon');
+    if (G.drop) { G.drop.t += dt; hero.inv = Math.max(hero.inv, .2); if (G.drop.t >= DROP_T && !G.drop.land) { G.drop.land = 1; if(G.enter&&G.enter.t0==null)G.enter.t0=G.t+.45; G.shake = Math.max(G.shake, .7); SFX.play('pon');
         for (let i = 0; i < 40; i++) { const a = R(0, PI * 2), v = R(40, 130) * K; parts.push({ x: hero.x, y: hero.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .4 - 10 * K, t: 0, T: R(.4, .8), col: i % 3 ? '#c8b088' : '#e8dcc0', g: 0 }); }
         banner(MAP.name || '精灵森林', 2.4);   /* 12/02 地名后面不再带天气（晴/戒严…） */ } if (G.drop.t > DROP_T + .8) G.drop = null; }
     if (G.banner) { G.banner.left -= dt; if (G.banner.left <= 0) G.banner = null; }
@@ -1478,7 +1478,7 @@
         if (B && z.st === 'wind' && Math.floor(z.t * 12) % 2) SPR.draw(ctx, spType, n, 0, X(z.x), Y(z.y), z.f < 0, u, { k: z.k, white: .35 });
       }
     }
-    if (G.enter && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(X(hero.x), Y(hero.y) - 56 * u, ['露米娜：' + G.enter.lumina], -G.enter.t0); else G.enter = null; }
+    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(X(hero.x), Y(hero.y) - 56 * u, ['露米娜：' + G.enter.lumina], -G.enter.t0-3); else G.enter = null; }
     for (const o of shots) {
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));

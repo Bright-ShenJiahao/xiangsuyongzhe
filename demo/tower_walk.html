@@ -22,7 +22,7 @@ const BLK=[[215,420,280,450],[1392,420,1457,450],[140,700,230,768],[1442,700,153
 /* 可走区域 */
 const WALK=[[95,420,1580,770],[205,388,500,425],[1172,388,1467,425],[535,292,1140,425],[565,165,1107,295],[700,138,972,165]];
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
-const NPCS=[{x:835,y:430,k:'p'},{x:1270,y:425,k:'m',f:1},{x:505,y:418,k:'g'},{x:1165,y:418,k:'g',f:1}];
+const NPCS=[{x:835,y:430,k:'p'},{x:1270,y:425,k:'m',f:0},{x:505,y:418,k:'g'},{x:1165,y:418,k:'g',f:1}];
 const okAt=(x,y)=>{const X=x/S,Y=y/S;if(!WALK.some(r=>inR(X,Y,r)))return false;if(BLK.some(r=>inR(X,Y,r)))return false;if(NPCS.some(o=>Math.hypot((X-o.x)/26,(Y-o.y)/12)<1))return false;return true;};
 let hero={x:835*S,y:540*S,f:1,mv:0},LAY=null;
 function mkLay(){LAY=OCC.map(o=>{const l=document.createElement('canvas');l.width=CW;l.height=CH;const q=l.getContext('2d');q.imageSmoothingEnabled=false;q.beginPath();o.p.forEach(([x,y],i)=>i?q.lineTo(x*S,y*S):q.moveTo(x*S,y*S));q.closePath();q.clip();q.drawImage(BG,0,0,CW,CH);const xs=o.p.map(p=>p[0]*S),ys=o.p.map(p=>p[1]*S);return{l,x1:Math.min(...xs),x2:Math.max(...xs),y1:Math.min(...ys),y2:Math.max(...ys),base:o.base*S};});}
