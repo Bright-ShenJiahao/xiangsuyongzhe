@@ -375,3 +375,15 @@
   #pause .cbox, #camp:not(.fshop) .cbox { box-sizing: border-box !important; height: min(640px, 72vh) !important; max-height: 72vh !important;   /* 面板本身有 zoom≈1.28，实际约 92vh */ display: flex !important; flex-direction: column !important; }
   #pause .cbox > .cbody, #camp:not(.fshop) .cbox > .cbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
 }
+/* 12/02 去掉旧的金色王冠标题横幅 / 银色页签图（太土），统一成像素字标题 + 像素页签 */
+#pause .chead h2, #camp .chead h2, #route #rtTitle, #levelup #luTitle {
+  background: none !important; padding: 4px 0 !important; min-height: 0 !important; text-align: left;
+  font-family: FCPix, monospace !important; color: #ffd860 !important; text-shadow: 2px 2px 0 #1a0f08 !important; letter-spacing: 2px;
+}
+#route #rtTitle, #levelup #luTitle { text-align: center; }
+#pause .chead h2:hover { background: none !important; }
+.ctabs button, .ptabs button {
+  background: none !important; font-family: FCPix, monospace !important; color: #c8b090 !important;
+  border: 8px solid transparent !important; border-image: url(../art/ui2/px/tab_off.png) 22 fill / 11px stretch !important; padding: 6px 18px 4px !important;
+}
+.ctabs button.on, .ctabs button.active, .ptabs button.on, .ptabs button.active { border-image-source: url(../art/ui2/px/tab_on.png) !important; color: #2a1606 !important; }
