@@ -610,7 +610,7 @@
     if (!noFall && !noStory && !/nostory|nofall/.test(window.location.search)) return playChapter(skip => startBattle(b, !!skip, true));
     if (!noFall && !(window.location.search.includes('nofall'))) return mapFall(b, () => startBattle(b, true));
     lastBuild = b; HC = {};
-    BATTLE.start({ weapon: lastBuild.weapon, map: 'field', build: lastBuild }); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); tipT = 6;
+    BATTLE.start({ weapon: lastBuild.weapon, map: 'field', build: lastBuild }); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); tipT = 8.2;
   }
   const set = (id, prop, v) => { if (HC[id + prop] === v) return; HC[id + prop] = v; const e = $(id); if (prop === 'text') e.textContent = v; else if (prop === 'html') e.innerHTML = v; else if (prop === 'w') e.style.width = v; else if (prop === 'show') e.style.display = v ? 'block' : 'none'; else if (prop === 'cls') e.className = v; };
   const mmss = t => { t = Math.max(0, Math.ceil(t)); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
@@ -731,8 +731,9 @@
     const rp = Math.round(h.roll * 60) / 60; if (HC.rollP !== rp) { HC.rollP = rp; $('rollCd').style.setProperty('--p', rp); }
     const rn = h.rollN == null ? 1 : h.rollN, full = rn >= (h.rollN0 || 1); set('rollT', 'text', rn < 1 && h.rollT > .05 ? h.rollT.toFixed(1) : ''); { const N0 = h.rollN0 || 1, ps = N0 > 1 ? '●'.repeat(Math.max(0, rn)) + '○'.repeat(Math.max(0, N0 - rn)) : ''; if (HC.rollPips !== ps) { HC.rollPips = ps; $('rollPips').textContent = ps; } } set('bRoll', 'cls', 'btn round' + (rn < 1 ? ' cd' : '') + (full ? ' full' : ''));   // 11/24 翻滚格数；满格发光
     set('banner', 'text', h.banner || ''); set('banner', 'show', !!h.banner);
-    { const tp = $('tip'), html = touch ? '<em>拖动</em> 走位　<em>右下角</em> 翻滚　技能自动出手' : '<em>WASD</em> 移动　<em>空格</em> 翻滚　技能自动出手　<em>P</em> 暂停';   // 12/02 开局提示：半透明小条，开局 6 秒后淡出
-      if (tp.dataset.h !== html) { tp.dataset.h = html; tp.innerHTML = html; } const op = tipT > 0 ? Math.min(1, tipT / .8, (6.2 - tipT) / .4) : 0; tp.style.opacity = op.toFixed(2); tp.style.visibility = op > 0 ? 'visible' : 'hidden'; }
+    { const tp = $('tip'), steps = touch ? ['<em>拖动</em> 走位', '<em>右下角按钮</em> 翻滚躲攻击', '技能会<em>自动出手</em>'] : ['<em>WASD</em> 移动', '按 <em>空格</em> 翻滚躲攻击', '按 <em>P</em> 暂停'];   // 12/03 操作提示分批出现：每条约 2.7 秒，淡入淡出
+      const el = 8.2 - tipT, i = Math.min(steps.length - 1, Math.floor(el / 2.73)), lt = el - i * 2.73, html = steps[i];
+      if (tp.dataset.h !== html) { tp.dataset.h = html; tp.innerHTML = html; } const op = tipT > 0 ? Math.min(1, lt / .3, (2.73 - lt) / .3) : 0; tp.style.opacity = Math.max(0, op).toFixed(2); tp.style.visibility = op > 0 ? 'visible' : 'hidden'; }
   }
   function levelUp(list, done) {
     let settled=false;
@@ -1059,7 +1060,7 @@
   let T = 0;
   function loop(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
-    if (screen === 'battle') { BATTLE.frame(dt); if (tipT > 0) tipT -= dt; }
+    if (screen === 'battle') { BATTLE.frame(dt); if (tipT > 0) { const G = BATTLE.g?.(); if (!G || !(G.enter || G.drop || G.paused || G.ready > 0 || G.lock)) tipT -= dt; } }
     else if (screen === 'prep') { drawMenuBg(T); drawHeroPreview(T, dt); drawDemo(dt); }
     else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#07101b'; ctx.fillRect(0, 0, cv.width, cv.height); }
     requestAnimationFrame(loop);

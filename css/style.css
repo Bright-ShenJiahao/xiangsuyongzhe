@@ -2306,3 +2306,7 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @keyframes hero-record{from{filter:drop-shadow(0 0 2px #f5ac20);transform:scale(1)}to{filter:drop-shadow(0 0 8px #f5ac20);transform:scale(1.04)}}
 @keyframes hero-spark{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--dx),var(--dy));opacity:0}}
 @media(max-width:600px){.heroBoardOverlay{padding:8px}.heroBoardBox{padding:14px 10px;border-width:9px;width:100%;max-height:95dvh}.heroBoardHead h2{font-size:22px}.heroBoardTabs{gap:5px}.heroBoardTabs button{font-size:14px;padding:7px 3px}.heroBoardRow{grid-template-columns:27px minmax(0,1fr);gap:4px 8px;padding:9px;font-size:14px}.heroScore{grid-column:2;text-align:left;font-size:13px}.heroRank{grid-row:span 2;font-size:20px}.heroBuildGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.heroBuildCell{padding:6px;gap:6px;font-size:13px}.heroBuildCell img{width:32px!important;height:32px!important;flex-basis:32px}.heroResultBoard button{display:block;width:100%;margin:7px 0}.ttop #heroBoardOpen{white-space:nowrap}}
+
+/* 12/03 操作提示放大、更清楚 */
+#tip { font-size: 20px !important; padding: 8px 22px !important; background: rgba(0,0,0,.55) !important; }
+@media (orientation: portrait), (max-width: 760px) { #tip { font-size: 17px !important; } }
