@@ -5,6 +5,7 @@
 <title>像素勇者</title>
 <link rel="icon" type="image/png" href="art/ui/icon-192.png"><link rel="apple-touch-icon" href="art/ui/icon-192.png"><link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pixelui.css">
 <link rel="preload" href="art/ui2/map.webp" as="image">
 <link rel="preload" href="art/font/kai.woff2?v=19" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="art/title/art13.webp" as="image">
@@ -68,11 +69,11 @@
 <!-- 升级 / 暂停 / 结算 / 主界面的小面板 -->
 <div id="levelup" class="scr over"><div class="panel box"><h2 id="luTitle">升级！</h2><div class="ups" id="ups"></div></div></div>
 <div id="autoP"><div><b>II</b><span>已暂停 · 点一下继续</span></div></div>
-<div id="pause" class="scr over camp"><div class="panel cbox">
-  <div class="chead"><h2 id="pTitle">暂停 · 备战</h2><span class="pTop"><button class="btn mini" data-panel="codex">图鉴</button><button class="btn mini" data-panel="set">设置</button><button class="btn mini" data-panel="help">帮助</button></span><span id="pCoin"></span><button class="btn mini pCloseX" id="pCloseX" aria-label="关闭" hidden>✕</button></div>
-  <div class="ctabs" id="pTabs"></div>
+<div id="pause" class="scr over camp px-backdrop"><div class="panel cbox px-panel">
+  <div class="chead px-hd"><h2 id="pTitle" class="px-title">暂停 · 备战</h2><span class="pMeta" id="pMeta"></span><span class="pTop"><button class="btn mini px-btn" data-panel="codex">图鉴</button><button class="btn mini px-btn" data-panel="set">设置</button><button class="btn mini px-btn" data-panel="help">帮助</button></span><span id="pCoin" class="px-cry"></span><button class="px-x pCloseX" id="pCloseX" aria-label="关闭" hidden>×</button></div>
+  <div class="ctabs px-tabs" id="pTabs"></div>
   <div class="cbody" id="pBody"></div>
-  <div class="cfoot"><button class="btn mini" id="pHome">回主界面</button><button class="btn mini" id="pRe">回到皇宫备战</button><span class="sp"></span><button class="btn gold" id="pRes">继续游戏 ▶</button><button class="btn gold" id="pClose" hidden>关闭</button></div>
+  <div class="cfoot"><button class="btn mini px-btn px-btn-red" id="pRe">回到皇宫（放弃本局）</button><button class="btn mini px-btn" id="pHome">回主界面</button><span class="sp"></span><button class="btn gold px-btn px-btn-gold" id="pRes">继续游戏 ▶</button></div>
 </div></div>
 <!-- 波间结算页：结算 / 拾取 / 修炼 / 行商 / 技能 -->
 <div id="camp" class="scr over camp"><div class="panel cbox">
@@ -83,7 +84,7 @@
 </div></div>
 <div id="route" class="scr over camp"><div class="panel box"><h2 id="rtTitle">选择下一站</h2><div class="rcards" id="rtCards"></div></div></div>
 <div id="wmap" class="scr over"><div class="wmscroll" id="wmScroll"><div class="wm"><img src="art/intro/map.webp" alt="" draggable="false"><div id="wmNodes"></div></div></div><div class="wmbar"><b id="wmTitle">世界地图</b><span id="wmHint"></span><button class="btn gold" id="wmGo">返回皇宫</button></div><div id="wmDiff"><div class="panel cbox wmdBox"><div class="chead"><h2 id="wmdT">第一章 · 难度设置</h2></div><div id="wmdList"></div><div id="wmdSum"></div><div class="cfoot"><button class="btn mini" id="wmdBack">返回</button><span class="sp"></span><button class="btn gold" id="wmdGo">出发 ▶</button></div></div></div></div>
-<div id="confirm" class="scr over camp"><div class="panel cbox cfm"><div class="chead"><h2 id="cfT"></h2></div><p id="cfM"></p><div class="cfoot"><span class="sp"></span><button class="btn" id="cfNo">取消</button><button class="btn gold" id="cfYes"></button></div></div></div>
+<div id="confirm" class="scr over camp px-backdrop"><div class="panel cbox cfm px-panel"><div class="chead px-hd"><h2 id="cfT" class="px-title"></h2></div><p id="cfM"></p><div class="cfoot"><span class="sp"></span><button class="btn px-btn" id="cfNo">取消</button><button class="btn gold px-btn px-btn-gold" id="cfYes"></button></div></div></div>
 <iframe id="introF" title="开场"></iframe>
 <div id="slotM"><div class="sbox"><h3>宝 箱</h3><div class="reels" id="reels"></div><div class="stip">点击跳过</div></div></div>
 <div id="vict" class="scr over"><div class="vbox"><h2 id="vTitle"></h2><div class="vstamp">通 关</div><div class="vcols"><div class="vcol"><h4>战绩</h4><div id="vRec"></div><h4>输出</h4><div id="vDmg"></div></div><div class="vcol"><h4>成长</h4><div id="vGrow"></div><h4>本局收获</h4><div id="vGot"></div></div></div><div id="vNew"></div><div class="vfoot"><button id="vGo">继续</button></div></div></div>

@@ -1,147 +1,151 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>皇宫据点</title>
+<link rel="stylesheet" href="css/pixelui.css">
 <style>
 @font-face { font-family: WenKai; src: url(art/font/kai.woff2?v=19); }
-html,body{margin:0;height:100%;background:#0c0908;overflow:hidden;touch-action:none;color:#f3e6c8;font:14px WenKai,system-ui,sans-serif;user-select:none}
+html,body{margin:0;height:100%;background:#0c0908;overflow:hidden;touch-action:none;color:#f4e6c4;font:14px FCPix,WenKai,monospace;user-select:none}
 canvas{display:block}
-#bub { position: fixed; z-index: 12; display: none; transform: translate(-50%, -100%); background: rgba(250,244,230,.96); border: 3px solid #3a2814; color: #3a2814; font: clamp(15px, 2vw, 22px) WenKai, serif; padding: 4px 12px; white-space: nowrap; pointer-events: none; }
+#bub { position: fixed; z-index: 12; display: none; transform: translate(-50%, -100%); background: rgba(250,244,230,.96); border: 3px solid #3a2814; color: #3a2814; font: clamp(14px, 1.9vw, 20px) WenKai, serif; padding: 4px 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 #bub::after { content: ''; position: absolute; left: 50%; top: 100%; width: 10px; height: 8px; margin-left: -5px; background: #3a2814; }
-#hud{position:fixed;left:10px;top:10px;z-index:20;pointer-events:none;text-shadow:0 1px 3px #000;line-height:1.5;font-size:15px}
-#hud small{color:#d8c49a;font-size:13px}
-#mnBtn{position:fixed;right:10px;top:10px;z-index:30;width:44px;height:44px;font-size:24px;line-height:1;background:rgba(40,26,12,.92);color:#ffe2a0;border:2px solid #c89a52;border-radius:8px;cursor:pointer;display:none}
-#mnBox{position:fixed;right:10px;top:60px;z-index:35;display:none;flex-direction:column;gap:6px;background:rgba(28,18,10,.96);border:2px solid #c89a52;padding:8px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
-#mnBox button{min-width:132px;padding:9px 14px;font:16px WenKai,serif;background:#4a2e1c;color:#fff3d0;border:2px solid #c89a52;border-radius:4px;cursor:pointer;text-align:center}
-#mnBox button:hover{background:#5e3b22;border-color:#ffd77a}
-.sideCol{position:fixed;top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:18px;width:152px}
-.sideBtn{display:flex;align-items:center;justify-content:center;width:152px;height:56px;box-sizing:border-box;font:20px/1 WenKai,serif;letter-spacing:.1em;color:#fff3d0;text-shadow:0 2px #2a160e;background:none;border:12px solid transparent;border-image:url(art/ui/btn.png) 6 fill / 12px stretch;image-rendering:pixelated;cursor:pointer;transition:filter .15s,transform .1s}
-.sideBtn:hover{filter:brightness(1.14)}
+#hud{position:fixed;left:12px;top:12px;z-index:20;pointer-events:none;text-shadow:2px 2px 0 #1a0f08;line-height:1.5;font-size:15px;color:#ffe9a8}
+#hud small{color:#d8c49a;font-size:12px}
+#mnBtn{position:fixed;right:10px;top:10px;z-index:30;width:44px;height:44px;font:22px/1 FCPix,monospace;background:#3a2a1c;color:#ffd860;border:0;cursor:pointer;display:none;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #7a5a34,inset -3px -3px 0 #241910,0 0 0 2px #c89238}
+#mnBox{position:fixed;right:10px;top:62px;z-index:35;display:none;flex-direction:column;gap:6px;background:#2a1e14;padding:10px;box-shadow:0 0 0 2px #1a0f08,0 0 0 5px #c89238,0 0 0 7px #1a0f08,6px 6px 0 7px rgba(0,0,0,.45)}
+#mnBox button{min-width:136px;padding:8px 14px 6px;font:14px FCPix,monospace;background:#4a3420;color:#ffe9a8;border:0;cursor:pointer;text-align:center;text-shadow:1px 1px 0 #1a0f08;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #7a5a34,inset -2px -2px 0 #2a1a0c}
+#mnBox button:hover{background:#5e4328;color:#fff}
+#mnBox button.guideHi{background:#e8b850;color:#2a1606;text-shadow:none;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #ffe9a8,inset -2px -2px 0 #a87428}
+.sideCol{position:fixed;top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:12px;width:152px}
+.sideBtn{display:flex;align-items:center;justify-content:center;width:152px;height:48px;box-sizing:border-box;font:16px/1 FCPix,monospace;letter-spacing:1px;color:#ffe9a8;text-shadow:2px 2px 0 #1a0f08;background:#3e2c1c;border:0;cursor:pointer;transition:filter .15s,transform .1s;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #7a5a34,inset -3px -3px 0 #241910,0 0 0 2px #c89238,0 0 0 4px #1a0f08}
+.sideBtn:hover{background:#563d26;color:#fff6d2}
 .sideBtn:active{transform:translateY(2px)}
-@keyframes heroFlash{0%,100%{filter:brightness(1);box-shadow:0 0 0 rgba(255,215,90,0);transform:scale(1)}50%{filter:brightness(1.45);box-shadow:0 0 22px rgba(255,215,90,.95),0 0 8px #fff;transform:scale(1.06)}}
+@keyframes heroFlash{0%,100%{filter:brightness(1);box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #c89238,0 0 0 4px #1a0f08;transform:scale(1)}50%{filter:brightness(1.38);box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 3px #ffd860,0 0 22px rgba(255,216,96,.95);transform:scale(1.06)}}
 .sideCol.flashing{z-index:46}
 .sideBtn.flash3,#mnBtn.flash3{animation:heroFlash .5s ease-in-out 6;z-index:46}
 body.narrow .sideCol{display:none}
 body.narrow #mnBtn{display:block}
-#panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.64)}
-#panel>div{position:relative;display:flex;flex-direction:column;background:#2a1d14;border:3px solid #c9a15a;box-shadow:0 0 0 2px #1a0e08,0 10px 30px rgba(0,0,0,.7);padding:12px 16px 14px;width:min(94vw,540px);max-height:92vh;border-radius:8px;box-sizing:border-box}
-#panel>div.wide{width:min(94vw,920px)}
-#panel .phdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;flex:none}
-#panel .phdr h3{margin:0;color:#ffd77a;font-size:18px}
-#pc{flex:none;width:32px;height:32px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:6px;cursor:pointer}
-#pc:hover{background:#6b3822;border-color:#ffd77a;color:#fff}
-#pl{overflow:auto;flex:1;min-height:0;scrollbar-width:none;-ms-overflow-style:none;cursor:grab}
+#panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#pbox{display:flex;flex-direction:column;padding:20px 22px 18px;width:min(calc(100vw - 36px),580px);max-height:calc(100dvh - 36px);box-sizing:border-box;overflow:visible}
+#pbox.wide{width:min(calc(100vw - 36px),940px)}
+#panel .phdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex:none}
+#panel .phdr h3{margin:0;font-size:21px;font-weight:normal;color:#ffd860;text-shadow:2px 2px 0 #1a0f08;letter-spacing:2px}
+#pl{overflow:auto;flex:1;min-height:0;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;padding:2px}
 #pl::-webkit-scrollbar{display:none}
 #pl.dragging{cursor:grabbing}
 #pl.dragging *{pointer-events:none}
-#panel, #panel * { font-family: WenKai, serif; }
-#panel button{font:inherit;padding:8px 16px;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:5px;cursor:pointer}
-#panel button:hover:not([disabled]){background:#5e3b22;border-color:#ffd77a}
+#panel button:not(.px-x):not(.px-tab):not(.pslotHead):not(.bkb):not(.curSb){padding:7px 14px 5px;font-size:13px;color:#ffe9a8;background:#4a3420;border:0;cursor:pointer;text-shadow:1px 1px 0 #1a0f08;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #7a5a34,inset -3px -3px 0 #2a1a0c}
+#panel button:not(.px-x):not(.px-tab):not(.pslotHead):not(.bkb):not(.curSb):hover:not([disabled]){background:#5e4328;color:#fff}
 #panel button[disabled]{opacity:.45;cursor:default}
-#panel .sec { margin: 12px 0 6px; color: #e2b86a; font-size: 15px; border-bottom: 1px solid #4a3322; padding-bottom: 3px; }
-#panel .note { font-size: 12.5px; color: #c8b890; margin: 0 0 8px; line-height: 1.4; }
-#panel .bkg { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
-#panel .bkb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px !important; background: #3a2814; border: 2px solid #6b4a2b; color: #f3e6c8; cursor: pointer; }
-#panel .bkb.own { border-color: #ffd77a; background: #5a3e1e; }
-#panel .bkb.own[disabled] { opacity: 1; }
-#panel .bkb.tierLock { opacity: .48; filter: grayscale(.55); border-style: dashed; }
-#panel .bkb b { font-size: 12px; }
-#panel .bkb small { font-size: 11px; color: #a89878; }
-#panel img.bk { width: 40px; height: 40px; image-rendering: pixelated; }
-#panel .q { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #9c7e56; border: 2px dashed #6b4a2b; box-sizing: border-box; }
-#panel .pslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-#panel .pslotCard { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #3a2814; border: 2px solid #6b4a2b; border-radius: 6px; color: #f3e6c8; box-sizing: border-box; }
-#panel .pslotCard.on { border-color: #ffd77a; box-shadow: 0 0 10px rgba(255,215,122,.4); background: #4a3219; }
-#panel .pslotCard.lk { border-style: dashed; justify-content: space-between; }
-#panel .pslotHead { display: flex; gap: 8px; align-items: center; text-align: left; cursor: pointer; background: none !important; border: 0 !important; padding: 0 !important; width: 100%; color: inherit; }
-#panel .pslotHead > div { min-width: 0; flex: 1; }
-#panel .pslotHead b { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #ffd77a; font-size: 14px; }
-#panel .pslotHead em { font-style: normal; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: #24170c; border: 1px solid #8a6432; color: #ffe4a0; }
-#panel .pslotHead span { display: block; font-size: 13px; margin-top: 2px; }
-#panel .pslotHead small { display: block; color: #b8a482; font-size: 11px; }
-#panel .pslotUp { width: 100%; padding: 5px 8px !important; font-size: 12px; border-radius: 4px; }
-#panel .ptabs { display: flex; gap: 8px; margin: 0 0 10px; border-bottom: 2px solid #5a3e24; padding-bottom: 8px; }
-#panel .ptabs button { padding: 6px 18px !important; font-size: 15px; background: #342214; border-color: #7a5832; color: #d8c49a; }
-#panel .ptabs button.on { background: #5e3b22; border-color: #ffd77a; color: #fff3c4; box-shadow: 0 0 10px rgba(255,215,122,.28); }
-.armBanner { position: sticky; top: 0; z-index: 6; background: #3b2a14; border: 2px solid #ffd77a; border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; color: #fff0be; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(0,0,0,.6); }
-.armWpBar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.armWpBar button { padding: 4px 10px !important; font-size: 13px; background: #2d1e12; border-color: #6b4a2b; }
-.armWpBar button.on { background: #5a3e1e; border-color: #ffd77a; color: #ffd77a; }
-.armGrid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-.armCard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: #20150d; border: 1px solid #5a3e24; border-radius: 6px; text-align: center; }
-.armCard.t2 { border-color: #4f7aa8; }
-.armCard.t3 { border-color: #9e6bd1; }
-.armCard img { width: 38px; height: 38px; image-rendering: pixelated; object-fit: contain; }
-.armCard b { font-size: 13px; color: #ffe9b0; }
-.armCard.t2 b { color: #9ad0ff; }
-.armCard.t3 b { color: #dfb6ff; }
-.armCard small { font-size: 11px; color: #c8b890; line-height: 1.3; min-height: 28px; display: flex; align-items: center; justify-content: center; }
-.armCard button { width: 100%; padding: 4px 6px !important; font-size: 12.5px; box-sizing: border-box; }
-.armSub { font-size: 13px; color: #e2b86a; margin: 8px 0 4px; }
-#panel .ttl { display: flex; flex-wrap: wrap; gap: 6px; }
-#panel .ttl button { padding: 4px 10px !important; font-size: 13px; }
-#panel .ttl button.on { border-color: #ffd77a; color: #ffd77a; background: #5a3e1e; }
-#panel .drw { display: flex; gap: 8px; }
-#panel .drw button { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px !important; }
-#panel .drw small { color: #a89878; }
-#panel .reel { display: flex; justify-content: center; padding: 20px 0; }
-#panel .reel .win { width: 140px; height: 110px; border: 3px solid #ffd77a; background: #1a0e06; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
-#panel .reel img.bk { width: 56px; height: 56px; }
-.upTopRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+#panel .sec{margin:12px 0 8px;color:#ffd860;font-size:15px;text-shadow:2px 2px 0 #1a0f08;border-bottom:2px dotted #5a4224;padding-bottom:4px}
+#panel .note{font-size:12px;color:#c8b090;margin:0 0 8px;line-height:1.5}
+#panel .bkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#panel .bkb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px!important;background:#1a120a;border:0;color:#f4e6c4;cursor:pointer;box-shadow:inset 0 0 0 2px #0c0805,0 0 0 2px #6b4a2b}
+#panel .bkb.own{background:#3c2a12;box-shadow:inset 0 0 0 2px #0c0805,0 0 0 2px #ffd860}
+#panel .bkb.own[disabled]{opacity:1}
+#panel .bkb.tierLock{opacity:.45;filter:grayscale(.6)}
+#panel .bkb b{font-size:12px;font-weight:normal;color:#ffe9a8}
+#panel .bkb small{font-size:10.5px;color:#a89070}
+#panel img.bk{width:40px;height:40px;image-rendering:pixelated}
+#panel .q{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#9c7e56;background:#140e08;box-shadow:inset 0 0 0 2px #4a3624;box-sizing:border-box}
+#panel .pslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#panel .pslotCard{display:flex;flex-direction:column;gap:8px;padding:10px;background:#241910;color:#f4e6c4;box-sizing:border-box;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #120c08,0 0 0 2px #6a4a24}
+#panel .pslotCard.on{background:#342414;box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #ffd860}
+#panel .pslotCard.lk{justify-content:space-between;opacity:.85}
+#panel .pslotHead{display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;background:none!important;border:0!important;padding:0!important;width:100%;color:inherit;box-shadow:none!important}
+#panel .pslotHead>div{min-width:0;flex:1}
+#panel .pslotHead b{display:flex;align-items:center;justify-content:space-between;gap:4px;color:#ffd860;font-size:13px;font-weight:normal}
+#panel .pslotHead em{font-style:normal;font-size:10px;padding:1px 5px;background:#1a120a;color:#ffe4a0;box-shadow:0 0 0 2px #6a4a24}
+#panel .pslotHead span{display:block;font-size:13px;margin-top:3px;color:#fff4d0}
+#panel .pslotHead small{display:block;color:#a89070;font-size:11px;margin-top:2px}
+#panel .pslotUp{width:100%;padding:6px 8px!important;font-size:12px}
+#panel .ptabs{display:flex;gap:8px;margin:0 0 12px}
+#panel .ptabs button{padding:8px 20px 6px!important;font-size:14px;color:#c8b090;background:#2a1e14;border:0;cursor:pointer;text-shadow:1px 1px 0 #1a0f08;box-shadow:inset 0 0 0 2px #1a0f08,inset 0 3px 0 #4a3624,0 -2px 0 #6a4318}
+#panel .ptabs button.on{color:#2a1606;background:#e8b850;text-shadow:none;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #ffe9a8,inset -3px -3px 0 #a87428,0 -2px 0 #ffd860}
+.armBanner{position:sticky;top:0;z-index:6;background:#4a3414;padding:8px 12px;margin:0 0 10px;color:#ffe9a8;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #ffd860}
+.armWpBar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.armWpBar button{padding:5px 10px!important;font-size:12.5px}
+.armWpBar button.on{color:#2a1606!important;background:#e8b850!important;text-shadow:none!important;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #ffe9a8,inset -2px -2px 0 #a87428!important}
+.armGrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.armCard{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;background:#241910;text-align:center;box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #5a4224}
+.armCard.t2{box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #4f7aa8}
+.armCard.t3{box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #9e6bd1}
+.armCard img{width:38px;height:38px;image-rendering:pixelated;object-fit:contain}
+.armCard b{font-size:13px;font-weight:normal;color:#ffe9b0}
+.armCard.t2 b{color:#9ad0ff}
+.armCard.t3 b{color:#dfb6ff}
+.armCard small{font-size:11px;color:#c8b090;line-height:1.35;min-height:28px;display:flex;align-items:center;justify-content:center}
+.armCard button{width:100%;padding:5px 6px!important;font-size:12px;box-sizing:border-box}
+.armSub{font-size:12.5px;color:#ffd860;margin:8px 0 5px}
+#panel .drw{display:flex;gap:10px}
+#panel .drw button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px!important}
+#panel .drw small{color:#c8b090}
+#panel .reel{display:flex;justify-content:center;padding:20px 0}
+#panel .reel .win{width:144px;height:112px;background:#1a120a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:inset 0 0 0 2px #0c0805,0 0 0 3px #ffd860}
+#panel .reel img.bk{width:56px;height:56px}
+.upTopRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .upTopRow .note{margin:0;flex:1;min-width:180px}
-.respecBtn{padding:5px 12px!important;font-size:13px;background:#53261b!important;border-color:#d88a52!important;color:#ffe2b8!important}
-.respecBtn:hover:not([disabled]){background:#6f3222!important;border-color:#ffd77a!important}
-#cfmMask{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72)}
-#cfmMask>div{width:min(90vw,400px);background:#2a1d14;border:3px solid #ffd77a;border-radius:8px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.75);color:#f3e6c8}
-#cfmMask h4{margin:0 0 8px;color:#ffd77a;font-size:17px}
-#cfmMask p{margin:0 0 14px;font-size:14px;line-height:1.5;color:#e6d8b4}
+.respecBtn{padding:6px 12px 5px!important;font-size:12.5px!important;background:#6a2414!important;color:#ffe9d8!important;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #a8442a,inset -3px -3px 0 #3a1008!important}
+.respecBtn:hover:not([disabled]){background:#842e1a!important;color:#fff!important}
+#cfmMask{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#cfmMask>div{width:min(calc(100vw - 36px),420px);padding:20px 22px 18px;box-sizing:border-box}
+#cfmMask h4{margin:0 0 10px;color:#ffd860;font-size:18px;font-weight:normal;text-shadow:2px 2px 0 #1a0f08}
+#cfmMask p{margin:0 0 16px;font-size:13px;line-height:1.6;color:#e6d8b4}
 #cfmMask .cfmBtns{display:flex;justify-content:flex-end;gap:10px}
-#cfmMask button{font:14px WenKai,serif;padding:6px 16px;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:5px;cursor:pointer}
-#cfmMask button.ok{background:#733220;border-color:#ffd77a;color:#fff}
-.upGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
-.up{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #4a3322}
-.upGrid .up{padding:6px 8px;border:1px solid #4a3322;border-radius:6px;background:#20150d;gap:7px}
+.upGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+.up{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#241910;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #120c08,inset -2px -2px 0 #4a3624}
+.upGrid .up{gap:8px}
 .upGrid .upi{width:34px;height:34px}
-.upGrid .up b{font-size:14px}
-.upGrid .up small{font-size:11.5px;line-height:1.3}
-.upGrid .up button{padding:4px 8px!important;font-size:13px;width:82px;flex:none;text-align:center;box-sizing:border-box}
-.upi{width:40px;height:40px;object-fit:contain;flex:none;image-rendering:auto}
+.upGrid .up b{font-size:13.5px;font-weight:normal;color:#ffe9a8}
+.upGrid .up small{font-size:11px;line-height:1.35}
+.upGrid .up button{padding:5px 8px!important;font-size:12.5px;width:86px;flex:none;text-align:center;box-sizing:border-box}
+.upi{width:38px;height:38px;object-fit:contain;flex:none;image-rendering:pixelated}
 .up>div{flex:1;min-width:0}
-.up small{display:block;color:#c8b890;line-height:1.45}
+.up b{font-weight:normal;color:#ffe9a8}
+.up small{display:block;color:#c8b090;line-height:1.45;margin-top:2px}
 .up button{padding:6px 10px!important;white-space:nowrap}
+.curBar{display:flex;gap:10px;align-items:center;justify-content:center;padding:12px 8px 28px;background:#241910;margin-bottom:10px;flex-wrap:wrap;box-shadow:inset 0 0 0 2px #1a0f08,inset 3px 3px 0 #120c08,inset -2px -2px 0 #4a3624}
+.curSb{position:relative;width:54px;height:54px;box-sizing:border-box;background:#1a120a;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important;box-shadow:inset 0 0 0 2px #0c0805,inset 3px 3px 0 #0c0805,0 0 0 2px #8a6630}
+.curSb.sel{box-shadow:inset 0 0 0 2px #0c0805,0 0 0 2px #ffd860,0 0 0 4px #1a0f08}
+.curSb.lock{opacity:.48;cursor:default}
+.curSb img{width:38px;height:38px;image-rendering:pixelated;display:block}
+.curSb em{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font:11px FCPix,monospace;color:#e8d4a8;white-space:nowrap;pointer-events:none;font-style:normal}
+.curBarWrap{padding-bottom:2px}
+.statGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 0}
+.statCell{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#241910;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #120c08}
+.statCell span{color:#c8b090;font-size:12px}
+.statCell b{color:#ffe6a8;font-size:14px;font-weight:normal}
+.advTbl{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.advTbl td,.advTbl th{border:2px solid #4a3624;padding:5px 6px;text-align:center}
+.advTbl th{background:#241910;color:#ffd860;font-weight:normal}
+.advRow{padding:6px 0;border-bottom:2px dotted #4a3624}
+.advRow b{color:#ffe690;font-weight:normal}
+.advRow small{color:#c8b090}
+.ttlGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ttlCard{display:flex;align-items:center;gap:10px;padding:10px;background:#241910;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #120c08,0 0 0 2px #5a4224}
+.ttlCard.on{background:#3c2a12;box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #ffd860}
+.ttlCard.lk{opacity:.58}
+.ttlIc{width:40px;height:40px;flex:none;background:#1a120a;display:flex;align-items:center;justify-content:center;font-size:18px;color:#ffd860;box-shadow:inset 0 0 0 2px #0c0805,0 0 0 2px #6a4a24}
+.ttlIc img{width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
+.ttlInfo{flex:1;min-width:0}
+.ttlInfo b{display:block;font-size:14px;font-weight:normal;color:#ffd860}
+.ttlCard.lk .ttlInfo b{color:#9a8a72}
+.ttlInfo small{display:block;font-size:11px;color:#c8b090;line-height:1.45;margin-top:3px}
+.guideGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.guideCard{padding:10px 12px;background:#241910;box-shadow:inset 0 0 0 2px #1a0f08,inset 2px 2px 0 #120c08,0 0 0 2px #5a4224}
+.guideCard b{display:block;font-size:14px;font-weight:normal;color:#ffd860;margin-bottom:4px;text-shadow:1px 1px 0 #1a0f08}
+.guideCard p{margin:0;font-size:12px;color:#e6d8b4;line-height:1.55}
+.guideTips{padding:10px 12px;background:#302214;box-shadow:inset 0 0 0 2px #1a0f08,0 0 0 2px #8a6630;font-size:12px;color:#ffe6a8;line-height:1.65}
 @media (max-width:720px){
-  #panel>div.wide{width:min(94vw,540px)}
-  .upGrid{grid-template-columns:1fr}
+  #panel{padding:12px}
+  #pbox,#pbox.wide{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:14px 12px 12px}
+  #panel .phdr h3{font-size:17px}
+  .upGrid,.ttlGrid,.guideGrid{grid-template-columns:1fr}
   #panel .pslots{grid-template-columns:1fr}
   .armGrid3{gap:5px}
   .armCard{padding:6px 4px}
   .armCard b{font-size:12px}
   .armCard small{font-size:10.5px}
 }
-.curBar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 6px 26px;background:rgba(16,10,6,.65);border:2px solid #6b4a2b;border-radius:6px;margin-bottom:8px;flex-wrap:wrap}
-.curSb{position:relative;width:54px;height:54px;box-sizing:border-box;background:rgba(30,18,12,.9);border:8px solid transparent;border-image:url(art/ui/cell.png) 5 fill / 8px stretch;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important}
-.curSb.sel{border-image-source:url(art/ui/slot_sel.png);border-image-slice:9 fill}
-.curSb.lock{opacity:.42;cursor:default}
-.curSb img{width:34px;height:34px;image-rendering:pixelated;display:block}
-.curSb.t1{box-shadow:inset 0 0 0 2px #9aa4b0}
-.curSb.t2{box-shadow:inset 0 0 0 2px #6fb8ff}
-.curSb.t3{box-shadow:inset 0 0 0 2px #c58cff}
-.curSb.t4{box-shadow:inset 0 0 0 2px #ffb347}
-.curSb em{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font:11px WenKai,serif;color:#e8d4a8;white-space:nowrap;pointer-events:none}
-.curBarWrap{padding-bottom:2px}
-.statGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin:6px 0}
-.statCell{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#20150d;border:1px solid #5a3e24;border-radius:4px}
-.statCell span{color:#c8b890;font-size:13px}
-.statCell b{color:#ffe6a8;font-size:15px}
-.attrRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:6px 0}
-.attrBox{text-align:center;padding:6px 4px;background:#20150d;border:1px solid #5a3e24;border-radius:4px}
-.attrBox small{display:block;color:#c8b890;font-size:12px}
-.attrBox b{color:#ffd77a;font-size:17px}
-.advTbl{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
-.advTbl td,.advTbl th{border:1px solid #4a3820;padding:4px 6px;text-align:center}
-.advTbl th{background:#20150d;color:#ffd77a}
-.advRow{padding:6px 0;border-bottom:1px dashed #4a3820}
-.advRow b{color:#ffe690}
-.advRow small{color:#c8b890}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="hud"></div>
@@ -149,6 +153,8 @@ body.narrow #mnBtn{display:block}
   <button class="sideBtn" data-m="stats">勇者属性</button>
   <button class="sideBtn" data-m="adv">冒险录</button>
   <button class="sideBtn" data-m="codex">图鉴</button>
+  <button class="sideBtn" data-m="titles">称号</button>
+  <button class="sideBtn" data-m="guide">皇宫指南</button>
 </div>
 <div id="sideR" class="sideCol">
   <button class="sideBtn" data-m="set">设置</button>
@@ -157,16 +163,18 @@ body.narrow #mnBtn{display:block}
 </div>
 <button id="mnBtn" title="菜单">≡</button>
 <div id="mnBox">
+  <button class="guideHi" data-m="guide">皇宫指南</button>
   <button data-m="stats">勇者属性</button>
   <button data-m="adv">冒险录</button>
   <button data-m="codex">图鉴</button>
+  <button data-m="titles">称号</button>
   <button data-m="set">设置</button>
   <button data-m="help">帮助</button>
   <button data-m="home">回主界面</button>
 </div>
 <div id="bub"></div>
-<div id="panel"><div id="pbox"><div class="phdr"><h3 id="pt"></h3><button id="pc" title="关闭">✕</button></div><div id="pl"></div></div></div>
-<div id="cfmMask"><div><h4 id="cfmT"></h4><p id="cfmM"></p><div class="cfmBtns"><button id="cfmNo">取消</button><button id="cfmYes" class="ok">确认</button></div></div></div>
+<div id="panel" class="px-backdrop"><div id="pbox" class="px-panel"><div class="phdr"><h3 id="pt"></h3><button id="pc" class="px-x" title="关闭">×</button></div><div id="pl"></div></div></div>
+<div id="cfmMask" class="px-backdrop"><div class="px-panel"><h4 id="cfmT"></h4><p id="cfmM"></p><div class="cfmBtns"><button id="cfmNo" class="px-btn">取消</button><button id="cfmYes" class="px-btn px-btn-red">确认</button></div></div></div>
 <script src="js/slot.js"></script><script src="js/eggs.js"></script><script src="js/portal.js"></script><script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/jobs.js"></script><script src="js/extra.js"></script>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -348,19 +356,19 @@ let refundNote = 0;
 })();
 
 const NPC = [
-  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
-  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '出发前想带哪几本，尽管来找我挑。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
-  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
-  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['我是卫队长。想学翻滚和闪避，站过来。', '他们几个只会站岗，真本事得找我。', '又回来了？来，再练一遍。'], up: 's', upName: '战斗训练', tag: ['战斗训练'] },
+  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['欢迎回来，让我为你祈祷祝福吧。', '有我的祝福，你就不会轻易倒下。', '累了就歇一会儿，我会一直等你。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
+  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['出发前要带哪几本书，来找我。', '局内拿过的书，可以在我这儿买进书库。', '格子越多、阶越高，开局越强。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
+  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['商店、掉落、铜钱……国库的事归我管。', '战绩记录也在我这儿，随时可以看。', '钱要花在刀刃上啊，勇者大人。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
+  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['想变强就来训练，武器装备也找我买。', '买到的装备，去「勇者属性」里穿上。', '强化石也在我这儿，词条自己洗。'], up: 's', upName: '战斗训练', tag: ['战斗训练'] },
   { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ['墙不够刻了。', '队长今天心情不错。'] },
   { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
   { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ['屏幕那一边，大概没有哥布林吧。', '要不要给他刻个名字在墙上？'] },
   { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ['别看我，看前面。', '公主殿下在上面等您。'] },
-  { id: 's6', name: '士兵己', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['您的剑……真的能用吗？', '我也想去森林，可是队长不让。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技场'] }
+  { id: 's6', name: '士兵己', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想比比身手？每日挑战和无尽模式在这儿。', '竞技场不带局外加成，全看你的本事。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技场'] }
 ];
 
-const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'] };
-const SPOT = [{ id: 'tp', x: 208, y: 283, r: 64, ring: 0, done: 0, glow: 0, tag: ['前往高塔'] }];
+const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'], lines: ['走进来，选章节和难度，就能出发。'] };
+const SPOT = [{ id: 'tp', x: 208, y: 283, r: 64, ring: 0, done: 0, glow: 0, tag: ['前往高塔'], lines: ['站上去，前往高塔。'] }];
 const hero = { x: 561, y: 1100, f: 1, mv: 0 };
 const K = {};
 let joy = null, nearTalk = null, activeRing = null, cam = { x: 561, y: 1100 }, T = 0, last = 0, msg = '', msgT = 0, tpGo = 0, worldOpen = 0;
@@ -388,19 +396,21 @@ addEventListener('touchcancel', releaseJoy);
 addEventListener('blur', clearPalaceInput);
 addEventListener('resize', clearPalaceInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearPalaceInput(); });
-let flashTmr = 0;
-function flashHeroAttrBtn() {
-  const b = document.querySelector('#sideL .sideBtn[data-m="stats"]'), col = $('sideL'), mb = $('mnBtn');
-  clearTimeout(flashTmr);
+let flashTmr = 0, guideFlashTmr = 0;
+function flashSideBtn(selKey, tmrRef) {
+  const b = document.querySelector(`#sideL .sideBtn[data-m="${selKey}"]`), col = $('sideL'), mb = $('mnBtn');
+  clearTimeout(tmrRef);
   if (b) { b.classList.remove('flash3'); void b.offsetWidth; b.classList.add('flash3'); }
   if (col) col.classList.add('flashing');
   if (mb) { mb.classList.remove('flash3'); void mb.offsetWidth; mb.classList.add('flash3'); }
-  flashTmr = setTimeout(() => {
+  return setTimeout(() => {
     if (b) b.classList.remove('flash3');
     if (col) col.classList.remove('flashing');
     if (mb) mb.classList.remove('flash3');
   }, 3000);
 }
+function flashHeroAttrBtn() { flashTmr = flashSideBtn('stats', flashTmr); }
+function flashGuideBtn() { guideFlashTmr = flashSideBtn('guide', guideFlashTmr); }
 addEventListener('message', e => {
   if (e.data === 'palaceResume' || e.data === 'palaceRefresh') {
     if (GAME) {
@@ -419,7 +429,7 @@ addEventListener('message', e => {
 
 let BUB = null, OV = null;
 function say(n, s) {
-  const o = NPC.find(q => q.id === n.id) || n;
+  const o = NPC.find(q => q.id === n.id) || (n.id === 'portal' ? PORTAL : n.id === 'tp' ? SPOT[0] : n);
   BUB = { n: o, txt: s, t: 0, T: Math.max(4.5, 1.5 + s.length * .25) };
 }
 function drawBub() {
@@ -428,7 +438,7 @@ function drawBub() {
   BUB.t += 1 / 60;
   if (BUB.t > BUB.T) { BUB = null; b.style.display = 'none'; return; }
   const n = BUB.n, d = devicePixelRatio || 1;
-  const offY = n.tag ? (n.kind === 'captain' ? 168 : n.kind === 'princess' ? 146 : 156) : (n.kind === 'princess' ? 95 : 108);
+  const offY = n.id === 'portal' ? 160 : n.id === 'tp' ? 78 : n.tag ? (n.kind === 'captain' ? 168 : n.kind === 'princess' ? 146 : 156) : (n.kind === 'princess' ? 95 : 108);
   b.textContent = BUB.txt.slice(0, Math.ceil(BUB.t * 16));
   b.style.left = (n.x * Z + VW / 2 - cam.x * Z) / d + 'px';
   b.style.top = ((n.y - offY) * Z + VH / 2 - cam.y * Z) / d + 'px';
@@ -594,7 +604,7 @@ function captainPanel(tab) {
   tabs.className = 'ptabs';
   for (const [k, label] of [['train', '战斗训练'], ['armory', '兵器库']]) {
     const b = document.createElement('button');
-    b.className = capTab === k ? 'on' : '';
+    b.className = 'px-tab' + (capTab === k ? ' on' : '');
     b.textContent = label;
     b.onclick = () => { armNote = ''; captainPanel(k); };
     tabs.appendChild(b);
@@ -1011,9 +1021,72 @@ function advPanel() {
     <div class="sec">最近战报（${log.length}/50）</div>${logHtml}`;
 }
 
+function titlePanel() {
+  const L = openPanel('称号', true);
+  let ownT = [];
+  try { ownT = JSON.parse(LS.get('titles') || '[]'); } catch (e) {}
+  const curId = LS.get('title') || '';
+  const curObj = DATA.titles.find(t => t.id === curId);
+  const topRow = document.createElement('div');
+  topRow.className = 'upTopRow';
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.innerHTML = curObj
+    ? `当前佩戴：<b style="color:#ffd860">${curObj.name}</b>（${curObj.d.replace(/<br>/g, ' · ')}）`
+    : '当前佩戴：<b style="color:#c8b090">未佩戴</b>　选择已获得的称号点击佩戴，开局即生效。';
+  const clrBtn = document.createElement('button');
+  clrBtn.textContent = '不佩戴';
+  clrBtn.disabled = !curId;
+  clrBtn.onclick = () => { LS.set('title', ''); titlePanel(); };
+  topRow.append(note, clrBtn);
+  L.appendChild(topRow);
+
+  const grid = document.createElement('div');
+  grid.className = 'ttlGrid';
+  L.appendChild(grid);
+  for (const t of DATA.titles) {
+    const has = ownT.includes(t.id);
+    const on = curId === t.id;
+    const card = document.createElement('div');
+    card.className = 'ttlCard' + (on ? ' on' : '') + (has ? '' : ' lk');
+    const ic = document.createElement('div');
+    ic.className = 'ttlIc';
+    ic.innerHTML = has ? `<img src="art/meta/title_${t.id}.png" onerror="this.outerHTML='称'" alt="">` : '🔒';
+    const info = document.createElement('div');
+    info.className = 'ttlInfo';
+    info.innerHTML = has
+      ? `<b>${t.name}</b><small>${t.d.replace(/<br>/g, ' · ')}</small><small style="color:#9e8c6e">条件：${t.how}</small>`
+      : `<b>？？？</b><small>获得条件：${t.how}</small>`;
+    const btn = document.createElement('button');
+    if (!has) { btn.textContent = '未获得'; btn.disabled = true; }
+    else if (on) { btn.textContent = '佩戴中'; btn.className = 'px-btn px-btn-gold'; btn.disabled = true; }
+    else { btn.textContent = '佩戴'; btn.onclick = () => { LS.set('title', t.id); msg = `已佩戴称号「${t.name}」`; msgT = 2; titlePanel(); }; }
+    card.append(ic, info, btn);
+    grid.appendChild(card);
+  }
+}
+
+function guidePanel() {
+  const L = openPanel('皇宫指南', true);
+  const items = [
+    ['露米娜 · 公主的祝福', '提供生存类局外强化：当场复活、生命上限、减伤、每站回血、突破（技能升级经验减少）、危急祈祷、成长之光、生命涌动。'],
+    ['大法师 · 技能书', '配置开局携带的技能书（最多解锁 3 格，每格单独强化可带品阶）；可在书库购买局内见过的初阶书，或抽取中阶 / 高阶书。'],
+    ['卫队长 · 战斗训练与兵器库', '「战斗训练」提升闪避、力道、暴击、出手速度、开局五维与四类数量强化；「兵器库」出售 6 部位三流派永久装备及一至三阶强化石。'],
+    ['大臣 · 经济强化', '提升开局铜钱、商店折扣、货架、幸运、重投、宝箱、成长、贪婪、排除、水晶收成、熟客与血瓶常备；各强化均支持免费洗点。'],
+    ['士兵 · 竞技场', '提供「每日挑战」与「无尽模式」，不带局外数值加成，纯粹检验操作与搭配实力。'],
+    ['时空门 · 出发', '走进时空门打开世界地图，选择章节与难度（怪更多 / 更痛 / 命更少）后正式出发冒险。'],
+    ['高塔传送阵 · 前往高塔', '站上传送阵前往高塔，可在高塔祭坛切换不同的勇者角色。'],
+    ['左侧功能按钮', '「勇者属性」查看综合数值并穿戴/强化/重铸/分解永久装备；「冒险录」查看战绩与战报；「图鉴」查看收集；「称号」切换佩戴称号。']
+  ];
+  L.innerHTML = `<div class="guideGrid">${items.map(([t, d]) => `<div class="guideCard"><b>${t}</b><p>${d}</p></div>`).join('')}</div>`
+    + `<div class="guideTips">◆ 操作提示：站到人物或传送门身边，等脚下光圈转满就会自动打开（也可按 E 提前触发）。<br>◆ 装备提示：在卫队长「兵器库」买到的武器、防具与强化石永久保存，前往左侧「勇者属性 → 装备」穿戴、强化词条、重铸或分解。</div>`;
+}
+
 function handleMenuAction(m) {
   $('mnBox').style.display = 'none';
   if (m === 'adv') return advPanel();
+  if (m === 'titles') return titlePanel();
+  if (m === 'guide') return guidePanel();
   if (m === 'stats') {
     $('panel').style.display = 'none';
     if (!GAME) { msg = '（请在主游戏内打开勇者属性备战界面）'; msgT = 2.2; return; }
@@ -1301,10 +1374,12 @@ function loop(n) {
   if (hero.y > 1180 && Math.abs(hero.x - 561) < 120 && !msgT) { msg = '大门紧闭……门缝外全是乱码。'; msgT = 2.5; }
   if (msgT > 0) msgT -= dt;
 
-  /* 靠近任意 NPC（包括 4 个普通士兵）自动说台词 */
+  /* 靠近任意 NPC（包括 4 个普通士兵）以及时空门/传送阵自动说台词 */
   {
+    const TALKERS = [...NPC, PORTAL, ...SPOT];
     let nb = null, bd = EDIT ? 0 : 120;
-    for (const o of NPC) {
+    for (const o of TALKERS) {
+      if (!o.lines || !o.lines.length) continue;
       const d = Math.hypot(o.x - hero.x, (o.y - hero.y) * 1.4);
       if (d < bd) { bd = d; nb = o; }
     }
@@ -1435,6 +1510,10 @@ function loop(n) {
 }
 
 const CONT = +QS.get('cont') || 0, CRY = +QS.get('cry') || 0;
+if (LS.get('guideSeen') !== '1') {
+  LS.set('guideSeen', '1');
+  setTimeout(flashGuideBtn, 400);
+}
 if (GAME) {
   let L = [];
   try { L = JSON.parse(QS.get('L') || '[]'); } catch (e) {}

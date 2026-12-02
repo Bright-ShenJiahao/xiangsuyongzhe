@@ -1,0 +1,345 @@
+/* 统一精致像素风 UI 框件样式（以后替换生图切出的像素框件时，只需改这一组 class） */
+@font-face {
+  font-family: FCPix;
+  src: url(../fonts/fusion-pixel-12.woff2) format('woff2');
+  font-display: swap;
+}
+
+.px-backdrop {
+  background: rgba(10, 6, 4, .66) !important;
+  backdrop-filter: none !important;
+}
+
+/* 面板外框：暖褐石色底 + 外圈金色加深色阶梯像素描边 + 四角像素装饰 */
+.px-panel {
+  position: relative;
+  font-family: FCPix, monospace !important;
+  color: #f4e6c4 !important;
+  -webkit-font-smoothing: none;
+  image-rendering: pixelated;
+  background: repeating-linear-gradient(0deg, #3a2a1c 0 4px, #36271a 4px 8px), #3a2a1c !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 4px #1a0f08,
+    0 0 0 8px #c89238,
+    0 0 0 12px #6a4318,
+    0 0 0 16px #1a0f08,
+    12px 12px 0 16px rgba(0, 0, 0, .45) !important;
+}
+
+.px-panel::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 6;
+  background:
+    linear-gradient(#ffd860, #ffd860) 0 0 / 26px 4px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 0 0 / 4px 26px no-repeat,
+    linear-gradient(#e85a3a, #e85a3a) 8px 8px / 8px 8px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 100% 0 / 26px 4px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 100% 0 / 4px 26px no-repeat,
+    linear-gradient(#e85a3a, #e85a3a) calc(100% - 8px) 8px / 8px 8px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 0 100% / 26px 4px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 0 100% / 4px 26px no-repeat,
+    linear-gradient(#e85a3a, #e85a3a) 8px calc(100% - 8px) / 8px 8px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 100% 100% / 26px 4px no-repeat,
+    linear-gradient(#ffd860, #ffd860) 100% 100% / 4px 26px no-repeat,
+    linear-gradient(#e85a3a, #e85a3a) calc(100% - 8px) calc(100% - 8px) / 8px 8px no-repeat;
+}
+
+.px-panel, .px-panel * {
+  font-family: FCPix, monospace !important;
+  -webkit-font-smoothing: none;
+}
+
+/* 标题栏、水晶/铜钱角标、关闭按钮 */
+.px-hd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.px-title {
+  margin: 0 !important;
+  font-size: 22px !important;
+  font-weight: normal !important;
+  color: #ffd860 !important;
+  text-shadow: 2px 2px 0 #1a0f08 !important;
+  letter-spacing: 2px !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.px-cry {
+  font-size: 16px;
+  color: #9fe8ff;
+  text-shadow: 2px 2px 0 #1a0f08;
+  white-space: nowrap;
+}
+
+.px-x {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: #5a2014 !important;
+  color: #ffe9a8 !important;
+  font-size: 18px !important;
+  line-height: 1 !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #1a0f08 !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #a8442a, inset -3px -3px 0 #3a1008 !important;
+}
+
+.px-x:hover {
+  background: #782b1b !important;
+  color: #fff !important;
+}
+
+.px-x:active {
+  transform: translateY(1px);
+}
+
+/* 像素方块页签（选中金色块） */
+.px-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.px-tab {
+  padding: 8px 20px 6px !important;
+  font-size: 15px !important;
+  font-weight: normal !important;
+  color: #c8b090 !important;
+  background: #2a1e14 !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #1a0f08 !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 3px 0 #4a3624, 0 -2px 0 #6a4318 !important;
+}
+
+.px-tab:hover:not(.on) {
+  color: #ffe9a8 !important;
+  background: #3b2a1c !important;
+}
+
+.px-tab.on {
+  color: #2a1606 !important;
+  background: #e8b850 !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #ffe9a8, inset -3px -3px 0 #a87428, 0 -2px 0 #ffd860 !important;
+}
+
+/* 像素方块按钮（普通 / 金色 / 红色危险） */
+.px-btn {
+  padding: 8px 16px 6px !important;
+  font-size: 14px !important;
+  font-weight: normal !important;
+  color: #ffe9a8 !important;
+  background: #4a3420 !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #1a0f08 !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #7a5a34, inset -3px -3px 0 #2a1a0c !important;
+}
+
+.px-btn:hover:not([disabled]) {
+  background: #5e4328 !important;
+  color: #fff6d2 !important;
+}
+
+.px-btn:active:not([disabled]) {
+  transform: translateY(1px);
+}
+
+.px-btn[disabled] {
+  opacity: .45 !important;
+  cursor: default !important;
+}
+
+.px-btn-gold {
+  color: #2a1606 !important;
+  background: #e8b850 !important;
+  text-shadow: none !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #ffe9a8, inset -3px -3px 0 #a87428 !important;
+}
+
+.px-btn-gold:hover:not([disabled]) {
+  background: #f4c864 !important;
+  color: #1a0d03 !important;
+}
+
+.px-btn-red {
+  color: #ffe9d8 !important;
+  background: #6a2414 !important;
+  text-shadow: 1px 1px 0 #1a0f08 !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #a8442a, inset -3px -3px 0 #3a1008 !important;
+}
+
+.px-btn-red:hover:not([disabled]) {
+  background: #842e1a !important;
+  color: #fff !important;
+}
+
+/* 内嵌深色像素信息框 */
+.px-box {
+  background: #241910 !important;
+  padding: 12px 14px !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #120c08, inset -2px -2px 0 #4a3624 !important;
+}
+
+.px-box h4, .px-box h2 {
+  font-size: 16px !important;
+  font-weight: normal !important;
+  color: #ffd860 !important;
+  margin: 0 0 10px !important;
+  text-shadow: 2px 2px 0 #1a0f08 !important;
+  background: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.px-box h4 small, .px-box h2 small {
+  font-size: 12px !important;
+  color: #a89070 !important;
+  text-shadow: none !important;
+}
+
+/* 像素技能/装备格子 + 右下角阶数角标 */
+.px-slot {
+  position: relative;
+  background: #1a120a !important;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: 0 !important;
+  box-shadow: inset 0 0 0 2px #0c0805, inset 3px 3px 0 #0c0805, 0 0 0 2px #8a6630 !important;
+}
+
+.px-slot.on, .px-slot.sel, .px-slot.eqCur {
+  box-shadow: inset 0 0 0 2px #0c0805, 0 0 0 2px #ffd860, 0 0 0 4px #1a0f08 !important;
+}
+
+.px-sl-t {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  z-index: 3;
+  padding: 1px 3px;
+  font-size: 10px !important;
+  line-height: 1.1;
+  background: #3a6cd8;
+  color: #fff;
+  box-shadow: 0 0 0 2px #0c0805;
+  pointer-events: none;
+}
+
+.px-sl-t.t1 { background: #5a6678; }
+.px-sl-t.t2 { background: #3a6cd8; }
+.px-sl-t.t3 { background: #8a4cd8; }
+.px-sl-t.t4 { background: #d48824; color: #1a0f08; }
+
+/* 像素风格羁绊条与属性网格 */
+.px-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.px-attr-line {
+  font-size: 12px;
+  color: #c8b090;
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+}
+
+.px-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.px-stats-grid > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 2px dotted #4a3624;
+  padding: 3px 0;
+}
+
+.px-stats-grid span {
+  color: #d8c6a2;
+  white-space: nowrap;
+}
+
+.px-stats-grid b {
+  color: #fff4d0;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.px-stats-grid > div.statUp b {
+  color: #8ef08a;
+}
+
+.px-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: #a89070;
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .px-panel {
+    box-shadow:
+      0 0 0 3px #1a0f08,
+      0 0 0 6px #c89238,
+      0 0 0 9px #6a4318,
+      0 0 0 12px #1a0f08,
+      6px 6px 0 12px rgba(0, 0, 0, .45) !important;
+  }
+  .px-panel::before {
+    inset: -9px;
+  }
+  .px-grid2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .px-title {
+    font-size: 18px !important;
+  }
+  .px-tab {
+    padding: 6px 12px 5px !important;
+    font-size: 13px !important;
+  }
+  .px-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    font-size: 12px;
+  }
+}

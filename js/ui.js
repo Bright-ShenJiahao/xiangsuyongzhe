@@ -106,7 +106,7 @@
     for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['term', '术语'], ['title', '称号'], ['find', '发现'], ['ev', '奇遇'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
       b.onclick = () => { if (k === cur) return; if (k === 'char') return document.querySelector('[data-panel="codex"]').click(); cur = k; top.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); bar.style.display = 'none'; const sd = row.querySelector('.cxside'); if (sd) sd.style.display = 'none'; codexList(k); }; top.appendChild(b); }
     (bar.style.display === 'none' ? row : bar).insertAdjacentElement('beforebegin', top); }
-  function codexList(k) { const body = $('tpBody'), g = document.createElement('div'); g.className = 'cxlist'; let got = 0, tot = 0;
+  function codexList(k) { document.querySelectorAll('.cxbSheetMask').forEach(x => x.remove()); const body = $('tpBody'), g = document.createElement('div'); g.className = 'cxlist'; let got = 0, tot = 0;
     const card = (has, ic, name, sub, desc) => { tot++; if (has) got++; const e = document.createElement('div'); e.className = 'cxi' + (has ? '' : ' lock'); const i = document.createElement('div'); i.className = 'ic'; if (ic) i.appendChild(ic); e.appendChild(i);
       e.insertAdjacentHTML('beforeend', `<div><b>${has ? name : '？？？'}</b><small>${sub}</small><p>${has ? desc : '还没拿到过'}</p></div>`); g.appendChild(e); };
     if(k==='story'){   /* 12/02 剧情回看：序章（开头）、第一章开场、第一章结局 */
@@ -131,27 +131,102 @@
       for (const [name, desc] of DATA.terms || []) { tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; e.innerHTML = `<div class="ic tt">词</div><div><b>${name}</b><small>战斗术语</small><p>${desc}</p></div>`; g.appendChild(e); }
     }
     if (k === 'book') {
+      document.querySelectorAll('.cxbSheetMask').forEach(x => x.remove());
+      const wrap = document.createElement('div'); wrap.className = 'cxbWrap';
+      const allEntries = Object.entries(DATA.skills).filter(([, S]) => !S.debugOnly);
+      tot = allEntries.length;
+      got = allEntries.filter(([id]) => SEEN.has('s:' + id)).length;
+      const cntEl = document.createElement('div'); cntEl.className = 'cxcount'; cntEl.textContent = `已收集 ${got} / ${tot}`;
       const fbar = document.createElement('div'); fbar.className = 'cxfbar';
-      let fSys = '全部', fTier = 0;
-      const renderBooks = () => {
-        g.querySelectorAll('.cxi,.cxh.bkSec').forEach(e => e.remove());
-        const syss = fSys === '全部' ? ['剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀'] : [fSys];
-        for (const sys of syss) {
-          const list = Object.entries(DATA.skills).filter(([, S]) => S.sys === sys && (!fTier || S.tier === fTier));
-          if (!list.length) continue;
-          g.insertAdjacentHTML('beforeend', `<div class="cxh bkSec">— ${sys} —</div>`);
-          for (const [id, S] of list) {
-            const hits = S.hitCap > 1 ? S.hitCap : (S.tick && S.duration ? Math.max(1, Math.round(S.duration / S.tick)) : 1);
-            const cyc = ((S.wu || .4) + (S.rc || .4)).toFixed(2);
-            const lvStr = ['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `Lv${x.slice(1)}：${S[x]}`).join('；') || '随熟练度提升伤害';
-            const bodyTxt = `<b>基础数值</b>：伤害 ${S.dmg} · 间隔 ${cyc}s · 射程 ${S.rg || 200} · 命中 ${hits}次<br><b>出招方式</b>：${S.brief || S.desc}<br><b>特殊效果</b>：${linkTerms(S.desc)}<br><b>修炼效果</b>：${lvStr}`;
-            card(SEEN.has('s:' + id), own('art/ui2/sk/' + id + '.png'), S.name, `${S.sys} · ${DATA.tierName[S.tier]} · ${S.dt === 'magic' ? '魔法' : '物理'}`, bodyTxt);
-          }
+      const split = document.createElement('div'); split.className = 'cxbSplit';
+      const grid = document.createElement('div'); grid.className = 'cxbGrid';
+      const det = document.createElement('div'); det.className = 'cxbDet';
+      split.append(grid, det);
+      wrap.append(cntEl, fbar, split);
+
+      const sheetMask = document.createElement('div'); sheetMask.className = 'cxbSheetMask';
+      sheetMask.innerHTML = '<div class="cxbSheet px-panel"><button class="px-x cxbSheetX" aria-label="关闭">×</button><div class="cxbSheetBody"></div></div>';
+      sheetMask.onclick = e => { if (e.target === sheetMask || e.target.closest('.cxbSheetX')) sheetMask.classList.remove('on'); };
+      document.body.appendChild(sheetMask);
+
+      let fSys = '全部', fTier = 0, curId = null;
+      const tShort = ['', '初', '中', '高', '宗'];
+      const isMob = () => innerWidth <= 760 || matchMedia('(orientation: portrait)').matches;
+      const iconSrcOf = (id, S) => `art/ui2/sk/${S?.placeholderIcon && S?.reuseIcon ? S.reuseIcon : id}.png`;
+      const detHtmlOf = (id, S, has) => {
+        const hits = S.hitCap > 1 ? S.hitCap : (S.tick && S.duration ? Math.max(1, Math.round(S.duration / S.tick)) : 1);
+        const cyc = ((S.wu || .4) + (S.rc || .4)).toFixed(2);
+        const lvs = ['l3', 'l5', 'l7'].filter(x => S[x]).map(x => `<div><b>Lv${x.slice(1)}</b>：${S[x]}</div>`).join('') || '<div>随熟练度提升伤害与手感</div>';
+        const src = iconSrcOf(id, S), ru = S.reuseIcon || '';
+        const imgTag = `<img src="${src}" ${ru ? `onerror="this.onerror=null;this.src='art/ui2/sk/${ru}.png'"` : ''} alt="" class="${has ? '' : 'sil'}">`;
+        const head = `<div class="cxbDetHd"><div class="cxbBig t${S.tier}">${imgTag}</div><div><h3 class="tn${S.tier}">${has ? S.name : '？？？'}</h3><div class="cxbSub">${S.sys} · ${DATA.tierName[S.tier]} · ${S.dt === 'magic' ? '魔法' : '物理'}</div></div></div>`;
+        if (!has) return head + '<div class="cxbLockMsg">尚未收集到这本技能书。在冒险、商店或皇宫书库获得后解锁详情。</div>';
+        return head
+          + `<div class="cxbSec"><b>基础数值</b><div class="cxbStats"><span>伤害 <em>${S.dmg}</em></span><span>间隔 <em>${cyc}s</em></span><span>射程 <em>${S.rg || 200}</em></span><span>命中 <em>${hits}次</em></span></div></div>`
+          + `<div class="cxbSec"><b>出招方式</b><p>${S.brief || S.desc}</p></div>`
+          + `<div class="cxbSec"><b>特殊效果</b><p>${linkTerms(S.desc)}</p></div>`
+          + `<div class="cxbSec"><b>修炼效果</b><div class="cxbLvs">${lvs}</div></div>`;
+      };
+      const showDetail = (id, openSheet) => {
+        const S = DATA.skills[id]; if (!S) return;
+        curId = id;
+        const has = SEEN.has('s:' + id);
+        for (const el of grid.querySelectorAll('.cxbCell')) el.classList.toggle('on', el.dataset.id === id);
+        const html = detHtmlOf(id, S, has);
+        det.innerHTML = html;
+        if (openSheet && isMob()) {
+          sheetMask.querySelector('.cxbSheetBody').innerHTML = html;
+          sheetMask.classList.add('on');
         }
       };
-      for (const s of ['全部', '剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀']) { const b = document.createElement('button'); b.className = 'btn mini' + (s === '全部' ? ' gold' : ''); b.textContent = s; b.onclick = () => { fSys = s; fbar.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); }; b.dataset.fs = s; fbar.appendChild(b); }
-      for (const [ti, tn] of [[0, '全阶'], [1, '1阶'], [2, '2阶'], [3, '3阶'], [4, '4阶']]) { const b = document.createElement('button'); b.className = 'btn mini' + (ti === 0 ? ' gold' : ''); b.textContent = tn; b.onclick = () => { fTier = ti; fbar.querySelectorAll('[data-ft]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); }; b.dataset.ft = ti; fbar.appendChild(b); }
-      g.appendChild(fbar); renderBooks();
+      const renderBooks = () => {
+        grid.innerHTML = '';
+        const syss = fSys === '全部' ? ['剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀'] : [fSys];
+        const visible = [];
+        for (const sys of syss) {
+          const list = allEntries.filter(([, S]) => S.sys === sys && (!fTier || S.tier === fTier)).sort((a, b) => (a[1].tier || 1) - (b[1].tier || 1));
+          for (const [id, S] of list) visible.push([id, S]);
+        }
+        for (const [id, S] of visible) {
+          const has = SEEN.has('s:' + id);
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = `cxbCell t${S.tier}${has ? '' : ' lock'}${curId === id ? ' on' : ''}`;
+          cell.dataset.id = id;
+          cell.title = has ? `${S.name}（${S.sys} · ${DATA.tierName[S.tier]}）` : `未收集（${S.sys} · ${DATA.tierName[S.tier]}）`;
+          const src = iconSrcOf(id, S), ru = S.reuseIcon || '';
+          cell.innerHTML = `<img src="${src}" ${ru ? `onerror="this.onerror=null;this.src='art/ui2/sk/${ru}.png'"` : ''} alt=""><span class="px-sl-t t${S.tier}">${tShort[S.tier] || ''}</span>`;
+          cell.onclick = () => showDetail(id, true);
+          grid.appendChild(cell);
+        }
+        if (!visible.length) {
+          det.innerHTML = '<div class="cxbLockMsg">当前筛选下没有技能书。</div>';
+          return;
+        }
+        const pickId = visible.some(([id]) => id === curId) ? curId : visible[0][0];
+        showDetail(pickId, false);
+      };
+      for (const s of ['全部', '剑', '枪', '弓', '法杖', '掌机', '通用', '圣典', '镰刀']) {
+        const b = document.createElement('button');
+        b.className = 'btn mini' + (s === '全部' ? ' gold' : '');
+        b.textContent = s;
+        b.onclick = () => { fSys = s; fbar.querySelectorAll('[data-fs]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); };
+        b.dataset.fs = s;
+        fbar.appendChild(b);
+      }
+      for (const [ti, tn] of [[0, '全阶'], [1, '1阶'], [2, '2阶'], [3, '3阶'], [4, '4阶']]) {
+        const b = document.createElement('button');
+        b.className = 'btn mini' + (ti === 0 ? ' gold' : '');
+        b.textContent = tn;
+        b.onclick = () => { fTier = ti; fbar.querySelectorAll('[data-ft]').forEach(x => x.classList.toggle('gold', x === b)); renderBooks(); };
+        b.dataset.ft = ti;
+        fbar.appendChild(b);
+      }
+      body.innerHTML = '';
+      body.appendChild(wrap);
+      body.scrollTop = 0;
+      renderBooks();
+      return;
     }
     if (k === 'item') for (const it of DATA.startItems.slice().sort((a, b) => DATA.itemTier(a) - DATA.itemTier(b))) { const tr = DATA.itemTier(it); card(SEEN.has('i:' + it.id), own('art/ui2/' + it.id + '.png'), it.name, '宝物 · ' + DATA.tierName[DATA.itemTier(it)], typeof it.d === 'function' ? it.d(1) : (it.desc || '')); g.lastChild.classList.add('t' + tr); }
     if (k === 'oath') for (const [id, O] of Object.entries(DATA.oaths)) { const ic = own('art/ui2/oath/' + id + '.png'); ic.classList.add('oimg'); card(SEEN.has('o:' + id), ic, O.name, O.mv ? '身法印记' : '誓约印记', O.d(DATA.oathLv[4]) + '<br><span class="lv">（满级效果）</span>'); }
@@ -334,9 +409,9 @@
       setTimeout(() => { const first = bar.querySelector('button'); if (first) first.click(); });
       d.appendChild(bar); d.appendChild(box); return d; }],
   };
-  for (const b of document.querySelectorAll('[data-panel]')) b.onclick = () => { if (SFX.on) SFX.play('pick'); const [t, fn] = PANELS[b.dataset.panel]; $('tpTitle').textContent = t; const body = $('tpBody'); document.querySelectorAll('.cxtabs, .cxpop, .cxtop').forEach(x => x.remove()); { const r = document.querySelector('.cxrow'); if (r) { r.parentNode.insertBefore($('tpBody'), r); r.remove(); } } body.innerHTML = ''; body.appendChild(fn()); overlay('tpanel', true); };
+  for (const b of document.querySelectorAll('[data-panel]')) b.onclick = () => { if (SFX.on) SFX.play('pick'); const [t, fn] = PANELS[b.dataset.panel]; $('tpTitle').textContent = t; const body = $('tpBody'); document.querySelectorAll('.cxtabs, .cxpop, .cxtop, .cxbSheetMask').forEach(x => x.remove()); { const r = document.querySelector('.cxrow'); if (r) { r.parentNode.insertBefore($('tpBody'), r); r.remove(); } } body.innerHTML = ''; body.appendChild(fn()); overlay('tpanel', true); };
   $('tpanel').addEventListener('click', e => { const btn = e.target.closest('button'); if (!btn || btn.closest('.lai') || (btn.textContent && btn.textContent.startsWith('音效：'))) return; if (SFX.on) SFX.play('pick'); });
-  $('tpX').onclick = () => $('tpClose').click(); $('tpClose').onclick = () => { overlay('tpanel', false); document.querySelectorAll('.cxtabs, .cxpop, .cxtop').forEach(x => x.remove()); { const r = document.querySelector('.cxrow'); if (r) { r.parentNode.insertBefore($('tpBody'), r); r.remove(); } } };
+  $('tpX').onclick = () => $('tpClose').click(); $('tpClose').onclick = () => { overlay('tpanel', false); document.querySelectorAll('.cxtabs, .cxpop, .cxtop, .cxbSheetMask').forEach(x => x.remove()); { const r = document.querySelector('.cxrow'); if (r) { r.parentNode.insertBefore($('tpBody'), r); r.remove(); } } };
 
   // ================= 备战页 =================
   const WORD = ['sword', 'spear', 'bow', 'staff', 'tome', 'scythe', 'gun', 'common'];   // 选人页兵器顺序
@@ -817,23 +892,25 @@
   function openPalacePrep(tab, f) {
     const P = $('pause');
     P.classList.add('palaceMode');
-    $('pTitle').textContent = '勇者属性 · 备战';
+    $('pTitle').textContent = '勇者属性';
+    if ($('pMeta')) $('pMeta').textContent = '';
     const close = () => {
       document.querySelectorAll('.loinfo.pop').forEach(e => e.remove());
       const tt = document.getElementById('eqTT'); if (tt) tt.style.display = 'none';
       overlay('pause', false);
       P.classList.remove('palaceMode');
       $('pTitle').textContent = '暂停 · 备战';
+      P.onclick = null;
       if (window.CAMP && CAMP.closePalace) CAMP.closePalace();
       removeEventListener('keydown', esc, true);
       if (f && f.contentWindow) { try { f.contentWindow.postMessage('palaceRefresh', location.origin); f.contentWindow.focus(); } catch (err) {} }
     };
     const esc = e => { if (e.key === 'Escape' && P.classList.contains('palaceMode') && P.classList.contains('on')) { e.preventDefault(); e.stopPropagation(); close(); } };
-    $('pClose').onclick = close;
     $('pCloseX').onclick = close;
+    P.onclick = e => { if (e.target === P && P.classList.contains('palaceMode')) close(); };
     addEventListener('keydown', esc, true);
     overlay('pause', true);
-    CAMP.openPalace({ tab: tab || 'shu', onClose: close });
+    CAMP.openPalace({ tab: tab === 'zhuang' ? 'zhuang' : 'jishu', onClose: close });
   }
   /* 12/02 高塔祭坛「切换勇者」：以后逐个解锁，暂时全部开放（公主仍是剧情人物，不在列表里） */
   function heroSwap(done) { if ($('hswap')) return; const cur = store.get('hero') || 'm', w = store.get('weapon') || 'sword', box = document.createElement('div'); box.id = 'hswap';

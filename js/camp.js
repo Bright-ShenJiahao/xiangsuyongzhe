@@ -58,50 +58,115 @@
   }
   let toastT = 0; function toast0(s) { toast(s); } function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1600); }
 
-  // ---------- 技能搭配（结算页「技能」页签和暂停页共用） ----------
+  function renderBondBar(slots) {
+    const st = DATA.setOf(slots), bbar = document.createElement('div');
+    bbar.className = 'bondbar';
+    const items = Object.keys(DATA.sets).map(sys => {
+      const n = st.n[sys] || 0, on = st.on[sys], L0 = DATA.sets[sys], nx = L0.find(x => x[0] > n), goal = nx ? nx[0] : L0[L0.length - 1][0];
+      return { sys, n, on, goal };
+    }).filter(x => x.n > 0).sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.n - a.n);
+    for (const x of items) {
+      const L0 = DATA.sets[x.sys], cur = [...L0].reverse().find(t => t[0] <= x.n), nx = L0.find(t => t[0] > x.n), row = document.createElement('div');
+      row.className = 'bondrow ' + (cur ? (nx ? 'on' : 'on max') : 'off');
+      const EK = { '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '圣典': 'tome', '镰刀': 'scythe', '掌机': 'gun', '通用': 'common' }[x.sys] || 'common';
+      const ic = document.createElement('img'); ic.className = 'bic'; ic.src = `art/ui2/bond/em_${EK}${cur ? '' : '_off'}.png`;
+      const nm = document.createElement('b'); nm.innerHTML = `${x.sys}<i class="bg${!cur ? 1 : nx ? 2 : 3}">${x.n}</i>`;
+      const now = document.createElement('span'); now.className = 'bnow'; now.textContent = cur ? cur[2] : `再 ${nx[0] - x.n} 本：${nx[2]}`;
+      row.append(ic, nm, now);
+      if (cur && nx) { const nt = document.createElement('span'); nt.className = 'bnext'; nt.textContent = `${nx[0]}本：${nx[2]}`; row.appendChild(nt); }
+      bbar.appendChild(row);
+    }
+    return items.length ? bbar : null;
+  }
+
+  /* 皇宫「勇者属性 · 技能 · 属性」合并页（复用同一套像素样式与数据计算） */
+  function palaceSkillAttr(box) {
+    const r = R(), h = B().hero();
+    box.innerHTML = '';
+    document.querySelectorAll('.loinfo.pop').forEach(e => e.remove());
+    const grid = document.createElement('div');
+    grid.className = 'px-grid2 palaceSplit';
+    box.appendChild(grid);
+    const L = document.createElement('div'), Rt = document.createElement('div');
+    L.className = 'px-box lol'; Rt.className = 'px-box lor';
+    grid.append(L, Rt);
+
+    /* 左栏：出发技能栏 + 羁绊（阶数改成右下角小角标，删去出发准备说明） */
+    let cyc = 0; r.slots.forEach(s => { if (s) cyc += B().skillInfo(s).cd; });
+    L.insertAdjacentHTML('beforeend', `<h4>出发技能栏 <small>开局自动轮流出手 · 一轮约 ${cyc.toFixed(1)} 秒</small></h4>`);
+    const sl = document.createElement('div'); sl.className = 'slots'; L.appendChild(sl);
+    const tShort = ['', '初', '中', '高', '宗'];
+    const slotOpen = [true, !!MLm('slot2'), !!MLm('slot3'), false, false];
+    const slotCap = [Math.max(1, Math.min(3, +MLm('slot1T') || 1)), Math.max(1, Math.min(3, +MLm('slot2T') || 1)), Math.max(1, Math.min(3, +MLm('slot3T') || 1)), 0, 0];
+    r.slots.forEach((s, i) => {
+      const d = document.createElement('div');
+      if (!slotOpen[i]) {
+        d.className = 'slot px-slot lock';
+        d.title = i < 3 ? `第 ${i + 1} 格未解锁（大法师处 ${i === 1 ? 100 : 300} 水晶解锁）` : '局内解锁';
+      } else if (s && SK[s.id]) {
+        const ti = SK[s.id].tier || 1;
+        d.dataset.t = 's'; d.dataset.i = i;
+        d.className = 'slot px-slot has full tr t' + ti + (sel && sel.t === 's' && sel.i === i ? ' sel on' : '');
+        d.appendChild(UI.careerIcon(s));
+        d.insertAdjacentHTML('beforeend', `<span class="px-sl-t t${ti}">${tShort[ti]}</span>`);
+        d.onclick = () => { sel = (sel && sel.t === 's' && sel.i === i) ? null : { t: 's', i }; palaceSkillAttr(box); };
+      } else {
+        d.className = 'slot px-slot';
+        d.insertAdjacentHTML('beforeend', `<span class="sl-empty">空</span><span class="px-sl-t t${slotCap[i]}">${tShort[slotCap[i]]}</span>`);
+      }
+      sl.appendChild(d);
+    });
+    const bbar = renderBondBar(r.slots);
+    if (bbar) L.appendChild(bbar);
+
+    /* 右栏：顶部一行小字 5 属性 + 下方两列具体数值（有加成绿色高亮） */
+    const c = DATA.calc({ weapon: r.weapon, attrs: r.attrs, train: {}, items: [], gfx: h.gx?.g, ga: h.gx?.a });
+    const baseA = {}; for (const a of DATA.attrs) baseA[a.id] = DATA.attrBase;
+    const baseC = DATA.calc({ weapon: r.weapon, attrs: baseA, train: {}, items: [] });
+    const pct = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
+    const strDmg = (1 + .06 * c.A.str + (h.gx?.dmgP || 0) + (h.gx?.dmgStr || 0)) * h.m.dmg - 1;
+    const agiDmg = (1 + .06 * c.A.agi + (h.gx?.dmgP || 0) + (h.gx?.dmgAgi || 0)) * h.m.dmg - 1;
+    const intDmg = (1 + .06 * c.A.int + (h.gx?.dmgM || 0) + (h.gx?.dmgInt || 0)) * h.m.dmg - 1;
+    const baseStrDmg = .06 * baseC.A.str, baseAgiDmg = .06 * baseC.A.agi, baseIntDmg = .06 * baseC.A.int;
+    const takeRed = Math.max(0, 1 - h.pIn / Math.max(.01, 1 - Math.min(.5, c.pdef / (c.pdef + 100))));
+    const lf = MLm('lifeflow');
+    const statRows = [
+      ['生命', `${h.maxHp}`, h.maxHp > baseC.hp],
+      ['物防', `${c.pdef}`, c.pdef > baseC.pdef],
+      ['剑·枪伤害', pct(strDmg), strDmg > baseStrDmg + .005],
+      ['魔防', `${c.mdef}`, c.mdef > baseC.mdef],
+      ['弓·掌机伤害', pct(agiDmg), agiDmg > baseAgiDmg + .005],
+      ['减伤', `${Math.round(takeRed * 100)}%`, takeRed > .005],
+      ['杖·典·镰伤害', pct(intDmg), intDmg > baseIntDmg + .005],
+      ['闪避', `${Math.round(h.eva * 100)}%`, h.eva > baseC.eva + .001],
+      ['出手速度', pct(h.m.spd - 1), h.m.spd > baseC.spd + .005],
+      ['物理暴击', `${Math.round(h.critP * 100)}%`, h.critP > baseC.critP + .001],
+      ['范围', pct(h.m.area - 1), h.m.area > baseC.area + .005],
+      ['魔法暴击', `${Math.round(h.critM * 100)}%`, h.critM > baseC.critM + .001],
+      ['移速', pct(h.m.move - 1), h.m.move > baseC.move + .005],
+      ['经验获取', pct(h.xpMul - 1), h.xpMul > baseC.xp + .005],
+      ['生命涌动', lf ? `每10秒+${lf}%` : '未习得', lf > 0],
+      ['幸运掉落', `+${6 * MLm('drop')}%`, MLm('drop') > 0]
+    ];
+    Rt.innerHTML = `<h4>属性 <small>含局外强化与装备</small></h4>`
+      + `<div class="px-attr-line">力量 ${c.A.str}　敏捷 ${c.A.agi}　智力 ${c.A.int}　体魄 ${c.A.con}　耐力 ${c.A.end}</div>`
+      + `<div class="px-stats-grid">${statRows.map(([k, v, up]) => `<div class="${up ? 'statUp' : ''}"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+
+    if (sel && sel.t === 's') { const el = box.querySelector(`[data-t="s"][data-i="${sel.i}"]`); if (el) popAt(el, info => fillInfo(info, box, false, sel), box); }
+    box.querySelectorAll('[data-t="s"]').forEach(el => {
+      el.onmouseenter = () => { if (sel || matchMedia('(hover: none)').matches) return; const q = { t: 's', i: +el.dataset.i }; if (!curOf(q)) return; popAt(el, info => fillInfo(info, box, false, q), box, 1); };
+      el.onmouseleave = () => { if (!sel) document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); };
+    });
+  }
+
+  /* ---------- 技能搭配（结算页「技能」页签和暂停页共用） ---------- */
   let prevFill = null;
   function loadout(box) {
     const r = R(), h = B().hero(); box.innerHTML = '';
-    document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); const wrap = document.createElement('div'); wrap.className = 'lo gearlo'; box.appendChild(wrap);
-    if (isPalace()) {
-      const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol'; Rt.className = 'lor'; wrap.append(L, Rt);
-      let cyc = 0; r.slots.forEach(s => { if (s) cyc += B().skillInfo(s).cd; });
-      L.insertAdjacentHTML('beforeend', `<h4>出发技能栏 <small>开局自动轮流出手 · 一轮约 ${cyc.toFixed(1)} 秒</small></h4>`);
-      const sl = document.createElement('div'); sl.className = 'slots'; L.appendChild(sl);
-      const tNames = ['', '初阶', '中阶', '高阶'];
-      const slotOpen = [true, !!MLm('slot2'), !!MLm('slot3'), false, false];
-      const slotCap = [Math.max(1, Math.min(3, +MLm('slot1T') || 1)), Math.max(1, Math.min(3, +MLm('slot2T') || 1)), Math.max(1, Math.min(3, +MLm('slot3T') || 1)), 0, 0];
-      r.slots.forEach((s, i) => {
-        const d = document.createElement('div'); d.innerHTML = `<u>${i + 1}</u>`;
-        if (!slotOpen[i]) { d.className = 'slot lock'; d.title = i < 3 ? `第 ${i + 1} 格未解锁（大法师处 ${i === 1 ? 100 : 300} 水晶解锁）` : '局内解锁'; }
-        else if (s && SK[s.id]) { d.dataset.t = 's'; d.dataset.i = i; d.className = 'slot has full tr t' + SK[s.id].tier; d.appendChild(UI.careerIcon(s)); d.insertAdjacentHTML('beforeend', `<b class="lvb">${tNames[slotCap[i]]}</b>`); }
-        else { d.className = 'slot'; d.insertAdjacentHTML('beforeend', `<span style="font-size:11px;opacity:.85">空<br>${tNames[slotCap[i]]}</span>`); }
-        if (sel && sel.t === 's' && sel.i === i) d.classList.add('sel');
-        if (s && SK[s.id]) d.onclick = () => { sel = (sel && sel.t === 's' && sel.i === i) ? null : { t: 's', i }; loadout(box); };
-        sl.appendChild(d);
-      });
-      { const st = DATA.setOf(r.slots), bbar = document.createElement('div'); bbar.className = 'bondbar';
-        const items = Object.keys(DATA.sets).map(sys => { const n = st.n[sys] || 0, on = st.on[sys], L0 = DATA.sets[sys], nx = L0.find(x => x[0] > n), goal = nx ? nx[0] : L0[L0.length - 1][0]; return { sys, n, on, goal }; }).filter(x => x.n > 0).sort((a, b) => (b.on ? 1 : 0) - (a.on ? 1 : 0) || b.n - a.n);
-        for (const x of items) { const L0 = DATA.sets[x.sys], cur = [...L0].reverse().find(t => t[0] <= x.n), nx = L0.find(t => t[0] > x.n), row = document.createElement('div');
-          row.className = 'bondrow ' + (cur ? (nx ? 'on' : 'on max') : 'off');
-          const EK = { '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '圣典': 'tome', '镰刀': 'scythe', '掌机': 'gun', '通用': 'common' }[x.sys] || 'common';
-          const ic = document.createElement('img'); ic.className = 'bic'; ic.src = `art/ui2/bond/em_${EK}${cur ? '' : '_off'}.png`;
-          const nm = document.createElement('b'); nm.innerHTML = `${x.sys}<i class="bg${!cur ? 1 : nx ? 2 : 3}">${x.n}</i>`;
-          const now = document.createElement('span'); now.className = 'bnow'; now.textContent = cur ? cur[2] : `再 ${nx[0] - x.n} 本：${nx[2]}`;
-          row.append(ic, nm, now);
-          if (cur && nx) { const nt = document.createElement('span'); nt.className = 'bnext'; nt.textContent = `${nx[0]}本：${nx[2]}`; row.appendChild(nt); }
-          bbar.appendChild(row); }
-        if (items.length) L.appendChild(bbar); }
-      const sum = [0, 1, 2].map(i => {
-        const s = r.slots[i], S = s && SK[s.id];
-        return `<div style="padding:6px 8px;border:1px solid #5a4024;border-radius:4px;margin-bottom:6px;background:rgba(20,12,6,.35)"><b>第 ${i + 1} 格</b>：${slotOpen[i] ? (S ? `${S.name}（${S.sys} · ${DATA.tierName[S.tier]}）` : '空着') + ` · 上限 ${tNames[slotCap[i]]}` : `未解锁（大法师处 ${i === 1 ? 100 : 300} 水晶解锁）`}</div>`;
-      }).join('');
-      Rt.innerHTML = `<h4>出发准备说明</h4>${sum}<p class="dim" style="margin-top:8px">出发技能书的更换、格子解锁与可带阶数强化，请在皇宫找右上角的「技能书（大法师）」操作；第 4、5 格在局内解锁。</p>`;
-      if (sel && sel.t === 's') { const el = box.querySelector(`[data-t="s"][data-i="${sel.i}"]`); if (el) popAt(el, info => fillInfo(info, box, false, sel), box); }
-      box.querySelectorAll('[data-t="s"]').forEach(el => { el.onmouseenter = () => { if (sel || matchMedia('(hover: none)').matches) return; const q = { t: 's', i: +el.dataset.i }; if (!curOf(q)) return; popAt(el, info => fillInfo(info, box, false, q), box, 1); }; el.onmouseleave = () => { if (!sel) document.querySelectorAll('.loinfo.pop').forEach(e => e.remove()); }; });
-      return;
-    }
-    const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol'; Rt.className = 'lor'; wrap.append(L, Rt);
+    document.querySelectorAll('.loinfo.pop').forEach(e => e.remove());
+    if (isPalace()) { palaceSkillAttr(box); return; }
+    const wrap = document.createElement('div'); wrap.className = 'lo gearlo'; box.appendChild(wrap);
+    const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol px-box'; Rt.className = 'lor px-box'; wrap.append(L, Rt);
     let cyc = 0; r.slots.slice(0, r.open).forEach(s => { if (s) cyc += B().skillInfo(s).cd; });
     L.insertAdjacentHTML('beforeend', `<h4>技能栏 <small>按 1→2→3 顺序轮流自动出手 · 一轮约 ${cyc.toFixed(1)} 秒</small></h4>`);
     const sl = document.createElement('div'); sl.className = 'slots'; L.appendChild(sl);
@@ -247,12 +312,12 @@
         addT('', '不佩戴', false);
         for (const t of DATA.titles) addT(t.id, t.name, !ownT.includes(t.id));
       } else {
-        d.innerHTML = T ? `<b>称号：${T.name}</b>　${T.d.replace(/<br>/g, '　')}` : '<b>称号：未佩戴</b>　<small>（皇宫「勇者属性 · 属性页」可更换）</small>';
+        d.innerHTML = T ? `<b>称号：${T.name}</b>　${T.d.replace(/<br>/g, '　')}` : '<b>称号：未佩戴</b>　<small>（皇宫左侧「称号」按钮可更换）</small>';
         if (r.newT && r.newT.length) d.innerHTML += `<br><span class="new">这局新获得：${r.newT.join('、')}（下一局起可佩戴）</span>`;
       }
       box.appendChild(d); }   /* 称号 */
     const wrap = document.createElement('div'); wrap.className = 'lo attrlo attr2'; box.appendChild(wrap);
-    const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol'; Rt.className = 'lor'; wrap.append(L, Rt);
+    const L = document.createElement('div'), Rt = document.createElement('div'); L.className = 'lol px-box'; Rt.className = 'lor px-box'; wrap.append(L, Rt);
     L.innerHTML = isPalace() ? '<h4>属性 <small>含局外强化与穿戴装备</small></h4>' : `<h4>属性 <small>Lv${B().lv()} · 修炼来自公主的光球</small></h4>`;
     for (const a of DATA.attrs) {
       const tr = r.train[a.id] || 0, al = (r.alloc[a.id] || 0) + (r.tmp[a.id] || 0), eqAdd = (h.gx?.g || {})[a.id] || 0, base = c.A[a.id] - tr - al - eqAdd, row = document.createElement('div'); row.className = 'arow'; row.title = a.desc;
@@ -342,7 +407,13 @@
     $('cHint').textContent = rep.goText ? '' : `击倒 ${rep.kills} · 铜钱 +${rep.coins} · 经验 +${rep.xp}`;
     render(); $('camp').classList.toggle('fshop', !!rep.field); $('camp').classList.add('on'); document.body.classList.toggle('shopOn', !!rep.field);
   }
-  function refreshCoin() { const r = R(); if (isPalace()) { $('pCoin').innerHTML = '💎 ' + (+localStorage.getItem('xsyz-crystal') || 0); return; } for (const id of ['cCoin', 'pCoin']) $(id).innerHTML = coinTxt(r.coins); if (rep && rep.field) $('cCoin').innerHTML = `<span class="pc"></span>${UI.pxNum(r.coins, '#ffe08a')}`; }
+  function refreshCoin() {
+    const r = R();
+    if (isPalace()) { $('pCoin').innerHTML = `◆ 水晶 ${+localStorage.getItem('xsyz-crystal') || 0}`; return; }
+    $('pCoin').innerHTML = `● 铜钱 ${r.coins}`;
+    $('cCoin').innerHTML = coinTxt(r.coins);
+    if (rep && rep.field) $('cCoin').innerHTML = `<span class="pc"></span>${UI.pxNum(r.coins, '#ffe08a')}`;
+  }
   function render() {
     const r = R(), tb = $('ctabs'); tb.innerHTML = '';
     for (const [k, n] of TABS) { if (rep.only && k !== rep.only) continue; if (k === 'shi' && !loot.length && !rep.pickOne) continue; if (rep.pickOne && k !== 'shi') continue; const b = document.createElement('button'); b.className = k === tab ? 'on' : ''; const dn = k === 'xiu' ? r.xiu : k === 'shi' ? loot.length : k === 'shu' ? r.pts : 0; b.innerHTML = n + (dn ? `<em>${dn}</em>` : ''); b.onclick = () => { if (k === tab) return; const ks = TABS.map(x => x[0]), d = ks.indexOf(k) > ks.indexOf(tab) ? 'slideR' : 'slideL'; if (tab === 'shu' && k !== 'shu') commit(); tab = k; sel = null; render(); const cb = $('cBody'); cb.classList.remove('slideL', 'slideR'); void cb.offsetWidth; cb.classList.add(d); }; tb.appendChild(b); }
@@ -434,7 +505,7 @@
   };
 
   /* 装备页：皇宫内支持穿脱、强化石强化、重铸词条与分解退水晶（永久保存，无强化石合成）；局内只读展示 6 件穿戴装备 */
-  let eqMsg = '选中装备可穿脱、重铸词条或分解；选中强化石再点已穿装备可新增/提升词条。';
+  let eqMsg = '';
   let eqFocus = null;
   const gearIcon = (it, id, t) => `<img class="gimg" src="art/ui2/g_${(it && it.icon) || id}${t}.png?v=1" alt="">`;
   /* 空装备格的像素剪影（16×16，# 为填充） */
@@ -475,21 +546,24 @@
       else if (it) { const D = DATA.gear[it.id]; cls += ' has full' + (editable && eqSel ? ' eqTarget' : '') + (cur ? ' eqCur' : ''); inner = gearIcon(D, it.id, it.t); nm = gname(it); em = ' tr' + it.t; }
       return `<div class="sw" style="grid-area:${area}"><div class="${cls}" data-s="${key}">${inner}</div><div class="nm${em}">${nm}</div></div>`;
     };
-    const defaultMsg = editable ? (eqSel ? `已选中${DATA.stoneNames[eqSel]}强化石：点击或拖到左侧任意已穿戴装备即可强化。` : '点击装备查看操作（穿戴 / 卸下 / 重铸词条 / 分解）；选中强化石再点已穿装备可新增或提升词条。') : '本局穿戴的 6 件装备（只读，穿脱与强化请在皇宫「勇者属性」进行）。';
+    const footHint = editable
+      ? (eqSel ? `已选中${DATA.stoneNames[eqSel]}强化石：点击或拖到左侧任意已穿戴装备即可强化。` : '点选装备可穿脱、重铸词条或分解；选中强化石再点左侧已穿装备可新增或提升词条。')
+      : '本局穿戴的 6 件装备（只读，穿脱与强化请在皇宫「勇者属性 → 装备」进行）。';
+    const defaultMsg = editable ? '点选装备查看词条与操作。' : '点选已穿装备查看详细词条。';
     if (!editable) eqMsg = defaultMsg;
     let rightHtml = '';
     if (editable) {
       const stoneKs = [1, 2, 3].filter(t => r.stones[t] > 0), cells = Math.max(bagMax, stoneKs.length + r.gbag.length);
       const list = [...stoneKs.map(t => ({ st: t })), ...r.gbag.map((it, i) => ({ it, i }))];
-      rightHtml = `<div class="lor"><h4>物品栏 <span class="bagN${r.gbag.length >= bagMax - 2 ? ' warn' : ''}">${r.gbag.length}/${bagMax}</span> <small>永久保存 · 死了不丢</small></h4><div class="bag">` +
-        Array.from({ length: cells }, (_, i) => { const x = list[i]; if (!x) return '<div></div>';
-          if (x.st) return `<div class="has full eqS${eqSel === x.st ? ' sel' : ''}" data-st="${x.st}"><img class="stnI" src="art/ui2/g_stone${x.st}.png?v=1" alt=""><i class="stk">${r.stones[x.st]}</i></div>`;
+      rightHtml = `<div class="lor px-box"><h4>物品栏 <span class="bagN${r.gbag.length >= bagMax - 2 ? ' warn' : ''}">${r.gbag.length}/${bagMax}</span> <small>永久保存 · 死了不丢</small></h4><div class="bag">` +
+        Array.from({ length: cells }, (_, i) => { const x = list[i]; if (!x) return '<div class="px-slot"></div>';
+          if (x.st) return `<div class="px-slot has full eqS${eqSel === x.st ? ' sel' : ''}" data-st="${x.st}"><img class="stnI" src="art/ui2/g_stone${x.st}.png?v=1" alt=""><i class="stk">${r.stones[x.st]}</i></div>`;
           const it = x.it, cur = eqFocus && eqFocus.where === 'bag' && eqFocus.idx === x.i;
-          return `<div class="has full eqI tr${it.t}${cur ? ' eqCur' : ''}" data-i="${x.i}">${it.k === 'w' ? wIcon(it.w || wp, it.t) : gearIcon(DATA.gear[it.id], it.id, it.t)}</div>`; }).join('') + `</div></div>`;
+          return `<div class="px-slot has full eqI tr${it.t}${cur ? ' eqCur' : ''}" data-i="${x.i}">${it.k === 'w' ? wIcon(it.w || wp, it.t) : gearIcon(DATA.gear[it.id], it.id, it.t)}</div>`; }).join('') + `</div></div>`;
     }
-    box.innerHTML = `<div class="lo gearlo${editable ? '' : ' readonly'}"><div class="lol"><h4>装备栏 <small>${editable ? '点装备可卸下或重铸词条 · 强化石可强化任意已穿装备' : '本局只读'}</small></h4><div class="eqD">` +
+    box.innerHTML = `<div class="lo gearlo${editable ? '' : ' readonly'}"><div class="lol px-box"><h4>装备栏 <small>${editable ? '6 件永久装备' : '本局只读'}</small></h4><div class="eqD">` +
       cellOf('main', '武器', 'm') + cellOf('helm', '头盔', 'h') + cellOf('armor', '铠甲', 'a') + cellOf('acc', '配饰', 'c') + cellOf('boots', '鞋子', 'b') + cellOf('belt', '腰带', 'e') +
-      `</div><div class="eqDet" id="eqDet">${eqMsg}</div></div>` + rightHtml + `</div>`;
+      `</div><div class="eqDet" id="eqDet">${eqMsg || defaultMsg}</div></div>` + rightHtml + `</div><p class="px-note eqFootNote">${footHint}</p>`;
     for (const e of box.querySelectorAll('[data-ic]')) { const n = UI.icon(e.dataset.ic); if (e.classList.contains('ghost')) n.classList.add('ghost'); e.replaceWith(n); }
     drawSil(box);
     let tt = document.getElementById('eqTT'); if (!tt) { tt = document.createElement('div'); tt.id = 'eqTT'; tt.className = 'eqTT'; document.body.appendChild(tt); } tt.style.display = 'none';
@@ -501,18 +575,18 @@
     const saveGear = () => DATA.gearStore.save({ eq: r.eq, gbag: r.gbag, stones: r.stones });
     const redo = m => { eqMsg = m; saveGear(); B().recompute(); refreshCoin(); tt.style.display = 'none'; equipPanel(box); };
     const renderFocus = () => {
-      if (!editable || !eqFocus) { det.innerHTML = eqMsg; return; }
+      if (!editable || !eqFocus) { det.innerHTML = eqMsg || defaultMsg; return; }
       const it = eqFocus.where === 'eq' ? E[eqFocus.key] : r.gbag[eqFocus.idx];
-      if (!it) { det.innerHTML = eqMsg; return; }
+      if (!it) { det.innerHTML = eqMsg || defaultMsg; return; }
       const tier = it.t || 1, needStone = r.stones[tier] || 0, stLbl = DATA.stoneNames[tier] + '强化石';
       const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword;
       const head = it.k === 'w'
         ? `<b class="tr${it.t}">${gname(it)}</b> <i>· ${it.t} 阶 · ${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%${it.t === 1 ? '；该系熟练度 +10%' : it.t === 2 ? '；该系标记持续 +0.5秒' : ''}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>`
         : `<b class="tr${it.t}">${gname(it)}</b> <i>· ${DATA.gear[it.id].tag}　${statTxt(DATA.gear[it.id], it.t).join('　')}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>`;
-      const affRows = (it.aff || []).map((a, idx) => `<div class="eqAffRow"><span class="aff">✦ ${affTxt([a])[0]}</span><button class="btn mini eqReforgeBtn" data-rf="${idx}" ${needStone > 0 ? '' : 'disabled'}>重铸（1 颗${stLbl}，剩 ${needStone}）</button></div>`).join('');
+      const affRows = (it.aff || []).map((a, idx) => `<div class="eqAffRow"><span class="aff">✦ ${affTxt([a])[0]}</span><button class="btn mini px-btn eqReforgeBtn" data-rf="${idx}" ${needStone > 0 ? '' : 'disabled'}>重铸（1 颗${stLbl}，剩 ${needStone}）</button></div>`).join('');
       const btns = eqFocus.where === 'eq'
-        ? `<button class="btn mini" data-act="unequip">卸下</button>`
-        : `<button class="btn mini gold" data-act="equip">装备</button><button class="btn mini danger" data-act="dismantle">分解（退回 💎 ${dismantleRefund(it)}）</button>`;
+        ? `<button class="btn mini px-btn" data-act="unequip">卸下</button>`
+        : `<button class="btn mini gold px-btn px-btn-gold" data-act="equip">装备</button><button class="btn mini danger px-btn px-btn-red" data-act="dismantle">分解（退回 ◆ ${dismantleRefund(it)}）</button>`;
       det.innerHTML = `<div>${head}</div><div class="eqActBox">${affRows || '<small style="color:#a89878">暂无词条（选中右侧强化石点左侧已穿装备可添加）</small>'}<div class="eqBtnRow">${btns}</div></div>`;
       for (const rb of det.querySelectorAll('[data-rf]')) rb.onclick = () => {
         const ai = +rb.dataset.rf;
@@ -555,7 +629,7 @@
       };
     };
     renderFocus();
-    const hideT = () => { tt.style.display = 'none'; if (!editable || !eqFocus) det.innerHTML = eqMsg; };
+    const hideT = () => { tt.style.display = 'none'; if (!editable || !eqFocus) det.innerHTML = eqMsg || defaultMsg; };
     const showT = (e, html, d) => { tt.innerHTML = html; tt.style.display = 'block'; const w = tt.offsetWidth, h = tt.offsetHeight; let x = e.clientX + 16, y = e.clientY + 16; if (x + w > innerWidth - 6) x = e.clientX - w - 12; if (y + h > innerHeight - 6) y = innerHeight - h - 6; tt.style.left = Math.max(6, x) + 'px'; tt.style.top = y + 'px'; if (!editable || !eqFocus) det.innerHTML = d; };
     for (const e of box.querySelectorAll('.eqD .slot')) { const k = e.dataset.s, it = E[k];
       e.onmousemove = ev => {
@@ -663,17 +737,46 @@
     };
     return { RUN, B: bridge };
   }
-  /* 暂停页 = 备战 */
+  /* 暂停页 = 备战（皇宫版仅两页：技能 · 属性 / 装备；局内版三页：技能 / 属性 / 装备） */
   let ptab = 'ji';
   function pauseRender() {
     { const t = document.getElementById('eqTT'); if (t) t.style.display = 'none'; }
     const tb = $('pTabs'); tb.innerHTML = '';
-    for (const [k, n] of [['ji', '技能'], ['shu', '属性'], ['zhuang', '装备']]) { const b = document.createElement('button'); b.className = k === ptab ? 'on' : ''; const dn = k === 'shu' ? R().pts : 0; b.innerHTML = n + (dn ? `<em>${dn}</em>` : '');
-      b.onclick = () => { if (k === ptab) return; const d = ['ji', 'shu', 'zhuang'].indexOf(k) > ['ji', 'shu', 'zhuang'].indexOf(ptab) ? 'slideR' : 'slideL'; if (ptab === 'shu' && k !== 'shu') commit(); ptab = k; sel = null; eqSel = 0; eqFocus = null; pauseRender(); const pb = $('pBody'); pb.classList.remove('slideL', 'slideR'); void pb.offsetWidth; pb.classList.add(d); }; tb.appendChild(b); }
-    refreshCoin(); if (ptab === 'ji') loadout($('pBody')); else if (ptab === 'zhuang') equipPanel($('pBody')); else attrPanel($('pBody')); if (!isPalace()) careerButton();
+    const tabs = isPalace() ? [['jishu', '技能 · 属性'], ['zhuang', '装备']] : [['ji', '技能'], ['shu', '属性'], ['zhuang', '装备']];
+    if (!tabs.some(x => x[0] === ptab)) ptab = tabs[0][0];
+    const metaEl = $('pMeta');
+    if (metaEl) {
+      if (isPalace()) metaEl.textContent = '';
+      else {
+        const stN = B().st(), mId = (DATA.stationMap || {})[stN] || 'field', mName = (DATA.maps.find(m => m.id === mId) || {}).name || '';
+        metaEl.textContent = `第 ${stN} 站${mName ? ' · ' + mName : ''}　Lv ${B().lv()}`;
+      }
+    }
+    const ks = tabs.map(x => x[0]);
+    for (const [k, n] of tabs) {
+      const b = document.createElement('button');
+      b.className = 'px-tab' + (k === ptab ? ' on' : '');
+      const dn = k === 'shu' ? R().pts : 0;
+      b.innerHTML = n + (dn ? `<em>${dn}</em>` : '');
+      b.onclick = () => {
+        if (k === ptab) return;
+        const d = ks.indexOf(k) > ks.indexOf(ptab) ? 'slideR' : 'slideL';
+        if (ptab === 'shu' && k !== 'shu') commit();
+        ptab = k; sel = null; eqSel = 0; eqFocus = null;
+        pauseRender();
+        const pb = $('pBody'); pb.classList.remove('slideL', 'slideR'); void pb.offsetWidth; pb.classList.add(d);
+      };
+      tb.appendChild(b);
+    }
+    refreshCoin();
+    if (ptab === 'jishu') palaceSkillAttr($('pBody'));
+    else if (ptab === 'ji') loadout($('pBody'));
+    else if (ptab === 'zhuang') equipPanel($('pBody'));
+    else attrPanel($('pBody'));
+    if (!isPalace()) careerButton();
   }
   function pauseOpen() { palaceCtx = null; prevFill = null; eqSel = 0; eqFocus = null; UI.newDot(false); sel = null; ptab = R().pts ? 'shu' : 'ji'; pauseRender(); careerButton(); }
-  function openPalace(opts = {}) { palaceCtx = buildPalaceCtx(); prevFill = null; eqSel = 0; eqFocus = null; sel = null; ptab = opts.tab || 'shu'; eqMsg = '点击装备查看操作（穿戴 / 卸下 / 重铸词条 / 分解）；选中强化石再点已穿装备可新增或提升词条。'; pauseRender(); }
+  function openPalace(opts = {}) { palaceCtx = buildPalaceCtx(); prevFill = null; eqSel = 0; eqFocus = null; sel = null; ptab = opts.tab === 'zhuang' ? 'zhuang' : 'jishu'; eqMsg = ''; pauseRender(); }
   function closePalace() { palaceCtx = null; eqSel = 0; eqFocus = null; sel = null; }
 
   const setPz = () => document.documentElement.style.setProperty('--pz', Math.max(1, Math.min(1.5, innerWidth * .8 / 1000, innerHeight * .94 / 640)).toFixed(3)); setPz(); addEventListener('resize', setPz);
