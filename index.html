@@ -23,7 +23,7 @@
     <div class="sub"><s></s>深夜两点的冒险<s></s></div>
     <div class="en">PIXEL HERO · ONE MORE ROUND BEFORE BED</div>
     <div class="tgate" id="tgate"></div>
-    <div class="tload" id="tload"><i id="tbar"></i><span id="ttx">载入中…</span></div>
+    <div class="tload" id="tload"><i id="tbar" style="display:none"></i><span id="ttx" style="display:none"></span></div>
     <button class="tenter" id="bCont" hidden><s></s><span>继续游戏</span><s></s></button>
     <button class="tenter" id="bStart" disabled><s></s><span>进入游戏</span><s></s></button>
   </div>
@@ -92,7 +92,8 @@
 <div id="slotScr" class="scr over"><div class="slotBox"><button class="slotX" id="slotX" aria-label="关闭">✕</button><h2 id="slotT"></h2><div class="slotRow" id="slotRow"></div><div class="conWrap"><img class="console" id="sCon" src="art/ui2/save/console.png" alt=""><i class="led" id="sLed"></i></div><div class="slotForm" id="slotForm"><label>名　字<input id="sName" maxlength="8" autocomplete="off" placeholder="输入勇者的名字"></label><label>口　令<input id="sPin" type="password" maxlength="12" autocomplete="off" placeholder="输入口令，可以不输"></label><p class="slotErr" id="sErr"></p><div class="slotBtns"><button class="sbtn gold" id="sOk" hidden>开始游戏 ▶</button></div><p class="slotHint" id="sHint">点一个存档，或者把它拖进游戏机</p></div></div></div>
 <div id="tpanel" class="scr over"><div class="panel box wide"><button id="tpX" aria-label="关闭">✕</button><h2 id="tpTitle"></h2><div id="tpBody"></div><div class="col"><button class="btn gold" id="tpClose">关闭</button></div></div></div>
 
-<script src="js/pxload.js"></script><script src="js/tv.js"></script><script src="js/eggs.js"></script><script src="js/slot.js"></script>
+<script src="js/pxload.js"></script><script>/* 12/02 像素载入条一开始就挂上（原来要等后面 30 多个脚本都下完才出现，之前先露出旧的「载入中…」文字） */
+try { window.__PXL = PXLOAD.mount(document.getElementById('tload'), { runner: true, label: '载入中', cells: 16 }); let n = 0; new PerformanceObserver(l => { n += l.getEntries().length; if (!window.__pxlDone) window.__PXL.set(Math.min(.6, n / 300)); }).observe({ type: 'resource', buffered: true }); } catch (e) {}</script><script src="js/tv.js"></script><script src="js/eggs.js"></script><script src="js/slot.js"></script>
 <script src="js/sfx.js"></script><script src="js/bgm.js"></script>
 <script src="js/data.js"></script>
 <script src="js/jobs.js"></script>

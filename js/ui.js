@@ -954,7 +954,7 @@
     const open = e => { if (e && e.target && e.target.closest && e.target.closest('.ttop')) { if (e.type === 'pointerdown') return; } if (!t.classList.contains('gate')) return; t.classList.remove('gate'); t.classList.add('gateIn'); setTimeout(() => t.classList.remove('gateIn'), 900); try { SFX.play('pick'); } catch (x) {} removeEventListener('pointerdown', open, true); removeEventListener('keydown', open, true); };
     addEventListener('pointerdown', open, true); addEventListener('keydown', open, true); }
   // 12/02 标题下的载入条：像素块一格一格亮，上面的小勇者可以用方向键来回跑。进度按已下载的文件数估（上次载入的文件数记在本地）
-  const TL = document.getElementById('tload'); let PXL = null; try { TL.querySelector('#tbar').style.display = 'none'; TL.querySelector('#ttx').style.display = 'none'; PXL = PXLOAD.mount(TL, { runner: true, label: '载入中', cells: 16 }); } catch (e) {}
+  const TL = document.getElementById('tload'); let PXL = null; try { TL.querySelector('#tbar').style.display = 'none'; TL.querySelector('#ttx').style.display = 'none'; PXL = window.__PXL || PXLOAD.mount(TL, { runner: true, label: '载入中', cells: 16 }); } catch (e) {}
   fetch('art/loadrun/meta.json').then(r => r.json()).then(M => { const ks = Object.keys(M), c = ks[Math.random() * ks.length | 0]; if (PXL) PXL.setStrip('art/loadrun/' + c + '.png', M[c]); }).catch(() => {});   /* 12/02 随机一个勇者在载入条上跑 */
   const EXP = +(localStorage.getItem('xsyz-loadN') || 0) || 320; let loadN = 0, loadDone = false;
   const prog = v => { if (PXL) PXL.set(v); };
@@ -964,7 +964,7 @@
   const UIPRE = ['map.webp', 'panel.png', 'card.png', 'q0.png', 'q1.png', 'q2.png', 'q3.png', 'slot.png', 'slot_sel.png', 'slot_lock.png', 'cell.png', 'btn.png', 'btn_gold.png', 'tab.png', 'tab_on.png', 'bar.png', 'pause.png', 'divider.png']
     .concat(Object.keys(window.UIART || {}).filter(k => (window.UIART[k][0] || 0) < 60).map(k => k + '.png'));
   const preUI = () => Promise.all([...new Set(UIPRE)].map(f => new Promise(ok => { const im = new Image(); im.onload = im.onerror = ok; im.src = 'art/ui2/' + f; (window.__ui = window.__ui || []).push(im); })));
-  Promise.all([SPR.load(), preUI(), document.fonts ? document.fonts.load('20px WenKai').catch(() => {}) : 0]).then(() => { prog(1); loadDone = true; try { localStorage.setItem('xsyz-loadN', loadN); } catch (e) {} setTimeout(() => { if (PXL) PXL.done(); document.getElementById('tload').classList.add('done'); }, 350);
+  Promise.all([SPR.load(), preUI(), document.fonts ? document.fonts.load('20px WenKai').catch(() => {}) : 0]).then(() => { prog(1); loadDone = true; window.__pxlDone = 1; try { localStorage.setItem('xsyz-loadN', loadN); } catch (e) {} setTimeout(() => { if (PXL) PXL.done(); document.getElementById('tload').classList.add('done'); }, 350);
     setTimeout(() => { for (const k of ['m', 'f', 'p', 'e', 'v', 's', 'k', 'c', 'r', 'w', 'q', 'j']) { const i = new Image(); i.src = 'art/portrait/' + k + '.webp'; (window.__pre = window.__pre || []).push(i); } }, 600); /* 12/02 立绘改成进标题后在后台预加载（选人页才用） */ $('bStart').disabled = false; contShow(); show('title'); requestAnimationFrame(loop); titleGate(); })
     .catch(e => { console.error(e); document.getElementById('ttx').textContent = '载入失败，请刷新'; });
 })();
