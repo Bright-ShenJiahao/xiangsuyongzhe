@@ -83,14 +83,14 @@ window.ESKILL = function (A) {
     for (const z of foes) { dashTick(z,dt);if(z.es?.pack&&!z.es.dash){z.es=null;z.eLock=0;}const big = !z.dead && (z.tier === 'mini' || z.T.boss) && BOSS[z.type];
       if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half');A.feature?.(z,'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; z.flash = .8; z.jit = .6; try { window.BGM && BGM.phase2 && BGM.phase2(true); } catch (e) {}  for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
         if (!z.es) { if (z.ecd == null) z.ecd = z.type==='gob_giant'?2.4:z.type==='gob_hero'?5:R(1.5,2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320 && !(['gob_giant','gob_hero'].includes(z.type)&&foes.some(q=>q!==z&&!q.dead&&['gob_giant','gob_hero'].includes(q.type)&&q.es))) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1)*(['gob_giant','gob_hero'].includes(z.type)?1.2:1);if(z.type==='gob_tamer'&&z.ph2)z.ecd*=.7; begin(z, L[Math.random() * L.length | 0]); } continue; } }
-      if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
+      if (big) { const E = z.es; E.t += dt*(A.attackSpeed?.(z)||1); z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= (E.warn||WARN[E.k]||.6)) { E.fired = 1; E.ft = E.t; fire(z); }
         if (E.spin > 0) { E.spin -= dt; E.sa += dt * 2.6; E.sc = (E.sc || 0) - dt; if (E.sc <= 0) { E.sc = .12; for (let i = 0; i < 3; i++) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: E.sa + i * PI * 2 / 3, v: 85 * C, t: 0, r: 7, d: dmg(z, .6),o:z }); } }
         if (E.fired && !E.dash && !(E.pauseDash>0) && !(E.spin > 0) && E.t - E.ft > .6) { z.es = null; z.eLock = 0; z.st = 'run'; z.t = 0; } continue; }
       if (z.dead || z.tier !== 'elite' || z.cc || z.flee) { if (z.es && (z.dead || z.cc)) { z.es = null; z.eLock = 0; z.hideT = 0; } continue; }
       const k = MAP[z.type]; if (!k) continue; if (z.ecd == null) z.ecd = R(2, 4);
       if (!z.es) { z.ecd -= dt; if (z.ecd <= 0 && busy < 2 && dist(z, h) < 260) { z.ecd = R(6, 8); begin(z, k); } continue; }
-      const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
+      const E = z.es; E.t += dt*(A.attackSpeed?.(z)||1); z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
       if (!E.fired && E.t >= (E.warn||WARN[E.k]||.6)) { E.fired = 1; E.ft = E.t; fire(z); }
       if (E.k === 'rock5' && E.fired) { E.sc = (E.sc || 0) - dt; if (E.sc <= 0 && E.q > 0) { E.sc = .35; E.q--; marks.push({ k: 'circle', x: h.x + (h.mvx || 0) * 48 * C, y: h.y + (h.mvy || 0) * 36 * C, r: 24, t: 0, T: .8, d: dmg(z, 1), rock: 1, move: 'rock5',o:z }); } }
       if (E.gone && E.t - E.ft > 1 && !E.back) { E.back = 1; z.hideT = 0; const a = Math.atan2(h.mvy || 0, h.mvx || 1); z.x = h.x - Math.cos(a) * 34 * C; z.y = h.y - Math.sin(a) * 24 * C; A.clamp(z); play('smoke', z.x, z.y); E.stab = E.t; }
@@ -127,7 +127,7 @@ window.ESKILL = function (A) {
       if(e.k==='flamefan'){e.cd-=dt;const d=dist(e,h),da=Math.abs(((ang(e,h)-e.a+PI*3)%(PI*2))-PI);if(e.cd<=0&&d<100&&da<.7){e.cd=.3;A.hurt(e.d,e.o);}if(e.t>=1.5)e.dead=1;} }
     ents = ents.filter(e => !e.dead);
     for (const s of shots) {if(s.edgeHold>0){s.edgeHold-=dt;continue;} s.t += dt; if (s.home && s.t < 3) { const a = Math.atan2((h.y - 16 * C - s.y) * YS, h.x - s.x), da = ((a - s.a + PI * 3) % (PI * 2)) - PI; s.a += Math.max(-1.4 * dt, Math.min(1.4 * dt, da)); }
-      s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt / YS;
+      s.x += Math.cos(s.a) * s.v * dt; s.y += Math.sin(s.a) * s.v * dt / YS-(A.projectileDrift?.()||0)*dt;
       if (hit(s.x, s.y + 16 * C, s.r + 6) && !s.passed) { if (safe()) { s.passed = 1; } else { s.dead = 1; if (s.k === 'curse') st.curses.push({ t: 0, d: s.d * 1.5, o: s.o }); else A.hurt(s.d,s.o); } }
       if (s.t > (s.life || 5))s.dead=1;if(s.dead&&s.k==='firearrow')ents.push({k:'firez',x:s.x,y:s.y,r:30,t:0,cd:0,d:s.d*.3,o:s.o,life:3}); }
     shots = shots.filter(s => !s.dead); for (const v of visuals) v.t += dt; visuals = visuals.filter(v => v.t < v.T);

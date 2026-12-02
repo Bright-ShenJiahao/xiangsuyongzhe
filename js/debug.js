@@ -54,6 +54,14 @@
   selector('宝物','itemDebug',DATA.startItems.map(i=>[i.id,i.name]),id=>{const r=BATTLE.run();r.gear=r.gear.map(o=>o?.id===id?null:o);r.bag=r.bag.map(o=>o?.id===id?null:o);if(id==='doll')r.dollUsed=0;r.gear[0]={kind:'item',id};BATTLE.recompute();});
   selector('誓约','oathDebug',Object.entries(DATA.oaths).filter(([id,o])=>!o.mv&&!o.retired).map(([id,o])=>[id,o.name]),id=>{const r=BATTLE.run(),w=DATA.oaths[id].w;if(w&&!JOBS.skills(r).some(s=>DATA.skills[s.id].w===w)){const sid=Object.keys(DATA.skills).find(k=>DATA.skills[k].w===w);r.slots[1]={id:sid,xp:0,lv:1};}r.oath[0]={kind:'oath',id,lv:1};BATTLE.recompute();});
   selector('身法','moveDebug',Object.entries(DATA.oaths).filter(([id,o])=>o.mv&&!o.retired).map(([id,o])=>[id,o.name]),id=>{BATTLE.run().mv[0]={kind:'oath',id,lv:1,mv:true};BATTLE.recompute();BATTLE.hero().rollN=2;});
+  sec('无尽环境');
+  async function ensureEndless(){if(BATTLE.run()?.challenge?.mode!=='endless'||!BATTLE.active())UI.startBattle(ENDLESS.build());for(let i=0;i<100;i++){if(BATTLE.debug.endlessEnvironment()&&BATTLE.g()?.waveOn)return;await new Promise(resolve=>setTimeout(resolve,50));}}
+  function endlessSelect(id,title,values,action){const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:6px;max-width:100%;color:#b7dcff';row.textContent=title;const select=document.createElement('select');select.id=id;select.setAttribute('aria-label',title);select.style.cssText='font:inherit;max-width:210px;background:#1c2a1c;color:#ffd860;padding:5px';const empty=document.createElement('option');empty.value='';empty.textContent='请选择';select.append(empty);for(const [key,name]of values){const opt=document.createElement('option');opt.value=key;opt.textContent=name;select.append(opt);}select.onchange=async()=>{if(!select.value)return;select.disabled=true;try{await ensureEndless();await action(select.value);}finally{select.disabled=false;}};row.append(select);G0('无尽环境').append(row);}
+  const endlessMaps=[...Array.from({length:9},(_,i)=>{const id=DATA.stationMap[i+1]||'field';return [id,DATA.maps.find(m=>m.id===id).name];}),...['dodge','hold','rift'].map(k=>[k,EXTRA_STAGES.map(k).name]),...ENDLESS_ENV.keys.map(k=>[k,ENDLESS_ENV.defs[k].name])];
+  endlessSelect('endlessMapDebug','无尽地图',endlessMaps,id=>BATTLE.debug.endlessMap(id));
+  endlessSelect('endlessWeatherDebug','无尽天气',Object.entries(ENDLESS_ENV.weatherNames),id=>BATTLE.debug.endlessWeather(id));
+  B('触发当前机关',async()=>{await ensureEndless();BATTLE.debug.endlessMechanism();});
+  B('无尽选卡',async()=>{await ensureEndless();BATTLE.debug.endlessWave();});
   sec('新关卡验收');   /* 12/02 删掉已验收完的对比/特效试玩/转职演练，加新关卡用的 */
   const fe = t => (BATTLE.foes() || []).filter(z => !z.dead && z.type === t).pop();
   B('皇帝进二阶段', () => { ensureBattle(); BATTLE.debug.god(); let z = fe('gob_emperor'); if (!z) { BATTLE.debug.spawn('gob_emperor'); z = fe('gob_emperor'); } if (z) z.hp = Math.floor(z.maxHp / 2) + 1; });

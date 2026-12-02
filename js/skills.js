@@ -835,7 +835,7 @@ window.SKILLS = (A) => {
       const p = projs[i]; active = p.cast; p.t += dt;
       if (p.home && !p.home.dead) { const want = A.ang(p, p.home), da = ((want - p.a + PI * 3) % (PI * 2)) - PI; p.a += Math.max(-8 * dt, Math.min(8 * dt, da)); }
       if (p.back && p.t > p.life * .5) { p.a = A.ang(p, h); if (!p.turned) { p.turned = 1; p.hit.clear(); p.left = 99; } if (D2(p, h) < 8) { projs.splice(i, 1); continue; } }
-      p.x += Math.cos(p.a) * p.v * K * dt; p.y += Math.sin(p.a) * p.v * K * dt / YS;
+      p.x += Math.cos(p.a) * p.v * K * dt; p.y += Math.sin(p.a) * p.v * K * dt / YS-(A.projectileDrift?.()||0)*dt;
       const gy = p.y + (p.look === 'arrow' || p.look === 'bigarrow' || p.look === 'feather' ? 16 : 12) * K, q = { x: p.x, y: gy };
       for (const z of fs) {
         if (z === p.skip) continue;

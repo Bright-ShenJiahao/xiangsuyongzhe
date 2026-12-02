@@ -2281,3 +2281,13 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
  .endlessCards .pixelCard .ecDescription{line-height:1.1!important}
  .pixelCard .ecBurst i{width:3px;height:3px}
 }
+
+/* 手机优先保证可读字号，五张以上也按两列展示，面板可上下滚动。 */
+@media(max-width:760px){
+ .endlessCards .endlessGrid[data-dense="true"] .pixelCard{grid-column:span 3}
+ .endlessCards .endlessGrid.n5 .pixelCard:nth-child(4){grid-column:span 3}
+ .endlessCards .endlessGrid.n5 .pixelCard:nth-child(5){grid-column:2/span 3}
+ .endlessCards .pixelCard .ecName{top:43%;height:16%;font-size:16px!important;line-height:1.15!important}
+ .endlessCards .pixelCard .ecDescription{top:61%;bottom:9%;font-size:13px!important;line-height:1.2!important;scrollbar-width:thin}
+ .endlessCards .pixelCard .ecIcon{top:20%;height:21%}
+}
