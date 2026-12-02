@@ -83,6 +83,8 @@ addEventListener('pointerdown', e => { if (e.target.closest('#skip')) return; nu
 let holding = 0, h0 = 0; const sk = $('skip');
 function tick() { if (!holding) return; const p = Math.min(1, (performance.now() - h0) / 700); $('skc').style.strokeDashoffset = 50.3 * (1 - p); if (p >= 1) { holding = 0; SKIPALL = 1; finish(); return; } requestAnimationFrame(tick); }
 sk.addEventListener('pointerdown', e => { e.preventDefault(); holding = 1; h0 = performance.now(); requestAnimationFrame(tick); });
+addEventListener('pointerdown', e => { if (holding || e.target.closest?.('#skip')) return; holding = 1; h0 = performance.now(); requestAnimationFrame(tick); });   // 12/03 按住画面任意位置 0.7 秒 = 整段跳过直接开打（短按照常翻句）
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !holding) { holding = 1; h0 = performance.now(); requestAnimationFrame(tick); } }); addEventListener('keyup', e => { if (e.code === 'Space') { holding = 0; $('skc').style.strokeDashoffset = 50.3; } });
 addEventListener('pointerup', () => { holding = 0; $('skc').style.strokeDashoffset = 50.3; }); addEventListener('pointercancel', () => { holding = 0; });
 addEventListener('keydown', e => { if (e.key === 'Escape') finish(); else nudge = $('tap').classList.contains('on') ? 'next' : 'line'; });
 addEventListener('load', () => { if (!SOLO) return setTimeout(play, 300);

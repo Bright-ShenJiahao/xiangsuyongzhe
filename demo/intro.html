@@ -147,15 +147,16 @@ const GAME = /[?&]game/.test(location.search), FIRST = /[?&]first/.test(location
 const done = () => { if (GAME) parent.postMessage('introDone', '*'); };
 if (GAME) { $('play').classList.add('g'); $('first').style.display = 'none'; $('play').style.display = 'none'; $('fst').checked = FIRST; addEventListener('load', () => setTimeout(QS.has('tw') ? (() => { reset(); tower(++RUN); }) : QS.has('visit') ? visitStart : QS.has('tower') ? towerBack : play, 300)); } // 长按跳过：只在故事书插图部分有效；第一次玩不显示；塔顶像素部分不能跳
 let canSkip = false, hold = 0, holdT0 = 0; const HOLD = 1000;
-let skipStage = ''; function setSkip(on, st = 'story') { skipStage = on ? st : ''; canSkip = on && !$('fst').checked; $('skip').style.display = canSkip ? 'flex' : 'none'; hold = 0; $('skc').style.strokeDashoffset = 50.3; }
+let skipStage = ''; function setSkip(on, st = 'story') { skipStage = on ? st : ''; canSkip = on;   /* 12/03 第一次也能长按跳过 */ $('skip').style.display = canSkip ? 'flex' : 'none'; hold = 0; $('skc').style.strokeDashoffset = 50.3; }
 function holdTick() { if (!hold) return; const k = Math.min(1, (performance.now() - holdT0) / HOLD); $('skc').style.strokeDashoffset = 50.3 * (1 - k); if (k >= 1) { hold = 0; doSkip(); } else requestAnimationFrame(holdTick); }
 function holdOn() { if (!canSkip || hold) return; hold = 1; holdT0 = performance.now(); requestAnimationFrame(holdTick); }
 function holdOff() { hold = 0; $('skc').style.strokeDashoffset = 50.3; }
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) holdOn(); } }); addEventListener('keyup', e => { if (e.code === 'Space') holdOff(); });
-$('skip').addEventListener('pointerdown', holdOn); addEventListener('pointerup', holdOff); addEventListener('pointercancel', holdOff);
+$('skip').addEventListener('pointerdown', holdOn); addEventListener('pointerdown', e => { if (!e.target.closest?.('#skip,#play,#first')) holdOn(); });   // 12/03 按住画面任意位置也能跳过 addEventListener('pointerup', holdOff); addEventListener('pointercancel', holdOff);
 if (matchMedia('(pointer:coarse)').matches) $('skt').textContent = '长按跳过';
 function doSkip() { const st = skipStage, id = ++RUN; setSkip(false);
   if (st === 'story' && QS.has('hub')) return done();
+  if (GAME) return done();   // 12/03 游戏里长按 = 整段跳过直接开打（故事、塔顶对话、开门都不播）
   if (st === 'story') { reset(); $('white').style.transition = 'none'; $('white').style.opacity = 1; tower(id, true); return; }
   // 塔顶：跳过对话和开门动画，门直接开好，勇者已经站好，马上能走
   $('bub').style.display = 'none'; $('white').style.opacity = 0; $('px').style.opacity = 1; if (pxState !== 'on') { pxState = 'on'; requestAnimationFrame(pxDraw); }
