@@ -241,15 +241,16 @@ JOBS.combat = A => {
   }
   function nativeHit(c,z,o) {
     const id=c.sk.id;
-    if(['sword','whirl','wave'].includes(id))markBreak(c,z);
+    if(['sword','whirl','wave','sword_burst','sword_gale'].includes(id))markBreak(c,z);
     if(['phantom','flash','huntingblade'].includes(id)&&z.breakN)burst(c,z);
-    if(id==='rising'||id==='knightcharge')imbalance(c,z);
+    if(id==='rising'||id==='knightcharge'||id==='thousand_spears')imbalance(c,z);
     if(['hundred','drill'].includes(id)&&z.imbalanceT>0)detonate('imbalance',z,c);
     if(id==='homing'||id==='falcondive'||id==='bow'&&JOBS.level(c.sk)>=3)prey(c,z);
-    if(id==='pierce'&&z.preyT>0)detonate('prey',z,c);
+    if(['pierce','meteor_arrows'].includes(id)&&z.preyT>0)detonate('prey',z,c);
     if(['h_pages','h_sword','h_beam'].includes(id))mark('judgment',z,c);
     if(id==='d_return')mark('curse',z,c);
     if(c.S.w==='staff')reaction(c,z,element(id));
+    if(c.S.w==='gun'&&!c.release.gunSynCombo&&(z.slowL>0||z.slowPT>0||z.cc||z.burnT>0||z.bleedT>0||z.curseT>0||z.breakT>0||z.preyT>0||z.imbalanceT>0||z.judgmentT>0)){c.release.gunSynCombo=true;H().jobCombo=Math.min(has('gun|gun')?20:oath('mark_gun')?15:10,(H().jobCombo||0)+1);} /* 掌机打中异常目标额外叠 1 层连击 */
     if(['g_head','g_ko'].includes(id)&&(H().jobCombo||0)>=3){H().jobCombo-=3;extra(z,12,id,'magic',true);}
     if(c.S.w==='common'&&has('common|tome'))mark('judgment',z,c);
     if(c.S.w==='common'&&has('common|scythe'))mark('curse',z,c);

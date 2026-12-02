@@ -331,9 +331,21 @@
     if(OB('calamity'))addDamage+=.04*OB('calamity')*Math.min(2,[z.burnT>0,z.bleedT>0,z.poisonVisualT>0].filter(Boolean).length);
     if(from&&(from.x-z.x)*(z.f||1)<0)addDamage+=.2*OB('backstab')+(RUN.hero==='c'?.25:0);
     if (hero.gx) { const sw = S && S.w, stype = sw === 'sword' || sw === 'spear' ? 'str' : sw === 'bow' || sw === 'gun' ? 'agi' : (sw === 'staff' || sw === 'tome' || sw === 'scythe') ? 'int' : (S && S.type); addDamage += (dt === 'magic' ? hero.gx.dmgM : hero.gx.dmgP) + (stype === 'str' ? hero.gx.dmgStr : stype === 'agi' ? hero.gx.dmgAgi : stype === 'int' ? hero.gx.dmgInt : 0); if (z.tier || T.boss) addDamage += hero.gx.a.elite || 0; if (T.boss) addDamage += hero.gx.a.boss || 0; if (o.dot) addDamage += hero.gx.a.dot || 0; } /* 装备流派招式伤害、对精英、对首领、异常持续伤害 */
+    let synCrit = 0;
+    if (S && !o.dot) {
+      const isCtrl = z.slowL > 0 || z.slowPT > 0 || (z.cc && (z.cc.k === 'freeze' || z.cc.k === 'stun'));
+      const hasAnyStat = isCtrl || z.burnT > 0 || z.bleedT > 0 || z.curseT > 0 || z.breakT > 0 || z.preyT > 0 || z.imbalanceT > 0 || z.judgmentT > 0;
+      if (S.qty === 'drop' && isCtrl) { addDamage += .15; synCrit += .25; } /* 控场/减速接落点大招：增伤+高暴击 */
+      if (S.w === 'scythe' && z.bleedT > 0) addDamage += .20; /* 剑流血接镰刀收割 */
+      if (S.w === 'gun' && hasAnyStat) addDamage += .12; /* 掌机异常补刀红利 */
+      if (!o.extra && z.burnT > 0 && (S.qty === 'slash' || ['sword_gale', 'cyclone', 'wave'].includes(sid)) && G.t - (z.burnSpreadAt ?? -99) >= 2) {
+        const nb = foes.find(q => q !== z && !q.dead && !(q.burnT > 0) && dist(z, q) < 95);
+        if (nb) { z.burnSpreadAt = G.t; nb.burnT = 3; nb.burnD = Math.max(nb.burnD || 0, z.burnD || 2); for (let i = 0; i < 4; i++) parts.push({ x: nb.x + R(-8, 8) * K, y: nb.y - 16 * K, vx: R(-40, 40) * K, vy: R(-60, -10) * K, t: 0, T: .35, col: '#ff8a30', g: 120 * K }); } /* 风助火势：挥砍/风系扩散灼烧 */
+      }
+    }
 
     { const tf = TT(); addDamage += T.boss ? tf.boss || 0 : z.tier ? tf.elite || 0 : tf.mob || 0; } const baseBonus = o.cast?.bonus || 0; d *= (1 + baseBonus + addDamage) / (1 + baseBonus);
-    const mg = dt === 'magic', crit = !o.dot && (o.forceCrit || Math.random() < (mg ? hero.critM : hero.critP) + (hero.castCrit || 0) + (o.crit || 0)); if (crit) d *= mg ? hero.critMulM : hero.critMulP; d = o.execute ? Math.max(0,z.hp) : d > 0 ? Math.max(1, rd(d)) : 0;
+    const mg = dt === 'magic', crit = !o.dot && (o.forceCrit || Math.random() < (mg ? hero.critM : hero.critP) + (hero.castCrit || 0) + (o.crit || 0) + synCrit); if (crit) d *= mg ? hero.critMulM : hero.critMulP; d = o.execute ? Math.max(0,z.hp) : d > 0 ? Math.max(1, rd(d)) : 0;
     if (!o.extra && !o.noEffects) { hero.effectWeapon = S && S.w; status(z, o, d); } if(crit&&!mg&&hero.fx.critSpeed&&!o.extra&&!o.noEffects)hero.oilT=2;
     if (crit && mg && hero.fx.manaLens && !o.extra && !o.noEffects) hero.lensReady = true;
     if (sid) { const r = Math.min(d, Math.max(0, z.hp)); RUN.dmgW[sid] = (RUN.dmgW[sid] || 0) + r; RUN.dmgAll[sid] = (RUN.dmgAll[sid] || 0) + r; }
@@ -535,6 +547,20 @@
       c.released = true; c.career.a = c.a;
       { const w = c.S.w; SFX.play(w === 'gun' ? 'arrow' : w === 'bow' ? 'arrow' : w === 'staff' ? 'magic' : 'swing'); if (w === 'sword' || w === 'spear') { G.kx = Math.cos(c.a) * 3; G.ky = Math.sin(c.a) * 2; } }   // 11/24 出招声 + 镜头后坐
       c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === (RUN.eq?.main?.w || RUN.weapon) && RUN.eq?.main && RUN.eq.main.t === 1 ? 1.1 : 1) * (1 + ((hero.gx?.a?.prof) || 0))); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
+      G.profTick = (G.profTick || 0) + 1;
+      if (G.profTick % 3 === 0) { /* 共享熟练度保底：防止短手技能被远程跳过而一直升不了级 */
+        const shareGain = 1 + ((hero.gx?.a?.prof) || 0);
+        for (let si = 0; si < RUN.open; si++) {
+          const b0 = RUN.slots[si];
+          if (!b0 || b0 === c.book) continue;
+          for (const lf of JOBS.leaves(b0)) {
+            if (!lf || lf === c.sk || profL(lf) >= 7) continue;
+            const prevL = profL(lf);
+            lf.xp = Math.min(DATA.prof[6], (lf.xp || 0) + shareGain);
+            if (profL(lf) > prevL && DATA.skills[lf.id]) nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${DATA.skills[lf.id].name} 熟练度 ${profL(lf)}/7`, t: 0, col: '#ffd86a' });
+          }
+        }
+      }
       if (r !== true && r.hold) { c.ph = 'hold'; c.t = 0; c.dur = r.hold; c.move = r.move || 1; return; }
       c.ph = 'rc'; c.t = 0; c.dur = c.rc; return; }
     if (c.ph === 'hold') { if (c.t >= c.dur) { SK.chEnd(); c.ph = 'rc'; c.t = 0; c.dur = c.rc; } return; }

@@ -303,7 +303,7 @@ window.SKILLS = (A) => {
       wait(.4,()=>{tomeFx(c,'holy_ground',{x:h.x,y:h.y,a,half:PI/2,r:200,t:0,T:.35});hitAll(z=>inFan(z,h,a,200,PI/2),12*skillScale(c),{sid:c.sid,finisher:true,kb:0});});
     },
     d_reap(c) {
-      const go=(dm=1,o={})=>{const h=H(); scytheFx(c,'reap',{x:h.x,y:h.y,a:c.a,t:0,T:.3,r:110*area()}); hitAll(z=>inFan(z,h,c.a,110*area(),PI/2),c.d*dm,Object.assign({sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)},o));};
+      const go=(dm=1,o={})=>{const h=H(); scytheFx(c,'reap',{x:h.x,y:h.y,a:c.a,t:0,T:.3,r:140*area()}); hitAll(z=>inFan(z,h,c.a,140*area(),PI/2),c.d*dm,Object.assign({sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)},o));};
       go(); aftershock(.14,(k,dm)=>go(dm,{extra:true,hitGroup:'aftershock_'+k}));
     },
     d_return(c) {
@@ -327,9 +327,9 @@ window.SKILLS = (A) => {
         A.hurt(z,c.d,H(),4,c.sid,i?{hitGroup:'shot_'+i}:{});}
     },
     d_siphon(c) {
-      const targets=F().filter(z=>D2(z,H())<150).slice(0,5), mul=1+.3*Q('summon'), mt=Math.round(6*mul);
+      const targets=F().filter(z=>D2(z,H())<175).slice(0,5), mul=1+.3*Q('summon'), mt=Math.round(6*mul);
       actor({kind:'siphon',sid:c.sid,x:H().x,y:H().y,T:1.5*mul,every:.25,maxTicks:mt,
-        tick:()=>{for(const z of targets)if(!z.dead&&D2(z,H())<180){scytheFx(c,'siphon',{pts:[{x:H().x,y:H().y-15*K},{x:z.x,y:z.y-12*K}],t:0,T:.2});if(A.hurt(z,c.d,H(),0,c.sid,{maxHits:mt})!==false&&!active.callbacks?.has(z)){active.callbacks ||= new Set();active.callbacks.add(z);cappedHeal(c,.0025);}}}});
+        tick:()=>{for(const z of targets)if(!z.dead&&D2(z,H())<205){scytheFx(c,'siphon',{pts:[{x:H().x,y:H().y-15*K},{x:z.x,y:z.y-12*K}],t:0,T:.2});if(A.hurt(z,c.d,H(),0,c.sid,{maxHits:mt})!==false&&!active.callbacks?.has(z)){active.callbacks ||= new Set();active.callbacks.add(z);cappedHeal(c,.0025);}}}});
     },
     d_burst(c) {
       const list=F().filter(z=>z.curseT>0&&D2(z,H())<200);
@@ -339,7 +339,7 @@ window.SKILLS = (A) => {
     d_blood(c) {
       if(H().hp<H().maxHp*.3)return false;
       A.drain(H().hp*.03);
-      const go=(dm=1,o={})=>{scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:150,t:0,T:.35});hitAll(z=>inFan(z,H(),c.a,150,PI/3),c.d*dm,Object.assign({sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)},o));};
+      const go=(dm=1,o={})=>{scytheFx(c,'blood_moon',{x:H().x,y:H().y,a:c.a,r:165*area(),t:0,T:.35});hitAll(z=>inFan(z,H(),c.a,165*area(),PI/3),c.d*dm,Object.assign({sid:c.sid,kb:8,on:()=>cappedHeal(c,.01)},o));};
       go(); aftershock(.15,(k,dm)=>go(dm,{extra:true,hitGroup:'aftershock_'+k}));
     },
     d_death(c) {
