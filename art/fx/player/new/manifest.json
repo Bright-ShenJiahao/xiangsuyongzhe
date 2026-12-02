@@ -1,0 +1,128 @@
+{
+ "sword_burst": {
+  "file": "sword_burst.png",
+  "size": 188,
+  "frames": 4,
+  "anchor": [
+   94,
+   94
+  ]
+ },
+ "sword_gale": {
+  "file": "sword_gale.png",
+  "size": 176,
+  "frames": 4,
+  "anchor": [
+   88,
+   88
+  ]
+ },
+ "frost_arrow": {
+  "file": "frost_arrow.png",
+  "size": 273,
+  "frames": 4,
+  "anchor": [
+   136,
+   136
+  ]
+ },
+ "meteor_arrows": {
+  "file": "meteor_arrows.png",
+  "size": 230,
+  "frames": 4,
+  "anchor": [
+   115,
+   115
+  ]
+ },
+ "thousand_spears": {
+  "file": "thousand_spears.png",
+  "size": 219,
+  "frames": 4,
+  "anchor": [
+   109,
+   109
+  ]
+ },
+ "prayer_ring": {
+  "file": "prayer_ring.png",
+  "size": 212,
+  "frames": 4,
+  "anchor": [
+   106,
+   106
+  ]
+ },
+ "gospel_bell": {
+  "file": "gospel_bell.png",
+  "size": 220,
+  "frames": 4,
+  "anchor": [
+   110,
+   110
+  ]
+ },
+ "gospel_bell_wave": {
+  "file": "gospel_bell_wave.png",
+  "size": 218,
+  "frames": 4,
+  "anchor": [
+   109,
+   109
+  ]
+ },
+ "seraph_wings": {
+  "file": "seraph_wings.png",
+  "size": 281,
+  "frames": 4,
+  "anchor": [
+   140,
+   140
+  ]
+ },
+ "final_judgment": {
+  "file": "final_judgment.png",
+  "size": 269,
+  "frames": 4,
+  "anchor": [
+   134,
+   134
+  ]
+ },
+ "undead_march": {
+  "file": "undead_march.png",
+  "size": 219,
+  "frames": 4,
+  "anchor": [
+   109,
+   109
+  ]
+ },
+ "undead_march_fade": {
+  "file": "undead_march_fade.png",
+  "size": 218,
+  "frames": 4,
+  "anchor": [
+   109,
+   109
+  ]
+ },
+ "rolling_pipe": {
+  "file": "rolling_pipe.png",
+  "size": 220,
+  "frames": 4,
+  "anchor": [
+   110,
+   110
+  ]
+ },
+ "rolling_pipe_hit": {
+  "file": "rolling_pipe_hit.png",
+  "size": 254,
+  "frames": 4,
+  "anchor": [
+   127,
+   127
+  ]
+ }
+}
