@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>像素勇者 · HD-2D 路线 A / B 实机对比 Demo</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a080c;color:#f4e6c8;font:13px/1.4 sans-serif}
+#stage{position:fixed;inset:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+#c2d,#c3d{position:absolute;inset:0}
+#tiltTop,#tiltBot{position:fixed;left:0;right:0;pointer-events:none;z-index:8;transition:opacity .3s;opacity:0}
+#tiltTop{top:0;height:20vh;backdrop-filter:blur(2.4px);-webkit-backdrop-filter:blur(2.4px);mask-image:linear-gradient(to bottom,#000 0%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,transparent 100%)}
+#tiltBot{bottom:0;height:18vh;backdrop-filter:blur(2.4px);-webkit-backdrop-filter:blur(2.4px);mask-image:linear-gradient(to top,#000 0%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0%,transparent 100%)}
+.tiltOn #tiltTop,.tiltOn #tiltBot{opacity:1}
+#bar{position:fixed;left:10px;right:10px;top:10px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(16,12,10,.86);border:2px solid #b88c3c;padding:8px 10px;border-radius:6px}
+#bar button{padding:5px 10px;background:#261c14;color:#f4e6c8;border:1.5px solid #7a5c30;border-radius:4px;cursor:pointer;font-size:13px}
+#bar button.on{background:#5a3c12;border-color:#ffd45a;color:#fff2b0;font-weight:700}
+#bar .sep{width:1px;height:20px;background:#4a3822;margin:0 2px}
+#bar label{display:flex;align-items:center;gap:4px;font-size:12px;color:#d8c49a}
+#info{position:fixed;left:10px;bottom:10px;z-index:20;background:rgba(14,10,8,.84);border:1.5px solid #6a5028;padding:7px 10px;border-radius:6px;max-width:min(460px,92vw);font-size:12px;color:#e6d6b4}
+#fps{margin-left:auto;color:#8ef0a8;font-family:monospace;font-size:12px}
+</style></head><body>
+<div id="stage">
+  <canvas id="c2d"></canvas>
+  <div id="c3d" style="display:none"></div>
+</div>
+<div id="tiltTop"></div>
+<div id="tiltBot"></div>
+<div id="bar">
+  <button data-m="orig">原版 2D</button>
+  <button data-m="a" class="on">路线 A · 轻 HD-2D (Canvas2D)</button>
+  <button data-m="b">路线 B · 真 HD-2D (Three.js 3D)</button>
+  <span class="sep"></span>
+  <button data-map="forest" class="on">精灵森林</button>
+  <button data-map="hall">宫殿大殿</button>
+  <span class="sep"></span>
+  <label id="angWrap" style="display:none">俯角 <input id="ang" type="range" min="24" max="58" value="38" style="width:76px"><span id="angV">38°</span></label>
+  <span id="fps">FPS --</span>
+</div>
+<div id="info">操作：WASD / 方向键 或 拖动画面移动勇者，体验光影与视差。<br><span id="desc"></span></div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+
+const c2d = document.getElementById('c2d'), ctx = c2d.getContext('2d');
+const c3d = document.getElementById('c3d');
+const descEl = document.getElementById('desc'), fpsEl = document.getElementById('fps');
+const angWrap = document.getElementById('angWrap'), angIn = document.getElementById('ang'), angV = document.getElementById('angV');
+
+const MAPS = {
+  forest: {
+    name: '精灵森林', img: '../art/map/forest_sun.webp',
+    ambient: '#2a3448', amb3: 0x6f84a8, dirCol: 0xffe2b0, dirInt: 1.35, fogCol: 0x1a2230,
+    lights: [{ x: 0, z: -1.6, col: '#ff9438', hex: 0xff8828, r: 220 }, { x: -4.2, z: 1.8, col: '#ffaa44', hex: 0xffaa38, r: 160 }, { x: 4.2, z: 1.8, col: '#ffaa44', hex: 0xffaa38, r: 160 }],
+    pillars: [{ x: -5.2, z: -2.4, h: 2.6, col: 0x4c3a28 }, { x: 5.0, z: -2.2, h: 2.8, col: 0x4c3a28 }, { x: -3.8, z: 2.6, h: 1.4, col: 0x5c4630 }, { x: 3.9, z: 2.4, h: 1.5, col: 0x5c4630 }],
+    rays: true
+  },
+  hall: {
+    name: '宫殿大殿', img: '../art/map/forest_hall.webp',
+    ambient: '#1c1430', amb3: 0x483868, dirCol: 0xc8a4ff, dirInt: 0.9, fogCol: 0x120c20,
+    lights: [{ x: 0, z: -3.2, col: '#b868ff', hex: 0xb058ff, r: 260 }, { x: -3.8, z: 0.2, col: '#ff7028', hex: 0xff6820, r: 190 }, { x: 3.8, z: 0.2, col: '#ff7028', hex: 0xff6820, r: 190 }],
+    pillars: [{ x: -4.6, z: -2.2, h: 3.4, col: 0x3a3248 }, { x: 4.6, z: -2.2, h: 3.4, col: 0x3a3248 }, { x: -4.6, z: 1.6, h: 3.4, col: 0x3a3248 }, { x: 4.6, z: 1.6, h: 3.4, col: 0x3a3248 }],
+    rays: false
+  }
+};
+
+const DESC = {
+  orig: '【原版 2D】纯平面底图 + 像素角色，无环境光照、无移轴景深、无前景视差。',
+  a: '【路线 A · 轻 HD-2D】纯 Canvas 2D：叠加冷暖环境光 + 摇曳点光源 + 丁达尔光束 + 前景视差 + 上下移轴虚化。改动最小、手机最稳。',
+  b: '【路线 B · 真 HD-2D】Three.js 真实 3D 透视俯角 + 立体柱子实时阴影 + 垂直像素纸片人 + 动态摇曳火光 + 3D 发光粒子。可拖动上方「俯角」感受立体感！'
+};
+
+let mode = 'a', mapKey = 'forest', camPitch = 38;
+const hero = { x: 0, z: 1.2, dir: 1, t: 0, mv: false };
+const mobs = [
+  { kind: 'king', x: 0, z: -1.8, dir: -1, phase: 0 },
+  { kind: 'gob', x: -2.4, z: -0.4, dir: 1, phase: 1.1 },
+  { kind: 'gob', x: 2.5, z: -0.6, dir: -1, phase: 2.3 },
+  { kind: 'gob', x: -1.8, z: 2.0, dir: 1, phase: 3.4 },
+  { kind: 'gob', x: 2.2, z: 1.8, dir: -1, phase: 4.6 }
+];
+const keys = {};
+let drag = null;
+addEventListener('keydown', e => keys[e.code] = 1);
+addEventListener('keyup', e => keys[e.code] = 0);
+document.getElementById('stage').addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointermove', e => { if (!drag) return; hero.x = Math.max(-5.5, Math.min(5.5, hero.x + (e.clientX - drag.x) * .018)); hero.z = Math.max(-3.2, Math.min(3.4, hero.z + (e.clientY - drag.y) * .018)); hero.dir = (e.clientX - drag.x) < 0 ? -1 : 1; hero.mv = true; drag = { x: e.clientX, y: e.clientY }; });
+addEventListener('pointerup', () => { drag = null; });
+
+/* 加载仓库现成素材 */
+const loadImg = src => new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(i); i.src = src; });
+const IMG = {
+  forest: await loadImg(MAPS.forest.img),
+  hall: await loadImg(MAPS.hall.img),
+  heroRun: await loadImg('../art/loadrun/m.png'),
+  gob: await Promise.all([0,1,2,3].map(i => loadImg(`../art/goblin/goblin/walk${i}.png`))),
+  king: await Promise.all([0,1].map(i => loadImg(`../art/goblin/gob_king/idle${i}.png`)))
+};
+
+/* 预渲染 2D 柔光缓存 */
+const glowCache = new Map();
+function glowImg(col) {
+  if (glowCache.has(col)) return glowCache.get(col);
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0,0,128,128); glowCache.set(col, c); return c;
+}
+const dusts = Array.from({ length: 42 }, () => ({ x: (Math.random() - .5) * 14, z: (Math.random() - .5) * 8, y: Math.random() * 2.5, sp: .25 + Math.random() * .5, ph: Math.random() * 6 }));
+
+/* ---------- 路线 B：Three.js 真 HD-2D ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+c3d.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 60);
+const ambLight = new THREE.AmbientLight(0x6f84a8, 0.85);
+scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xffe2b0, 1.35);
+dirLight.position.set(-5, 9, 5); dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.left = -9; dirLight.shadow.camera.right = 9; dirLight.shadow.camera.top = 7; dirLight.shadow.camera.bottom = -7;
+scene.add(dirLight);
+
+const makeTex = (img, nearest = true) => {
+  const t = new THREE.Texture(img); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace;
+  if (nearest) { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; }
+  return t;
+};
+const groundMat = new THREE.MeshStandardMaterial({ map: makeTex(IMG.forest, false), roughness: 0.85, metalness: 0.08 });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 10.2), groundMat);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+/* 英雄纸片人（从 4 帧横向条切 1 帧） */
+const heroTex = makeTex(IMG.heroRun, true);
+heroTex.repeat.set(0.25, 1);
+const heroMat = new THREE.MeshStandardMaterial({ map: heroTex, transparent: true, alphaTest: 0.3, roughness: 0.65, side: THREE.DoubleSide });
+const heroMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.95), heroMat);
+heroMesh.castShadow = true; heroMesh.position.set(0, 0.48, 1.2); scene.add(heroMesh);
+const heroPt = new THREE.PointLight(0xffdca0, 1.8, 5.2); heroPt.position.set(0, 0.9, 1.2); scene.add(heroPt);
+
+const gobTex = IMG.gob.map(im => makeTex(im, true));
+const kingTex = IMG.king.map(im => makeTex(im, true));
+const mobMeshes = mobs.map(m => {
+  const isK = m.kind === 'king';
+  const mat = new THREE.MeshStandardMaterial({ map: isK ? kingTex[0] : gobTex[0], transparent: true, alphaTest: 0.3, roughness: 0.7, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(isK ? 1.85 : 0.95, isK ? 1.85 : 0.95), mat);
+  mesh.castShadow = true; mesh.position.set(m.x, isK ? 0.92 : 0.48, m.z); scene.add(mesh);
+  return { m, mesh, mat };
+});
+
+/* 3D 场景动态物体组（柱子+点光源） */
+const mapGroup = new THREE.Group(); scene.add(mapGroup);
+let ptLights3 = [];
+function rebuild3DMap() {
+  while (mapGroup.children.length) mapGroup.remove(mapGroup.children[0]);
+  ptLights3 = [];
+  const M = MAPS[mapKey];
+  scene.fog = new THREE.FogExp2(M.fogCol, 0.038);
+  ambLight.color.setHex(M.amb3); dirLight.color.setHex(M.dirCol); dirLight.intensity = M.dirInt;
+  groundMat.map = makeTex(IMG[mapKey], false); groundMat.needsUpdate = true;
+  for (const p of M.pillars) {
+    const g = new THREE.BoxGeometry(0.75, p.h, 0.75);
+    const mat = new THREE.MeshStandardMaterial({ color: p.col, roughness: 0.9 });
+    const mesh = new THREE.Mesh(g, mat); mesh.position.set(p.x, p.h / 2, p.z); mesh.castShadow = true; mesh.receiveShadow = true;
+    mapGroup.add(mesh);
+  }
+  for (const l of M.lights) {
+    const pl = new THREE.PointLight(l.hex, 3.6, 7.5); pl.position.set(l.x, 1.1, l.z); mapGroup.add(pl);
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: l.hex }));
+    orb.position.copy(pl.position); mapGroup.add(orb);
+    ptLights3.push({ pl, orb, base: 3.6 });
+  }
+}
+/* 3D 漂浮发光粒子 */
+const pGeo = new THREE.BufferGeometry(), pPos = new Float32Array(dusts.length * 3);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+const pMat = new THREE.PointsMaterial({ color: 0xffe4a0, size: 0.12, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+scene.add(new THREE.Points(pGeo, pMat));
+rebuild3DMap();
+
+function resize() {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  c2d.width = Math.round(innerWidth * dpr); c2d.height = Math.round(innerHeight * dpr);
+  renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+resize(); addEventListener('resize', resize);
+
+/* UI 切换 */
+const applyMode = () => {
+  document.body.classList.toggle('tiltOn', mode !== 'orig');
+  c2d.style.display = mode === 'b' ? 'none' : 'block';
+  c3d.style.display = mode === 'b' ? 'block' : 'none';
+  angWrap.style.display = mode === 'b' ? 'flex' : 'none';
+  descEl.textContent = DESC[mode];
+};
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b));
+  applyMode();
+});
+document.querySelectorAll('[data-map]').forEach(b => b.onclick = () => {
+  mapKey = b.dataset.map;
+  document.querySelectorAll('[data-map]').forEach(x => x.classList.toggle('on', x === b));
+  rebuild3DMap();
+});
+angIn.oninput = () => { camPitch = +angIn.value; angV.textContent = camPitch + '°'; };
+applyMode();
+
+/* 主循环 */
+let last = performance.now(), fCnt = 0, fT = 0, T = 0;
+function draw2D(dt) {
+  const W = c2d.width, H = c2d.height, M = MAPS[mapKey], im = IMG[mapKey];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H);
+  const sc = Math.max(W / (im.naturalWidth || 1672), H / (im.naturalHeight || 941)) * 1.15;
+  const cx = W / 2 - hero.x * 36 * (W / 1200), cy = H / 2 - hero.z * 28 * (H / 720);
+  const mw = (im.naturalWidth || 1672) * sc, mh = (im.naturalHeight || 941) * sc;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(im, cx - mw / 2, cy - mh / 2, mw, mh);
+
+  const sx = x => W / 2 + (x - hero.x * .35) * (W * .078);
+  const sy = z => H / 2 + (z - hero.z * .35) * (H * .095);
+  const u = Math.max(1.4, W / 560);
+
+  /* 按 y 排序画角色和怪 */
+  const list = mobs.map(m => ({ y: m.z, m })).concat([{ y: hero.z, h: 1 }]).sort((a, b) => a.y - b.y);
+  ctx.imageSmoothingEnabled = false;
+  for (const o of list) {
+    if (o.h) {
+      const px = sx(hero.x), py = sy(hero.z), fr = Math.floor(hero.t * 8) % 4;
+      ctx.fillStyle = 'rgba(15,8,4,.42)'; ctx.beginPath(); ctx.ellipse(px, py, 16 * u, 6 * u, 0, 0, 7); ctx.fill();
+      const fw = (IMG.heroRun.naturalWidth || 376) / 4, fh = IMG.heroRun.naturalHeight || 76;
+      ctx.save(); ctx.translate(px, py); if (hero.dir < 0) ctx.scale(-1, 1);
+      ctx.drawImage(IMG.heroRun, fr * fw, 0, fw, fh, -fw * .45 * u, -fh * .85 * u, fw * .9 * u, fh * .9 * u); ctx.restore();
+    } else {
+      const m = o.m, px = sx(m.x), py = sy(m.z), isK = m.kind === 'king';
+      const arr = isK ? IMG.king : IMG.gob, spr = arr[Math.floor(T * (isK ? 2.5 : 6) + m.phase) % arr.length];
+      ctx.fillStyle = 'rgba(15,8,4,.4)'; ctx.beginPath(); ctx.ellipse(px, py, (isK ? 28 : 14) * u, (isK ? 10 : 5) * u, 0, 0, 7); ctx.fill();
+      if (spr && spr.naturalWidth) {
+        const k = isK ? .62 : .5;
+        ctx.save(); ctx.translate(px, py); if (m.dir < 0) ctx.scale(-1, 1);
+        ctx.drawImage(spr, -spr.naturalWidth * k * u / 2, -spr.naturalHeight * k * u, spr.naturalWidth * k * u, spr.naturalHeight * k * u); ctx.restore();
+      }
+    }
+  }
+  if (mode === 'orig') return;
+
+  /* 路线 A：HD-2D 光影、丁达尔体积光、前景视差、空气尘埃 */
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = M.ambient; ctx.globalAlpha = mapKey === 'hall' ? .55 : .28; ctx.fillRect(0, 0, W, H); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const flick = .88 + .12 * Math.sin(T * 9);
+  for (const l of M.lights) {
+    const lx = sx(l.x), ly = sy(l.z), r = l.r * u * flick;
+    ctx.globalAlpha = .58; ctx.drawImage(glowImg(l.col), lx - r, ly - r, r * 2, r * 2);
+  }
+  const hx = sx(hero.x), hy = sy(hero.z) - 18 * u, hr = 110 * u;
+  ctx.globalAlpha = .34; ctx.drawImage(glowImg('#ffdca0'), hx - hr, hy - hr, hr * 2, hr * 2);
+  if (M.rays) {
+    ctx.globalAlpha = .16;
+    for (let i = 0; i < 3; i++) {
+      const rx = W * (.18 + i * .26) - hero.x * 16;
+      const gr = ctx.createLinearGradient(rx, 0, rx + W * .15, H * .75);
+      gr.addColorStop(0, 'rgba(255,240,190,.85)'); gr.addColorStop(1, 'rgba(255,240,190,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(rx, 0); ctx.lineTo(rx + W * .09, 0); ctx.lineTo(rx + W * .24, H * .78); ctx.lineTo(rx + W * .11, H * .78); ctx.closePath(); ctx.fill();
+    }
+  }
+  for (const p of dusts) {
+    const px = sx(p.x + Math.sin(T * p.sp + p.ph) * .6), py = sy(p.z) - p.y * 38 * u;
+    ctx.globalAlpha = .35 + .4 * Math.sin(T * 3 + p.ph);
+    ctx.fillStyle = mapKey === 'hall' ? '#d4a0ff' : '#ffe8a8';
+    ctx.fillRect(px, py, 2.2 * u, 2.2 * u);
+  }
+  ctx.restore();
+  /* 前景视差暗影剪影（比地面移动更快 1.35×） */
+  ctx.save(); ctx.fillStyle = 'rgba(8,6,12,.55)';
+  const pxOff = -hero.x * 58 * (W / 1200);
+  ctx.beginPath(); ctx.ellipse(W * .08 + pxOff, H * .98, W * .18, H * .14, -.1, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(W * .92 + pxOff, H * .98, W * .18, H * .14, .1, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+function draw3D() {
+  const rad = camPitch * Math.PI / 180, dist = 10.5;
+  camera.position.set(hero.x * 0.55, Math.sin(rad) * dist, hero.z * 0.55 + Math.cos(rad) * dist);
+  camera.lookAt(hero.x * 0.45, 0.3, hero.z * 0.45 - 0.3);
+  const fr = Math.floor(hero.t * 8) % 4;
+  heroTex.offset.x = fr * 0.25;
+  heroMesh.position.set(hero.x, 0.48, hero.z);
+  heroMesh.scale.x = hero.dir;
+  heroPt.position.set(hero.x, 1.0, hero.z + 0.3);
+  for (const o of mobMeshes) {
+    const isK = o.m.kind === 'king', arr = isK ? kingTex : gobTex;
+    o.mat.map = arr[Math.floor(T * (isK ? 2.5 : 6) + o.m.phase) % arr.length];
+    o.mesh.position.set(o.m.x, isK ? 0.92 : 0.48, o.m.z);
+    o.mesh.scale.x = o.m.dir;
+  }
+  for (let i = 0; i < ptLights3.length; i++) ptLights3[i].pl.intensity = ptLights3[i].base * (.85 + .18 * Math.sin(T * 10 + i * 2));
+  for (let i = 0; i < dusts.length; i++) {
+    const p = dusts[i];
+    pPos[i * 3] = p.x + Math.sin(T * p.sp + p.ph) * .5;
+    pPos[i * 3 + 1] = 0.4 + ((p.y + T * .22 * p.sp) % 2.8);
+    pPos[i * 3 + 2] = p.z;
+  }
+  pGeo.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; T += dt;
+  fCnt++; fT += dt; if (fT >= .5) { fpsEl.textContent = 'FPS ' + Math.round(fCnt / fT); fCnt = 0; fT = 0; }
+  const dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  const dz = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
+  if (dx || dz) {
+    const l = Math.hypot(dx, dz);
+    hero.x = Math.max(-5.5, Math.min(5.5, hero.x + dx / l * 3.8 * dt));
+    hero.z = Math.max(-3.2, Math.min(3.4, hero.z + dz / l * 3.8 * dt));
+    if (dx) hero.dir = dx < 0 ? -1 : 1;
+    hero.t += dt;
+  } else if (hero.mv) { hero.t += dt; hero.mv = false; } else hero.t += dt * .25;
+  for (const m of mobs) if (m.kind === 'gob') { m.x += Math.sin(T * .8 + m.phase) * .55 * dt; m.dir = Math.cos(T * .8 + m.phase) < 0 ? -1 : 1; }
+  if (mode === 'b') draw3D(); else draw2D(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script></body></html>
