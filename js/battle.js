@@ -94,8 +94,10 @@
       if(b.phase==='wind'||b.roar>0){const py=sy-60*u,k=Math.max(1,u);ctx.save();ctx.fillStyle='#f26442';for(const [xx,yy,w,h]of [[-6,-5,4,2],[-6,-5,2,4],[3,-5,4,2],[5,-5,2,4],[-6,2,2,4],[-6,4,4,2],[5,2,2,4],[3,4,4,2]])ctx.fillRect(Math.round(x+xx*k),Math.round(py+yy*k),w*k,h*k);ctx.restore();}
     }};
   }
+  function cageFoot(o) { if (!G.cages || !G.cages.length || o.T && o.T.boss) return; const k = DATA.enemies.wolf_free.k || 1, hw = 73 * k * 1.55 / 2 * .9 * u / (s || 1), q = MAPW / 1672;   // 12/02 笼子挡路：笼底一条矮带不能穿
+    for (const c of G.cages) { if (Math.abs(o.x - c.x) > hw) continue; const top = c.y - 34 * q, bot = c.y + 6 * q; if (o.y > top && o.y < bot) o.y = o.y - top < bot - o.y ? top : bot; } }
   function clampG(o, pad = 0) {
-    targetFoot(o,pad);
+    targetFoot(o,pad); cageFoot(o);
     if (MECH && MECH.on()) { const hh = o === hero; let ok = MECH.walk(o.x, o.y, hh) || (!hh && !(o.T && o.T.boss) && !o.tier && MECH.walk(o.x, o.y, true));   // 普通怪被推进坑里就掉下去
       if (ok) { o.lx = o.x; o.ly = o.y; return; } if (o.lx != null) { if (MECH.walk(o.x, o.ly, hh)) { o.y = o.ly; o.lx = o.x; return; } if (MECH.walk(o.lx, o.y, hh)) { o.x = o.lx; o.ly = o.y; return; } o.x = o.lx; o.y = o.ly; return; }
       const [sx, sy] = MECH.snap(o.x, o.y, hh); o.x = sx; o.y = sy; o.lx = sx; o.ly = sy; return; }
@@ -708,9 +710,9 @@
     if (MAP.entries && !o.tier && Math.random() < .75) { const e = MAP.entries[Math.random() * MAP.entries.length | 0], q0 = MAPW / 1672, px = (e[0] + R(-22, 22)) * q0, py = (e[1] + R(-10, 10)) * q0;   // 11/30 第6站：从斜坡和钩绳处爬上来
       if (Math.hypot(px - hero.x, (py - hero.y) * YS) > 150 * K) { p = { x: px, y: py }; for (let i = 0; i < 5; i++) parts.push({ x: px, y: py, vx: R(-30, 30) * K, vy: R(-40, -10) * K, t: 0, T: R(.3, .6), col: '#8a7a58', g: 80 * K, sz: 2 }); } }
     if(isBarracks()&&o.tier)barracksDrum();
-    if(o.tier&&G.cages){const c=G.cages.find(c=>!c.open);if(c){c.open=1;c.t=0;SFX.play('pon');G.shake=Math.max(G.shake,.08);
+    if(o.tier==='elite'&&G.cages){const c=G.cages.find(c=>!c.open);if(c){   /* 12/02 笼子=精英：轮到精英出场时，改为笼门打开放出精英银背狼 */c.open=1;c.t=0;SFX.play('pon');G.shake=Math.max(G.shake,.08);
       for(let i=0;i<12;i++)parts.push({x:c.x+R(-40,40)*K,y:c.y,vx:R(-60,60)*K,vy:R(-70,-15)*K,t:0,T:R(.4,.8),col:i%2?'#8a7058':'#b09a80',g:160*K});
-      spawn('wolf_free',{x:c.x,y:c.y+28*(MAPW/1672)});}}
+      const w=spawn('wolf_free',{x:c.x,y:c.y+28*(MAPW/1672)},'elite');if(w&&o.routeElite)w.routeElite=true;return;}}
     const b=G.barracks;if(b&&b.phase==='watch'&&G.wi===STN().waves.length-1&&o.tier==='mini'&&o.type==='gob_chief') {b.phase='wind';b.t=0;b.roar=.8;b.order={...o};return;}
     if (MAP.gate && o.tier) { const q = MAPW / 1672; p = { x: (MAP.gate[0] + R(-30, 30)) * q, y: MAP.gate[1] * q }; if (!isBarracks()&&(G.cl || []).some(c => !c.dead)) G.horn = 0; }
     warns.push(Object.assign({ x: p.x, y: p.y, t: 0 }, o)); }
