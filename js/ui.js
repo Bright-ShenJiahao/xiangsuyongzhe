@@ -633,7 +633,75 @@
           g.save(); g.translate(b.x + (sx - b.x) * e + B / 2, b.y + (sy - b.y) * e + B / 2); g.rotate(e * 3); g.scale(sc, sc); g.drawImage(img, b.x, b.y, B, B, -B / 2, -B / 2, B, B); g.restore(); }
         k < 1 ? requestAnimationFrame(f) : res(); })(); });
       run(snap(), false, 1000).then(() => { mid(); return new Promise(r => setTimeout(r, 180)); }).then(() => run(snap(), true, 800)).then(() => o.remove()); }
-    return { ghost, hit, coin, combo, fly, shatter };
+    /* 12/03 站末结算飞入：铜钱/水晶/书一个接一个划弧线飞入左上计数栏，每进一个数字跳动放大+叮 */
+    function settleFly(sum) {
+      if (!sum) return;
+      const target = $('coins') || $('lvBox'); if (!target) return;
+      const tr = target.getBoundingClientRect();
+      if (!tr.width) return;
+      const tx = tr.left + tr.width / 2, ty = tr.top + tr.height / 2;
+      const sx0 = innerWidth * .5, sy0 = innerHeight * .58;
+      const queue = [];
+      const addItems = (kind, total, maxIcons, src) => {
+        if (!(total > 0)) return;
+        const n = Math.min(maxIcons, total), per = Math.max(1, Math.floor(total / n));
+        let rem = total;
+        for (let i = 0; i < n; i++) { const v = i === n - 1 ? Math.max(1, rem) : per; rem -= v; queue.push({ kind, v, src }); }
+      };
+      addItems('coin', sum.coins || 0, 5, 'art/ui2/coin.png');
+      addItems('cry', sum.cry || 0, 3, 'art/ui2/crystal.png');
+      addItems('book', sum.books || 0, 3, 'art/ui2/bk_sword.png');
+      if (!queue.length) return;
+      let chip = document.getElementById('settleChip');
+      if (!chip) { chip = document.createElement('div'); chip.id = 'settleChip'; document.body.appendChild(chip); }
+      chip.style.left = (tr.right + 8) + 'px'; chip.style.top = (tr.top + 1) + 'px';
+      let accC = 0, accCr = 0, accB = 0;
+      clearTimeout(chip._hideT);
+      queue.forEach((it, idx) => {
+        setTimeout(() => {
+          const el = document.createElement('img'); el.className = 'sfly'; el.src = it.src;
+          el.onerror = () => { el.style.background = it.kind === 'cry' ? '#60e0ff' : it.kind === 'book' ? '#8ab8ff' : '#ffd84a'; el.src = ''; };
+          const sx = sx0 + (Math.random() - .5) * 90, sy = sy0 + (Math.random() - .5) * 40;
+          const cx = (sx + tx) / 2 - 40 - Math.random() * 50, cy = Math.min(sy, ty) - 50 - Math.random() * 60;
+          document.body.appendChild(el);
+          const t0 = performance.now(), dur = 440;
+          (function step(now) {
+            const p = Math.min(1, (now - t0) / dur), q = 1 - p;
+            const x = q * q * sx + 2 * q * p * cx + p * p * tx;
+            const y = q * q * sy + 2 * q * p * cy + p * p * ty;
+            el.style.left = (x - 11) + 'px'; el.style.top = (y - 11) + 'px';
+            el.style.transform = `scale(${(1.15 - p * .35).toFixed(2)})`;
+            if (p < 1) return requestAnimationFrame(step);
+            el.remove();
+            if (it.kind === 'coin') accC += it.v; else if (it.kind === 'cry') accCr += it.v; else accB += it.v;
+            const parts = [];
+            if (accC) parts.push(`+${accC}铜`);
+            if (accCr) parts.push(`+${accCr}晶`);
+            if (accB) parts.push(`+${accB}书`);
+            chip.textContent = parts.join(' ');
+            chip.classList.remove('pop', 'fade'); void chip.offsetWidth; chip.classList.add('on', 'pop');
+            target.classList.remove('jump'); void target.offsetWidth; target.classList.add('jump');
+            try { SFX.beep(1240 + idx * 65, 1680 + idx * 65, .06, 'square', .042); } catch (e) {}
+            if (idx === queue.length - 1) {
+              chip._hideT = setTimeout(() => { chip.classList.add('fade'); setTimeout(() => chip.classList.remove('on', 'fade'), 350); }, 1300);
+            }
+          })(t0);
+        }, idx * 95);
+      });
+    }
+    /* 12/03 连杀大字：50 狂暴 / 100 无双 / 200 神挡杀神，仅在屏幕右侧边缘显示，不挡中间 */
+    function streak(n) {
+      const cfg = n >= 200 ? { t: '神挡杀神！', col: '#c85aff' } : n >= 100 ? { t: '无双！', col: '#ff3c3c' } : { t: '狂暴！', col: '#ff9830' };
+      let el = document.getElementById('streakEdge');
+      if (!el) { el = document.createElement('div'); el.id = 'streakEdge'; document.body.appendChild(el); }
+      el.style.setProperty('--scol', cfg.col);
+      el.innerHTML = `<div class="st-sub">${n} 连杀</div><div class="st-big">${cfg.t}</div>`;
+      el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+      clearTimeout(el._tm);
+      el._tm = setTimeout(() => el.classList.remove('on'), 1800);
+      try { SFX.beep(n >= 200 ? 780 : n >= 100 ? 640 : 520, n >= 200 ? 1320 : 1040, .14, 'square', .055); } catch (e) {}
+    }
+    return { ghost, hit, coin, combo, fly, shatter, settleFly, streak };
   })();
   function hud(h) {
     { const pc = h.hp / h.maxHp * 100; set('hpBar', 'w', pc.toFixed(1) + '%'); FX.ghost(pc); } { const k = Math.ceil(h.hp) + '/' + h.maxHp; if (HC.hp !== k) { HC.hp = k; set('hpTxt', 'html', UI.pxNum(Math.ceil(h.hp), '#fff4e0') + '<i class="sl"></i>' + UI.pxNum(h.maxHp, '#e8c8b0')); } } $('hpBar').parentNode.classList.toggle('low', h.hp / h.maxHp < .3);

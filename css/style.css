@@ -180,6 +180,21 @@ body.touch .tip { bottom: calc(66px + env(safe-area-inset-bottom)); }
 .oathCard small { font-size: 11px; color: #b8d0ff; }
 .oathCard span { font-size: 12px; line-height: 1.35; color: #f0e4cc; }
 @media (max-width: 560px) { .oathCards { grid-template-columns: 1fr; gap: 8px; } .oathCard { flex-direction: row; text-align: left; min-height: 0; padding: 8px 10px; gap: 10px; flex-wrap: wrap; } .oathCard img { width: 36px; height: 36px; } }
+/* 12/03 夸张反馈：站末弧线飞入计数栏 + 右侧边缘连杀大字 */
+.sfly { position: fixed; z-index: 140; width: 22px; height: 22px; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(0 2px 0 #1a0e08); }
+#coins.jump { animation: coinJump .24s steps(4); }
+@keyframes coinJump { 0% { transform: scale(1); } 40% { transform: scale(1.32) translateY(-3px); } 100% { transform: scale(1); } }
+#settleChip { position: fixed; z-index: 141; pointer-events: none; font: bold 13px Pix, monospace; color: #ffe878; background: rgba(24,14,8,.88); border: 2px solid #d4a040; padding: 2px 7px; text-shadow: 2px 2px 0 #1a0e08; opacity: 0; transition: opacity .3s; white-space: nowrap; }
+#settleChip.on { opacity: 1; }
+#settleChip.fade { opacity: 0; }
+#settleChip.pop { animation: chipPop .22s steps(4); }
+@keyframes chipPop { 0% { transform: scale(1); } 45% { transform: scale(1.28) translateY(-2px); } 100% { transform: scale(1); } }
+#streakEdge { position: fixed; right: 14px; top: 34%; z-index: 135; pointer-events: none; text-align: right; font-family: Pix, WenKai, monospace; opacity: 0; transform: translateX(18px) scale(.85); }
+#streakEdge.on { animation: streakIn 1.75s cubic-bezier(.2,.9,.3,1) forwards; }
+#streakEdge .st-sub { font-size: 14px; color: #fff4d2; text-shadow: 2px 2px 0 #1a0c06, -1px -1px 0 #1a0c06; letter-spacing: 1px; margin-bottom: 2px; }
+#streakEdge .st-big { font-size: 32px; font-weight: bold; color: var(--scol, #ff9830); text-shadow: 3px 3px 0 #1a0a06, -2px -2px 0 #1a0a06, 2px -2px 0 #1a0a06, -2px 2px 0 #1a0a06; letter-spacing: 2px; line-height: 1.1; }
+@keyframes streakIn { 0% { opacity: 0; transform: translateX(24px) scale(1.55); } 14% { opacity: 1; transform: translateX(0) scale(1.18); } 26% { opacity: 1; transform: translateX(0) scale(1); } 82% { opacity: 1; transform: translateX(0) scale(1); } 100% { opacity: 0; transform: translateX(14px) scale(.94); } }
+@media (max-width: 600px) { #streakEdge { right: 8px; top: 28%; } #streakEdge .st-sub { font-size: 12px; } #streakEdge .st-big { font-size: 24px; } }
 .card.xiu { box-shadow: 0 0 0 2px var(--q), 0 0 0 4px #1a0e08; } .card .plus { color: #8ef07a; font-size: 15px; }
 #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 80; background: rgba(20, 10, 6, .92); color: #fff3d0; padding: 8px 18px; font-size: 15px; box-shadow: 0 0 0 2px #e8b84a; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }
