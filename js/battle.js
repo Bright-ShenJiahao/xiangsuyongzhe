@@ -1656,7 +1656,7 @@
   function respawnProps() {
     if (!G || !G.props) return;
     const baseKinds = [...new Set(G.props.map(p => p.k).filter(k => k !== 'tower' && (PROP_HP[k] || 99) < 50))];
-    const kinds = isBarracks()?['target','dummy']:baseKinds.length ? baseKinds : (G.st <= 3 ? ['barrel', 'crate'] : ['banner', 'rack']);
+    const kinds = isBarracks()?['barrel','crate']:baseKinds.length ? baseKinds : (G.st <= 3 ? ['barrel', 'crate'] : ['banner', 'rack']);
     const n = 2 + (Math.random() * 3 | 0);
     for (let i = 0; i < n; i++) {
       const pos = randPropPos(); if (!pos) continue;
@@ -1692,7 +1692,7 @@
   function propsTick(dt) { runeTick(dt);
     if (!G.props) return;
     for (const p of G.props) { if (p.hitT > 0) p.hitT -= dt; if (!p.brk && p.hp < 50 && p.k !== 'tower' && hero.roll > 0 && Math.hypot(p.x - hero.x, (p.y - hero.y) * YS) < 26 * K) propHit(p.x, p.y, 9999); }
-    if(isBarracks())for(const p of G.props)if(p.brk&&['dummy','target'].includes(p.k)&&G.t-p.bt>=25){p.brk=0;p.hp=PROP_HP[p.k];p.hitT=0;delete p.bt;propDust(p);}
+    /* 12/02 草人/靶子只在开局摆一次，打掉不再复活 */
     const live = G.waveOn && !G.fe && !G.over && !(G.ready > 0) && !hero.dead && !G.winT;
     if (live && G.propRespawn && !G.propRespawn.done && (G.stT || 0) >= G.propRespawn.at) { G.propRespawn.done = true; respawnProps(); }
     for (const c of G.cl || []) { if (c.dead) continue;
