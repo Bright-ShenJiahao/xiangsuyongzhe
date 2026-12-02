@@ -187,7 +187,7 @@
     if (pick === 'chip') return 'bt5';
     if (pick === 'bf' || pick === 'be' || pick === 'bp') return pick;
     if (isPh2 || bt === 'gob_emperor2') return 'bp';
-    if (bt === 'gob_king' || bt === 'gob_necro' || bt === 'gob_shaman' || bt === 'gob_paladin') return 'be';
+    if (bt === 'gob_king' || bt === 'gob_riftpriest' || bt === 'gob_paladin') return 'be';   /* 12/03 阴森：哥布林王（含同站白狼骑士）、裂隙祭司 */
     return 'bf';
   }
   window.BGM = {
