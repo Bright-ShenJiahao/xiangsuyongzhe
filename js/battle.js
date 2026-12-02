@@ -335,12 +335,13 @@
     if (S && !o.dot) {
       const isCtrl = z.slowL > 0 || z.slowPT > 0 || (z.cc && (z.cc.k === 'freeze' || z.cc.k === 'stun'));
       const hasAnyStat = isCtrl || z.burnT > 0 || z.bleedT > 0 || z.curseT > 0 || z.breakT > 0 || z.preyT > 0 || z.imbalanceT > 0 || z.judgmentT > 0;
-      if (S.qty === 'drop' && isCtrl) { addDamage += .15; synCrit += .25; } /* 控场/减速接落点大招：增伤+高暴击 */
-      if (S.w === 'scythe' && z.bleedT > 0) addDamage += .20; /* 剑流血接镰刀收割 */
-      if (S.w === 'gun' && hasAnyStat) addDamage += .12; /* 掌机异常补刀红利 */
+      const synPop = (txt, col) => { if (G.t - (z.synPopAt ?? -99) >= .45) { z.synPopAt = G.t; nums.push({ x: z.x + R(-8, 8) * K, y: z.y - 46 * K, txt, t: 0, col }); } };
+      if (S.qty === 'drop' && isCtrl) { addDamage += .15; synCrit += .25; synPop('重击!', '#ffd84a'); } /* 控场/减速接落点大招：增伤+高暴击 */
+      if (S.w === 'scythe' && z.bleedT > 0) { addDamage += .20; synPop('收割!', '#ff5a7a'); } /* 剑流血接镰刀收割 */
+      if (S.w === 'gun' && hasAnyStat) { addDamage += .12; synPop('连携!', '#70f2ff'); } /* 掌机异常补刀红利 */
       if (!o.extra && z.burnT > 0 && (S.qty === 'slash' || ['sword_gale', 'cyclone', 'wave'].includes(sid)) && G.t - (z.burnSpreadAt ?? -99) >= 2) {
         const nb = foes.find(q => q !== z && !q.dead && !(q.burnT > 0) && dist(z, q) < 95);
-        if (nb) { z.burnSpreadAt = G.t; nb.burnT = 3; nb.burnD = Math.max(nb.burnD || 0, z.burnD || 2); for (let i = 0; i < 4; i++) parts.push({ x: nb.x + R(-8, 8) * K, y: nb.y - 16 * K, vx: R(-40, 40) * K, vy: R(-60, -10) * K, t: 0, T: .35, col: '#ff8a30', g: 120 * K }); } /* 风助火势：挥砍/风系扩散灼烧 */
+        if (nb) { z.burnSpreadAt = G.t; nb.burnT = 3; nb.burnD = Math.max(nb.burnD || 0, z.burnD || 2); synPop('蔓延!', '#ff8a30'); for (let i = 0; i < 4; i++) parts.push({ x: nb.x + R(-8, 8) * K, y: nb.y - 16 * K, vx: R(-40, 40) * K, vy: R(-60, -10) * K, t: 0, T: .35, col: '#ff8a30', g: 120 * K }); } /* 风助火势：挥砍/风系扩散灼烧 */
       }
     }
 
@@ -595,7 +596,7 @@
     fireball: (x, y, T, r, cb) => shots.push({ staff:'fireball', skill:'staff', k: 'fire', x, y, t: 0, T, r, cb }) };
   const jobTraces = [];
   const JOB_API = { K, YS, skillDamage:skillDmg, hero: () => hero, run: () => RUN, g: () => G, foes: () => foes, ang,
-    hurt: (...args) => hurt(...args), status, oath:OB,heal:healSkill,summon:(z,opts)=>SK.summon(z,opts), fx: o => fx.push({...o,fxHero:RUN.hero}), shot: p => SK.extraShot(p),
+    hurt: (...args) => hurt(...args), status, oath:OB,heal:healSkill,summon:(z,opts)=>SK.summon(z,opts), fx: o => fx.push({...o,fxHero:RUN.hero}), num: (z, txt, col) => nums.push({ x: z.x + R(-6, 6) * K, y: z.y - 46 * K, txt, t: 0, col }), shot: p => SK.extraShot(p),
     moveAngle: () => { const [x,y] = moveDir(); return x || y ? Math.atan2(y,x) : hero.f < 0 ? PI : 0; },
     push: (z, a, d) => API.push(z, a, d), trace: p => jobTraces.push({ ...p, t: 1, hit: new Set() }) };
   function shotTick(dt) {

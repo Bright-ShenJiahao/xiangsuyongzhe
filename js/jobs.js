@@ -110,6 +110,7 @@ JOBS.combat = A => {
     const mage = has('staff|staff');
     const reacts = (e === 'fire' && z.cc?.k === 'freeze') || (e === 'lightning' && z.slowL > 0);
     if (!reacts) return;
+    if (A.num && G().t - (z.reactPopAt ?? -99) >= .45) { z.reactPopAt = G().t; A.num(z, e === 'fire' ? '融化!' : '感电!', e === 'fire' ? '#ff9a40' : '#fff070'); }
     if(has('staff|tome'))mark('judgment',z,c);
     if(has('staff|scythe')&&z.curseT>0)spread(z,c);
     if(e==='fire'){const radius=R().weapon==='staff'&&R().eq?.main?.t===3?39:30;for(const q of [z,...nearby(z,99,radius)])extra(q,10*(1+.5*oath('mark_staff')),c.sk.id,'magic',true);}
