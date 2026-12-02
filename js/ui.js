@@ -109,8 +109,11 @@
   function codexList(k) { const body = $('tpBody'), g = document.createElement('div'); g.className = 'cxlist'; let got = 0, tot = 0;
     const card = (has, ic, name, sub, desc) => { tot++; if (has) got++; const e = document.createElement('div'); e.className = 'cxi' + (has ? '' : ' lock'); const i = document.createElement('div'); i.className = 'ic'; if (ic) i.appendChild(ic); e.appendChild(i);
       e.insertAdjacentHTML('beforeend', `<div><b>${has ? name : '？？？'}</b><small>${sub}</small><p>${has ? desc : '还没拿到过'}</p></div>`); g.appendChild(e); };
-    if(k==='story'){
-      g.classList.add('story-list');for(const chapter of DATA.storyChapters){const row=document.createElement('button');row.className='btn story-entry';row.textContent=chapter.name+' · 回看';row.onclick=()=>{overlay('tpanel',false);const replay=document.createElement('iframe');replay.className='storyReplay';replay.title=chapter.name;document.body.appendChild(replay);playChapter(()=>{replay.remove();refocus();overlay('tpanel',true);},chapter,replay);};g.appendChild(row);}body.replaceChildren(g);return;
+    if(k==='story'){   /* 12/02 剧情回看：序章（开头）、第一章开场、第一章结局 */
+      g.classList.add('story-list');const H='h='+(store.get('hero')||'m')+'&w='+(store.get('weapon')||'sword');
+      const ST=[['序章 · 掉进游戏机','demo/intro.html?game&hub&first&'+H,'introDone'],[DATA.storyChapters[0].name+' · 开场',DATA.storyChapters[0].src+'?'+H,'chapterDone'],[DATA.storyChapters[0].name+' · 结局','demo/chapter.html?end=1&'+H,'chapterDone']];
+      for(const [nm,src,msg] of ST){const row=document.createElement('button');row.className='btn story-entry';row.textContent=nm+' · 回看';row.onclick=()=>{overlay('tpanel',false);const f=document.createElement('iframe');f.className='storyReplay';f.title=nm;document.body.appendChild(f);f.src=src+'&v='+Date.now();f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
+        const on=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin||e.data!==msg)return;removeEventListener('message',on);f.remove();refocus();overlay('tpanel',true);};addEventListener('message',on);};g.appendChild(row);}body.replaceChildren(g);return;
     }
     const ph = () => { const e = document.createElement('span'); e.className = 'cxph'; e.textContent = '待绘'; return e; };   // 11/27 图鉴补齐：没有正式美术的先空位
     const own = src => { const im = new Image(); im.className = 'pi'; im.alt = ''; im.src = src; im.onerror = () => im.replaceWith(ph()); return im; };
