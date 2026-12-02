@@ -59,7 +59,7 @@ window.TOME_SKILL_FX=(()=>{
     }
     if(id==='shield')return scope(g,x,y,0,1,()=>{g.save();g.fillStyle='#ffe3a1';g.globalAlpha*=.14;g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,xx=Math.round(Math.cos(a)*30)*u,yy=Math.round(Math.sin(a)*34)*u;if(i)g.lineTo(xx,yy);else g.moveTo(xx,yy);}g.closePath();g.fill();g.restore();g.fillStyle='#ffe6a9';for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;for(let j=0;j<=18;j++){const p=j/18;g.fillRect(Math.round((Math.cos(a)*(1-p)+Math.cos(b)*p)*30)*u,Math.round((Math.sin(a)*(1-p)+Math.sin(b)*p)*34)*u,3*u,3*u);}}return art(g,id,t%.6,.6,u,u,u,cal);});
     if(id==='judgment_mark'||id==='cleanse'){
-      const result=scope(g,x,y,0,1,()=>art(g,id,id==='cleanse'?t:t%.6,id==='cleanse'?T:.6,u,u,u,cal));
+      const result=scope(g,x,y,0,1,()=>art(g,id,id==='cleanse'?t:t%.6,id==='cleanse'?T:.6,id==='judgment_mark'?u*.25:u,id==='judgment_mark'?u*.25:u,u,cal));
       if(id==='cleanse')PIXEL_FX_DRAW.glow(g,x,y,18*u,'#fff0b0',.38*fade);
       return result;
     }
@@ -70,7 +70,7 @@ window.TOME_SKILL_FX=(()=>{
   function projectile(g,p,x,y,u,ys){if(p.sid!=='h_pages')return false;return scope(g,x,y,p.a,ys,()=>PIXEL_FX_DRAW.trail(g,8*u,0,()=>art(g,'page',p.t%.4,.4,1.2*u,1.2*u,u,p.sid)));}
   function actor(g,o,x,y,u,ys){if(o.kind==='holy'&&o.sid==='h_beam')return true;if(o.kind!=='holy'||o.sid!=='h_water')return false;return effect(g,{tome:'holy_ground',skill:o.sid,r:o.r,t:o.t,T:o.T},x,y,u,ys);}
   function shield(g,h,X,Y,u,now){if(!(h.sacredShield>0&&h.sacredShieldT>0))return false;return effect(g,{tome:'shield',skill:'h_shield',t:now},X(h.x),Y(h.y)-20*u,u,1);}
-  function statuses(g,foes,X,Y,u,now){for(const z of foes)if(!z.dead&&!z.flee&&z.judgmentT>0)effect(g,{tome:'judgment_mark',skill:'h_pages',t:now},X(z.x),Y(z.y)-59*u,u,1);}
+  function statuses(g,foes,X,Y,u,now){for(const z of foes)if(!z.dead&&!z.flee&&z.judgmentT>0)effect(g,{tome:'judgment_mark',skill:'h_pages',t:now},X(z.x),Y(z.y)-36*u,u,1);}
   function geometry(id,L=1,A=1){return ({h_pages:{kind:'projectile',travel:384,r:7,n:6,life:1.7},h_sword:{kind:'target',r:26*A,life:1.35,delay:1},h_smite:{kind:'target',r:26*A,life:.5,delay:.15},h_shield:{kind:'shield',r:24,life:2},h_water:{kind:'target',r:50*A,life:3},h_beam:{kind:'line',L:240,w:35,life:1.68},h_verdict:{kind:'target',r:26*A,life:.45,delay:.1},h_seraph:{kind:'fan',r:260,half:Math.PI/2,life:.75}})[id]||null;}
   function extent(id,L=1,A=1){const z=geometry(id,L,A);return (z?.travel||z?.L||z?.r||50)+(id==='h_sword'?160:100);}
   function range(g,id,x,y,u,a=0,L=1,A=1,time=0){const z=geometry(id,L,A);if(!z)return;scope(g,x,y,a,1.35,()=>{g.strokeStyle='#71ef96';g.lineWidth=1.5;g.setLineDash([5,4]);g.beginPath();if(z.kind==='fan'){g.moveTo(0,0);g.arc(0,0,z.r*u,-z.half,z.half);g.closePath();}else if(z.kind==='line'){g.rotate(-.5+Math.min(6,Math.floor(time/.25)+1)/6);g.rect(0,-z.w*u/2,z.L*u,z.w*u);}else if(z.kind==='projectile'){g.moveTo(0,0);g.lineTo(z.travel*u,0);}else if(z.kind==='target')g.arc(80*u,0,z.r*u,0,Math.PI*2);g.stroke();});}

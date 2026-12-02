@@ -315,9 +315,9 @@ window.SKILLS = (A) => {
     },
     d_curse(c) {
       const lim=c.L>=3?5:3, list=F().filter(z=>D2(z,H())<200).slice(0,lim);
-      for(const z of list){A.mark('curse',z,c);if(c.L>=7)z.curseSummon=true;}
+      for(const z of list){A.mark('curse',z,c);z.curseSummon=true;}   /* 12/02 召唤骷髅从 Lv0 就有 */
       const seen=new Set(list);
-      dropPts(list.length?[{x:list[0].x,y:list[0].y}]:[H()],50,220).forEach(pt=>{for(const z of F().filter(f=>!seen.has(f)&&inCircle(f,pt,75)).slice(0,lim)){seen.add(z);A.mark('curse',z,c);if(c.L>=7)z.curseSummon=true;}});
+      dropPts(list.length?[{x:list[0].x,y:list[0].y}]:[H()],50,220).forEach(pt=>{for(const z of F().filter(f=>!seen.has(f)&&inCircle(f,pt,75)).slice(0,lim)){seen.add(z);A.mark('curse',z,c);z.curseSummon=true;}});
     },
     d_hook(c) {
       const cnt=1+Q('shot'), used=new Set();
