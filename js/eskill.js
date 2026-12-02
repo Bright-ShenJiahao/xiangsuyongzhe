@@ -46,7 +46,7 @@ window.ESKILL = function (A) {
     if (k === 'blink') { play('smoke', z.x, z.y); z.es.gone = 1; z.hideT = 1; }
     if (k === 'curse') { const r = Math.random(), n = r < .5 ? 1 : r < .8 ? 2 : 3; for (let i = 0; i < n; i++) shots.push({ k: 'curse', x: z.x, y: z.y - 20 * C, a: a + (i - (n - 1) / 2) * .35, v: 100 * C, t: 0, r: 9, d: dmg(z, .3), o: z }); }
     if (k === 'homing') for (let i = -1; i <= 1; i++) shots.push({ k: 'wisp', x: z.x, y: z.y - 20 * C, a: a + i * .6, v: 80 * C, t: 0, r: 8, d: dmg(z, 1), home: 1, life: 3.2 });
-    if (k === 'quake') ents.push({ k: 'quake', x: z.x, y: z.y, t: 0, r: 20 * C, d: dmg(z, 1.2) });
+    if (k === 'quake') ents.push({ k: 'quake', x: z.x, y: z.y, t: 0, r: 20 * C, d: dmg(z, 1.2), drum: z.type === 'gob_drum' });   /* 12/02 战鼓手：小一圈的虚线鼓波 */
     if (k === 'bones') {
       const moving = h.moving && Math.hypot(h.mvx || 0, h.mvy || 0) > .01;
       const gap = moving ? Math.atan2(h.mvy, h.mvx) : ang(z, h), half = PI / 3;
@@ -113,7 +113,7 @@ window.ESKILL = function (A) {
       if (e.k === 'hook') { const r = e.t * 600 * C; e.x = e.o.x + Math.cos(e.a) * r; e.y = e.o.y - 20 * C + Math.sin(e.a) * r / YS; if (r > 300 * C || e.o.dead) e.dead = 1; else if (hit(e.x, e.y + 16 * C, 20)) { e.dead = 1; if (!safe()) { st.pull = e.o; A.hurt(e.d, e.o); A.say('被钩住了！'); } } }
       if (e.k === 'wall') { e.x += e.vx * dt; e.y += e.vy * dt; if (hit(e.x, e.y, 26)) { const a = Math.atan2(h.y - e.y, h.x - e.x); h.x += Math.cos(a) * 160 * C * dt + e.vx * dt; h.y += Math.sin(a) * 160 * C * dt + e.vy * dt; A.clamp(h); if (!e.hd) { e.hd = 1; A.hurt(e.d); } } if (e.t > 4) e.dead = 1; }
       if (e.k === 'mine') { if (e.t > 3 && hit(e.x, e.y, 20)) { e.dead = 1; A.boom(e.x, e.y, 40); A.hurt(e.d); } if (e.t > 25) e.dead = 1; }
-      if (e.k === 'quake') { e.r += 150 * C * dt; const d = Math.hypot(h.x - e.x, (h.y - e.y) * YS); if (!e.hd && Math.abs(d - e.r) < 12 * C) { e.hd = 1; A.hurt(e.d); } if (e.r > 600 * C) e.dead = 1; }
+      if (e.k === 'quake') { e.r += 150 * C * dt; const d = Math.hypot(h.x - e.x, (h.y - e.y) * YS); if (!e.hd && Math.abs(d - e.r) < 12 * C) { e.hd = 1; A.hurt(e.d); } if (e.r > (e.drum ? 220 : 600) * C) e.dead = 1; }
       if (e.k === 'crack') { e.len = Math.min(460 * C, e.t * 420 * C); const px = e.x + Math.cos(e.a) * e.len, py = e.y + Math.sin(e.a) * e.len / YS; if (!e.hd && hit(px, py, 26)) { e.hd = 1; A.hurt(e.d); } if (e.t > 2.4) e.dead = 1; }
       if (e.k === 'roll') { const mv=A.moveMul?A.moveMul(e):1;e.x += e.vx * dt * mv; e.y += e.vy * dt * mv; const o = { x: e.x, y: e.y }; A.clamp(o); if (o.x !== e.x || o.y !== e.y) play('rock_hit', o.x, o.y, { r: 32 }); if (o.x !== e.x) e.vx *= -1; if (o.y !== e.y) e.vy *= -1; e.x = o.x; e.y = o.y; e.cd -= dt; if (e.cd <= 0 && hit(e.x, e.y, 26)) { e.cd = .8; A.hurt(e.d); } if (e.t > 3.5) e.dead = 1; }
       if (e.k === 'delay' && e.t >= 0) { e.dead = 1; e.fn(); }
@@ -163,7 +163,8 @@ window.ESKILL = function (A) {
       if (e.k === 'firez') spr(ctx, 'fire' + (Math.floor(t * 8 + e.x) % 3), x, y + 6 * s, u, 0, 1.6, 1);
       if (e.k === 'mine') spr(ctx, 'mine' + (e.t > 3 && f2 ? 1 : 0), x, y + 4 * s, u, 0, 1, 1);
       if (e.k === 'crack') { for(let d=0;d<e.len;d+=50*C){const span=Math.min(50*C,e.len-d),mid=d+span/2;atlas(ctx,'crack',Math.min(3,Math.floor(e.t/.35*4)),X(e.x+Math.cos(e.a)*mid),Y(e.y+Math.sin(e.a)*mid/YS),u,{width:span/C*s,a:e.a});} }
-      if (e.k === 'quake') { const r=X(e.x+e.r)-x;atlas(ctx,'quake_ring',Math.floor((e.t%.35)/.35*4),x,y,u,{width:r*2,height:r*2/YS}); }
+      if (e.k === 'quake' && e.drum) { const r=X(e.x+e.r)-x, al=Math.max(0,1-e.r/(220*C)); ctx.save(); ctx.globalAlpha=.85*al; ctx.strokeStyle='#ffb050'; ctx.lineWidth=Math.max(2,2.5*u); ctx.setLineDash([6*u,5*u]); ctx.lineDashOffset=-e.t*40*u; ctx.beginPath(); ctx.ellipse(x,y,r,r/YS,0,0,2*PI); ctx.stroke(); ctx.restore(); }
+      else if (e.k === 'quake') { const r=X(e.x+e.r)-x;atlas(ctx,'quake_ring',Math.floor((e.t%.35)/.35*4),x,y,u,{width:r*2,height:r*2/YS}); }
     }
     for(const v of visuals){if(v.name!=='summon'&&v.name!=='charge_dust'&&v.name!=='quake_ring')continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2*(v.grow?(.3+.7*v.t/v.T):1);if(v.name==='quake_ring'&&v.r)o.height=o.width/YS;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
   }

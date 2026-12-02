@@ -362,7 +362,8 @@
     { const c = z.T.boss ? 15 : z.tier === 'elite' ? (Math.random() < .6 ? 3 : 0) : z.tier === 'mini' ? (Math.random() < .3 ? 2 : 0) : Math.random() < .02 * (1 + .06 * ML('drop') + .04 * HH()) ? 1 : 0; addCrystal(c, z.x, z.y); } /* 水晶掉落 */
     { const E = DATA.econ, v = z.tier === 'elite' ? E.elite : z.tier === 'mini' ? E.mini : Math.random() < (1 + .05 * (RUN.luck || 0)) * (1 + .06 * ML('drop') + .04 * HH()) / E.perKills ? 1 : 0; /* 铜钱掉落 */
       if (v && !z.T.boss) G.gc.push({ x: z.x, y: z.y, v, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K }); }
-    if (z.tier === 'elite') { if (Math.random() < .15) G.gi.push({ kind: 'manual', id: 'training', x: z.x, y: z.y, t: 0 }); G.wElite++; G.gi.push({ kind: 'book', x: z.x, y: z.y, t: 0 }); }   // 固定精英掉书，路线精英掉宝物
+    if (z.tier === 'elite') { if (Math.random() < .15) G.gi.push({ kind: 'manual', id: 'training', x: z.x, y: z.y, t: 0 }); G.wElite++; G.gi.push({ kind: 'book', x: z.x, y: z.y, t: 0 }); }
+    /* 12/02 印记掉落：精英 25%，酋长/圣骑士/哥布林王等小首领必掉 */ if ((z.tier === 'elite' && Math.random() < .25) || (z.tier === 'mini' && /gob_chief|gob_paladin|gob_king/.test(z.type))) G.gi.push({ kind: 'oath', x: z.x + 10 * K, y: z.y, t: 0 });   // 固定精英掉书，路线精英掉宝物
     { const pc = z.T.boss ? 0 : z.tier === 'elite' ? .35 : z.tier === 'mini' ? .5 : .012; if (Math.random() < pc) G.gi.push({ kind: 'pot', x: z.x + R(-8, 8) * K, y: z.y, t: 0 }); }   // 12/1 小血瓶：走过去自动喝，回 8% 生命
     if (z.tier === 'mini') { G.wMini++; G.gi.push({ kind: 'item', x: z.x, y: z.y, t: 0 }); }
     { const da = Math.atan2(z.y - hero.y, z.x - hero.x); for (let i = 0; i < 14; i++) parts.push({ x: z.x + R(-8, 8) * K, y: z.y - R(4, 30) * K, vx: (Math.cos(da) * R(30, 120) + R(-40, 40)) * K, vy: R(-160, -40) * K, t: 0, T: R(.5, 1), col: ['#8fd14a', '#5a8a2a', '#e8e0c8', '#c49a5c', '#3a2410'][i % 5], g: 360 * K, sz: i < 6 ? 3 : 2 }); }   // 11/24 像素碎块
@@ -1072,6 +1073,7 @@
     G.gc = G.gc.filter(c => !c.got);
     for (const o of G.gi) { o.t += dt; if (o.pull && o.t > .4) { const k = Math.min(1, dt * 7); o.x += (hero.x - o.x) * k; o.y += (hero.y - o.y) * k; } if (o.t > .4 && dist(o, hero) < 14 && !hero.dead) { o.got = 1;   // 11/23 书 / 宝物也要走过去捡
       if (o.kind === 'book') { const id = randBook(); if (id) { CAMP.learn({ kind: 'book', id }, true); gotFeed({ kind: 'book', id, x: o.x, y: o.y }); } else { RUN.coins += 30; UI.feed('捡到 30 铜钱'); } }
+      else if (o.kind === 'oath') { const L = DATA.oathPool(RUN), id = L[Math.random() * L.length | 0]; if (!id || !CAMP.learn({ kind: 'oath', id }, true)) { RUN.coins += 20; UI.feed('印记已满，换成 20 铜钱'); } else UI.feed('获得誓约印记 · ' + DATA.oaths[id].name); }
       else if (o.kind === 'manual') { if (!CAMP.learn({ kind: 'manual', id: o.id }, true)) { o.got = 0; continue; } UI.feed('获得' + JOBS.manuals[o.id].name); } else if (o.kind === 'pot') { const n = healHero(hero.maxHp * .08); SFX.play('pick'); nums.push({ x: hero.x, y: hero.y - 44 * K, txt: n > 0 ? '+' + Math.round(n) : '满血', t: 0, col: '#7dff9a' }); } else if (o.kind === 'use') { CAMP.learn({ kind: 'use', id: o.id || 'meat' }, true); } else { const pool = ITEMS(); if (!pool.length) { RUN.coins += 20; continue; } const it = pool[Math.random() * pool.length | 0]; G.paused = true; SFX.play('pick'); UI.slot(slotPool(), [slotOf({ kind: 'item', id: it.id })], () => { G.paused = false; CAMP.learn({ kind: 'item', id: it.id }, true); gotFeed({ kind: 'item', x: o.x, y: o.y }); }); } } }
     G.gi = G.gi.filter(o => !o.got);
     let T = G.thief; if (T) { if (T.grab > 0) { T.grab -= dt; T.t += dt; return; } if (T.hurt > 0) T.hurt -= dt; }
@@ -1097,7 +1099,7 @@
           ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(POT_IM, Math.round(x - w / 2), Math.round(gy - h), Math.round(w), Math.round(h)); ctx.restore(); continue; }
         B('#2a1408', -4, -9, 8, 9); B('#2a1408', -2, -12, 4, 4); B('#d8303a', -3, -8, 6, 7); B('#ff7080', -2, -7, 2, 2); B('#c8b090', -1, -11, 2, 2); B('#8a5a2a', -2, -13, 4, 2); continue; }
       const bk = o.kind === 'book', x = X(o.x), gy = Y(o.y); o.c = o.c || BKS[Math.random() * BKS.length | 0];
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, gy - 54 * u, 0, gy); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(1, bk ? 'rgba(140,200,255,.45)' : 'rgba(255,200,90,.45)'); ctx.fillStyle = g; ctx.fillRect(x - 5 * u, gy - 54 * u, 10 * u, 54 * u); ctx.restore();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, gy - 54 * u, 0, gy); g.addColorStop(0, 'rgba(255,220,120,0)'); g.addColorStop(1, bk ? 'rgba(140,200,255,.45)' : o.kind === 'oath' ? 'rgba(200,120,255,.5)' : 'rgba(255,200,90,.45)'); ctx.fillStyle = g; ctx.fillRect(x - 5 * u, gy - 54 * u, 10 * u, 54 * u); ctx.restore();
       ctx.fillStyle = 'rgba(30,15,5,.45)'; ctx.beginPath(); ctx.ellipse(x, gy + u, 10 * u, 3 * u, 0, 0, 7); ctx.fill(); dspr(bk ? 'book_' + o.c : 'chest', x, gy + 2 * u); }
     for (const c of G.gc) { const x = X(c.x), gy = Y(c.y), air = c.h > 0 || c.vh > 0, y = gy - c.h * u * .4;
       ctx.fillStyle = 'rgba(30,15,5,.4)'; ctx.beginPath(); ctx.ellipse(x, gy + u, (c.v > 5 ? 9 : c.v > 2 ? 7 : 5) * u, 2 * u, 0, 0, 7); ctx.fill();
