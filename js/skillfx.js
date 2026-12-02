@@ -29,7 +29,7 @@ window.PIXEL_SKILL_FX = (() => {
     switch(id){
       case 'sword':return {kind:'fan',r:115*(L>=3?1.25:1)*A,half:1.18*(L>=3?1.2:1),duration:.24,life:L>=7?.6:L>=5?.39:.24};
       case 'whirl':return {kind:'circle',r:105*A,duration:.3,life:L>=7?1:L>=5?.55:.3};
-      case 'guard':return {kind:'orbit',orbit:108,r:12,life:6};
+      case 'guard':return {kind:'orbit',orbit:62,r:22,life:6};   // 12/03 半径 108 太大：怪贴身后在圈内永远碰不到，改小并加大判定
       case 'wave':return {kind:'projectile',r:12,v:L>=3?300:240,travel:(L>=7?84:168)*(L>=3?1.25:1),life:.7,spread:.25};
       case 'phantom':return {kind:'line',L:120,w:12,ghostR:34,life:L>=3?2:.8};
       case 'flash':return {kind:'fan',r:140*(L>=5?1.3:1)*A,half:Math.PI/2,duration:.3,life:L>=7?.9:.3};
