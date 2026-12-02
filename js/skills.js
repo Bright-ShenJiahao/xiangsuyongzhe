@@ -639,6 +639,18 @@ window.SKILLS = (A) => {
       else if(o.kind==='ko'){for(const [i,n] of ['ko_k','ko_dot','ko_o','ko_dot'].entries())gunImage(ctx,n,x+(i-1.5)*18*u,y-20*u*(1-Math.min(1,o.t/.3)),u);}
       else if(o.kind==='claw'){gunImage(ctx,'claw'+Math.min(2,Math.floor(o.t*5)),x,y-12*u,u);}
       else if(o.kind==='poison'||o.kind==='plague'){ctx.strokeStyle='rgba(130,210,80,.35)';ctx.lineWidth=u;ctx.beginPath();ctx.ellipse(x,Y(o.y),(o.r||28)*u,(o.r||28)*u/YS,0,0,2*PI);ctx.stroke();for(let j=0;j<5;j++)rect(x+Math.cos(j*1.4+o.t)*20*u,Y(o.y)+Math.sin(j*1.4+o.t)*10*u,1,2,'rgba(130,210,80,.35)');}
+      /* 12/02 正式像素特效（js/newfx.js）；图没载好就落到下面的代码占位 */
+      else if (o.kind === 'sword_spike' && window.NEWFX&&NEWFX.draw(ctx, 'sword_burst', Math.min(3, o.t / o.T * 4), x, Y(o.y) - 8 * u, o.L * u * 1.15, { rot: o.a + PI / 2 })) {}
+      else if (o.kind === 'frost_burst' && window.NEWFX&&NEWFX.draw(ctx, 'frost_arrow', 1 + Math.min(2, o.t / o.T * 3), x, Y(o.y) - 6 * u, o.r * u * 2.1, { sy: .8 })) {}
+      else if (o.kind === 'meteor_burst' && window.NEWFX&&NEWFX.draw(ctx, 'meteor_arrows', 1 + Math.min(2, o.t / o.T * 3), x, Y(o.y) - 6 * u, o.r * u * 2.2)) {}
+      else if (o.kind === 'prayer_ring' && window.NEWFX&&NEWFX.draw(ctx, 'prayer_ring', Math.floor(o.t * 8) % 4, x, Y(o.y), o.r * u * 2.3, { sy: 1.25 / YS * .9 })) {}
+      else if (o.kind === 'gospel_bell' && window.NEWFX&&NEWFX.draw(ctx, 'gospel_bell', Math.min(3, o.t / .72 * 4), x, Y(o.y) - 26 * u, 64 * u)) { if (o.t > .18) window.NEWFX&&NEWFX.draw(ctx, 'gospel_bell_wave', Math.min(3, (o.t - .18) / .5 * 4), x, Y(o.y), 150 * u, { sy: 1 / YS }); }
+      else if (o.kind === 'seraph_wings' && window.NEWFX&&NEWFX.draw(ctx, 'seraph_wings', Math.min(3, o.t / o.T * 4), x + Math.cos(o.a) * 22 * u, Y(o.y) - 18 * u, o.r * u * 1.1, { rot: o.a, flip: false, alpha: Math.max(0, 1 - Math.max(0, o.t / o.T - .7) / .3) })) { window.NEWFX&&NEWFX.draw(ctx, 'seraph_wings', Math.min(3, o.t / o.T * 4), x + Math.cos(o.a) * 22 * u, Y(o.y) - 18 * u, o.r * u * 1.1, { rot: o.a, sy: -1 }); }
+      else if (o.kind === 'judgment_cross' && window.NEWFX&&NEWFX.draw(ctx, 'final_judgment', Math.min(3, o.t / o.T * 4), x, Y(o.y) - o.L * u * .55, o.L * u * (o.big ? 1.6 : 1.25))) {}
+      else if (o.kind === 'spear_spikes' && window.NEWFX) { const f = Math.min(3, o.t / o.T * 4), rr = (o.r + o.rIn) * .5, cnt = 10; let ok = true; for (let k = 0; k < cnt && ok; k++) { const aa = k * 2 * PI / cnt + o.r * .02; ok = NEWFX.draw(ctx, 'thousand_spears', f, x + Math.cos(aa) * rr * u, Y(o.y) + Math.sin(aa) * rr * u / YS - 16 * u, 46 * u); } if (!ok) { ctx.strokeStyle = 'rgba(215,235,255,.55)'; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(x, Y(o.y), o.r * u, o.r * u / YS, 0, 0, 2 * PI); ctx.stroke(); } }
+      else if (o.kind === 'ghost_march' && window.NEWFX) { const perpX = -Math.sin(o.a), perpY = Math.cos(o.a) / YS, fl = Math.cos(o.a) < 0, fade = o.T && o.t > o.T - .4; let ok = true;
+        for (let k = 0; k < o.soldiers && ok; k++) { const off = (k - (o.soldiers - 1) / 2) * (o.width / Math.max(1, o.soldiers - 1)); ok = NEWFX.draw(ctx, fade ? 'undead_march_fade' : 'undead_march', fade ? (o.t - (o.T - .4)) / .4 * 4 : Math.floor(o.t * 10 + k) % 4, x + perpX * off * u, Y(o.y) + perpY * off * u - 20 * u, 44 * u, { flip: fl, alpha: .9 }); } }
+      else if (o.kind === 'rolling_pipe' && window.NEWFX&&NEWFX.draw(ctx, 'rolling_pipe', Math.floor(o.t * 12) % 4, x, Y(o.y) - 10 * u, Math.max(34, o.w * .55) * u, { rot: o.a, flip: false })) {}
       /* 12/02 新增 11 本技能书的代码占位特效（高辨识度形状与配色） */
       else if (o.kind === 'sword_spike') {
         const p = Math.min(1, o.t / o.T), al = 1 - p * .8, len = o.L * Math.min(1, p * 3.5) * u, wid = o.w * .45 * u * (1 - p * .4);
