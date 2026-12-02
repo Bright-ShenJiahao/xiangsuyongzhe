@@ -675,8 +675,8 @@ window.SKILLS = (A) => {
     if(minions.length>=Math.max(opts.limit||4,minions.some(o=>o.opts?.army)?6:4)+Q('summon'))return false;
     A.fx({scythe:'summon',skill:'d_harvest',x:p.x,y:p.y,t:0,T:.35});
     actor({kind:'skeleton',sid:'_skeleton',x:p.x,y:p.y,T:opts.army?99999:2,every:.5,maxTicks:opts.army?999999:4,opts,
-      update:(o,dt)=>{const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(opts.army){o.hitCD=(o.hitCD||0)-dt;if(distance<22&&o.hitCD<=0){o.hitCD=1;o.hits=(o.hits??2)-1;if(o.hits<=0)o.dead=true;}}if(distance>(opts.ranged?160:18)){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
-      tick:o=>{const z=nearOf(o,opts.ranged?220:28);if(!z)return;
+      update:(o,dt)=>{o.atk=Math.max(0,(o.atk||0)-dt);const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(opts.army){o.hitCD=(o.hitCD||0)-dt;if(distance<22&&o.hitCD<=0){o.hitCD=1;o.hits=(o.hits??2)-1;if(o.hits<=0)o.dead=true;}}if(distance>(opts.ranged?160:18)){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
+      tick:o=>{const z=nearOf(o,opts.ranged?220:28);if(!z)return;o.atk=.28;o.fl=z.x<o.x;   // 12/03 出手时播攻击帧并转向目标
         if(opts.ranged)shoot({x:o.x,y:o.y-12*K,a:A.ang(o,z),v:220,life:1,r:6,pierce:0,d:opts.d||3,sid:'_skeleton',look:opts.role==='archer'?'arrow':'shadow',o:{extra:true,dt:opts.role==='archer'?'phys':'magic'}});
         else A.hurt(z,opts.d||3,o,0,'_skeleton',{extra:true,dt:'magic'});
         // 永夜巫妖是追加攻击不挂效果规则的唯一明确职业例外。
@@ -698,8 +698,10 @@ window.SKILLS = (A) => {
   function drawPool(ctx,X,Y,u) {
     const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,w*u),Math.max(1,h*u));};
     const tokenBoxes=new Set();for(const o of actors){if(o.dead||o.kind==='cross'||o.kind==='holy'&&o.sid==='h_water')continue;const x=X(o.x),y=Y(o.y)-8*u;
-      if(o.kind==='skeleton'){ctx.save();if(o.opts?.army){const dx=o.x-(o.lx??o.x);if(Math.abs(dx)>.02)o.fl=dx<0;const mv=Math.abs(dx)+Math.abs(o.y-(o.ly??o.y))>.05;o.lx=o.x;o.ly=o.y;const fr=(o.hitCD||0)>.75?'strike':mv?'walk'+(Math.floor(o.t*8)%4):'idle'+(Math.floor(o.t*2)%2);SPR.draw(ctx,'skel_'+(o.opts.role||'foot'),fr,0,x,Y(o.y),!!o.fl,u,{});}   /* 12/02 亡灵大军正式美术：步兵/弓手/法师 */
-        else SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});ctx.restore();}
+      if(o.kind==='skeleton'){ctx.save();   /* 12/03 骷髅统一：移动方向/出手目标决定朝向；出手播 windup→strike，移动播走路，停下播待机 */
+        const dx=o.x-(o.lx??o.x),mv=Math.abs(dx)+Math.abs(o.y-(o.ly??o.y))>.05;if(!(o.atk>0)&&Math.abs(dx)>.02)o.fl=dx<0;o.lx=o.x;o.ly=o.y;
+        const fr=o.atk>0?(o.atk>.18?'windup':'strike'):mv?'walk'+(Math.floor(o.t*8)%4):'idle'+(Math.floor(o.t*2)%2);
+        SPR.draw(ctx,o.opts?.army?'skel_'+(o.opts.role||'foot'):'skeleton',fr,0,x,Y(o.y),!!o.fl,u,{});ctx.restore();}
       else if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
