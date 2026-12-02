@@ -2211,3 +2211,6 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #camp.fshop .cards.riftShelf .riftOffer b,#camp.fshop .cards.riftShelf .riftOffer p,#camp.fshop .cards.riftShelf .riftOffer small {white-space:normal;overflow:visible;text-overflow:clip;display:block;}
 .riftInfo {position:fixed;z-index:170;right:12px;top:100px;max-width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:18px;background:#271b35;border:3px solid #e4c675;color:#fff1cb;box-shadow:0 3px 0 #120c19;}.riftInfo button{display:block;margin-top:12px;}
 @media(max-width:560px){#camp.fshop .cards.riftShelf {grid-template-columns:1fr;}#camp.fshop .cards.riftShelf .riftOffer {min-height:150px;}#camp.fshop #cBody{max-height:calc(100dvh - 260px);overflow-y:auto;}}
+
+.chestReels > small {display:block;}
+.chestBonus {grid-template-columns:repeat(auto-fit,minmax(70px,1fr));}.chestBonus button {min-height:62px;}

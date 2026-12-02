@@ -490,7 +490,7 @@
   // 卡片：图标 · 名字 · 类别 · 分隔线 · 说明（说明区固定高度、垂直居中，按钮永远在最下面对齐）
   function card(t, o) { const d = document.createElement('div'); d.className = 'card ' + o.kind + (t.tier ? ' ct' + t.tier : ''); d.appendChild(iconEl(t)); d.insertAdjacentHTML('beforeend', `<b class="${t.tier ? 'tn' + t.tier : ''}">${t.name}</b><small>${t.sub}</small><i class="hr"></i><p class="desc" title="${String(t.desc).replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">${t.brief || t.desc}</p>`); return d; }
   function btnTo(d, label, fn, gold) { let f = d.querySelector('.cb'); if (!f) { f = document.createElement('div'); f.className = 'cb'; d.appendChild(f); } const b = document.createElement('button'); b.className = 'btn mini' + (gold === 'ban' ? ' ban' : gold ? ' gold' : ''); b.innerHTML = label; b.onclick = fn; f.appendChild(b); }
-  function rollXiu(n) {
+  function rollXiu(n) {n+=Math.max(0,Math.floor(B().hero()?.fx?.options||0));
     const out = [], ids = shuffle(DATA.attrs.map(a => a.id)),main=DATA.weapons[R().weapon]?.type||'str';if(ids.includes(main)){ids.splice(ids.indexOf(main),1);ids.unshift(main);}
     for (let k = 0; k < n; k++) { let x = Math.random(), q = 0; for (let j = DATA.rarity.length - 1; j > 0; j--) { if (x < DATA.rarity[j].p) { q = j; break; } x -= DATA.rarity[j].p; }
       const a = ids[k % ids.length], Q = DATA.rarity[q], o = { q, adds: [[a, Q.add]] };
@@ -499,7 +499,7 @@
   }
   function rollShop() {
     // 货架：3 件宝物 + 2 本书（新书 22，已有的升 Lv2 34，再往上 52）。开技能格改成在「技能」页点锁
-    const r = R(), P = DATA.price, items = shuffle(DATA.itemPool(r)).slice(0, 3 + MLm('shelf')).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));
+    const r = R(), P = DATA.price, items = shuffle(DATA.itemPool(r)).slice(0, 3 + MLm('shelf') + Math.max(0,Math.floor(B().hero()?.fx?.options||0))).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));
     const lvOf = id => { const h = JOBS.skills(r).find(s => s.id === id); return h ? JOBS.level(h) : 0; };
     const own = new Set(Object.keys(SK).filter(id => lvOf(id) || loot.some(o => o.kind === 'book' && o.id === id))), bans = new Set(r.bans || []), pool = DATA.bookPool(own, rep.st).filter(id => !bans.has(id)), books = [];
     const heldSys = new Set((r.slots || []).filter(Boolean).flatMap(s => (window.JOBS ? JOBS.leaves(s) : [s]).map(x => SK[x.id]?.sys)).filter(Boolean));

@@ -4,7 +4,7 @@
   const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
   const mobile=()=>matchMedia('(pointer:coarse)').matches;
   window.PREFS={get(){return {quality:mobile()?'medium':'high',brightness:.7,control:'keyboard',...read('xsyz-settings',{})};},set(k,v){const p=this.get();p[k]=v;write('xsyz-settings',p);window.dispatchEvent(new Event('preferenceschange'));}};
-  let prefs=PREFS.get(),downgraded=false,slow=0,last=0,parity=0;
+  let prefs=PREFS.get(),downgraded=false,slow=0,last=0,parity=0,warmUntil=0;
   const colorCtx=document.createElement('canvas').getContext('2d'),colorCache=new Map();
   const transparent={addColorStop(){},toString(){return 'rgba(0,0,0,0)';}};
   const dim=color=>{
@@ -15,9 +15,10 @@
     if(colorCache.size>512)colorCache.clear();colorCache.set(key,result);return result;
   };
   addEventListener('preferenceschange',()=>{prefs=PREFS.get();});
+  addEventListener('visibilitychange',()=>{last=0;slow=0;warmUntil=document.hidden?0:performance.now()+1000;});
   window.FXQUALITY={
-    begin(){prefs=PREFS.get();last=0;slow=0;},
-    sample(active){const now=performance.now(),dt=last?(now-last)/1000:0;last=now;if(!active||document.hidden){slow=0;return;}if(dt>1/40)slow+=dt;else slow=0;if(slow>=2)downgraded=true;},
+    begin(){prefs=PREFS.get();downgraded=false;last=0;slow=0;parity=0;warmUntil=performance.now()+1000;},
+    sample(active){const now=performance.now();if(!active||document.hidden||now<warmUntil){last=0;slow=0;return;}const dt=last?(now-last)/1000:0;last=now;if(dt>1/40)slow+=dt;else slow=0;if(slow>=2)downgraded=true;},
     get level(){return downgraded?'low':prefs.quality;},
     get light(){return !downgraded&&prefs.quality!=='low'&&prefs.brightness>0;},
     list(max,particles=false){const a=[];Object.defineProperty(a,'push',{value(...items){for(const item of items){if(particles&&FXQUALITY.level!=='high'&&++parity%2)continue;const cap=Math.max(1,Math.floor(max*(FXQUALITY.level==='low'?.5:1)));if(a.length>=cap)continue;Array.prototype.push.call(a,item);}return a.length;}});return a;},

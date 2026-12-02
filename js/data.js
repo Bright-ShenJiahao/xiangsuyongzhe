@@ -600,13 +600,13 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
   DATA.startItems = DATA.startItems.filter(i=>activeItems.has(i.id));
   const changed = {
     bento: ['每站开始回复6%生命',{waveHeal:.06}],
-    clover: ['宝箱、商店、奇遇选择增加一个',{options:1}],
+    clover: ['宝箱、商店、赐福的选项各 +1',{options:1}],
     cloak: ['闪避后1.5秒移速+20%',{dodgeMove:1}],
     blade_oil: ['物理暴击后2秒出手速度+8%',{critSpeed:1}],
   };
   for(const i of DATA.startItems) if(changed[i.id]) { i.desc=changed[i.id][0];i.d=()=>i.desc;i.fx=changed[i.id][1]; }
   const items = [
-    ['miser','守财奴戒指',40,'每10铜钱伤害+1%，最多6%',{miser:1},'piggy'],
+    ['miser','守财奴戒指',40,'按身上现有铜钱，每10铜钱伤害 +2%，最多 +16%；花掉铜钱后加成随之降低',{miser:1},'piggy'],
     ['thorn','荆棘护符',36,'实际受伤反击50格内敌人，攻击力150%，冷却3秒',{thorn:1},'amulet'],
     ['doll','替身木偶',44,'免死两次，恢复至10生命并无敌0.5秒，随后破碎',{doll:1},'cloak'],
     ['rift_eye','裂隙之眼',44,'目标有三种状态时额外15伤，不清状态，同目标3秒一次',{riftEye:1},'mana_lens'],

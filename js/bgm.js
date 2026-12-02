@@ -76,6 +76,10 @@
       if (k >= 1) { clearInterval(a._f); done && done(); }
     }, 40);
   }
+  function resumeContext(){if(AC&&['suspended','interrupted'].includes(AC.state))try{AC.resume()?.catch(()=>{});}catch(e){}}
+  function recover(){resumeContext();if(unlocked&&want&&vol>0&&au?.paused)try{au.play()?.catch(()=>{});}catch(e){}}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recover();});
+  addEventListener('pointerdown',recover);addEventListener('keydown',recover);
   function ensureAC() {
     if (!AC) {
       try {
@@ -87,7 +91,7 @@
         const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
       } catch (e) { return null; }
     }
-    if (AC.state === 'suspended') AC.resume();
+    resumeContext();
     return AC;
   }
   function syncChip(ms = 350) {
@@ -162,7 +166,7 @@
     tick(); timer = setInterval(tick, stepMs);
   }
   function start() {
-    if (!unlocked) return;
+    recover();if (!unlocked) return;
     if (cur === want) { if (au) fade(au, mp3Target(), 300); if (CHIP[cur]) syncChip(300); return; }
     const old = au; cur = want; au = null;
     if (old) fade(old, 0, outMs, () => { old.pause(); });

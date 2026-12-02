@@ -1,7 +1,10 @@
 // 11/24 音效：WebAudio 现场合成（先顶上，以后可换正式素材）。SFX.play('hit') 等；同一种声音 40ms 内只响一次，免得怪多时炸耳朵
 (() => {
   let AC = null, on = localStorage.getItem('xsyz-sfx') !== '0', VOL = (() => { const v = parseFloat(localStorage.getItem('xsyz-sfxVol')); return isNaN(v) ? (on ? .8 : 0) : Math.max(0, Math.min(1, v)); })(); const last = {};
-  const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } if (AC.state === 'suspended') AC.resume(); return AC; };
+  const resume=()=>{if(AC&&['suspended','interrupted'].includes(AC.state))try{AC.resume()?.catch(()=>{});}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume();});
+  addEventListener('pointerdown',resume);addEventListener('keydown',resume);
+  const ac = () => { if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } resume(); return AC; };
   addEventListener('pointerdown', ac, { once: true }); addEventListener('keydown', ac, { once: true });
   function tone(f0, f1, dur, type = 'square', vol = .15, delay = 0) { const a = AC; if (!a) return; const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur); g.gain.setValueAtTime(vol * VOL, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02); }
   const NB = {}; function noise(dur, vol = .2, hp = 800, delay = 0) { const a = AC; if (!a) return; const t = a.currentTime + delay, key = Math.round(dur * 100);
@@ -95,5 +98,5 @@
     mobHurt(t) { if (!on || VOL <= 0 || !AC) return; const g = mobGroup(t), k = 'mh_' + g, n = performance.now(); if (n - (last[k] || 0) < 260) return; last[k] = n; try { (MOB_H[g] || MOB_H.gob)(); } catch (e) {} },
     bossEnter(t) { if (!on || VOL <= 0 || !AC) return; const fn = BOSS_IN[t] || BOSS_IN.gob_king; try { fn(); } catch (e) {} },
     bossDie(t) { if (!on || VOL <= 0 || !AC) return; const fn = BOSS_DIE[t] || BOSS_DIE.gob_king; try { fn(); } catch (e) {} },
-    beep(f0, f1, dur = .05, type = 'square', vol = .05, dl = 0) { if (!on || VOL <= 0 || !AC) return; try { tone(f0, f1, dur, type, vol, dl); } catch (e) {} }, amb(m) { try { ambStart(m); } catch (e) {} }, unlock() { ac(); }, play(k) { if (!on || VOL <= 0 || !AC || !S[k]) return; const n = performance.now(); if (n - (last[k] || 0) < 40) return; last[k] = n; try { S[k](); } catch (e) {} }, get on() { return on && VOL > 0; }, set on(v) { on = !!v; if (on && VOL <= 0) VOL = .8; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); }, get vol() { return on ? VOL : 0; }, set vol(v) { VOL = Math.max(0, Math.min(1, v)); on = VOL > 0; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); } };
+    beep(f0, f1, dur = .05, type = 'square', vol = .05, dl = 0) { if (!on || VOL <= 0 || !AC) return; try { tone(f0, f1, dur, type, vol, dl); } catch (e) {} }, amb(m) { try { ambStart(m); } catch (e) {} }, unlock() { ac(); }, play(k) { resume(); if (!on || VOL <= 0 || !AC || !S[k]) return; const n = performance.now(); if (n - (last[k] || 0) < 40) return; last[k] = n; try { S[k](); } catch (e) {} }, get on() { return on && VOL > 0; }, set on(v) { on = !!v; if (on && VOL <= 0) VOL = .8; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); }, get vol() { return on ? VOL : 0; }, set vol(v) { VOL = Math.max(0, Math.min(1, v)); on = VOL > 0; localStorage.setItem('xsyz-sfx', on ? '1' : '0'); localStorage.setItem('xsyz-sfxVol', VOL); } };
 })();
