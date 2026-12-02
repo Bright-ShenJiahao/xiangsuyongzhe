@@ -2028,3 +2028,15 @@ body.wmdOn .wmn, body.wmdOn #wmap .cap { visibility: hidden; }
 #pause .eqD .slot.eqTarget { outline: 2px solid #ffd86a; box-shadow: 0 0 12px rgba(255, 216, 106, .65); }
 .loinfo.pop, .eqTT { z-index: 160 !important; }
 #toast { z-index: 180 !important; }
+
+/* 12/02 高塔祭坛 · 切换勇者 */
+#hswap { position: fixed; inset: 0; z-index: 200; background: rgba(8, 5, 3, .7); display: flex; align-items: center; justify-content: center; padding: 12px; }
+#hswap .hsBox { width: min(760px, 100%); max-height: 92vh; overflow: auto; padding: 16px 18px; background: #2a1e14; box-shadow: 0 0 0 4px #1a0f08, 0 0 0 8px #c89238, 0 0 0 12px #1a0f08; font-family: FCPix, monospace; color: #f4e6c4; }
+#hswap .hsHd { display: flex; align-items: center; margin-bottom: 12px; } #hswap .hsHd b { font-size: 20px; color: #ffd860; text-shadow: 2px 2px 0 #1a0f08; }
+#hswap .hsX { margin-left: auto; width: 34px; height: 34px; background: #5a2014; color: #ffe9a8; border: 0; font: 18px FCPix; cursor: pointer; box-shadow: inset 0 0 0 2px #1a0f08; }
+#hswap .hsG { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+#hswap .hsC { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: #1a120a; color: #f4e6c4; border: 0; cursor: pointer; font-family: FCPix, monospace; box-shadow: inset 0 0 0 2px #0c0805, 0 0 0 2px #6a4a24; }
+#hswap .hsC.on { box-shadow: inset 0 0 0 2px #0c0805, 0 0 0 3px #ffd860; }
+#hswap .hsC:hover { background: #2e2010; } #hswap .hsI { height: 64px; width: auto; image-rendering: pixelated; }
+#hswap .hsC span { font-size: 15px; color: #ffe9a8; } #hswap .hsC small { font-size: 11px; color: #a89070; text-align: center; line-height: 1.3; }
+#hswap .hsN { margin-top: 10px; font-size: 12px; color: #8a7a60; text-align: center; }

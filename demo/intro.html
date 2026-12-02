@@ -65,7 +65,7 @@ let pxState = 'off', pxT0 = 0, portalT = 0; const NPC = {}; for (const k of ['gu
 let HD = null;
 function pxDraw(n) { HD = null; const g = $('pc').getContext('2d'); g.imageSmoothingEnabled = false; const t = Math.max(0, (n - pxT0) / 1000), S = CW / 1672;
   if (BG.complete) g.drawImage(BG, 0, 0, CW, CH);
-  TFX(g, t, S); if (QS.has('visit')) tpDraw(g, S);
+  TFX(g, t, S); if (QS.has('visit')) { tpDraw(g, S); altarTag(g, S); }
   let ax = 835 * S, ay = 292 * S;   // 图里自带的祭坛正前方（平台前沿）
   if (walk) { stepWalk(); ax = walk.x; ay = walk.y; }
   // 召唤：光柱落下 → 勇者由像素方块拼出来 → 光散去
@@ -81,9 +81,10 @@ function pxDraw(n) { HD = null; const g = $('pc').getContext('2d'); g.imageSmoot
   // 卫兵（台阶两侧，右边翻转）；右侧大法师沿用原图朝左
   const N = k => NPC[k] && NPC[k].complete ? NPC[k] : null, foot = (im, x, y, flip) => { if (!im) return; g.save(); g.translate(Math.round(x), Math.round(y)); if (flip) g.scale(-1, 1); g.drawImage(im, -Math.round(im.width / 2), -im.height); g.restore(); };
   const gk = t > 1.7 && t < 3.2 ? 'guard_shock' : 'guard_idle' + (Math.floor(t * 1.6) % 2);
-  foot(N(gk), 505 * S, 418 * S, false); foot(N(gk), 1165 * S, 418 * S, true);
-  if (t > 1.7 && t < 3.2 && Math.floor(t * 6) % 2) { g.fillStyle = '#fff'; [[505, 418], [1165, 418]].forEach(([x, y]) => { g.fillRect(x * S - 1, y * S - 58, 3, 6); g.fillRect(x * S - 1, y * S - 50, 3, 3); }); }
-  const mk = 'mage_idle' + (Math.floor(t * 1.4) % 2); foot(N(mk), 1270 * S, 425 * S, false);
+  const VIS = QS.has('visit');   /* 12/02 从皇宫来高塔：没有 NPC，只有勇者 */
+  if (!VIS) { foot(N(gk), 505 * S, 418 * S, false); foot(N(gk), 1165 * S, 418 * S, true); }
+  if (!VIS && t > 1.7 && t < 3.2 && Math.floor(t * 6) % 2) { g.fillStyle = '#fff'; [[505, 418], [1165, 418]].forEach(([x, y]) => { g.fillRect(x * S - 1, y * S - 58, 3, 6); g.fillRect(x * S - 1, y * S - 50, 3, 3); }); }
+  const mk = 'mage_idle' + (Math.floor(t * 1.4) % 2); if (!VIS) foot(N(mk), 1270 * S, 425 * S, false);
   // 传送门：对话结束后在广场中央偏下打开（和游戏里站末的门同一套画法，战斗色）
   if (portalT) { const ph = (n - portalT) / 1000, sx = 835 * S + 10, sy = 430 * S - 30, ex = 835 * S, ey = 735 * S - 39;
     if (ph > .35 && ph < 1) { const f = (ph - .35) / .65, x = sx + (ex - sx) * f, y = sy + (ey - sy) * f - Math.sin(f * Math.PI) * 30; const gr = g.createRadialGradient(x, y, 0, x, y, 20); gr.addColorStop(0, "rgba(255,250,255,1)"); gr.addColorStop(.35, "rgba(220,200,255,.9)"); gr.addColorStop(1, 'rgba(190,160,255,0)'); g.fillStyle = gr; g.fillRect(x - 20, y - 20, 40, 40);
@@ -91,9 +92,9 @@ function pxDraw(n) { HD = null; const g = $('pc').getContext('2d'); g.imageSmoot
     if (ph > .95 && ph < 1.7) { const f = (ph - .95) / .75; g.strokeStyle = `rgba(230,215,255,${1 - f})`; g.lineWidth = 3; g.beginPath(); g.ellipse(ex, 735 * S, 10 + f * 60, 3 + f * 16, 0, 0, 7); g.stroke(); }
     if (ph > 1.25) gamePortal(g, ex, 735 * S, n / 1000, Math.min(1, (ph - 1.25) / .6)); }
   // 公主：站在台阶下
-  const px = 835 * S, py = 430 * S, pf = portalT && (n - portalT) < 1600 ? [749, 185, 48, 37, 19.6, 37] : PI[Math.floor(t * 2) % 2]; if (PR.complete) { g.drawImage(PR, pf[0], pf[1], pf[2], pf[3], px - pf[4], py - pf[5], pf[2], pf[3]); }
+  const px = 835 * S, py = 430 * S, pf = portalT && (n - portalT) < 1600 ? [749, 185, 48, 37, 19.6, 37] : PI[Math.floor(t * 2) % 2]; if (PR.complete && !VIS) { g.drawImage(PR, pf[0], pf[1], pf[2], pf[3], px - pf[4], py - pf[5], pf[2], pf[3]); }
   /* 11/25 主角在 NPC 前面：再画一次盖住；主角在火盆/树/柱子/祭坛/下栏杆后面：物体半透明盖回来 */
-  if (walk && HD) { for (const o of BUMP.concat([{ x: px, y: py }])) if (o.y < ay && ay - o.y < 46 && Math.abs(o.x - ax) < 34) { HD(); break; } }
+  if (walk && HD) { for (const o of (VIS ? [] : BUMP.concat([{ x: px, y: py }]))) if (o.y < ay && ay - o.y < 46 && Math.abs(o.x - ax) < 34) { HD(); break; } }
   if (walk) { if (!LAY) mkLay(); const hb = { x1: ax - 20, x2: ax + 20, y1: ay - 44, y2: ay }; for (const o of LAY) if (ay < o.base - 1 && hb.x2 > o.x1 && hb.x1 < o.x2 && hb.y2 > o.y1 && hb.y1 < o.y2) { g.globalAlpha = .5; g.drawImage(o.l, 0, 0); g.globalAlpha = 1; }
     if (walk.ring) EGG.ring(g, walk.ring.x, walk.ring.y, walk.ring.p); }
   if (pxState === 'on') requestAnimationFrame(pxDraw); }
@@ -128,8 +129,14 @@ async function towerBack() { const id = ++RUN; reset(); let L = []; try { L = JS
 /* 11/25 传送阵回访：从宫殿传送上来，直接站在塔顶，没有时空门；站上塔里的传送阵 2 秒回宫殿 */
 const TPI = [0, 1, 2, 3, 4].map(k => Object.assign(new Image(), { src: '../art/meta/circle' + k + '.png' })), TPX = 836, TPY = 690; let tpA = 0, tpGo = 0;
 function visitStart() { const id = ++RUN; reset(); const w = $('white'); w.style.transition = 'none'; w.style.opacity = 1; $('px').style.opacity = 1; pxT0 = performance.now() - 4000; pxState = 'on'; requestAnimationFrame(pxDraw);
-  walk = { x: 835 * CW / 1672, y: 292 * CW / 1672 }; $('play').style.display = 'none'; $('cap').textContent = matchMedia('(pointer:coarse)').matches ? '按住屏幕拖动；站上法阵 2 秒回宫殿' : 'WASD / 方向键移动；站上法阵 2 秒回宫殿'; setTimeout(() => { w.style.transition = 'opacity .8s'; w.style.opacity = 0; }, 80); }
+  walk = { x: 835 * CW / 1672, y: 520 * CW / 1672 }; $('play').style.display = 'none'; $('cap').textContent = matchMedia('(pointer:coarse)').matches ? '按住屏幕拖动；站上法阵 2 秒回宫殿；走到祭坛前切换勇者' : 'WASD / 方向键移动；站上法阵 2 秒回宫殿；走到祭坛前切换勇者'; setTimeout(() => { w.style.transition = 'opacity .8s'; w.style.opacity = 0; }, 80); }
 function tpDraw(g, S) { const f = tpA > .5 ? (Math.floor(performance.now() / 250) % 2 ? 2 : 3) : tpA > 0 ? 1 : 0, im = TPI[f]; if (im.complete && im.naturalWidth) { const w = 210 * S * 1.1, h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, TPX * S - w / 2, TPY * S + 22 * S - h * .62, w, h); } }
+/* 12/02 祭坛前（台阶下正中）站 1.5 秒 → 让外层打开「切换勇者」 */
+const ALX = 835, ALY = 300; let alT = 0, alGo = 0;
+function altarStep(dt) { if (!QS.has('visit') || tpGo || alGo || !walk) return; const X = walk.x / S1, Y = walk.y / S1, inn = !walk.mv && Math.abs(X - ALX) < 70 && Math.abs(Y - ALY) < 34;
+  if (!inn) { if (alT) { alT = 0; if (!walk.tp) walk.ring = null; } return; } alT += dt / 1.5; walk.ring = { x: walk.x, y: walk.y + 2, p: Math.min(1, alT) };
+  if (alT >= 1) { alGo = 1; walk.ring = null; parent.postMessage('heroSelect', '*'); setTimeout(() => { alGo = 0; alT = 0; }, 1500); } }
+function altarTag(g, S) { if (!QS.has('visit')) return; const x = ALX * S, y = (ALY - 40) * S, k = walk ? Math.max(0, 1 - Math.hypot(walk.x / S1 - ALX, walk.y / S1 - ALY) / 260) : 0; g.save(); g.globalAlpha = .55 + .45 * k; g.textAlign = 'center'; g.font = 'bold ' + Math.round(15 + 3 * k) + 'px WenKai, sans-serif'; g.lineWidth = 4; g.strokeStyle = '#2a1404'; g.strokeText('祭坛 · 切换勇者', x, y); g.fillStyle = '#ffe6a8'; g.fillText('祭坛 · 切换勇者', x, y); g.restore(); }
 function tpStep(dt) { if (!QS.has('visit') || tpGo) return; const X = walk.x / S1, Y = walk.y / S1, inn = !walk.mv && Math.abs(X - TPX) < 80 && Math.abs(Y - TPY) < 26, on = Math.abs(X - TPX) < 80 && Math.abs(Y - TPY) < 26;
   tpA = on ? Math.min(1, tpA + dt * 3) : Math.max(0, tpA - dt * 2); if (!inn) { walk.tp = 0; return; } walk.tp = (walk.tp || 0) + dt / 2; walk.ring = { x: walk.x, y: walk.y + 2, p: Math.min(1, walk.tp) };
   if (walk.tp >= 1) { tpGo = 1; walk.ring = null; const w = $('white'); w.style.transition = 'opacity .45s'; w.style.opacity = 1; setTimeout(() => parent.postMessage('toPalace', '*'), 520); } }
@@ -207,10 +214,10 @@ function clearWalkInput(){for(const k in KEY)KEY[k]=0;touchP=null;holdOff();}
 addEventListener('blur',clearWalkInput);addEventListener('resize',clearWalkInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearWalkInput();});
 // 11/24 塔顶走动时：NPC 挡路（只挡脚下），碰一下就冒一句话（同一人 2 秒内不重复）
-const S1 = CW / 1672, BUMP = [{ who: '露米娜', x: 835 * S1, y: 430 * S1, L: ['拜托了，勇者大人。', '传送门就在前面。', '……请一定要回来。'] },
+const S1 = CW / 1672, BUMP0 = [{ who: '露米娜', x: 835 * S1, y: 430 * S1, L: ['拜托了，勇者大人。', '传送门就在前面。', '……请一定要回来。'] },
   { who: '大法师', x: 1270 * S1, y: 425 * S1, L: ['别碰祭坛，那是召唤你用的。', '哥布林怕火，大概吧。', '年轻人，走路看路。'] },
   { who: '士兵甲', x: 505 * S1, y: 418 * S1, L: ['勇者大人！……您看起来好普通。', '森林那边，我们已经三天没睡了。', '别挤，我在站岗。'] },
-  { who: '士兵乙', x: 1165 * S1, y: 418 * S1, L: ['门在下面，不在我身上。', '我也想去，可是队长不让。', '您的剑……是玩具吗？'] }];
+  { who: '士兵乙', x: 1165 * S1, y: 418 * S1, L: ['门在下面，不在我身上。', '我也想去，可是队长不让。', '您的剑……是玩具吗？'] }]; const BUMP = QS.has('visit') ? [] : BUMP0;
 const hitNPC = (x, y) => BUMP.find(o => Math.hypot((x - o.x) / 14, (y - o.y) / 7) < 1);
 function bumpSay(o) { const n = performance.now(); if (n - (o.t || -9e9) < 3500) return; o.t = n; o.i = ((o.i == null ? -1 : o.i) + 1) % o.L.length;
   const b = $('bub'), c = $('pc').getBoundingClientRect(); b.textContent = o.L[o.i]; b.style.left = c.left + o.x / CW * c.width + 'px'; b.style.top = c.top + (o.y - 62) / CH * c.height + 'px'; b.style.display = 'block'; clearTimeout(bumpSay.tm); bumpSay.tm = setTimeout(() => b.style.display = 'none', 3500); }
@@ -226,7 +233,7 @@ function eggStep(dt) { walk.ring = null; if (walk.mv) { walk.sp = null; walk.sp0
 function stepWalk() { const n = performance.now(), dt = Math.min(.05, (n - (wLast || n)) / 1000); wLast = n; let dx = (KEY.KeyD || KEY.ArrowRight ? 1 : 0) - (KEY.KeyA || KEY.ArrowLeft ? 1 : 0), dy = (KEY.KeyS || KEY.ArrowDown ? 1 : 0) - (KEY.KeyW || KEY.ArrowUp ? 1 : 0);
   if (touchP) { const c = $('pc').getBoundingClientRect(), tx = (touchP.clientX - c.left) / c.width * CW, ty = (touchP.clientY - c.top) / c.height * CH; dx = tx - walk.x; dy = ty - walk.y; }
   const l = Math.hypot(dx, dy); walk.mv = l > (touchP ? 2 : 0); if (Math.abs(dx) > .5) walk.f = dx < 0 ? -1 : 1; if (walk.mv && (walk.st = (walk.st || 0) - dt) <= 0) { walk.st = .3; FS('step'); } if (walk.mv) { const nx = walk.x + dx / l * 110 * dt, ny = walk.y + dy / l * 110 * dt; let o = hitNPC(nx, walk.y); if (!o) { if (okW(nx, walk.y)) walk.x = nx; } else bumpSay(o); o = hitNPC(walk.x, ny); if (!o) { if (okW(walk.x, ny)) walk.y = ny; } else bumpSay(o); }
-  if (window.EGG && GAME) eggStep(dt); tpStep(dt);
+  if (window.EGG && GAME) eggStep(dt); tpStep(dt); altarStep(dt);
   walk.x = Math.max(95 * S1, Math.min(1580 * S1, walk.x)); walk.y = Math.max(138 * S1, Math.min(770 * S1, walk.y));   /* 11/25 夹边跟 WALKR 一致（旧夹边把祭台一带挡在外面） */
   if (!QS.has('visit') && Math.hypot(walk.x - 835 * CW / 1672, (walk.y - 735 * CW / 1672) * 1.4) < 18 && !walk.done) { walk.done = 1; FS('whoosh'); $('cap').textContent = ''; $('white').style.transition = 'opacity .5s'; $('white').style.opacity = 1; setTimeout(done, 550); } }
 </script></body></html>

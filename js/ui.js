@@ -832,10 +832,20 @@
     overlay('pause', true);
     CAMP.openPalace({ tab: tab || 'shu', onClose: close });
   }
+  /* 12/02 高塔祭坛「切换勇者」：以后逐个解锁，暂时全部开放（公主仍是剧情人物，不在列表里） */
+  function heroSwap(done) { if ($('hswap')) return; const cur = store.get('hero') || 'm', w = store.get('weapon') || 'sword', box = document.createElement('div'); box.id = 'hswap';
+    box.innerHTML = '<div class="hsBox"><div class="hsHd"><b>祭坛 · 切换勇者</b><button class="hsX">×</button></div><div class="hsG"></div><p class="hsN">以后需要解锁，现在全部开放</p></div>';
+    const G = box.querySelector('.hsG'), close = () => box.remove();
+    for (const h of DATA.heroes.filter(x => x.id !== 'p')) { const b = document.createElement('button'); b.className = 'hsC' + (h.id === cur ? ' on' : '');
+      try { const cr = SPR.crop(SPR.heroSet(h.id, w), w + '.idle', 0) || SPR.crop(SPR.heroSet(h.id, 'sword'), 'sword.idle', 0); if (cr) { cr.c.className = 'hsI'; b.appendChild(cr.c); } } catch (x) {}
+      b.insertAdjacentHTML('beforeend', `<span>${h.name}</span><small>${h.pn || ''}${h.perk ? '：' + h.perk : ''}</small>`);
+      b.onclick = () => { store.set('hero', h.id); try { SFX.play('pick'); } catch (x) {} close(); done(h.id); }; G.appendChild(b); }
+    box.querySelector('.hsX').onclick = close; box.onclick = e => { if (e.target === box) close(); }; document.body.appendChild(box); }
   function hubMsgs(f, go) {
     const finishHub = () => { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); };
     const on = e => {
       if (e.source !== f.contentWindow || e.origin !== location.origin) return;
+      if (e.data === 'heroSelect') { heroSwap(id => { f.src = 'demo/intro.html?game&visit&h=' + id + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); }); return; }
       if (e.data === 'toTower') { f.src = 'demo/intro.html?game&visit&h=' + (store.get('hero') || 'm') + '&w=' + (store.get('weapon') || 'sword') + '&v=' + Date.now(); return; }
       if (e.data === 'openHeroPrep' || (typeof e.data === 'string' && e.data.startsWith('openHeroPrep:'))) {
         const tab = e.data.includes(':') ? e.data.split(':')[1] : 'shu';
