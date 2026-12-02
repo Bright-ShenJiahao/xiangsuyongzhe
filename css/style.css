@@ -2407,3 +2407,15 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 }
 #camp.fshop .fsFoot .pc, #camp.fshop .fdBuy .pc { background: #e8a830 !important; border: none !important; }
 @media (orientation: portrait), (max-width: 760px) { #camp.fshop .fsPr em { font-size: 9px; margin-left: 0; } }
+/* 12/03 货架 6×2 = 12 格；详情栏固定高度，选不同商品时整个商店框不再变大变小 */
+#camp.fshop .fsGrid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; align-content: start; }
+#camp.fshop .fsCell.fsLock { cursor: default; box-shadow: 0 0 0 3px #4a3a2a; filter: brightness(.55); }
+#camp.fshop .fsCell.fsLock .fsIc img { width: 70% !important; }
+#camp.fshop .fs2 { grid-template-columns: minmax(0, 1fr) 300px; align-items: stretch; }
+#camp.fshop .fsDet { height: 360px; min-height: 0; overflow: hidden; }
+#camp.fshop .fdDesc { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+@media (orientation: portrait), (max-width: 760px) {
+  #camp.fshop .fs2 { grid-template-columns: 1fr; }
+  #camp.fshop .fsDet { height: 250px; }
+  #camp.fshop .fsCell.fsLock .fsNm { display: none; }
+}

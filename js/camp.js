@@ -523,6 +523,7 @@
       c.onclick = () => sel_(i); if (matchMedia('(hover: hover)').matches) c.onmouseenter = () => sel_(i);
       grid.appendChild(c); return c;
     });
+    for (let k = list.length; k < 12; k++) { const c = document.createElement('div'); c.className = 'fsCell fsLock'; c.title = '四叶草：商店选项 +1'; c.innerHTML = '<span class="fsIc"><img src="art/ui2/px/slot_lock.png" alt=""></span><span class="fsNm">四叶草专用</span><span class="fsPr">—</span>'; grid.appendChild(c); }   /* 12/03 第 12 格：没带四叶草时锁着 */
     function sel_(i) { fsSel = i; cells.forEach((c, k) => c.classList.toggle('on', k === i)); drawDet(); }
     function drawDet() {
       const o = list[fsSel]; det.innerHTML = ''; if (!o) return;
@@ -551,11 +552,11 @@
     }
     fsKey = e => { const n = list.length; if (!n) return false;
       if (e.key === 'ArrowRight') sel_((fsSel + 1) % n); else if (e.key === 'ArrowLeft') sel_((fsSel + n - 1) % n);
-      else if (e.key === 'ArrowDown') sel_(Math.min(n - 1, fsSel + 5)); else if (e.key === 'ArrowUp') sel_(Math.max(0, fsSel - 5));
+      else if (e.key === 'ArrowDown') sel_(Math.min(n - 1, fsSel + 6)); else if (e.key === 'ArrowUp') sel_(Math.max(0, fsSel - 6));
       else if (e.key === 'Enter') { const ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && !ae.classList.contains('fsCell') && !ae.classList.contains('fdBtn')) return false; const o = list[fsSel]; buy(o, priceOf(o)[1]); } else return false; return true; };
     drawDet();
     const [c0, c1, c2] = DATA.price.refresh, cost = (fx.freeRoll && !r.rr) ? 0 : Math.round((c0 + c1 * (rep.st - 1) + c2 * r.rr) * (1 + (fx.reroll || 0))), left = DATA.price.refreshMax + MLm('reroll') - r.rr;
-    const w = document.createElement('div'); w.className = 'fsFoot'; const rb = document.createElement('button'); rb.className = 'btn'; rb.innerHTML = `翻一翻货架 <span class="pc"></span>${cost} <small>(${left}/${DATA.price.refreshMax + MLm('reroll')})</small>`; rb.disabled = left <= 0;
+    const w = document.createElement('div'); w.className = 'fsFoot'; const rb = document.createElement('button'); rb.className = 'btn'; rb.innerHTML = `翻一翻货架 ${UI.piH('coin', 1)}${cost} <small>(${left}/${DATA.price.refreshMax + MLm('reroll')})</small>`; rb.disabled = left <= 0;
     rb.onclick = () => { if (r.coins < cost) return toast('铜钱不够'); r.coins -= cost; r.rr++; r.shop = rollShop(); fsSel = 0; render(); }; w.appendChild(rb); body.appendChild(w);
   }
   let fsKey = null;
@@ -588,7 +589,7 @@
       const RL = [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI];
       if (RL.length) RL[Math.random() * RL.length | 0].sale = true;
       return RL; }
-    /* 12/03 货架固定 10 件：3 本技能书 → 2 个印记 → 5 件随机（宝物可多件；水晶、回血药水、补给、手册每种最多 1 件），随机 1 件 6 折 */
+    /* 12/03 货架：3 本技能书 → 2 个印记 → 6 件随机（宝物可多件；水晶、回血药水、补给、手册每种最多 1 件），随机 1 件 6 折 */
     const ok = DATA.shopOathPool(r), oaths = [], gen = shuffle(ok.filter(id => !DATA.oaths[id].w && !DATA.oaths[id].mv)), rest = shuffle(ok.slice());
     for (const id of gen.concat(rest)) { if (oaths.length >= 2) break; if (!oaths.includes(id)) oaths.push(id); }
     const stKey = `${r.chapter || 1}:${rep.st}`, singles = [{ kind: 'cry', id: 'cry', n: 4, price: 30 }, { kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) }];
@@ -596,9 +597,11 @@
     const man = []; if (r.trainingBoughtSt !== stKey) man.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st >= 5) man.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
     if (r.slots.some(b => b?.job && !b.job.final && (b.job.progress || 0) < JOBS.PROGRESS_MAX)) man.push({ kind: 'manual', id: 'whetstone', price: 48, fixedPrice: true }); if (man.length) singles.push(man[Math.random() * man.length | 0]);
     const itemsAll = shuffle(DATA.itemPool(r)).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));
-    const tok = shuffle(singles.concat(itemsAll.slice(0, 5)));   // 候选：每种单件 + 最多 5 件宝物，洗牌后取 5
-    let rnd = tok.slice(0, 5); if (MLm('potstock') && !rnd.some(o => o.kind === 'pot')) rnd[4] = singles[1];   /* 血瓶常备：必出回血药水 */
-    for (let k = 5; rnd.length < 5 && k < tok.length; k++) rnd.push(tok[k]);
+    /* 12/03 货架 12 格：平时 11 件（随机 6 件），第 12 格留给四叶草（商店选项 +1 → 多 1 件宝物） */
+    const NR = 6, tok = shuffle(singles.concat(itemsAll.slice(0, NR)));   // 候选：每种单件 + 最多 NR 件宝物，洗牌后取 NR
+    let rnd = tok.slice(0, NR); if (MLm('potstock') && !rnd.some(o => o.kind === 'pot')) rnd[NR - 1] = singles[1];   /* 血瓶常备：必出回血药水 */
+    for (let k = NR; rnd.length < NR && k < tok.length; k++) rnd.push(tok[k]);
+    if (Math.max(0, Math.floor(B().hero()?.fx?.options || 0)) > 0) { const ex = itemsAll.find(i => !rnd.some(o => o.kind === 'item' && o.id === i.id)); if (ex) rnd.push(Object.assign({}, ex, { clover: 1 })); }
     const L = books.concat(oaths.map(id => ({ kind: 'oath', id, price: 38 })), rnd);
     if (L.length) L[Math.random() * L.length | 0].sale = true;
     return L;
