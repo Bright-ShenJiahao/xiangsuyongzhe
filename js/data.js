@@ -677,7 +677,38 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
     return [i,grade||((v)=>v<.5?1:v<.85?2:3)(Math.random()),DATA.affixes[i][2]==='tag'?tags[Math.random()*tags.length|0]:undefined].filter(x=>x!==undefined);
   };
   DATA.affixCount = t => t===1?(Math.random()<.5?1:0):t===2?1:2;
-  DATA.makeWeapon = (r,t) => {const aff=[];for(let i=0,n=DATA.affixCount(t);i<n;i++){const a=DATA.rollAffix(r,new Set(aff.map(x=>x[0])));if(a)aff.push(a);}return {k:'w',t,aff};};
+  DATA.makeWeapon = (r,t) => {const w=typeof r==='string'?r:(r?.weapon||'sword');const aff=[];for(let i=0,n=DATA.affixCount(t);i<n;i++){const a=DATA.rollAffix({weapon:w},new Set(aff.map(x=>x[0])));if(a)aff.push(a);}return {k:'w',w,t,aff};};
+  /* 永久装备存档（皇宫兵器库购买、勇者属性穿脱强化、出发带入局内只读；新存档 6 格全空） */
+  DATA.armoryPrice = { weapon: [60, 150, 600], armor: [40, 100, 400], stone: [10, 25, 60] };
+  DATA.slotUnlock = { 2: 100, 3: 300 };
+  DATA.slotTierCost = { 1: [0, 80, 200], 2: [0, 120, 260], 3: [0, 160, 320] };
+  DATA.gearStore = {
+    empty: () => ({ eq: { main: null, helm: null, armor: null, belt: null, boots: null, acc: null }, gbag: [], stones: { 1: 0, 2: 0, 3: 0 } }),
+    load() {
+      const base = this.empty();
+      try {
+        const raw = JSON.parse(localStorage.getItem('xsyz-gear') || 'null');
+        if (raw && typeof raw === 'object') {
+          if (raw.eq && typeof raw.eq === 'object') {
+            for (const k of ['main', 'helm', 'armor', 'belt', 'boots', 'acc']) {
+              const it = raw.eq[k];
+              if (!it) continue;
+              if (k === 'main' && it.t) base.eq.main = { k: 'w', w: it.w || 'sword', t: it.t, aff: Array.isArray(it.aff) ? it.aff : [] };
+              else if (k !== 'main' && it.id && DATA.gear[it.id]) base.eq[k] = { k: 'g', id: it.id, t: it.t || 1, aff: Array.isArray(it.aff) ? it.aff : [] };
+            }
+          }
+          if (Array.isArray(raw.gbag)) {
+            base.gbag = raw.gbag.filter(it => it && ((it.k === 'w' && it.t) || (it.id && DATA.gear[it.id]))).map(it => it.k === 'w' ? { k: 'w', w: it.w || 'sword', t: it.t, aff: Array.isArray(it.aff) ? it.aff : [] } : { k: 'g', id: it.id, t: it.t || 1, aff: Array.isArray(it.aff) ? it.aff : [] });
+          }
+          if (raw.stones && typeof raw.stones === 'object') {
+            for (const t of [1, 2, 3]) base.stones[t] = Math.max(0, +raw.stones[t] || 0);
+          }
+        }
+      } catch (e) {}
+      return base;
+    },
+    save(g) { try { localStorage.setItem('xsyz-gear', JSON.stringify(g)); } catch (e) {} }
+  };
 })();
 // 旧技能补齐标签，与词条和跨系判断使用同一份数据。
 for (const [id,s] of Object.entries(DATA.skills)) if(!s.tags) {

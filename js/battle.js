@@ -126,13 +126,15 @@
     cam.snap = true; hero = { gap: 0, rollBuf: 0, x: MAPW / 2, y: (g.y0 + g.y1) / 2, hp: 0, maxHp: 0, f: 1, t: 0, roll: 0, rollCd: 0, inv: 0, hurtT: 0, atkT: 0, moving: false, cd: .6, dead: false,
       m: { dmg: 1, spd: 1, area: 1, move: 1 }, critP: .01, critM: .01, critMulP: 1.5, critMulM: 1.5, eva: 0, pIn: 1, mIn: 1, xpMul: 1, fx: {}, A: {} };
     // 这一局的全部状态：属性、修炼加的点、技能栏、背包、铜钱
-    try { SEEN.add('s:' + (b.book1 || b.skill || b.weapon || 'sword')); if (b.book2) SEEN.add('s:' + b.book2); } catch (e) {}
+    try { SEEN.add('s:' + (b.book1 || b.skill || b.weapon || 'sword')); if (b.book2) SEEN.add('s:' + b.book2); if (b.book3) SEEN.add('s:' + b.book3); } catch (e) {}
     const A1 = {}; for (const a of DATA.attrs) A1[a.id] = (b.attrs && b.attrs[a.id] != null ? b.attrs[a.id] : DATA.attrBase) + ML('a_' + a.id);
+    const permGear = (o.resume?.RUN?.challenge || b.challenge) ? DATA.gearStore.empty() : DATA.gearStore.load();
     RUN = { challenge: o.resume?.RUN?.challenge || b.challenge || null, title: b.title || null, hero: b.hero || 'm', weapon: b.weapon, attrs: A1, habit: b.habit || null, train: {}, pts: 0,   /* 11/22 属性加点删除，只靠修炼 */ alloc: {}, tmp: {}, slots: Array(DATA.slotsMax).fill(null), open: DATA.slotsOpen,
-      bag: Array(DATA.bagSize).fill(null), gear: Array(DATA.gearSize).fill(null), oath: Array(DATA.oathSize).fill(null), mv: [{ kind: 'oath', id: 'traveler', lv: 1, mv: true }], eq: { main: { t: 1, aff: [] } }, gbag: [], stones: { 1: 0, 2: 0, 3: 0 }, coins: 0, si: 0, xiu: 0, dmgAll: {}, dmgW: {}, xopt: null, xrr: 0, shop: null, rr: 0, bought: {} };
+      bag: Array(DATA.bagSize).fill(null), gear: Array(DATA.gearSize).fill(null), oath: Array(DATA.oathSize).fill(null), mv: [{ kind: 'oath', id: 'traveler', lv: 1, mv: true }], eq: JSON.parse(JSON.stringify(permGear.eq)), gbag: [], stones: { 1: 0, 2: 0, 3: 0 }, coins: 0, si: 0, xiu: 0, dmgAll: {}, dmgW: {}, xopt: null, xrr: 0, shop: null, rr: 0, bought: {} };
     CHALLENGE.activate(RUN);
     RUN.slots[0] = { id: (b.book1 && DATA.skills[b.book1]) ? b.book1 : (b.skill && DATA.skills[b.skill] && DATA.skills[b.skill].w === b.weapon) ? b.skill : (DATA.weapons[b.weapon]?.start || b.weapon), lv: 1, xp: 0 };   /* 起手技能书 */
     if (b.book2 && DATA.skills[b.book2] && ML('slot2') && b.book2 !== RUN.slots[0].id) RUN.slots[1] = { id: b.book2, lv: 1, xp: 0 };   /* 解锁了第 2 格就多带一本 */
+    if (b.book3 && DATA.skills[b.book3] && ML('slot3') && b.book3 !== RUN.slots[0].id && b.book3 !== (RUN.slots[1]?.id || '')) RUN.slots[2] = { id: b.book3, lv: 1, xp: 0 };   /* 解锁了第 3 格就多带第三本 */
     RUN.heat = RUN.challenge ? {} : HEATLS(); RUN.hpCut = .1 * (RUN.heat.life || 0); careerColorSync();   /* 世界地图难度热度（无需解锁即可生效） */
     recompute(); RUN.coins = DATA.econ.startCoin + (hero.fx.coin || 0) + 20 * ML('coin') + (RUN.challenge?0:(+localStorage.getItem('xsyz-bonusCoin') || 0)); if(!RUN.challenge)localStorage.removeItem('xsyz-bonusCoin');   /* 11/25 彩蛋铜钱：下一局开局带上，一次性 */ RUN.lives = 1; RUN.livesUsed = 0; RUN.reviveUsed = false; RUN.lightShield = ML('lightshield');
     jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; fx = FXQUALITY.list(80); parts = FXQUALITY.list(400,true); nums = []; tele = []; burns = FXQUALITY.list(40); pend = []; warns.length = 0;
@@ -161,11 +163,11 @@
   const META = () => { try { return JSON.parse(localStorage.getItem('xsyz-meta') || '{}'); } catch (e) { return {}; } }, ML = id => (opt?.resume?.RUN?.challenge || opt?.build?.challenge) ? 0 : META()[id] || 0, HEATLS = () => { try { return JSON.parse(localStorage.getItem('xsyz-heat') || '{}'); } catch (e) { return {}; } }, HT = k => (RUN && RUN.heat && RUN.heat[k]) || 0, HH = () => HT('mob') + HT('dmg') + HT('life');   /* 11/25 誓约热度：怪物数量 / 怪物伤害 / 自身生命 */
   function addCrystal(n, x, y) { if (RUN.challenge || !n) return; if (HH()) n = Math.max(n, Math.round(n * (1 + .12 * HH()))); try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + n); } catch (e) {} RUN.cry = (RUN.cry || 0) + n; nums.push({ x, y: y - 60 * K, txt: '+' + n + ' 水晶', t: 0, col: '#9fe6ff' }); }
   function applyCrystalBonus(amount) { const lv = ML('cryup'); if (!lv || !amount || RUN.challenge) return 0; const add = Math.ceil(amount * .05 * lv); if (add > 0) { try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + add); } catch (e) {} RUN.cry = (RUN.cry || 0) + add; } return add; }
-  // 11/25 装备：本局有效。武器三阶 + 附魔词条 + 各部位属性
-  function gs() { const r = RUN; if (!r.eq) r.eq = {}; if (!r.eq.main) r.eq.main = { t: 1, aff: [] }; if (!r.gbag) r.gbag = []; if (!r.stones) r.stones = { 1: 0, 2: 0, 3: 0 }; return r; }
-  function gearFx() { gs(); const g = {}, o = { g, dmgP: 0, dmgM: 0, wd: 0, a: { crit: 0, critMul: 0, spd: 0, area: 0, elite: 0 } }, m = RUN.eq.main; o.wd = DATA.weaponDmg[(m.t || 1) - 1] || 0;
-    for (const a of m.aff || []) { const A = DATA.affixes[a[0]]; if (A) { const key=A[2]==='tag'?'tag_'+a[2]:A[2]; o.a[key]=(o.a[key]||0)+A[1][a[1]-1]/100; } }
-    for (const [k, it] of Object.entries(RUN.eq)) { if (k === 'main' || !it || (k === 'off' && RUN.weapon !== 'sword')) continue; const D = DATA.gear[it.id], st = D && D.st[(it.t || 1) - 1]; if (!st) continue; for (const [key, v] of Object.entries(st)) { if (key === 'dmgP') o.dmgP += v; else if (key === 'dmgM') o.dmgM += v; else g[key] = (g[key] || 0) + v; } }
+  /* 装备：由皇宫永久穿戴带入本局（只读，新存档 6 格全空） */
+  function gs() { const r = RUN; if (!r.eq) r.eq = { main: null, helm: null, armor: null, belt: null, boots: null, acc: null }; if (!r.gbag) r.gbag = []; if (!r.stones) r.stones = { 1: 0, 2: 0, 3: 0 }; return r; }
+  function gearFx() { gs(); const g = {}, o = { g, dmgP: 0, dmgM: 0, wd: 0, a: { crit: 0, critMul: 0, spd: 0, area: 0, elite: 0 } }, m = RUN.eq.main; o.wd = m ? (DATA.weaponDmg[(m.t || 1) - 1] || 0) : 0;
+    for (const it of Object.values(RUN.eq)) { if (!it || !it.aff) continue; for (const a of it.aff) { const A = DATA.affixes[a[0]]; if (A) { const key=A[2]==='tag'?'tag_'+a[2]:A[2]; o.a[key]=(o.a[key]||0)+A[1][a[1]-1]/100; } } }
+    for (const [k, it] of Object.entries(RUN.eq)) { if (k === 'main' || !it) continue; const D = DATA.gear[it.id], st = D && D.st[(it.t || 1) - 1]; if (!st) continue; for (const [key, v] of Object.entries(st)) { if (key === 'dmgP') o.dmgP += v; else if (key === 'dmgM') o.dmgM += v; else g[key] = (g[key] || 0) + v; } }
     return o; }
   function careerColorSync(){const books=RUN.slots.filter(b=>b?.job);hero.jobColor=books.some(b=>b.job.final)?'#ffd36a':books.length?({sword:'#83ed8a',spear:'#72d9ff',bow:'#e5edff',staff:'#ff8af2',gun:'#70f2ff',common:'#ffd46e',tome:'#ffe6a2',scythe:'#bb8bdf'}[books[0].job.families[0]]):null;}
   function recompute() {
@@ -501,7 +503,7 @@
   function nearest(maxD = 1e9) { let b = null, bd = maxD; for (const z of foes) if (!z.dead && !z.flee) { const d = dist(z, hero); if (d < bd) { bd = d; b = z; } } const pr = nearestProp(Math.min(maxD, maxReach())); if (pr && (!b || dist(pr, hero) <= bd)) return pr; return b; }
   // 熟练度：每本书出手一次 +1，7 格（DATA.prof）；第 2/4/6 格伤害 +10%，第 7 格前摇后摇各快 0.05 秒
   const profL = sk => { if (sk?.job) return 7; const k = Math.max(.5, 1 - .05 * ML('xp')); let L = 0; for (const n of DATA.prof) if ((sk.xp || 0) >= Math.max(1, n * k)) L++; return L; };
-  function skillDmg(S, sk) { const L = profL(sk), w = DATA.SYSK[S.sys], f = hero.fx || {}; const bonus = (hero.cs ? hero.cs.mul - 1 : 0) + (f.dmg || 0) + (f.miser?Math.min(.06,Math.floor(RUN.coins/10)*.01):0) + (f.perfect&&hero.hp>=hero.maxHp?f.perfect:0) + (OB('ballistics')&&RUN.oath[0]?.id!=='ballistics'?.2*OB('ballistics'):0) + (f['sdmg_' + w] || 0) + (f.low && hero.hp < hero.maxHp * .3 ? f.low : 0) + (RUN.hero === 'p' && S.sys === '法杖' ? .1 : 0) + .06 * (hero.A[S.type] || 0) + .03 * (G.lv - 1) + (TT().dmg || 0) + .03 * ML('pow') + ((hero.setF || {}).dmg || 0) + (w === RUN.weapon && hero.gx ? hero.gx.wd : 0) + .1 * Math.floor(L / 2) + (G.wi === 0 ? f.firstWave || 0 : 0); return S.dmg * (1 + bonus); }
+  function skillDmg(S, sk) { const L = profL(sk), w = DATA.SYSK[S.sys], f = hero.fx || {}, eqW = RUN.eq?.main?.w || RUN.weapon; const bonus = (hero.cs ? hero.cs.mul - 1 : 0) + (f.dmg || 0) + (f.miser?Math.min(.06,Math.floor(RUN.coins/10)*.01):0) + (f.perfect&&hero.hp>=hero.maxHp?f.perfect:0) + (OB('ballistics')&&RUN.oath[0]?.id!=='ballistics'?.2*OB('ballistics'):0) + (f['sdmg_' + w] || 0) + (f.low && hero.hp < hero.maxHp * .3 ? f.low : 0) + (RUN.hero === 'p' && S.sys === '法杖' ? .1 : 0) + .06 * (hero.A[S.type] || 0) + .03 * (G.lv - 1) + (TT().dmg || 0) + .03 * ML('pow') + ((hero.setF || {}).dmg || 0) + (w === eqW && hero.gx ? hero.gx.wd : 0) + .1 * Math.floor(L / 2) + (G.wi === 0 ? f.firstWave || 0 : 0); return S.dmg * (1 + bonus); }
   /* 前摇 / 后摇：敏捷的出手速度与局外「出手速度」（技能冷却 −2%/级）一起缩短 */
   function skillT(S, sk) { const L = profL(sk), sp = Math.min(1.3, (hero.m.spd || 1) * (1 + ((hero.fx || {})['sspd_' + DATA.SYSK[S.sys]] || 0))); const oil=hero.oilT>0?1.08:1, hm = Math.max(.5, 1 - .02 * ML('haste')); let wu = S.wu; if (S.charge && L >= 3) wu = S.kind === 'pierce' || sk.id === 'pierce' ? .45 : .5; const cut = L >= 7 ? .05 : 0; return { wu: Math.max(.08, (wu - cut) * hm / Math.min(1.3,sp*oil)), rc: Math.max(.08, (S.rc - cut) * hm / Math.min(1.3,sp*oil)) }; }
   const nextSlot = () => { for (let k = 0; k < RUN.open; k++) { const i = (RUN.si + k) % RUN.open; if (RUN.slots[i]) return i; } return -1; };
@@ -536,7 +538,7 @@
       if(!r){hero.cs=null;hero.sequence=null;RUN.si=(c.i+1)%RUN.open;hero.gap=.18;return;}   // 场上没敌人了：不放，等下一个敌人
       c.released = true; c.career.a = c.a;
       { const w = c.S.w; SFX.play(w === 'gun' ? 'arrow' : w === 'bow' ? 'arrow' : w === 'staff' ? 'magic' : 'swing'); if (w === 'sword' || w === 'spear') { G.kx = Math.cos(c.a) * 3; G.ky = Math.sin(c.a) * 2; } }   // 11/24 出招声 + 镜头后坐
-      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === RUN.weapon && (RUN.eq.main.t || 1) === 1 ? 1.1 : 1)); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
+      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === RUN.weapon && RUN.eq?.main && RUN.eq.main.t === 1 ? 1.1 : 1)); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
       if (r !== true && r.hold) { c.ph = 'hold'; c.t = 0; c.dur = r.hold; c.move = r.move || 1; return; }
       c.ph = 'rc'; c.t = 0; c.dur = c.rc; return; }
     if (c.ph === 'hold') { if (c.t >= c.dur) { SK.chEnd(); c.ph = 'rc'; c.t = 0; c.dur = c.rc; } return; }
@@ -723,7 +725,7 @@
   }
   // 一波结算：铜钱、经验、回血、战利品（固定书、精英 / 小头目掉落）
   function waveEnd() {
-    if(RUN.challenge?.mode==='endless'){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);G.paused=false;G.endT=null;healHero(DATA.econ.waveHeal);if(G.wi<STN().waves.length-1)nextPhase();else{G.st++;G.wi=-1;gearDrop();nextWave();}return;}
+    if(RUN.challenge?.mode==='endless'){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);G.paused=false;G.endT=null;healHero(DATA.econ.waveHeal);if(G.wi<STN().waves.length-1)nextPhase();else{G.st++;G.wi=-1;nextWave();}return;}
     G.paused = true; foes = foes.filter(z => !z.flee); if (hero.cs) { if (hero.cs.ph === 'hold') SK.chEnd(); hero.cs = null; } SK.reset(); hero.sequence = null; const E = DATA.econ, fx = hero.fx, cl = G.cleared && !G.timeout;
     const cw = Math.round((E.waveCoin[0] + E.waveCoin[1] * (G.st - 1) + (cl ? E.clear : 0) + (fx.waveCoin || 0)) * (1 + (fx.coinMul || 0)) * (G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1));
     { const left = G.gc.reduce((a, c) => a + c.v, 0) + (G.thief ? G.thief.bag : 0);
@@ -743,20 +745,11 @@
     for (const d of G.drops) { if (d.kind === 'manual') { loot.push({ kind: 'manual', id: d.id }); continue; } if (d.kind === 'use') { loot.push({ kind: 'use', id: d.id || 'meat' }); continue; } const pool = ITEMS(); if (d.kind !== 'book' && !pool.length) { RUN.coins += 20; continue; } loot.push(d.kind === 'book' && ids.length ? { kind: 'book', id: pickNew() } : { kind: 'item', id: pick(pool)?.id }); }
     if (!loot.length && Math.random() < .3) loot.push({ kind: 'use', id: 'meat' });
     const last = G.wi === STN().waves.length - 1 || !!(STN().waves[G.wi + 1] || {}).boss;
-    gearDrop();
     fieldEnd(loot, cw); try { window.BGM && BGM.duck(true); } catch (e) {}
   }
-  // ---------- 11/22 站末在战场上结算（哈迪斯式）：掉落在地上走过去捡；公主在中间，靠近她跳 3 个修炼光球 + 1 颗刷新水晶；地精商人；三扇门 ----------
+  /* 局内不再掉落任何装备和强化石（改在皇宫卫队长兵器库购买） */
   const IMG = {}; const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'art/ui2/' + n + '.png' }));
-  // 11/25 站末自动掉装备 / 附魔石（直接进装备栏的物品栏，弹提示）
-  function gearDrop(one=false) { gs(); const st = G.st, tier = st <= 3 ? 1 : st <= 6 ? 2 : 3, got = [], P = a => a[Math.random() * a.length | 0], stone = t => { RUN.stones[t]++; got.push(DATA.stoneNames[t] + '附魔石'); };
-    if(!one){if (Math.random() < .6) stone(1); if (st >= 3 && Math.random() < .35) stone(2); if (st >= 6 && Math.random() < .25) stone(3);}
-    if ((one || Math.random() < .5) && RUN.gbag.length < 16) {
-      const best = Math.max(RUN.eq.main.t || 1, ...RUN.gbag.filter(x => x.k === 'w').map(x => x.t));
-      if (tier > best && Math.random() < .35) { RUN.gbag.push(DATA.makeWeapon(RUN,tier)); got.push(DATA.weaponNames[RUN.weapon][tier - 1]); }
-      else { const id = P(Object.keys(DATA.gear).filter(k => !(DATA.gear[k].sword && RUN.weapon !== 'sword'))), t = Math.max(1, tier - (Math.random() < .5 ? 1 : 0)); RUN.gbag.push({ k: 'g', id, t }); got.push(DATA.gear[id].names[t - 1]); } }
-    if (got.length) UI.feed('获得：' + got.join('、') + '（装备页 · 物品栏）');
-    const free = 16 - RUN.gbag.length; if (free <= 2) UI.feed(free > 0 ? `装备物品栏快满了，只剩 ${free} 格` : '装备物品栏已满，新装备拿不了了'); }
+  function gearDrop() {}
   function fieldEnd(loot) {
     for (const o of [...RUN.bag, ...RUN.gear]) if (o) delete o.fresh;   // 站末：「新拿到」标记清掉
     G.paused = false; G.waveOn = false; const g = MAP.ground, cy = (g.y0 + g.y1) / 2 - 10 * K, [gl, gr] = ground(cy), cx = (gl + gr) / 2, ly = cy + 88 * K, n = loot.length;   // 11/23 位置按地图固定
@@ -1284,14 +1277,13 @@
     try { const R0 = JSON.parse(localStorage.getItem('xsyz-rec') || '{}'); R0.best = Math.max(R0.best || 0, G.over === 'win' ? 99 : G.st); R0.kills = (R0.kills || 0) + Math.max(0, G.kills - (RUN.recK || 0)); if (G.over === 'win'&&!RUN.winRecorded) R0.wins = (R0.wins || 0) + 1; else R0.deaths = (R0.deaths || 0) + 1; R0.runs = (R0.runs || 0) + (cont||RUN.winRecorded ? 0 : 1); R0.elites = (R0.elites || 0) + (RUN.elites || 0); RUN.elites = 0; localStorage.setItem('xsyz-rec', JSON.stringify(R0));
       const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id); (RUN.newT = RUN.newT || []).push(t.name); } localStorage.setItem('xsyz-titles', JSON.stringify(own));
       if (cont) { const S = loadSave(); if (S) { S.RUN.recK = S.G.kills || 0; S.RUN.elites = 0; S.RUN.newT = RUN.newT || []; localStorage.setItem(SAVE, JSON.stringify(S)); } } } catch (e) {}   // 续关：已记过的击杀 / 精英不重复记，新称号留到结算页   // 11/24 称号解锁   // 11/24 大臣的战绩
-    // 11/25 通关：装备卖给士兵、书 / 石头 / 宝物卖给大法师，自动换成水晶（没通关不结算）
-    let sellG = 0, sellB = 0; if (G.over === 'win') { gs(); const w = x => (DATA.sellWeapon[(x.t || 1) - 1] || 0) + (x.aff || []).length;
-      sellG = w(RUN.eq.main) + RUN.gbag.reduce((a, x) => a + (x.k === 'w' ? w(x) : DATA.sellGear[(x.t || 1) - 1] || 0), 0) + Object.entries(RUN.eq).reduce((a, [k, x]) => a + (k !== 'main' && x ? DATA.sellGear[(x.t || 1) - 1] || 0 : 0), 0);
-      sellB = [1, 2, 3].reduce((a, t) => a + (RUN.stones[t] || 0) * DATA.sellStone[t], 0) + RUN.bag.reduce((a, x) => a + (x && x.kind === 'book' && DATA.skills[x.id] ? DATA.sellBook[DATA.skills[x.id].tier] || 1 : x && x.kind === 'item' ? 1 : 0), 0);
-      const n = sellG + sellB; if (n) { try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + n); } catch (e) {} RUN.cry = (RUN.cry || 0) + n; applyCrystalBonus(n); } }
+    /* 通关不再卖装备和强化石，只保留卖技能书与宝物换水晶 */
+    let sellG = 0, sellB = 0; if (G.over === 'win') { gs();
+      sellB = RUN.bag.reduce((a, x) => a + (x && x.kind === 'book' && DATA.skills[x.id] ? DATA.sellBook[DATA.skills[x.id].tier] || 1 : x && x.kind === 'item' ? 1 : 0), 0);
+      if (sellB) { try { localStorage.setItem('xsyz-crystal', (+localStorage.getItem('xsyz-crystal') || 0) + sellB); } catch (e) {} RUN.cry = (RUN.cry || 0) + sellB; applyCrystalBonus(sellB); } }
     if (!cont && !RUN.cryBonusDone) { RUN.cryBonusDone = true; applyCrystalBonus(RUN.cry || 0); }
     if (!cont) clearSave(); const RES = resObj(cont, sellG, sellB);
-    if (G.over === 'win' && G.winShown) { if (sellG + sellB) UI.feed && UI.feed(`装备和物品换成了 ${sellG + sellB} 水晶`); return; }   // 12/02 胜利结算已在结局过场后看过，走进金门时不再弹
+    if (G.over === 'win' && G.winShown) { if (sellB) UI.feed && UI.feed(`技能书和宝物换成了 ${sellB} 水晶`); return; }   /* 12/02 胜利结算已在结局过场后看过，走进金门时不再弹 */
     UI.result(RES);
   }
 
@@ -1636,7 +1628,7 @@
       const P0 = walkPt(p.x, p.y + (p.tw ? 30 * K : 0)), px = P0.x, py = P0.y;   // 12/1 掉落点夹进能走到的地方（箭塔在边上）
       const coinKind=p.k==='dummy'?'barrel':p.k==='target'?'crate':p.k;const n = Math.round((coinKind === 'barrel' ? 2 + G.st : coinKind === 'crate' ? 3 + G.st : 4 + G.st) * (1 + (hero.fx.propCoin || 0))); if (hero.fx.firstBreak && !G.purseBreak) { G.purseBreak = true; G.gi.push({ kind: 'use', id: 'meat', x: px, y: py, t: 0 }); }
       if (Math.random() < (p.k==='target'?1:coinKind === 'barrel' ? .7 : .85)) for (let i = 0, m = 1 + (Math.random() < .5); i < m; i++) G.gc.push({ x: px, y: py, v: n, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K });
-      if(p.k==='target'&&Math.random()<.35)gearDrop(true);if(p.k==='dummy'||p.k==='target')continue;
+      if(p.k==='dummy'||p.k==='target')continue;
       { const rr = p.k === 'barrel' ? .08 : p.k === 'crate' ? .15 : .40; G.runes = G.runes || []; if (Math.random() < rr) G.runes.push({ k: RUNES[Math.random() * RUNES.length | 0], x: px + R(-14, 14) * K, y: py + R(-6, 6) * K, t: 0 });   // 11/27 符文掉落
         if (Math.random() < (p.k === 'barrel' ? .02 : p.k === 'crate' ? .03 : .06)) G.gi.push({ kind: 'book', x: p.x, y: p.y, t: 0 }); } }
   }
@@ -1818,7 +1810,7 @@
   function init(canvas) { MECH = MECHF({ hero: () => hero, foes: () => foes, G: () => G, fx: () => fx, parts: () => parts, K, kill: z => kill(z),
       num: (o, t, c) => nums.push({ x: o.x, y: o.y - 44 * K, txt: t, t: 0, col: c }), dot: (z, d) => { if (z.dead) return; z.hp -= d; if (z.hp <= 0) kill(z); },
       stun: (z, t) => { if (!z.dead) cc(z, 'stun', t); },
-      chest: (x, y) => { G.shake = Math.max(G.shake, .3); for (let i = 0; i < 18; i++) parts.push({ x, y, vx: R(-60, 60) * K, vy: R(-90, -20) * K, t: 0, T: R(.4, .8), col: '#ffd86a', g: 200 * K }); RUN.coins += 20 + 15 * G.st; nums.push({ x, y: y - 50 * K, txt: '宝箱！+' + (20 + 15 * G.st) + ' 铜钱', t: 0, col: '#ffd86a' }); gearDrop(); } });
+      chest: (x, y) => { G.shake = Math.max(G.shake, .3); for (let i = 0; i < 18; i++) parts.push({ x, y, vx: R(-60, 60) * K, vy: R(-90, -20) * K, t: 0, T: R(.4, .8), col: '#ffd86a', g: 200 * K }); RUN.coins += 20 + 15 * G.st; nums.push({ x, y: y - 50 * K, txt: '宝箱！+' + (20 + 15 * G.st) + ' 铜钱', t: 0, col: '#ffd86a' }); } });
     cv = canvas; ctx = cv.getContext('2d'); FXQUALITY.install(ctx); fit(); addEventListener('resize', fit); bindInput(); }
   // 11/26 无头快进（不画画面、固定步长）：给 GitHub Actions 上的 AI 测试用，只在网址带 ?sim 时由 js/sim.js 调用，不影响正常游戏
   const SIM = {

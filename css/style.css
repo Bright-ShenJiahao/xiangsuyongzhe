@@ -2017,3 +2017,14 @@ html body .lo .bag.oathrow > div.osub:not(.full)::before { content: '辅修'; fo
 }
 
 body.wmdOn .wmn, body.wmdOn #wmap .cap { visibility: hidden; }
+/* 皇宫内复用备战界面（勇者属性：技能 / 属性 / 装备） */
+#pause:not(.palaceMode) #pClose, #pause:not(.palaceMode) #pCloseX { display: none !important; }
+#pause.palaceMode { z-index: 97 !important; }
+#pause.palaceMode .pTop, #pause.palaceMode #pHome, #pause.palaceMode #pRe, #pause.palaceMode #pRes, #pause.palaceMode #careerEntry { display: none !important; }
+#pause.palaceMode #pCoin { margin-left: auto; }
+#pause.palaceMode #pClose, #pause.palaceMode #pCloseX { display: inline-flex !important; align-items: center; justify-content: center; }
+#pause.palaceMode #pCloseX { min-width: 34px; min-height: 34px; padding: 0 8px !important; font-size: 18px; margin-left: 8px; }
+#pause .gearlo.readonly { grid-template-columns: minmax(0, 1fr) !important; max-width: 560px; margin: 0 auto; }
+#pause .eqD .slot.eqTarget { outline: 2px solid #ffd86a; box-shadow: 0 0 12px rgba(255, 216, 106, .65); }
+.loinfo.pop, .eqTT { z-index: 160 !important; }
+#toast { z-index: 180 !important; }

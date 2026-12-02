@@ -17,6 +17,9 @@ canvas{display:block}
 .sideBtn{display:flex;align-items:center;justify-content:center;width:152px;height:56px;box-sizing:border-box;font:20px/1 WenKai,serif;letter-spacing:.1em;color:#fff3d0;text-shadow:0 2px #2a160e;background:none;border:12px solid transparent;border-image:url(art/ui/btn.png) 6 fill / 12px stretch;image-rendering:pixelated;cursor:pointer;transition:filter .15s,transform .1s}
 .sideBtn:hover{filter:brightness(1.14)}
 .sideBtn:active{transform:translateY(2px)}
+@keyframes heroFlash{0%,100%{filter:brightness(1);box-shadow:0 0 0 rgba(255,215,90,0);transform:scale(1)}50%{filter:brightness(1.45);box-shadow:0 0 22px rgba(255,215,90,.95),0 0 8px #fff;transform:scale(1.06)}}
+.sideCol.flashing{z-index:46}
+.sideBtn.flash3,#mnBtn.flash3{animation:heroFlash .5s ease-in-out 6;z-index:46}
 body.narrow .sideCol{display:none}
 body.narrow #mnBtn{display:block}
 #panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.64)}
@@ -40,17 +43,40 @@ body.narrow #mnBtn{display:block}
 #panel .bkb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px !important; background: #3a2814; border: 2px solid #6b4a2b; color: #f3e6c8; cursor: pointer; }
 #panel .bkb.own { border-color: #ffd77a; background: #5a3e1e; }
 #panel .bkb.own[disabled] { opacity: 1; }
+#panel .bkb.tierLock { opacity: .48; filter: grayscale(.55); border-style: dashed; }
 #panel .bkb b { font-size: 12px; }
 #panel .bkb small { font-size: 11px; color: #a89878; }
 #panel img.bk { width: 40px; height: 40px; image-rendering: pixelated; }
 #panel .q { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #9c7e56; border: 2px dashed #6b4a2b; box-sizing: border-box; }
-#panel .pslots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-#panel .pslot { display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px !important; background: #3a2814; border: 2px solid #6b4a2b; color: #f3e6c8; cursor: pointer; }
-#panel .pslot.on { border-color: #ffd77a; box-shadow: 0 0 10px rgba(255,215,122,.4); }
-#panel .pslot.lk { border-style: dashed; }
-#panel .pslot b { display: block; color: #ffd77a; font-size: 14px; }
-#panel .pslot span { display: block; font-size: 13px; }
-#panel .pslot small { color: #a89878; font-size: 11px; }
+#panel .pslots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#panel .pslotCard { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: #3a2814; border: 2px solid #6b4a2b; border-radius: 6px; color: #f3e6c8; box-sizing: border-box; }
+#panel .pslotCard.on { border-color: #ffd77a; box-shadow: 0 0 10px rgba(255,215,122,.4); background: #4a3219; }
+#panel .pslotCard.lk { border-style: dashed; justify-content: space-between; }
+#panel .pslotHead { display: flex; gap: 8px; align-items: center; text-align: left; cursor: pointer; background: none !important; border: 0 !important; padding: 0 !important; width: 100%; color: inherit; }
+#panel .pslotHead > div { min-width: 0; flex: 1; }
+#panel .pslotHead b { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: #ffd77a; font-size: 14px; }
+#panel .pslotHead em { font-style: normal; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: #24170c; border: 1px solid #8a6432; color: #ffe4a0; }
+#panel .pslotHead span { display: block; font-size: 13px; margin-top: 2px; }
+#panel .pslotHead small { display: block; color: #b8a482; font-size: 11px; }
+#panel .pslotUp { width: 100%; padding: 5px 8px !important; font-size: 12px; border-radius: 4px; }
+#panel .ptabs { display: flex; gap: 8px; margin: 0 0 10px; border-bottom: 2px solid #5a3e24; padding-bottom: 8px; }
+#panel .ptabs button { padding: 6px 18px !important; font-size: 15px; background: #342214; border-color: #7a5832; color: #d8c49a; }
+#panel .ptabs button.on { background: #5e3b22; border-color: #ffd77a; color: #fff3c4; box-shadow: 0 0 10px rgba(255,215,122,.28); }
+.armBanner { position: sticky; top: 0; z-index: 6; background: #3b2a14; border: 2px solid #ffd77a; border-radius: 6px; padding: 8px 10px; margin: 0 0 8px; color: #fff0be; font-size: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; box-shadow: 0 4px 12px rgba(0,0,0,.6); }
+.armWpBar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.armWpBar button { padding: 4px 10px !important; font-size: 13px; background: #2d1e12; border-color: #6b4a2b; }
+.armWpBar button.on { background: #5a3e1e; border-color: #ffd77a; color: #ffd77a; }
+.armGrid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.armCard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 6px; background: #20150d; border: 1px solid #5a3e24; border-radius: 6px; text-align: center; }
+.armCard.t2 { border-color: #4f7aa8; }
+.armCard.t3 { border-color: #9e6bd1; }
+.armCard img { width: 38px; height: 38px; image-rendering: pixelated; object-fit: contain; }
+.armCard b { font-size: 13px; color: #ffe9b0; }
+.armCard.t2 b { color: #9ad0ff; }
+.armCard.t3 b { color: #dfb6ff; }
+.armCard small { font-size: 11px; color: #c8b890; line-height: 1.3; min-height: 28px; display: flex; align-items: center; justify-content: center; }
+.armCard button { width: 100%; padding: 4px 6px !important; font-size: 12.5px; box-sizing: border-box; }
+.armSub { font-size: 13px; color: #e2b86a; margin: 8px 0 4px; }
 #panel .ttl { display: flex; flex-wrap: wrap; gap: 6px; }
 #panel .ttl button { padding: 4px 10px !important; font-size: 13px; }
 #panel .ttl button.on { border-color: #ffd77a; color: #ffd77a; background: #5a3e1e; }
@@ -74,6 +100,11 @@ body.narrow #mnBtn{display:block}
 @media (max-width:720px){
   #panel>div.wide{width:min(94vw,540px)}
   .upGrid{grid-template-columns:1fr}
+  #panel .pslots{grid-template-columns:1fr}
+  .armGrid3{gap:5px}
+  .armCard{padding:6px 4px}
+  .armCard b{font-size:12px}
+  .armCard small{font-size:10.5px}
 }
 .curBar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 6px 26px;background:rgba(16,10,6,.65);border:2px solid #6b4a2b;border-radius:6px;margin-bottom:8px;flex-wrap:wrap}
 .curSb{position:relative;width:54px;height:54px;box-sizing:border-box;background:rgba(30,18,12,.9);border:8px solid transparent;border-image:url(art/ui/cell.png) 5 fill / 8px stretch;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important}
@@ -105,7 +136,6 @@ body.narrow #mnBtn{display:block}
 <div id="hud"></div>
 <div id="sideL" class="sideCol">
   <button class="sideBtn" data-m="stats">勇者属性</button>
-  <button class="sideBtn" data-m="rec">战绩</button>
   <button class="sideBtn" data-m="adv">冒险录</button>
   <button class="sideBtn" data-m="codex">图鉴</button>
 </div>
@@ -117,7 +147,6 @@ body.narrow #mnBtn{display:block}
 <button id="mnBtn" title="菜单">≡</button>
 <div id="mnBox">
   <button data-m="stats">勇者属性</button>
-  <button data-m="rec">战绩</button>
   <button data-m="adv">冒险录</button>
   <button data-m="codex">图鉴</button>
   <button data-m="set">设置</button>
@@ -311,12 +340,31 @@ addEventListener('touchcancel', releaseJoy);
 addEventListener('blur', clearPalaceInput);
 addEventListener('resize', clearPalaceInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearPalaceInput(); });
+let flashTmr = 0;
+function flashHeroAttrBtn() {
+  const b = document.querySelector('#sideL .sideBtn[data-m="stats"]'), col = $('sideL'), mb = $('mnBtn');
+  clearTimeout(flashTmr);
+  if (b) { b.classList.remove('flash3'); void b.offsetWidth; b.classList.add('flash3'); }
+  if (col) col.classList.add('flashing');
+  if (mb) { mb.classList.remove('flash3'); void mb.offsetWidth; mb.classList.add('flash3'); }
+  flashTmr = setTimeout(() => {
+    if (b) b.classList.remove('flash3');
+    if (col) col.classList.remove('flashing');
+    if (mb) mb.classList.remove('flash3');
+  }, 3000);
+}
 addEventListener('message', e => {
-  if (e.data === 'palaceResume') {
-    worldOpen = 0;
-    clearPalaceInput();
-    PORTAL.ring = 0;
-    PORTAL.done = 1;
+  if (e.data === 'palaceResume' || e.data === 'palaceRefresh') {
+    if (GAME) {
+      crystal = +LS.get('crystal') || 0;
+      try { owned = JSON.parse(LS.get('meta') || '{}'); } catch (err) {}
+    }
+    if (e.data === 'palaceResume') {
+      worldOpen = 0;
+      clearPalaceInput();
+      PORTAL.ring = 0;
+      PORTAL.done = 1;
+    }
     try { window.focus(); } catch (err) {}
   }
 });
@@ -339,21 +387,57 @@ function drawBub() {
   b.style.display = 'block';
 }
 
-/* 技能书与书库工具 */
+/* 技能书与书库工具（新存档仅拥有所选流派起手书；老存档自动迁移保留原有书库与解锁） */
 const START = Object.values(DATA.weapons).filter(w => !w.hidden).map(w => w.start || Object.keys(DATA.skills).find(k => DATA.skills[k].name === w.skill)).filter(Boolean);
-const LIB = () => { let a = []; try { a = JSON.parse(LS.get('lib') || '[]'); } catch (e) {} return [...new Set(START.concat(a))].filter(id => DATA.skills[id]); };
-const libAdd = id => { const a = LIB().filter(x => !START.includes(x)); if (!a.includes(id)) a.push(id); LS.set('lib', JSON.stringify(a)); try { SEEN.add('s:' + id); } catch (e) {} };
+const defStartBook = () => {
+  const w = LS.get('weapon') || 'sword';
+  const d = (DATA.weapons[w] && DATA.weapons[w].start) || w;
+  return DATA.skills[d] ? d : START[0];
+};
+(function migrateLibV2() {
+  if (LS.get('libV2') === '1') return;
+  const rawLib = LS.get('lib'), rawMeta = LS.get('meta'), rawRec = LS.get('rec');
+  const hasOld = !!(rawLib || (rawMeta && rawMeta !== '{}') || (rawRec && rawRec !== '{}'));
+  let list = [];
+  if (hasOld) {
+    let old = [];
+    try { old = JSON.parse(rawLib || '[]'); } catch (e) {}
+    list = [...new Set(START.concat(old))].filter(id => DATA.skills[id]);
+  } else {
+    const b1 = LS.get('book1');
+    const first = b1 && DATA.skills[b1] ? b1 : defStartBook();
+    list = [first];
+  }
+  LS.set('lib', JSON.stringify(list));
+  LS.set('libV2', '1');
+  for (const id of list) { try { SEEN.add('s:' + id); } catch (e) {} }
+})();
+const LIB = () => {
+  let a = [];
+  try { a = JSON.parse(LS.get('lib') || '[]'); } catch (e) {}
+  a = [...new Set(a)].filter(id => DATA.skills[id]);
+  if (!a.length) a = [defStartBook()];
+  return a;
+};
+const libAdd = id => {
+  const a = LIB();
+  if (!a.includes(id)) a.push(id);
+  LS.set('lib', JSON.stringify(a));
+  try { SEEN.add('s:' + id); } catch (e) {}
+};
 const spend = c => { crystal -= c; if (GAME) LS.set('crystal', crystal); };
 const bkIc = (id, cls = '') => { const ru = DATA.skills[id]?.reuseIcon || ''; return `<img class="bk ${cls}" src="art/ui2/sk/${id}.png" ${ru ? `onerror="this.onerror=null;this.src='art/ui2/sk/${ru}.png'"` : ''} alt="">`; };
 const DRAW = { 2: 60, 3: 110 };
+const slotCap = k => Math.max(1, Math.min(3, +owned['slot' + k + 'T'] || 1));
 const curBooks = () => {
-  const w = LS.get('weapon') || 'sword';
-  const def1 = (DATA.weapons[w] && DATA.weapons[w].start) || w;
+  const lib = LIB();
   const raw1 = LS.get('book1');
-  const b1 = raw1 && DATA.skills[raw1] ? raw1 : (DATA.skills[def1] ? def1 : START[0]);
+  const b1 = raw1 && DATA.skills[raw1] && lib.includes(raw1) && DATA.skills[raw1].tier <= slotCap(1) ? raw1 : (lib.includes(defStartBook()) ? defStartBook() : lib[0]);
   const raw2 = owned.slot2 ? (LS.get('book2') || '') : '';
-  const b2 = raw2 && DATA.skills[raw2] && raw2 !== b1 ? raw2 : '';
-  return [b1, b2];
+  const b2 = raw2 && DATA.skills[raw2] && raw2 !== b1 && lib.includes(raw2) && DATA.skills[raw2].tier <= slotCap(2) ? raw2 : '';
+  const raw3 = owned.slot3 ? (LS.get('book3') || '') : '';
+  const b3 = raw3 && DATA.skills[raw3] && raw3 !== b1 && raw3 !== b2 && lib.includes(raw3) && DATA.skills[raw3].tier <= slotCap(3) ? raw3 : '';
+  return [b1, b2, b3];
 };
 
 function openPanel(title, wide = false) {
@@ -386,10 +470,8 @@ $('panel').onclick = e => { if (e.target.id === 'panel') $('panel').style.displa
   el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 })();
 
-function panel(n) {
-  if (n.challenge) return challengePanel();
-  if (n.id === 'm') return magePanel();
-  const L = openPanel(n.upName + `　（水晶 ${crystal}）`, true);
+let capTab = 'train', armWp = '', armNote = '';
+function renderUpGrid(L, list, reopen) {
   const totLv = totalUpLevels();
   const note = document.createElement('p');
   note.className = 'note';
@@ -398,7 +480,7 @@ function panel(n) {
   const grid = document.createElement('div');
   grid.className = 'upGrid';
   L.appendChild(grid);
-  for (const [id, name, desc, cost] of UP[n.up] || []) {
+  for (const [id, name, desc, cost] of list || []) {
     const lv = owned[id] || 0, max = cost.length, c = lv < max ? actualCost(cost[lv]) : 0, d = document.createElement('div');
     d.className = 'up';
     const ic = UP_ICON[id] || id;
@@ -411,111 +493,323 @@ function panel(n) {
       crystal -= c;
       owned[id] = lv + 1;
       if (GAME) { LS.set('crystal', crystal); LS.set('meta', JSON.stringify(owned)); }
-      panel(n);
+      reopen();
     };
     d.appendChild(b);
     grid.appendChild(d);
   }
 }
 
+const fmtGearSt = st => Object.entries(st || {}).map(([k, v]) => `${DATA.statLabel[k] || k} +${k === 'dmgP' || k === 'dmgM' ? Math.round(v * 100) + '%' : v}`).join(' · ');
+const ARM_WEAPONS = ['sword', 'spear', 'bow', 'staff', 'tome', 'scythe', 'gun'];
+const TIER_LBL = ['', '一阶', '二阶', '三阶'];
+
+function captainPanel(tab) {
+  if (tab) capTab = tab;
+  if (!armWp || !DATA.weapons[armWp] || DATA.weapons[armWp].hidden) armWp = LS.get('weapon') || 'sword';
+  const prevScroll = $('panel').style.display === 'flex' ? $('pl').scrollTop : 0;
+  const L = openPanel(`卫队长 · ${capTab === 'armory' ? '兵器库' : '战斗训练'}　（水晶 ${crystal}）`, true);
+  const tabs = document.createElement('div');
+  tabs.className = 'ptabs';
+  for (const [k, label] of [['train', '战斗训练'], ['armory', '兵器库']]) {
+    const b = document.createElement('button');
+    b.className = capTab === k ? 'on' : '';
+    b.textContent = label;
+    b.onclick = () => { armNote = ''; captainPanel(k); };
+    tabs.appendChild(b);
+  }
+  L.appendChild(tabs);
+  if (capTab === 'train') {
+    renderUpGrid(L, UP.s, () => captainPanel('train'));
+    return;
+  }
+
+  /* 兵器库：6 部位（一/二/三阶）+ 三阶强化石，购买永久入库并闪烁勇者属性按钮 3 秒 */
+  const gs = DATA.gearStore.load();
+  const bagMax = 24;
+  if (armNote) {
+    const bn = document.createElement('div');
+    bn.className = 'armBanner';
+    bn.innerHTML = `<span>${armNote}</span>`;
+    L.appendChild(bn);
+  }
+  const topNote = document.createElement('p');
+  topNote.className = 'note';
+  topNote.textContent = `买到的装备和强化石永久保存在「勇者属性 · 装备栏」，死了也不丢。当前物品栏：${gs.gbag.length} / ${bagMax} · 强化石：一阶 ${gs.stones[1] || 0} / 二阶 ${gs.stones[2] || 0} / 三阶 ${gs.stones[3] || 0}`;
+  L.appendChild(topNote);
+
+  const buyDone = label => {
+    armNote = `已购买「${label}」——已放进 勇者属性 · 装备栏，去那里穿上或强化`;
+    msg = '已放进 勇者属性 · 装备栏，去那里穿上或强化';
+    msgT = 3.2;
+    flashHeroAttrBtn();
+    captainPanel('armory');
+    $('pl').scrollTop = prevScroll;
+  };
+
+  /* 1. 武器 */
+  const s1 = document.createElement('div');
+  s1.className = 'sec';
+  s1.textContent = '武器（价格 60 / 150 / 600 水晶）';
+  L.appendChild(s1);
+  const wpBar = document.createElement('div');
+  wpBar.className = 'armWpBar';
+  for (const wid of ARM_WEAPONS) {
+    const W = DATA.weapons[wid];
+    if (!W) continue;
+    const wb = document.createElement('button');
+    wb.className = armWp === wid ? 'on' : '';
+    wb.textContent = W.name;
+    wb.onclick = () => { armWp = wid; captainPanel('armory'); };
+    wpBar.appendChild(wb);
+  }
+  L.appendChild(wpBar);
+  const wg = document.createElement('div');
+  wg.className = 'armGrid3';
+  const wPrices = DATA.armoryPrice.weapon;
+  const wNames = DATA.weaponNames[armWp] || ['一阶武器', '二阶武器', '三阶武器'];
+  const wLabel = (DATA.weapons[armWp] || {}).name || '本系';
+  for (let t = 1; t <= 3; t++) {
+    const price = wPrices[t - 1];
+    const dmgPct = Math.round((DATA.weaponDmg[t - 1] || 0) * 100);
+    const affDesc = t === 1 ? '0–1 词条' : t === 2 ? '1 词条' : '2 词条';
+    const card = document.createElement('div');
+    card.className = 'armCard t' + t;
+    card.innerHTML = `<img src="art/ui2/w_${armWp}${t}.png" alt=""><b>${wNames[t - 1]}</b><small>${TIER_LBL[t]} · ${wLabel}伤害 +${dmgPct}%<br>${affDesc}</small>`;
+    const btn = document.createElement('button');
+    btn.textContent = gs.gbag.length >= bagMax ? '物品栏满' : `💎 ${price}`;
+    btn.disabled = crystal < price || gs.gbag.length >= bagMax;
+    btn.onclick = () => {
+      const cur = DATA.gearStore.load();
+      if (crystal < price || cur.gbag.length >= bagMax) return;
+      spend(price);
+      const item = DATA.makeWeapon(armWp, t);
+      cur.gbag.push(item);
+      DATA.gearStore.save(cur);
+      buyDone(wNames[t - 1]);
+    };
+    card.appendChild(btn);
+    wg.appendChild(card);
+  }
+  L.appendChild(wg);
+
+  /* 2. 防具与配饰（头盔 / 铠甲 / 腰带 / 鞋子 / 配饰） */
+  const s2 = document.createElement('div');
+  s2.className = 'sec';
+  s2.textContent = '防具与配饰（价格 40 / 100 / 400 水晶）';
+  L.appendChild(s2);
+  const aPrices = DATA.armoryPrice.armor;
+  const gearList = [
+    ['helmP', '头盔 · 物理'], ['helmM', '头盔 · 法术'],
+    ['plate', '铠甲 · 重甲'], ['robe', '铠甲 · 法袍'],
+    ['belt', '腰带'], ['boots', '鞋子'], ['ring', '配饰']
+  ];
+  for (const [gid, subTitle] of gearList) {
+    const G0 = DATA.gear[gid];
+    if (!G0) continue;
+    const sh = document.createElement('div');
+    sh.className = 'armSub';
+    sh.textContent = subTitle;
+    L.appendChild(sh);
+    const gr = document.createElement('div');
+    gr.className = 'armGrid3';
+    for (let t = 1; t <= 3; t++) {
+      const price = aPrices[t - 1];
+      const card = document.createElement('div');
+      card.className = 'armCard t' + t;
+      card.innerHTML = `<img src="art/ui2/g_${gid}${t}.png" alt=""><b>${G0.names[t - 1]}</b><small>${TIER_LBL[t]} · ${fmtGearSt(G0.st[t - 1])}</small>`;
+      const btn = document.createElement('button');
+      btn.textContent = gs.gbag.length >= bagMax ? '物品栏满' : `💎 ${price}`;
+      btn.disabled = crystal < price || gs.gbag.length >= bagMax;
+      btn.onclick = () => {
+        const cur = DATA.gearStore.load();
+        if (crystal < price || cur.gbag.length >= bagMax) return;
+        spend(price);
+        cur.gbag.push({ k: 'g', id: gid, t, aff: [] });
+        DATA.gearStore.save(cur);
+        buyDone(G0.names[t - 1]);
+      };
+      card.appendChild(btn);
+      gr.appendChild(card);
+    }
+    L.appendChild(gr);
+  }
+
+  /* 3. 强化石（一/二/三阶） */
+  const s3 = document.createElement('div');
+  s3.className = 'sec';
+  s3.textContent = '强化石（价格 10 / 25 / 60 水晶）';
+  L.appendChild(s3);
+  const sg = document.createElement('div');
+  sg.className = 'armGrid3';
+  const stPrices = DATA.armoryPrice.stone;
+  const stDesc = ['', '增加或提升 1 档词条', '增加或提升至中档词条', '增加或提升至高档词条'];
+  for (let t = 1; t <= 3; t++) {
+    const price = stPrices[t - 1];
+    const stName = `${TIER_LBL[t]}强化石`;
+    const card = document.createElement('div');
+    card.className = 'armCard t' + t;
+    card.innerHTML = `<img src="art/ui2/g_stone${t}.png" alt=""><b>${stName}</b><small>${stDesc[t]}<br>已有 ${gs.stones[t] || 0} 颗</small>`;
+    const btn = document.createElement('button');
+    btn.textContent = `💎 ${price}`;
+    btn.disabled = crystal < price;
+    btn.onclick = () => {
+      const cur = DATA.gearStore.load();
+      if (crystal < price) return;
+      spend(price);
+      cur.stones[t] = (cur.stones[t] || 0) + 1;
+      DATA.gearStore.save(cur);
+      buyDone(stName);
+    };
+    card.appendChild(btn);
+    sg.appendChild(card);
+  }
+  L.appendChild(sg);
+}
+
+function panel(n) {
+  if (n.challenge) return challengePanel();
+  if (n.id === 'm') return magePanel();
+  if (n.id === 's') { armNote = ''; return captainPanel('train'); }
+  const L = openPanel(n.upName + `　（水晶 ${crystal}）`, true);
+  renderUpGrid(L, UP[n.up] || [], () => panel(n));
+}
+
 let PSEL = 1;
 function magePanel() {
-  const L = openPanel(`大法师 · 技能书　（水晶 ${crystal}）`);
-  const lib = LIB(), u2 = !!owned.slot2;
-  const [b1, b2] = curBooks();
+  const L = openPanel(`大法师 · 技能书　（水晶 ${crystal}）`, true);
+  const lib = LIB(), u2 = !!owned.slot2, u3 = !!owned.slot3;
+  if ((PSEL === 2 && !u2) || (PSEL === 3 && !u3)) PSEL = 1;
+  const books = curBooks();
+  const [b1, b2, b3] = books;
+  const curCap = slotCap(PSEL);
   const sec = t => { const h = document.createElement('div'); h.className = 'sec'; h.textContent = t; L.appendChild(h); };
 
-  /* 勇者当前技能栏（使用战斗技能栏图标样式） */
+  /* 勇者当前技能栏（使用战斗技能栏图标样式，展示前 3 个出发格 + 2 个局内格） */
   sec('勇者当前技能');
   const wrap = document.createElement('div');
   wrap.className = 'curBarWrap';
   const bar = document.createElement('div');
   bar.className = 'curBar';
-  const curSlots = [b1, u2 ? b2 : null, null, null, null];
+  const curSlots = [b1, u2 ? b2 : null, u3 ? b3 : null, null, null];
   for (let i = 0; i < DATA.slotsMax; i++) {
     const id = curSlots[i], S = id && DATA.skills[id];
-    const open = i < DATA.slotsOpen && (i !== 1 || u2);
+    const open = i === 0 || (i === 1 && u2) || (i === 2 && u3);
     const btn = document.createElement('button');
-    btn.className = 'curSb' + (!open ? ' lock' : '') + (S ? ' t' + S.tier : '') + ((i === 0 && PSEL === 1) || (i === 1 && u2 && PSEL === 2) ? ' sel' : '');
+    btn.className = 'curSb' + (!open ? ' lock' : '') + (S ? ' t' + S.tier : '') + (open && PSEL === i + 1 ? ' sel' : '');
     if (S) {
       btn.innerHTML = `${bkIc(id)}<em>${S.name}</em>`;
       btn.title = `${S.name}（${S.sys} · ${DATA.tierName[S.tier]}）`;
     } else if (!open) {
-      btn.innerHTML = `<span style="font-size:16px;color:#b89e78">🔒</span><em>${i === 1 ? '未解锁' : '局内开启'}</em>`;
+      btn.innerHTML = `<span style="font-size:16px;color:#b89e78">🔒</span><em>${i < 3 ? '未解锁' : '局内开启'}</em>`;
     } else {
-      btn.innerHTML = `<span style="font-size:13px;color:#a89878">空</span><em>${i === 1 ? '第2格' : '局内拾取'}</em>`;
+      btn.innerHTML = `<span style="font-size:13px;color:#a89878">空</span><em>第${i + 1}格</em>`;
     }
-    if (i === 0) btn.onclick = () => { PSEL = 1; magePanel(); };
-    else if (i === 1 && u2) btn.onclick = () => { PSEL = 2; magePanel(); };
+    if (open) btn.onclick = () => { PSEL = i + 1; magePanel(); };
     else btn.disabled = true;
     bar.appendChild(btn);
   }
   wrap.appendChild(bar);
   L.appendChild(wrap);
 
-  /* 原「出发准备」里的选带技能书 */
-  sec('出发携带技能书');
+  /* 出发携带技能书（最多 3 格，每格独立强化可携带品阶，宗师不可带） */
+  sec('出发携带技能书（最多 3 格，每格单独强化可带品阶，宗师不可带）');
   const row = document.createElement('div');
   row.className = 'pslots';
   L.appendChild(row);
-  const slot = (k, id, title, sub) => {
-    const d = document.createElement('button');
-    d.className = 'pslot' + (PSEL === k ? ' on' : '');
-    const S = DATA.skills[id];
-    d.innerHTML = (S ? bkIc(id) : '<span class="q">空</span>') + `<div><b>${title}</b><span>${S ? S.name + '　' + S.sys + ' · ' + DATA.tierName[S.tier] : '（空着）'}</span><small>${sub}</small></div>`;
-    d.onclick = () => { PSEL = k; magePanel(); };
-    row.appendChild(d);
-  };
-  slot(1, b1, '第 1 格', '起手书，或书库里的书');
-  if (u2) slot(2, b2, '第 2 格', '书库里的书，可以空着');
-  else {
-    const d = document.createElement('button');
-    d.className = 'pslot lk';
-    d.disabled = crystal < 100;
-    d.innerHTML = `<span class="q">🔒</span><div><b>第 2 格（未解锁）</b><span>开局多带一本书</span><small>💎 100 解锁</small></div>`;
-    d.onclick = () => {
-      spend(100);
-      owned.slot2 = 1;
-      if (GAME) LS.set('meta', JSON.stringify(owned));
-      PSEL = 2;
-      magePanel();
-    };
-    row.appendChild(d);
+  for (let k = 1; k <= 3; k++) {
+    const unlocked = k === 1 || (k === 2 ? u2 : u3);
+    const card = document.createElement('div');
+    if (!unlocked) {
+      const uCost = DATA.slotUnlock[k];
+      card.className = 'pslotCard lk';
+      card.innerHTML = `<div class="pslotHead"><span class="q">🔒</span><div><b>第 ${k} 格（未解锁）</b><span>开局多带一本书</span><small>解锁后默认可带初阶书</small></div></div>`;
+      const ub = document.createElement('button');
+      ub.className = 'pslotUp';
+      ub.textContent = `💎 ${uCost} 解锁第 ${k} 格`;
+      ub.disabled = crystal < uCost;
+      ub.onclick = () => {
+        spend(uCost);
+        owned['slot' + k] = 1;
+        if (GAME) LS.set('meta', JSON.stringify(owned));
+        PSEL = k;
+        magePanel();
+      };
+      card.appendChild(ub);
+      row.appendChild(card);
+      continue;
+    }
+    const id = books[k - 1], S = DATA.skills[id], cap = slotCap(k);
+    card.className = 'pslotCard' + (PSEL === k ? ' on' : '');
+    const head = document.createElement('button');
+    head.className = 'pslotHead';
+    head.innerHTML = (S ? bkIc(id) : '<span class="q">空</span>') + `<div><b><span>第 ${k} 格</span><em>上限·${DATA.tierName[cap]}</em></b><span>${S ? S.name : '（空着）'}</span><small>${S ? S.sys + ' · ' + DATA.tierName[S.tier] : (k === 1 ? '从下方书库选择' : '可以空着')}</small></div>`;
+    head.onclick = () => { PSEL = k; magePanel(); };
+    card.appendChild(head);
+    const upBtn = document.createElement('button');
+    upBtn.className = 'pslotUp';
+    if (cap < 3) {
+      const nextT = cap + 1, tCost = DATA.slotTierCost[k][nextT - 1];
+      upBtn.textContent = `强化至可带${DATA.tierName[nextT]}　💎 ${tCost}`;
+      upBtn.disabled = crystal < tCost;
+      upBtn.onclick = e => {
+        e.stopPropagation();
+        spend(tCost);
+        owned['slot' + k + 'T'] = nextT;
+        if (GAME) LS.set('meta', JSON.stringify(owned));
+        PSEL = k;
+        magePanel();
+      };
+    } else {
+      upBtn.textContent = '已强化至最高（可带高阶）';
+      upBtn.disabled = true;
+    }
+    card.appendChild(upBtn);
+    row.appendChild(card);
   }
 
   {
     const n = {};
-    for (const id of [b1, b2]) if (DATA.skills[id]) n[DATA.skills[id].sys] = (n[DATA.skills[id].sys] || 0) + 1;
+    for (const id of books) if (DATA.skills[id]) n[DATA.skills[id].sys] = (n[DATA.skills[id].sys] || 0) + 1;
     const p = document.createElement('p');
     p.className = 'note';
-    p.textContent = '流派统计：' + (Object.entries(n).map(([k, v]) => `${k} ${v}/3`).join('　') || '无');
+    p.textContent = `当前正在配置：第 ${PSEL} 格（最高可带 ${DATA.tierName[curCap]}） · 流派统计：` + (Object.entries(n).map(([k, v]) => `${k} ${v}/3`).join('　') || '无');
     L.appendChild(p);
   }
 
-  sec(PSEL === 1 ? '选择第 1 格技能书' : '选择第 2 格技能书');
+  /* 我的书库（超出当前格上限或宗师书灰显并给出原因提示） */
+  sec('我的书库');
   const grid = document.createElement('div');
   grid.className = 'bkg';
   L.appendChild(grid);
   const pick = (id, txt) => {
     const S = DATA.skills[id], b = document.createElement('button');
-    const cur = (PSEL === 1 ? b1 : b2) === id;
-    const other = (PSEL === 1 ? b2 : b1) === id;
-    b.className = 'bkb' + (cur ? ' own' : '');
-    b.disabled = other;
-    b.innerHTML = S ? `${bkIc(id)}<b>${S.name}</b><small>${other ? '另一格在用' : S.sys + ' · ' + DATA.tierName[S.tier]}</small>` : `<span class="q">空</span><b>${txt}</b><small>不带</small>`;
+    const cur = books[PSEL - 1] === id;
+    const other = !!id && books.some((x, idx) => idx !== PSEL - 1 && x === id);
+    const isMaster = !!(S && S.tier >= 4);
+    const overTier = !!(S && !isMaster && S.tier > curCap);
+    b.className = 'bkb' + (cur ? ' own' : '') + (isMaster || overTier ? ' tierLock' : '');
+    b.disabled = other || isMaster || overTier;
+    const sub = !S ? '不带'
+      : isMaster ? '宗师书不可带'
+      : overTier ? `这格需强化到${DATA.tierName[S.tier]}`
+      : other ? '另一格在用'
+      : `${S.sys} · ${DATA.tierName[S.tier]}`;
+    b.innerHTML = S ? `${bkIc(id)}<b>${S.name}</b><small>${sub}</small>` : `<span class="q">空</span><b>${txt}</b><small>${sub}</small>`;
     b.onclick = () => {
       if (PSEL === 1) {
         LS.set('book1', id);
-        if (S && S.w && DATA.weapons[S.w]) LS.set('weapon', S.w);
-      } else LS.set('book2', id);
+        if (S && S.w && DATA.weapons[S.w] && !DATA.weapons[S.w].hidden) LS.set('weapon', S.w);
+      } else if (PSEL === 2) LS.set('book2', id);
+      else LS.set('book3', id);
       magePanel();
     };
     grid.appendChild(b);
   };
-  if (PSEL === 2) pick('', '空着');
+  if (PSEL > 1) pick('', '空着');
   for (const id of lib) pick(id);
 
-  /* 王国书库买书与抽书（无局外数值强化） */
+  /* 王国书库买书与抽书（其余 6 把武器起手书同样需局内拿到过后再花 30 水晶购买） */
   sec('书库 · 初阶（局内拿到过才能买）');
   const g1 = document.createElement('div');
   g1.className = 'bkg';
@@ -597,106 +891,13 @@ function challengePanel() {
   }
 }
 
-/* 勇者属性面板：调用 DATA.calc 并叠加上局外强化、勇者被动与称号（与 battle.js recompute 保持一致） */
-function statsPanel() {
-  const L = openPanel('勇者属性');
-  const wId = LS.get('weapon') || 'sword';
-  const W0 = DATA.weapons[wId] || DATA.weapons.sword;
-  const H0 = DATA.heroes.find(h => h.id === HS) || DATA.heroes[0];
-  const item = null;
-  const titleId = LS.get('title') || '';
-  const T0 = DATA.titles.find(t => t.id === titleId);
-  const TT = (T0 && T0.fx) || {};
-  const A0 = {};
-  for (const a of DATA.attrs) A0[a.id] = DATA.attrBase + (owned['a_' + a.id] || 0);
-  const c = DATA.calc({ weapon: wId, attrs: A0, items: item ? [item] : [] });
-
-  const hp = Math.round(c.hp * (1 + .05 * (owned.hp || 0)) * (1 + (TT.hp || 0)) * (HS === 'k' ? 1.1 : 1));
-  const dmg = c.dmg * (1 + .03 * (owned.pow || 0)) * (1 + (TT.dmg || 0));
-  const critP = Math.min(.35, c.critP + .01 * (owned.crit || 0) + (TT.crit || 0));
-  const critM = Math.min(.35, c.critM + .01 * (owned.crit || 0) + (TT.crit || 0) + (HS === 'w' ? .06 : 0));
-  const critMulP = Math.min(2.5, c.critMulP + .08 * (owned.cdm || 0));
-  const critMulM = Math.min(2.5, c.critMulM + .08 * (owned.cdm || 0));
-  const eva = Math.min(.25, c.eva + .01 * (owned.eva || 0) + (TT.eva || 0) + (HS === 'e' ? .08 : 0));
-  const move = Math.min(1.3, c.move * (1 + .02 * (owned.spd || 0)) * (1 + (TT.move || 0)));
-  const spd = Math.min(1.3, c.spd * (HS === 'f' ? 1 / .9 : 1) * (HS === 'q' ? 1.06 : 1));
-  const area = Math.min(1.25, c.area * (1 + .03 * (owned.area || 0)));
-  let pIn = c.pIn, mIn = c.mIn;
-  if (TT.take) { pIn *= 1 + TT.take; mIn *= 1 + TT.take; }
-  if (owned.iron) { pIn *= 1 - .03 * owned.iron; mIn *= 1 - .03 * owned.iron; }
-  if (HS === 'r') { pIn *= .94; mIn *= .94; }
-  const xpMul = c.xp * (1 + .03 * (owned.xpg || 0));
-  const pct = v => (v >= 0 ? '+' : '') + Math.round(v * 100) + '%';
-
-  const head = document.createElement('div');
-  head.className = 'note';
-  head.innerHTML = `<b style="color:#ffd77a;font-size:16px">${H0.name}</b> · 起手兵器：<b>${W0.name}</b><br>特长：${H0.pn ? H0.pn + ' · ' : ''}${H0.perk}`;
-  L.appendChild(head);
-
-  const s1 = document.createElement('div'); s1.className = 'sec'; s1.textContent = '基础五维（含局外强化）'; L.appendChild(s1);
-  const ar = document.createElement('div'); ar.className = 'attrRow';
-  for (const a of DATA.attrs) {
-    const b = document.createElement('div');
-    b.className = 'attrBox';
-    b.innerHTML = `<small>${a.name}</small><b>${c.A[a.id]}</b>`;
-    ar.appendChild(b);
-  }
-  L.appendChild(ar);
-
-  const s2 = document.createElement('div'); s2.className = 'sec'; s2.textContent = '最终战斗数值（含全部局外强化）'; L.appendChild(s2);
-  const grid = document.createElement('div'); grid.className = 'statGrid';
-  const rows = [
-    ['生命', hp + (owned.lightshield ? ` (光盾×${owned.lightshield})` : '')],
-    ['物防 / 魔防', `${c.pdef} / ${c.mdef}`],
-    [W0.name + '系伤害', Math.round(dmg * 100) + '%'],
-    ['暴击率（物/魔）', `${Math.round(critP * 100)}% / ${Math.round(critM * 100)}%`],
-    ['暴击伤害（物/魔）', `${Math.round(critMulP * 100)}% / ${Math.round(critMulM * 100)}%`],
-    ['闪避', Math.round(eva * 100) + '%'],
-    ['移速', Math.round(move * 100) + '%'],
-    ['出手速度 / 冷却', `${Math.round(spd * 100)}% / −${2 * (owned.haste || 0)}%`],
-    ['技能范围', Math.round(area * 100) + '%'],
-    ['翻滚冷却', `${(2 * (1 - Math.min(.5, .1 * (owned.rollcd || 0)))).toFixed(1)} 秒`],
-    ['减伤（物/魔）', `${Math.round((1 - pIn) * 100)}% / ${Math.round((1 - mIn) * 100)}%`],
-    ['当场复活', owned.life ? `每局 1 次（回 ${10 * owned.life}% 血）` : '未习得'],
-    ['治疗加成', `+${10 * (owned.healup || 0)}%`],
-    ['铜钱 / 幸运', `+${10 * (owned.greed || 0)}% / +${3 * (owned.drop || 0)}%`],
-    ['经验 / 书升级', `${pct(xpMul - 1)} / ${owned.xp ? `−${5 * owned.xp}%` : '标准'}`],
-    ['数量强化', `投${owned.qty_shot || 0} 砍${owned.qty_slash || 0} 落${owned.qty_drop || 0} 召${owned.qty_summon || 0}`]
-  ];
-  for (const [k, v] of rows) {
-    const el = document.createElement('div');
-    el.className = 'statCell';
-    el.innerHTML = `<span>${k}</span><b>${v}</b>`;
-    grid.appendChild(el);
-  }
-  L.appendChild(grid);
-
-  const s3 = document.createElement('div'); s3.className = 'sec'; s3.textContent = '称号（佩戴 1 个）'; L.appendChild(s3);
-  let ownT = [];
-  try { ownT = JSON.parse(LS.get('titles') || '[]'); } catch (e) {}
-  const tr = document.createElement('div'); tr.className = 'ttl'; L.appendChild(tr);
-  const tb = (id, name, lk) => {
-    const b = document.createElement('button');
-    b.className = id === titleId ? 'on' : '';
-    b.textContent = lk ? '？？？' : name;
-    b.disabled = lk;
-    b.onclick = () => { LS.set('title', id); statsPanel(); };
-    tr.appendChild(b);
-  };
-  tb('', '不佩戴', false);
-  for (const t of DATA.titles) tb(t.id, t.name, !ownT.includes(t.id));
-  if (T0) {
-    const d = document.createElement('p');
-    d.className = 'note';
-    d.innerHTML = T0.d.replace(/<br>/g, '　');
-    L.appendChild(d);
-  }
-}
-
 function advPanel() {
   const L = openPanel('冒险录');
+  try { PROGRESS.sync(); } catch (e) {}
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
   const log = read('xsyz-log', []), hw = read('xsyz-hw', {}), rec = read('xsyz-rec', {});
+  const date = CHALLENGE.date(), chRec = CHALLENGE.records(), daily = chRec[date];
+  const dailyTxt = daily ? (daily.win ? '通关' : '第 ' + daily.stage + ' 站') + ` · 击杀 ${daily.kills}` : '今日未挑战';
   const cntH = {};
   for (const x of log) cntH[x.heroName || x.hero] = (cntH[x.heroName || x.hero] || 0) + 1;
   const fav = Object.entries(cntH).sort((a, b) => b[1] - a[1])[0]?.[0] || '暂无';
@@ -707,44 +908,34 @@ function advPanel() {
     return `<tr><td>${hn}</td><td>${wn}</td><td>${v.runs} / ${v.wins}</td></tr>`;
   }).join('') || '<tr><td colspan="3">暂无记录</td></tr>';
   const logHtml = log.slice(0, 20).map(x => `<div class="advRow"><b>${x.win ? '★ 通关' : '第 ' + x.st + ' 站'}</b> · ${x.heroName} · ${x.weaponName}<br><small>${x.date} · ${Math.floor(x.time / 60)}:${String(x.time % 60).padStart(2, '0')} · 击倒 ${x.kills} · ${x.cause}</small></div>`).join('') || '<p class="note">还没有战报记录</p>';
-  L.innerHTML = `<div class="sec">总览</div>
+  L.innerHTML = `<div class="sec">总览与战绩</div>
     <div class="statGrid">
       <div class="statCell"><span>总局数</span><b>${rec.runs || log.length}</b></div>
       <div class="statCell"><span>通关次数</span><b>${rec.wins || 0}</b></div>
       <div class="statCell"><span>最远进度</span><b>${rec.best >= 99 ? '通关' : rec.best ? '第 ' + rec.best + ' 站' : '—'}</b></div>
       <div class="statCell"><span>最常用勇者</span><b>${fav}</b></div>
+      <div class="statCell"><span>累计击杀</span><b>${(rec.kills || 0).toLocaleString()}</b></div>
+      <div class="statCell"><span>倒下次数</span><b>${rec.deaths || 0} 次</b></div>
+      <div class="statCell"><span>最快通关</span><b>${rec.fastestWin ? Math.floor(rec.fastestWin / 60) + '分' + Math.floor(rec.fastestWin % 60) + '秒' : '—'}</b></div>
+      <div class="statCell"><span>单局最高伤害</span><b>${Math.round(rec.maxDamage || 0).toLocaleString()}</b></div>
+      <div class="statCell"><span>图鉴完成度</span><b>${rec.codex?.percent || 0}%（${rec.codex?.got || 0}/${rec.codex?.tot || 0}）</b></div>
+      <div class="statCell"><span>无尽最远</span><b>${chRec.endless || 0} 波</b></div>
+      <div class="statCell"><span>今日挑战</span><b>${dailyTxt}</b></div>
     </div>
     <div class="sec">勇者 × 武器（出发 / 通关）</div>
     <table class="advTbl"><tr><th>勇者</th><th>武器</th><th>出发 / 通关</th></tr>${hwRows}</table>
     <div class="sec">最近战报（${log.length}/50）</div>${logHtml}`;
 }
 
-function recPanel() {
-  const L = openPanel('战绩');
-  try { PROGRESS.sync(); } catch (e) {}
-  let R = {};
-  try { R = JSON.parse(LS.get('rec') || '{}'); } catch (e) {}
-  const date = CHALLENGE.date(), chRec = CHALLENGE.records(), daily = chRec[date];
-  const dailyTxt = daily ? (daily.win ? '通关' : '第 ' + daily.stage + ' 站') + ` · 击杀 ${daily.kills}` : '今日未挑战';
-  const rows = [
-    ['最远进度', R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'],
-    ['通关次数', `${R.wins || 0} 次`],
-    ['累计击杀', (R.kills || 0).toLocaleString()],
-    ['倒下次数', `${R.deaths || 0} 次`],
-    ['最快通关', R.fastestWin ? `${Math.floor(R.fastestWin / 60)}分${Math.floor(R.fastestWin % 60)}秒` : '—'],
-    ['单局最高伤害', Math.round(R.maxDamage || 0).toLocaleString()],
-    ['图鉴总完成度', `${R.codex?.percent || 0}%（${R.codex?.got || 0}/${R.codex?.tot || 0}）`],
-    ['无尽最远波数', `${chRec.endless || 0} 波`],
-    ['今日每日挑战', dailyTxt]
-  ];
-  L.innerHTML = `<div class="sec">王国战绩</div><div class="statGrid">${rows.map(([k, v]) => `<div class="statCell"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
-}
-
 function handleMenuAction(m) {
   $('mnBox').style.display = 'none';
-  if (m === 'stats') return statsPanel();
-  if (m === 'rec') return recPanel();
   if (m === 'adv') return advPanel();
+  if (m === 'stats') {
+    $('panel').style.display = 'none';
+    if (!GAME) { msg = '（请在主游戏内打开勇者属性备战界面）'; msgT = 2.2; return; }
+    parent.postMessage('openHeroPrep', location.origin);
+    return;
+  }
   if (!GAME) { msg = '（demo 里不可用）'; msgT = 2; return; }
   if (m === 'home') {
     if (confirm('回到主界面？存档会保留，下次「进入游戏」还在皇宫。')) parent.postMessage('toTitle', '*');
@@ -1154,9 +1345,6 @@ function loop(n) {
     g.fillText(msg, VW / 2 - g.measureText(msg).width / 2, VH * .4);
   }
 
-  const [b1, b2] = curBooks();
-  const bn = [b1, b2].filter(Boolean).map(id => (DATA.skills[id] || {}).name || id).join(' + ');
-  const tn = (DATA.titles.find(t => t.id === LS.get('title')) || { name: '无称号' }).name;
   $('hud').innerHTML = GAME
     ? `💎 水晶 ${crystal}${CONT ? `　❤ 还剩 ${CONT} 条命` : ''}`
     : `皇宫据点<br>💎 水晶 ${crystal}<br><small>WASD 移动 · 站在人物或传送门上转满圈触发</small>`;
