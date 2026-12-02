@@ -1141,7 +1141,7 @@
     const now = new Set(); add(DATA.stations[n - 1], now); return { fresh: [...now].filter(t => !seen.has(t)), all: [...now] };
   }
   /* 12/02 战斗门重设计：普通必出 + 高概率血月/蜂群 + 迷雾 + 第3站起小概率额外关(守点/躲避存活/乱码裂缝) */
-  function buildBattleDoors(n) {
+  function buildBattleDoors(n) {   // 返回 3 扇战斗门（+ 可能的额外关）
     const S = DATA.stations[n - 1], info = stationInfo(n), main = info.fresh[0] || info.all[info.all.length - 1];
     const pool = shuffle(info.all.filter(t => !DATA.enemies[t].ranged)), et = pool[0] || 'gob_blade';
     const normal = { k: 'fight', av: main, lbl: '普通战斗', tag: '常规波次', name: '普通战斗 · ' + S.name, sub: `第 ${n} 站 · Lv${n}`, desc: info.fresh.length ? '会出现：' + info.fresh.map(EN).join('、') : '常规战斗波次。', btn: '前往' };
@@ -1160,7 +1160,7 @@
       out.push(ex); used.add(ex.k);
     }
     const weighted = [[blood, .42], [swarm, .42], ...(G.st>=3?[[mist,.16]]:[])];
-    while (out.length < 3) {
+    while (out.filter(c => !c.extra).length < 3) {   // 12/03 额外关不占战斗门数量
       const cand = weighted.filter(([c]) => !used.has(c.k));
       if (!cand.length) break;
       const tot = cand.reduce((s, [, w]) => s + w, 0);
@@ -1171,16 +1171,23 @@
     const shortcut=ENCOUNTERS.fx(encAPI()).shortcut;if(shortcut?.chapter===(RUN.chapter||1)&&shortcut.st===n&&!shortcut.used)out.push({k:'rift',shortcut:true,key:true,extra:true,lbl:'逃兵捷径',tag:'数据裂隙｜额外关',name:'逃兵的捷径',sub:'不占站数',btn:'进入'});
     const goods=RIFT_GOODS.state(riftAPI());if(goods.owned.includes('key')&&n>=goods.keyStart&&n<goods.keyStart+2&&!goods.keyUsed?.includes(n))out.push({k:'rift',key:true,extra:true,lbl:'钥匙裂缝',tag:'全精英45s｜额外奖励',name:'钥匙裂缝',sub:'不占次数',btn:'进入'});return shuffle(out);
   }
+  const REST_TOTAL = 10;   // 12/03 每章休整门总数（8 次选门 × 3 扇 = 24 扇里），平衡测试后再调
+  function restQuota(n) {   // 第 n 站前这次选门放几扇休整门：按剩余配额随机分到剩余轮次，每轮 0–2
+    const rounds = DATA.stations.length - 1, idx = Math.max(0, n - 2), left = rounds - idx;
+    if (!RUN.restPlan || RUN.restPlan.ch !== (RUN.chapter || 1)) { let q = Math.min(REST_TOTAL, rounds * 2); const plan = Array(rounds).fill(0); while (q > 0) { const i = Math.random() * rounds | 0; if (plan[i] < 2) { plan[i]++; q--; } } RUN.restPlan = { ch: RUN.chapter || 1, plan }; }
+    return left > 0 ? RUN.restPlan.plan[idx] || 0 : 0;
+  }
   function showRoute(combatOnly, forcedCards) {
     const n = G.st + 1, go = route => { if (RUN.robElite && route === 'fight') { route = 'blood'; G.eliteType = 'gob_blade'; } RUN.robElite = 0; G.st++; G.wi = -1; G.route = route; nextWave(); };
     if (n >= DATA.stations.length) { const bc = [{ k: 'boss', av: 'gob_emperor', name: '哥布林皇帝', sub: '首领', desc: '王座后就是紫色裂缝，最终决战！', btn: '挑战' }]; if (G.fe) { setDoors(bc, () => { G.fe = null; go('boss'); }); const d = G.fe.doors[0]; d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '哥布林皇帝'; return; } return UI.route({ st: n, cards: bc }, () => go('boss')); }
     let cards;
     if (forcedCards && forcedCards.length) cards = forcedCards;
-    else if (combatOnly) { const b = buildBattleDoors(n); cards = [...b.filter(c => !c.extra).slice(0, 2), ...b.filter(c => c.extra)]; }   // 12/03 休整完回来：只剩 2 扇战斗门
+    else if (combatOnly) { const b = buildBattleDoors(n, 3); cards = [...b.filter(c => !c.extra).slice(0, 3), ...b.filter(c => c.extra)]; }   // 12/03 休整完回来：3 扇战斗门
     else {
-      const bDoors = buildBattleDoors(n);
+      const bDoors = buildBattleDoors(n, 3);
       const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数', lbl: '休整', tag: ({ chest: '宝箱', fire: '篝火', shop: '特价商店', event: '奇遇' })[R0.k] || '' }, R0));
-      cards = shuffle([bDoors.filter(c => !c.extra)[0], ...rs.slice(0, 2)]).concat(bDoors.filter(c => c.extra));   // 12/03 改回：休整也是门。第一轮 1 战斗门 + 2 休整门
+      const r = restQuota(n), fights = bDoors.filter(c => !c.extra);   // 12/03 整章配额：8 次选门共 REST_TOTAL 扇休整门，每轮 0–2 扇，至少 1 扇战斗门；额外关是第 4 扇不占配额
+      cards = shuffle([...fights.slice(0, 3 - r), ...rs.slice(0, r)]).concat(bDoors.filter(c => c.extra));   // 12/03 改回：休整也是门。第一轮 1 战斗门 + 2 休整门
     }
     const pick = c => {
       if(c.extra&&!G.fe){RUN._savedDoors=cards.filter(x=>x!==c);}
