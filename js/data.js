@@ -894,7 +894,7 @@ DATA.terms = [
       l3: '管道宽度与碾压范围 +25%', l5: '弹回后的碾压伤害与速度 +25%', l7: '最多可撞边弹回 2 次'
     }
   };
-  for (const s of Object.values(NEW11)) s.placeholderIcon = true;
+  /* 12/02 正式图标已画好（art/ui2/sk/<id>.png），不再借用占位 */
   Object.assign(DATA.skills, NEW11);
   DATA.skillQty = Q;
   for (const id of Object.keys(DATA.skills)) DATA.skills[id].qty = Q[id] || 'drop';
