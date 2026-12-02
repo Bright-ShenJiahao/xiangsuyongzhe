@@ -20,13 +20,19 @@ canvas{display:block}
 body.narrow .sideCol{display:none}
 body.narrow #mnBtn{display:block}
 #panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.64)}
-#panel>div{background:#2a1d14;border:3px solid #c9a15a;box-shadow:0 0 0 2px #1a0e08,0 10px 30px rgba(0,0,0,.7);padding:16px;width:min(94vw,520px);max-height:84vh;overflow:auto;border-radius:8px}
+#panel>div{position:relative;display:flex;flex-direction:column;background:#2a1d14;border:3px solid #c9a15a;box-shadow:0 0 0 2px #1a0e08,0 10px 30px rgba(0,0,0,.7);padding:12px 16px 14px;width:min(94vw,540px);max-height:92vh;border-radius:8px;box-sizing:border-box}
+#panel>div.wide{width:min(94vw,920px)}
+#panel .phdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;flex:none}
+#panel .phdr h3{margin:0;color:#ffd77a;font-size:18px}
+#pc{flex:none;width:32px;height:32px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:6px;cursor:pointer}
+#pc:hover{background:#6b3822;border-color:#ffd77a;color:#fff}
+#pl{overflow:auto;flex:1;min-height:0}
 #panel, #panel * { font-family: WenKai, serif; }
 #panel button{font:inherit;padding:8px 16px;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:5px;cursor:pointer}
 #panel button:hover:not([disabled]){background:#5e3b22;border-color:#ffd77a}
 #panel button[disabled]{opacity:.45;cursor:default}
 #panel .sec { margin: 12px 0 6px; color: #e2b86a; font-size: 15px; border-bottom: 1px solid #4a3322; padding-bottom: 3px; }
-#panel .note { font-size: 13px; color: #c8b890; margin: 6px 0; line-height: 1.5; }
+#panel .note { font-size: 12.5px; color: #c8b890; margin: 0 0 8px; line-height: 1.4; }
 #panel .bkg { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
 #panel .bkb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px !important; background: #3a2814; border: 2px solid #6b4a2b; color: #f3e6c8; cursor: pointer; }
 #panel .bkb.own { border-color: #ffd77a; background: #5a3e1e; }
@@ -51,11 +57,21 @@ body.narrow #mnBtn{display:block}
 #panel .reel { display: flex; justify-content: center; padding: 20px 0; }
 #panel .reel .win { width: 140px; height: 110px; border: 3px solid #ffd77a; background: #1a0e06; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
 #panel .reel img.bk { width: 56px; height: 56px; }
+.upGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
 .up{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #4a3322}
+.upGrid .up{padding:6px 8px;border:1px solid #4a3322;border-radius:6px;background:#20150d;gap:7px}
+.upGrid .upi{width:34px;height:34px}
+.upGrid .up b{font-size:14px}
+.upGrid .up small{font-size:11.5px;line-height:1.3}
+.upGrid .up button{padding:4px 8px!important;font-size:13px;min-width:64px}
 .upi{width:40px;height:40px;object-fit:contain;flex:none;image-rendering:auto}
-.up>div{flex:1}
+.up>div{flex:1;min-width:0}
 .up small{display:block;color:#c8b890;line-height:1.45}
 .up button{padding:6px 10px!important;white-space:nowrap}
+@media (max-width:720px){
+  #panel>div.wide{width:min(94vw,540px)}
+  .upGrid{grid-template-columns:1fr}
+}
 .curBar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 6px 26px;background:rgba(16,10,6,.65);border:2px solid #6b4a2b;border-radius:6px;margin-bottom:8px;flex-wrap:wrap}
 .curSb{position:relative;width:54px;height:54px;box-sizing:border-box;background:rgba(30,18,12,.9);border:8px solid transparent;border-image:url(art/ui/cell.png) 5 fill / 8px stretch;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0!important}
 .curSb.sel{border-image-source:url(art/ui/slot_sel.png);border-image-slice:9 fill}
@@ -106,7 +122,7 @@ body.narrow #mnBtn{display:block}
   <button data-m="home">回主界面</button>
 </div>
 <div id="bub"></div>
-<div id="panel"><div><h3 id="pt" style="margin:0 0 8px;color:#ffd77a"></h3><div id="pl"></div><div style="text-align:right;margin-top:12px"><button id="pc">关闭</button></div></div></div>
+<div id="panel"><div id="pbox"><div class="phdr"><h3 id="pt"></h3><button id="pc" title="关闭">✕</button></div><div id="pl"></div></div></div>
 <script src="js/slot.js"></script><script src="js/eggs.js"></script><script src="js/portal.js"></script><script src="js/data.js"></script><script src="js/sprites.js"></script><script src="js/jobs.js"></script><script src="js/extra.js"></script>
 <script>
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -337,8 +353,9 @@ const curBooks = () => {
   return [b1, b2];
 };
 
-function openPanel(title) {
+function openPanel(title, wide = false) {
   clearPalaceInput();
+  $('pbox').classList.toggle('wide', !!wide);
   $('pt').textContent = title;
   $('pl').innerHTML = '';
   $('panel').style.display = 'flex';
@@ -350,12 +367,15 @@ $('panel').onclick = e => { if (e.target.id === 'panel') $('panel').style.displa
 function panel(n) {
   if (n.challenge) return challengePanel();
   if (n.id === 'm') return magePanel();
-  const L = openPanel(n.upName + `　（水晶 ${crystal}）`);
+  const L = openPanel(n.upName + `　（水晶 ${crystal}）`, true);
   const totLv = totalUpLevels();
   const note = document.createElement('p');
   note.className = 'note';
   note.textContent = `已购强化总级数：${totLv} · 当前价格倍率 ×${(1 + .1 * totLv).toFixed(1)}（每买 1 级，所有强化基础价 +10%）`;
   L.appendChild(note);
+  const grid = document.createElement('div');
+  grid.className = 'upGrid';
+  L.appendChild(grid);
   for (const [id, name, desc, cost] of UP[n.up] || []) {
     const lv = owned[id] || 0, max = cost.length, c = lv < max ? actualCost(cost[lv]) : 0, d = document.createElement('div');
     d.className = 'up';
@@ -372,7 +392,7 @@ function panel(n) {
       panel(n);
     };
     d.appendChild(b);
-    L.appendChild(d);
+    grid.appendChild(d);
   }
 }
 
