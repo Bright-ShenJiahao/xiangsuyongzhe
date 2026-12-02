@@ -246,6 +246,34 @@
     if (cs.t === 's') { if (!F && r.slots.filter(Boolean).length > 1) btn('卸下', () => { const j = r.bag.indexOf(null); if (j < 0) return toast('物品栏满了'); r.bag[j] = { ...cur, kind: 'book' }; delete r.bag[j].slot; r.slots[cs.i] = null; sel = null; loadout(box); }); }
     else {
       if (cur.kind === 'book') btn('装上', () => { const j = r.slots.slice(0, r.open).indexOf(null); if (j < 0) return toast('技能格满了：拖到一个技能格上替换'); pick({ t: 's', i: j }, box); }, true);
+      if (cur.kind === 'book' && cs.t === 'b' && !cur.job && !isPalace()) btn('拆解', () => {
+        const srcS = SK[cur.id]; if (!srcS) return;
+        const baseXp = 5;
+        const targets = [];
+        for (const s0 of r.slots.slice(0, r.open)) {
+          if (!s0) continue;
+          for (const lf of (s0.job ? JOBS.leaves(s0) : [s0])) {
+            if (!lf || lf.job || JOBS.level(lf) >= 7) continue;
+            const tS = SK[lf.id]; if (!tS) continue;
+            const same = tS.sys === srcS.sys;
+            const add = same ? baseXp * 2 : baseXp;
+            targets.push({ lf, tS, same, add, label: `${tS.name}（Lv${JOBS.level(lf)}）熟练度 +${add}${same ? ' · 同系双倍' : ''}` });
+          }
+        }
+        if (!targets.length) return toast('已装备的技能书都已满级，无法拆解');
+        const applySalvage = item => {
+          const prevL = JOBS.level(item.lf);
+          item.lf.xp = Math.min(DATA.prof[6], (item.lf.xp || 0) + item.add);
+          r.bag[cs.i] = null; sel = null;
+          B().careerChanged();
+          const curL = JOBS.level(item.lf);
+          toast(`拆解《${srcS.name}》：《${item.tS.name}》熟练度 +${item.add}${item.same ? '（同系双倍）' : ''}${curL > prevL ? ` → Lv${curL}` : ''}`);
+          loadout(box);
+          return true;
+        };
+        if (targets.length === 1) applySalvage(targets[0]);
+        else chooseCareer(`拆解《${srcS.name}》· 选择要提升熟练度的技能`, targets, applySalvage);
+      });
       const A = cs.t === 'g' ? r.gear : r.bag;
       if (cur.kind === 'item' && cs.t === 'b') btn('放上', () => { const j = r.gear.indexOf(null); if (j < 0) return toast('宝物格满了：拖到一件宝物上替换'); r.gear[j] = cur; r.bag[cs.i] = null; sel = null; B().recompute(); loadout(box); }, true);
       if (cs.t === 'g' && !F) btn('收进物品栏', () => { const j = r.bag.indexOf(null); if (j < 0) return toast('物品栏满了'); r.bag[j] = cur; r.gear[cs.i] = null; sel = null; B().recompute(); loadout(box); });
@@ -444,11 +472,12 @@
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();
       const g = document.createElement('div'); g.className = 'cards' + (rep.field ? ' shelf' : ''); body.appendChild(g);
-      r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">🧪</span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">💎</span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), price = Math.round(o.price * pm);
+      r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">🧪</span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">💎</span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), basePrice = Math.round(o.price * pm), price = o.sale ? Math.max(1, Math.round(basePrice * .6)) : basePrice;
+        if (o.sale) { d.classList.add('sale'); d.insertAdjacentHTML('afterbegin', '<span class="sale-tag">特价 6折</span>'); }
         if (o.sold) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已买</p>'); }
         else if (o.kind === 'slot' && o.n !== r.open + 1) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已开</p>'); }
         else {
-          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
+          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
             r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
             if (o.banned) { d.classList.add('sold'); btnTo(d, '解除封印', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除封印（铜钱不退）'); render(); }, 'ban'); }
@@ -490,12 +519,17 @@
     };
     while (books.length < 1 && pool.length) { const id = pickShopBook(); if (!books.some(b => b.id === id)) books.push({ kind: 'book', id, lv: 1, xp: 0, price: DATA.tierPrice[SK[id].tier] }); if (pool.every(i => books.some(b => b.id === i))) break; }
     const ok0 = DATA.oathPool(r); if (rep.rift) { const pk0 = () => ({ kind: 'oath', id: ok0[Math.random() * ok0.length | 0], price: 46 }), costI = shuffle(DATA.itemPool(r).filter(i => i.cost)).slice(0, 1).map(i => ({ kind: 'item', id: i.id, price: Math.round((i.price || 40) * 1.3) }));
-      return [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI]; }
+      const RL = [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI];
+      if (RL.length) RL[Math.random() * RL.length | 0].sale = true;
+      return RL; }
     const L = items.concat(books), ok = DATA.oathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
-    if (rep.disc) { L.splice(0, 2, pk(), pk()); } else if (Math.random() < .3) L.splice(2, 1, pk());
+    /* 12/02 商店固定有 1 个印记格（特价商人 2 个） */
+    if (rep.disc && ok.length) { L.splice(0, 2, pk(), pk()); } else if (ok.length) L.splice(2, 1, pk());
     L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
     if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
     if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st > 8 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
+    /* 12/02 每次进店必有 1 件 6 折特价商品 */
+    if (L.length) L[Math.random() * L.length | 0].sale = true;
     return L;
   }
   $('cGo').onclick = () => {

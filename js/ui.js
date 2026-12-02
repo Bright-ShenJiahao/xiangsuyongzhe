@@ -1038,7 +1038,30 @@
     }
     m.appendChild(b); document.body.appendChild(m);
   }
-  window.UI = { confirm: confirmBox, linkTerms, specPick, playEnding, enterHub, openPrep, openPalacePrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), get screen() { return screen; } };
+  /* 12/02 像素风誓约印记三选一（第3站和第6站BOSS打死后必弹） */
+  function oathPick(cb) {
+    document.querySelectorAll('.oathMod').forEach(e => e.remove());
+    const run = BATTLE.run && BATTLE.run();
+    const pool = (DATA.oathPool ? DATA.oathPool(run || {}) : Object.keys(DATA.oaths || {})).slice();
+    if (!pool.length) { cb && cb(null); return; }
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    const picks = pool.slice(0, 3);
+    const m = document.createElement('div'); m.className = 'oathMod';
+    const b = document.createElement('div'); b.className = 'px-panel oathBox';
+    b.innerHTML = '<h3>★ 誓约印记 · 三选一</h3><p class="oathSub">击败强敌的奖励 · 选择一枚印记收入囊中</p><div class="oathCards"></div>';
+    const g = b.querySelector('.oathCards');
+    for (const id of picks) {
+      const O = DATA.oaths[id]; if (!O) continue;
+      const card = document.createElement('button'); card.className = 'px-btn oathCard';
+      const mvTag = O.mv ? '身法印记' : '誓约印记';
+      const descTxt = typeof O.d === 'function' ? O.d(1) : (O.desc || O.d || '');
+      card.innerHTML = `<img src="art/ui2/oath/${id}.png" alt="" onerror="this.style.visibility='hidden'"><b>${O.name}</b><small>${mvTag}</small><span>${descTxt}</span>`;
+      card.onclick = () => { m.remove(); try { SFX.play('pick'); } catch (e) {} cb && cb(id); };
+      g.appendChild(card);
+    }
+    m.appendChild(b); document.body.appendChild(m);
+  }
+  window.UI = { confirm: confirmBox, linkTerms, specPick, oathPick, playEnding, enterHub, openPrep, openPalacePrep, slot, FX, victory, nextChapter, pxNum, pTip, pKey, newDot, feed, softPause, bookOf, skIcon, careerIcon, mod: () => BATTLE, hud, levelUp, result, waveEnd, route, event, toast, icon: iconCanvas, pi, piH, togglePause, show, startBattle: b => startBattle(b, true), get screen() { return screen; } };
   BATTLE.init(cv);
   /* 11/25 加载完：只剩发光的 logo，玩家点一下（浏览器规定点过才能放 BGM）→ 「进入游戏」冒出来 */
   function titleGate() { const t = $('title'); if (t.dataset.gated) return; t.dataset.gated = 1; $('tgate').textContent=touch?'点击屏幕开始':'点击屏幕或按任意键开始';t.classList.add('gate');

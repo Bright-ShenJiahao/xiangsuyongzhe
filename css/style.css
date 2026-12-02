@@ -164,6 +164,22 @@ body.touch .tip { bottom: calc(66px + env(safe-area-inset-bottom)); }
 .card b { font-size: 17px; color: #ffd860; font-weight: 400; } .card small { font-size: 11px; color: #c8b890; } .card p { font-size: 12px; line-height: 1.5; color: #f0e0c0; margin: 0; }
 .card .ic { font-size: 30px; line-height: 1; height: 40px; display: flex; align-items: center; } .card .ic canvas { width: 40px; height: 40px; image-rendering: pixelated; }
 .card .cb { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: center; } .card.sold { opacity: .45; }
+.card { position: relative; }
+.card.sale { outline: 2px solid #ff5a3c; outline-offset: -2px; }
+.card .sale-tag { position: absolute; top: -6px; right: -4px; z-index: 4; background: #d92b2b; color: #fff6c8; font-size: 11px; font-weight: bold; padding: 2px 6px; border: 2px solid #3a140c; box-shadow: 0 2px 0 #1a0a06; letter-spacing: .5px; pointer-events: none; image-rendering: pixelated; }
+.card .oldp { color: #7a4c28; font-size: 11px; opacity: .8; margin-right: 2px; }
+/* 12/02 像素风誓约印记三选一弹窗 */
+.oathMod { position: fixed; inset: 0; z-index: 165; background: rgba(8,4,14,.82); display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; }
+.oathBox { width: min(620px, 95vw); padding: 14px 16px; color: #f6ead0; text-align: center; font-family: WenKai, Pix, serif; image-rendering: pixelated; }
+.oathBox h3 { margin: 0 0 4px; color: #ffd65c; font-size: 18px; text-shadow: 2px 2px 0 #2a160c; }
+.oathBox .oathSub { margin: 0 0 12px; font-size: 12px; color: #d0bfa0; }
+.oathCards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.oathCard { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; cursor: pointer; text-align: center; color: #fff3d8; min-height: 142px; }
+.oathCard img { width: 42px; height: 42px; image-rendering: pixelated; object-fit: contain; }
+.oathCard b { font-size: 15px; color: #ffe08a; }
+.oathCard small { font-size: 11px; color: #b8d0ff; }
+.oathCard span { font-size: 12px; line-height: 1.35; color: #f0e4cc; }
+@media (max-width: 560px) { .oathCards { grid-template-columns: 1fr; gap: 8px; } .oathCard { flex-direction: row; text-align: left; min-height: 0; padding: 8px 10px; gap: 10px; flex-wrap: wrap; } .oathCard img { width: 36px; height: 36px; } }
 .card.xiu { box-shadow: 0 0 0 2px var(--q), 0 0 0 4px #1a0e08; } .card .plus { color: #8ef07a; font-size: 15px; }
 #toast { position: fixed; left: 50%; top: 18%; transform: translateX(-50%); z-index: 80; background: rgba(20, 10, 6, .92); color: #fff3d0; padding: 8px 18px; font-size: 15px; box-shadow: 0 0 0 2px #e8b84a; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 #toast.on { opacity: 1; }

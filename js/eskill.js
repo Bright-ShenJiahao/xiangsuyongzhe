@@ -65,7 +65,7 @@ window.ESKILL = function (A) {
     if (k === 'ring' || k === 'ring2') { const n = k === 'ring2' ? 2 : 1; for (let w = 0; w < n; w++) ents.push({ k: 'delay', t: -w * .45, fn: () => { if (z.dead) return; const gap = R(0, 16) | 0, off = w * PI / 16; for (let i = 0; i < 16; i++) if (Math.abs(i - gap) > 1) shots.push({ k: 'orb', x: z.x, y: z.y - 20 * C, a: i * PI / 8 + off, v: 100 * C, t: 0, r: 7, d: dmg(z, .8) }); } }); }
     if (k === 'spiral') { z.es.spin = 3; z.es.sa = R(0, 6); }
     if (k === 'horn') { z.hornT = 5; play('horn_wave', z.x, z.y - 20 * C); for (const q of A.foes()) if (!q.dead && dist(q, z) < 200) { q.hornT = 5; if (q !== z) play('horn_wave', q.x, q.y - 20 * C, { scale: .5 }); } for (let i = 0; i < 3; i++) { const p = { x: z.x + R(-80, 80) * C, y: z.y + R(-50, 50) * C }; A.clamp(p); A.spawn(z.type === 'gob_paladin' ? 'gob_ghost' : 'gob_kid', p); } }
-    if (k === 'shield') { const L = A.foes().filter(q => !q.dead && q !== z && (q.tier === 'mini' || q.T.boss)), o = L[0] || z; o.eShield = Math.round(o.maxHp * .15); play('shield_dome', o.x, o.y, { scale: 2 }); A.num(o, '护盾', '#ffe08a'); }
+    if (k === 'shield') { const L = A.foes().filter(q => !q.dead && q !== z && (q.tier === 'mini' || q.T.boss)), o = L[0] || z; o.eShield = Math.round(o.maxHp * .15); play('shield_dome', o.x, o.y, { r: 34 }); A.num(o, '护盾', '#ffe08a'); }
     if (k === 'charge') z.es.dash = { a, t: 0, hd: 0 };
     if (k === 'roll') ents.push({ k: 'roll', x: z.x, y: z.y, vx: Math.cos(a) * 300 * C, vy: Math.sin(a) * 300 * C / YS, t: 0, cd: 0, d: dmg(z, 1.2), o: z });
   }
@@ -132,9 +132,44 @@ window.ESKILL = function (A) {
   function dust(z, a, dt) { z.eDust = (z.eDust || 0) - dt; if (z.eDust <= 0) { z.eDust += .1; play('charge_dust', z.x - Math.cos(a)*20*C, z.y - Math.sin(a)*20*C/YS, { flip: Math.cos(a)<0 }); } }
   function atlas(ctx, name, frame, x, y, u, o = {}) {
     const im=FX2[name], m=FX2_META[name]; if (!im?.naturalWidth) return false;
-    const sx=o.width!=null?o.width/m.w:u/2*(o.scale??1), sy=o.height!=null?o.height/m.h:sx;
+    const sc = Math.min(1, o.scale ?? 1), sx = u / 2 * sc, sy = sx;
     ctx.save();ctx.imageSmoothingEnabled=false;ctx.shadowBlur=0;ctx.translate(Math.round(x),Math.round(y));if(o.a)ctx.rotate(o.a);if(o.flip)ctx.scale(-1,1);
     ctx.drawImage(im,Math.max(0,Math.min(3,frame))*96,0,96,144,-48*sx,-96*sy,96*sx,144*sy);ctx.restore();return true;
+  }
+  /* 12/02 像素虚线圈/像素折线：替代拉伸放大精灵图，参考第3站战鼓手橙色虚线圈 */
+  function pixRing(ctx, x, y, r, u, col, alpha = .85, dashA = 6, dashB = 5, off = 0, lw = 2.5) {
+    if (r <= 1 || alpha <= 0) return;
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, Math.round(lw * u / 2));
+    ctx.setLineDash([Math.max(2, Math.round(dashA * u / 2)), Math.max(2, Math.round(dashB * u / 2))]);
+    ctx.lineDashOffset = off * u;
+    ctx.beginPath(); ctx.ellipse(Math.round(x), Math.round(y), Math.round(r), Math.max(1, Math.round(r / YS)), 0, 0, 2 * PI); ctx.stroke();
+    ctx.restore();
+  }
+  function drawCrackSeg(ctx, e, X, Y, u) {
+    const s = u / 2, step = Math.max(2, Math.round(3 * s)), ca = Math.cos(e.a), sa = Math.sin(e.a);
+    const nx = -sa, ny = ca, al = Math.max(0, 1 - Math.max(0, e.t - 1.6) / .8);
+    ctx.save(); ctx.globalAlpha = al; ctx.imageSmoothingEnabled = false;
+    for (let d = 0; d < e.len; d += 12 * C) {
+      const jit = Math.sin(d * .09 + e.x) * 4 * C;
+      const px = Math.round(X(e.x + ca * d + nx * jit)), py = Math.round(Y(e.y + (sa * d + ny * jit) / YS));
+      ctx.fillStyle = '#24140c'; ctx.fillRect(px - step, py - step, step * 2, step * 2);
+      ctx.fillStyle = '#e87830'; ctx.fillRect(px - Math.floor(step / 2), py - Math.floor(step / 2), step, step);
+    }
+    const f = Math.min(3, Math.floor(e.t / .35 * 4));
+    for (let d = 25 * C; d <= e.len - 18 * C; d += 50 * C) {
+      atlas(ctx, 'crack', f, X(e.x + ca * d), Y(e.y + sa * d / YS), u, { a: e.a, scale: 1 });
+    }
+    ctx.restore();
+  }
+  function drawVisualRing(ctx, v, X, Y, u) {
+    if (!v.r) return;
+    const s = u / 2, p = Math.min(1, v.t / (v.T || .35)), al = 1 - p * .85;
+    const r = v.r * s * (v.grow ? (.3 + .7 * p) : (.75 + .3 * p));
+    const x = X(v.x), y = Y(v.y);
+    const col = v.name === 'summon' ? '#c898ff' : v.name === 'curse_boom' ? '#c868ff' : v.name === 'fire_hit' ? '#ff8838' : v.name === 'holy_pillar' ? '#ffe078' : v.name === 'shield_dome' ? '#ffe08a' : '#ffb050';
+    pixRing(ctx, x, y, r, u, col, al, 6, 5, -v.t * 36, 2.5);
+    if (r > 26 * s) pixRing(ctx, x, y, r * .68, u, '#fff0c8', al * .6, 4, 6, v.t * 24, 1.5);
   }
   // Screen-aligned blocks avoid antialiased vector edges even on diagonal warnings.
   function pixelMark(ctx,m,X,Y,u) {
@@ -156,30 +191,78 @@ window.ESKILL = function (A) {
     }ctx.restore();
   }
 
-  function spr(ctx, n, x, y, u, rot, k = 1, bottom) { const im = fi(n); if (!im.complete || !im.naturalWidth) return false; const w = im.naturalWidth * u * k, hh = im.naturalHeight * u * k; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (rot) ctx.rotate(rot); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -w / 2, bottom ? -hh : -hh / 2, w, hh); ctx.restore(); return true; }
+  function spr(ctx, n, x, y, u, rot, k = 1, bottom) { const im = fi(n); if (!im.complete || !im.naturalWidth) return false; const kk = Math.min(1, k), w = im.naturalWidth * u * kk, hh = im.naturalHeight * u * kk; ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (rot) ctx.rotate(rot); ctx.imageSmoothingEnabled = false; ctx.drawImage(im, -w / 2, bottom ? -hh : -hh / 2, w, hh); ctx.restore(); return true; }
   function drawUnder(ctx, X, Y, u, t) { const s = u / 2, f2 = Math.floor(t * 6) % 2;
-    for (const m of marks) { pixelMark(ctx,m,X,Y,u);const k=Math.min(1,m.t/m.T);if(m.rock&&k>.55)spr(ctx,'stone',X(m.x),Y(m.y)-(1-k)*260*s,u,k*8,1.3); }
+    for (const m of marks) { pixelMark(ctx,m,X,Y,u);const k=Math.min(1,m.t/m.T);if(m.rock&&k>.55)spr(ctx,'stone',X(m.x),Y(m.y)-(1-k)*260*s,u,k*8,1); }
     for (const e of ents) { const x = X(e.x), y = Y(e.y);
-      if (e.k === 'firez') spr(ctx, 'fire' + (Math.floor(t * 8 + e.x) % 3), x, y + 6 * s, u, 0, 1.6, 1);
+      if (e.k === 'firez') {
+        const rr = e.r * s;
+        pixRing(ctx, x, y, rr, u, '#ff7030', .85, 5, 4, -t * 18, 2);
+        const fi0 = Math.floor(t * 8 + e.x) % 3;
+        spr(ctx, 'fire' + fi0, x, y + 4 * s, u, 0, 1, 1);
+        spr(ctx, 'fire' + ((fi0 + 1) % 3), x - rr * .45, y + 2 * s, u, 0, 1, 1);
+        spr(ctx, 'fire' + ((fi0 + 2) % 3), x + rr * .45, y + 2 * s, u, 0, 1, 1);
+      }
       if (e.k === 'mine') spr(ctx, 'mine' + (e.t > 3 && f2 ? 1 : 0), x, y + 4 * s, u, 0, 1, 1);
-      if (e.k === 'crack') { for(let d=0;d<e.len;d+=50*C){const span=Math.min(50*C,e.len-d),mid=d+span/2;atlas(ctx,'crack',Math.min(3,Math.floor(e.t/.35*4)),X(e.x+Math.cos(e.a)*mid),Y(e.y+Math.sin(e.a)*mid/YS),u,{width:span/C*s,a:e.a});} }
-      if (e.k === 'quake' && e.drum) { const r=X(e.x+e.r)-x, al=Math.max(0,1-e.r/(220*C)); ctx.save(); ctx.globalAlpha=.85*al; ctx.strokeStyle='#ffb050'; ctx.lineWidth=Math.max(2,2.5*u); ctx.setLineDash([6*u,5*u]); ctx.lineDashOffset=-e.t*40*u; ctx.beginPath(); ctx.ellipse(x,y,r,r/YS,0,0,2*PI); ctx.stroke(); ctx.restore(); }
-      else if (e.k === 'quake') { const r=X(e.x+e.r)-x;atlas(ctx,'quake_ring',Math.floor((e.t%.35)/.35*4),x,y,u,{width:r*2,height:r*2/YS}); }
+      if (e.k === 'crack') drawCrackSeg(ctx, e, X, Y, u);
+      if (e.k === 'quake') {
+        const r = X(e.x + e.r) - x, maxR = (e.drum ? 220 : 600) * C, al = Math.max(0, 1 - e.r / maxR);
+        pixRing(ctx, x, y, r, u, e.drum ? '#ffb050' : '#ff8c3a', .9 * al, 6, 5, -e.t * 40, e.drum ? 2.5 : 3);
+        if (!e.drum && r > 18 * s) pixRing(ctx, x, y, r - 10 * s, u, '#ffd890', .55 * al, 3, 7, e.t * 30, 1.5);
+      }
     }
-    for(const v of visuals){if(v.name!=='summon'&&v.name!=='charge_dust'&&v.name!=='quake_ring')continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2*(v.grow?(.3+.7*v.t/v.T):1);if(v.name==='quake_ring'&&v.r)o.height=o.width/YS;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
+    for(const v of visuals){if(v.name!=='summon'&&v.name!=='charge_dust'&&v.name!=='quake_ring')continue;
+      if (v.name === 'quake_ring') { drawVisualRing(ctx, v, X, Y, u); continue; }
+      if (v.r) drawVisualRing(ctx, v, X, Y, u);
+      const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));
+      atlas(ctx,v.name,f,X(v.x),Y(v.y),u,{flip:v.flip,a:v.a,scale:Math.min(1,v.scale??1)});}
   }
   function drawOver(ctx, X, Y, u, t) { const s = u / 2, f2 = Math.floor(t * 6) % 2, h = hero();
     for (const e of ents) { const x = X(e.x), y = Y(e.y);
       if (e.k === 'wall') spr(ctx, 'shield', x, y, u, 0, 1, 1);
-      if (e.k === 'boom') spr(ctx, 'boomer', x, y, u, e.t * 16);
-      if (e.k === 'roll') spr(ctx, 'ball' + (Math.floor(e.t * 8) % 2), x, y, u, 0, 1.4, 1);
+      if (e.k === 'boom') spr(ctx, 'boomer', x, y, u, e.t * 16, 1);
+      if (e.k === 'roll') spr(ctx, 'ball' + (Math.floor(e.t * 8) % 2), x, y, u, 0, 1, 1);
       if (e.k === 'hook') { ctx.fillStyle='#c9a15a';const sx=X(e.o.x),sy=Y(e.o.y-20*C),len=Math.hypot(x-sx,y-sy),n=Math.max(1,Math.ceil(len/Math.max(2,3*s)));for(let i=0;i<=n;i++)ctx.fillRect(Math.round(sx+(x-sx)*i/n),Math.round(sy+(y-sy)*i/n),Math.max(1,Math.round(2*s)),Math.max(1,Math.round(2*s))); spr(ctx, 'hook', x, y, u, e.a + PI / 2, .8); } }
-    for (const b of shots) spr(ctx, b.k === 'curse' ? 'curse' + f2 : b.k === 'axe' ? 'axe' : b.k === 'orb' ? 'orb' + f2 : 'wisp' + f2, X(b.x), Y(b.y), u, b.k === 'curse' ? b.t * 4 : b.k === 'axe' ? b.t * 14 : b.k === 'orb' ? 0 : b.a + PI * .75);
-    for(const v of visuals){if(['summon','charge_dust','quake_ring'].includes(v.name))continue;const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));const o={...v};if(v.r)o.width=v.r*s*2;atlas(ctx,v.name,f,X(v.x),Y(v.y),u,o);}
-    for(const z of A.foes())if(!z.dead&&z.eShield>0)atlas(ctx,'shield_dome',1,X(z.x),Y(z.y)-55*s,u,{scale:1});
+    for (const b of shots) spr(ctx, b.k === 'curse' ? 'curse' + f2 : b.k === 'axe' ? 'axe' : b.k === 'orb' ? 'orb' + f2 : 'wisp' + f2, X(b.x), Y(b.y), u, b.k === 'curse' ? b.t * 4 : b.k === 'axe' ? b.t * 14 : b.k === 'orb' ? 0 : b.a + PI * .75, 1);
+    for(const v of visuals){if(['summon','charge_dust','quake_ring'].includes(v.name))continue;
+      if (v.r) drawVisualRing(ctx, v, X, Y, u);
+      const f=v.frame??((v.first||0)+Math.min((v.frames||4)-1,Math.floor(v.t/v.T*(v.frames||4))));
+      atlas(ctx,v.name,f,X(v.x),Y(v.y),u,{flip:v.flip,a:v.a,scale:Math.min(1,v.scale??1)});}
+    for(const z of A.foes())if(!z.dead&&z.eShield>0){ pixRing(ctx,X(z.x),Y(z.y)-22*s,24*s,u,'#ffe08a',.85,5,4,t*20,2); atlas(ctx,'shield_dome',1,X(z.x),Y(z.y)-55*s,u,{scale:1}); }
     for(const z of A.foes())if(!z.dead&&z.es&&z.es.isBossSkill&&!z.es.fired){const bx=Math.round(X(z.x)),by=Math.round(Y(z.y)-64*s),sz=Math.max(12,Math.round(14*s)),fl=Math.floor(t*12)%2;ctx.save();ctx.fillStyle=fl?'#d82020':'#ff4430';ctx.fillRect(bx-sz/2,by-sz/2,sz,sz);ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1,Math.round(1.5*s));ctx.strokeRect(bx-sz/2,by-sz/2,sz,sz);ctx.fillStyle='#ffffff';ctx.font=`bold ${Math.round(sz*.82)}px Pix, monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',bx,by+1);ctx.restore();}
-    if(st.curses.length)atlas(ctx,'curse_boom',Math.floor(t*5)%2,X(h.x),Y(h.y)-32*s,u);
-    if(st.grab)atlas(ctx,'chain_ring',1+Math.floor(t*6)%2,X(h.x),Y(h.y),u);
+    if(st.curses.length)atlas(ctx,'curse_boom',Math.floor(t*5)%2,X(h.x),Y(h.y)-32*s,u,{scale:1});
+    if(st.grab)atlas(ctx,'chain_ring',1+Math.floor(t*6)%2,X(h.x),Y(h.y),u,{scale:1});
   }
-  return { tick, drawUnder, drawOver, reset, impact: play, cast: (z,k) => { k=k||MAP[z.type]; if (!k || !(MAP[z.type]===k || (BOSS[z.type]||[]).includes(k) || (BOSS2[z.type]||[]).includes(k))) return false; begin(z,k); return true; }, cleanse: () => { if(st.grab)play('chain_ring',hero().x,hero().y,{frame:3,T:.18});st.grab=0;st.grabT=0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
+  /* 12/02 躲避存活额外关复用敌人技能：落石、炸弹、箭雨、震地环、法球 */
+  function hazard(kind, dBase = 10) {
+    const h = hero();
+    if (kind === 'rock') {
+      for (let i = 0; i < 3; i++) {
+        const p = { x: i ? h.x + R(-130, 130) * C : h.x + (h.mvx || 0) * 40 * C, y: i ? h.y + R(-85, 85) * C : h.y + (h.mvy || 0) * 30 * C };
+        A.clamp(p);
+        marks.push({ k: 'circle', x: p.x, y: p.y, r: 30, t: 0, T: .85 + i * .12, d: dBase, rock: 1, move: 'rain' });
+      }
+    } else if (kind === 'bomb') {
+      for (let i = 0; i < 2; i++) {
+        const p = { x: h.x + R(-110, 110) * C, y: h.y + R(-70, 70) * C };
+        A.clamp(p);
+        marks.push({ k: 'circle', x: p.x, y: p.y, r: 36, t: 0, T: 1.0 + i * .2, d: dBase * 1.15, fire: 0, move: 'boom' });
+      }
+    } else if (kind === 'arrow') {
+      const side = Math.random() < .5 ? -1 : 1, baseY = h.y + R(-50, 50) * C;
+      for (let i = -2; i <= 2; i++) {
+        const sx = h.x + side * 240 * C, sy = baseY + i * 28 * C;
+        shots.push({ k: 'axe', x: sx, y: sy - 16 * C, a: side < 0 ? 0 : PI, v: 185 * C, t: 0, r: 8, d: dBase * .85, life: 3.2 });
+      }
+    } else if (kind === 'quake') {
+      const p = { x: h.x + R(-90, 90) * C, y: h.y + R(-60, 60) * C };
+      A.clamp(p);
+      ents.push({ k: 'quake', x: p.x, y: p.y, t: 0, r: 18 * C, d: dBase, drum: true });
+    } else if (kind === 'orb') {
+      const a0 = R(0, PI * 2), cx = h.x + Math.cos(a0) * 190 * C, cy = h.y + Math.sin(a0) * 120 * C;
+      const aim = ang({ x: cx, y: cy }, h);
+      for (let i = -1; i <= 1; i++) shots.push({ k: 'orb', x: cx, y: cy - 16 * C, a: aim + i * .32, v: 120 * C, t: 0, r: 7, d: dBase * .85, life: 4 });
+    }
+  }
+  return { tick, drawUnder, drawOver, reset, hazard, impact: play, cast: (z,k) => { k=k||MAP[z.type]; if (!k || !(MAP[z.type]===k || (BOSS[z.type]||[]).includes(k) || (BOSS2[z.type]||[]).includes(k))) return false; begin(z,k); return true; }, cleanse: () => { if(st.grab)play('chain_ring',hero().x,hero().y,{frame:3,T:.18});st.grab=0;st.grabT=0; }, slow: () => st.grab ? .35 : 1, pulled: () => !!st.pull };
 };

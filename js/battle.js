@@ -264,10 +264,11 @@
   function spawn(type, at, tier) {
     try { SEEN.add('e:' + type); } catch (e) {}
     const T = DATA.enemies[type], TT = tier ? DATA.tiers[tier] : null, p = at || spawnPos();
-    const hp = T.fixedHp ? T.hp : (tier === 'mini' && T.miniHp) ? T.miniHp : Math.ceil(T.hp * (T.boss ? 1 : (DATA.stations[G.st - 1] || {}).hp || 1) * (TT ? TT.hp : 1));
+    const baseHp = T.fixedHp ? T.hp : (tier === 'mini' && T.miniHp) ? T.miniHp : Math.ceil(T.hp * (T.boss ? 1 : (DATA.stations[G.st - 1] || {}).hp || 1) * (TT ? TT.hp : 1));
+    const hp = (G.route === 'swarm' && !T.boss && !tier) ? Math.max(1, Math.round(baseHp * .85)) : baseHp;
     const z = { type, T, tier, x: p.x, y: p.y, hp, maxHp: hp, f: 1, t: R(0, 1), st: 'run', cd: R(.3, 1), flash: 0, kbx: 0, kby: 0, kbT: 0,
       v: T.boss ? 0 : Math.random() * 3 | 0, k: T.boss ? (T.k || 1) : (TT ? TT.size : R(.94, 1.06)) * (T.k || 1), shieldHp: T.shield || 0, sumT: 3, as: R(.85, 1.15), sp: T.spd * R(.9, 1.1),
-      dmgMul: (TT ? TT.dmg : 1) * (1 + .15 * HT('dmg')), reachMul: TT && TT.reach || 1, windAdd: TT && TT.wind || 0, hornCast: 0 };
+      dmgMul: (TT ? TT.dmg : 1) * (1 + .15 * HT('dmg')) * (G.route === 'blood' ? 1.25 : 1), reachMul: TT && TT.reach || 1, windAdd: TT && TT.wind || 0, hornCast: 0 };
     z.sp0 = z.sp;
     clampG(z); foes.push(z); if (JC) JC.spawned(z);
     if (T.boss || tier === 'mini') { bossLine(z, 'enter'); try { SFX.bossEnter && SFX.bossEnter(z.type); } catch (e) {} }
@@ -377,8 +378,19 @@
     { const c = z.T.boss ? 15 : z.tier === 'elite' ? (Math.random() < .6 ? 3 : 0) : z.tier === 'mini' ? (Math.random() < .3 ? 2 : 0) : Math.random() < .02 * (1 + .06 * ML('drop') + .04 * HH()) ? 1 : 0; addCrystal(c, z.x, z.y); } /* 水晶掉落 */
     { const E = DATA.econ, v = z.tier === 'elite' ? E.elite : z.tier === 'mini' ? E.mini : Math.random() < (1 + .05 * (RUN.luck || 0)) * (1 + .06 * ML('drop') + .04 * HH()) / E.perKills ? 1 : 0; /* 铜钱掉落 */
       if (v && !z.T.boss) G.gc.push({ x: z.x, y: z.y, v, t: 0, h: 0, vh: 90, vx: R(-20, 20) * K }); }
-    if (z.tier === 'elite') { if (Math.random() < .15) G.gi.push({ kind: 'manual', id: 'training', x: z.x, y: z.y, t: 0 }); G.wElite++; G.gi.push({ kind: 'book', x: z.x, y: z.y, t: 0 }); }
-    /* 12/02 印记掉落：精英 25%，酋长/圣骑士/哥布林王等小首领必掉 */ if ((z.tier === 'elite' && Math.random() < .25) || (z.tier === 'mini' && /gob_chief|gob_paladin|gob_king/.test(z.type))) G.gi.push({ kind: 'oath', x: z.x + 10 * K, y: z.y, t: 0 });   // 固定精英掉书，路线精英掉宝物
+    if (z.tier === 'elite') { if (Math.random() < .15) G.gi.push({ kind: 'manual', id: 'training', x: z.x, y: z.y, t: 0 }); G.wElite++; G.gi.push({ kind: 'book', x: z.x, y: z.y, t: 0 }); if (G.route === 'blood') G.gi.push({ kind: 'book', x: z.x + 12 * K, y: z.y, t: 0 }); }
+    /* 12/02 印记掉落：第3站和第6站BOSS打死必弹像素风「印记三选一」；其他精英 25% / 小头目掉落 */
+    const bossOathPick = (G.st === 3 && z.type === 'gob_chief') || (G.st === 6 && z.type === 'gob_king');
+    if (bossOathPick && window.UI && UI.oathPick) {
+      G.paused = true;
+      UI.oathPick(id => {
+        if (id && window.CAMP) {
+          if (!CAMP.learn({ kind: 'oath', id }, true)) { RUN.coins += 25; UI.feed('印记已满，换成 25 铜钱'); }
+          else { UI.feed('获得誓约印记 · ' + DATA.oaths[id].name); toastMsg('获得誓约印记 · ' + DATA.oaths[id].name); }
+        }
+        G.paused = false;
+      });
+    } else if ((z.tier === 'elite' && Math.random() < .25) || (z.tier === 'mini' && /gob_chief|gob_paladin|gob_king/.test(z.type))) G.gi.push({ kind: 'oath', x: z.x + 10 * K, y: z.y, t: 0 });
     { const pc = z.T.boss ? 0 : z.tier === 'elite' ? .35 : z.tier === 'mini' ? .5 : .012; if (Math.random() < pc) G.gi.push({ kind: 'pot', x: z.x + R(-8, 8) * K, y: z.y, t: 0 }); }   // 12/1 小血瓶：走过去自动喝，回 8% 生命
     if (z.tier === 'mini') { G.wMini++; G.gi.push({ kind: 'item', x: z.x, y: z.y, t: 0 }); }
     { const da = Math.atan2(z.y - hero.y, z.x - hero.x); for (let i = 0; i < 14; i++) parts.push({ x: z.x + R(-8, 8) * K, y: z.y - R(4, 30) * K, vx: (Math.cos(da) * R(30, 120) + R(-40, 40)) * K, vy: R(-160, -40) * K, t: 0, T: R(.5, 1), col: ['#8fd14a', '#5a8a2a', '#e8e0c8', '#c49a5c', '#3a2410'][i % 5], g: 360 * K, sz: i < 6 ? 3 : 2 }); }   // 11/24 像素碎块
@@ -390,7 +402,8 @@
   // 升到下一级要的经验：(14 + 4 × (等级 − 1)) × 1.3（用户：升级慢一些），最高 Lv12
   const need = () => Math.round((14 + 4 * (G.lv - 1)) * DATA.econ.xpMul);
   function addXp(n) {
-    n *= hero.xpMul || 1; G.xp += n; G.wx += n;
+    const rMul = G.route === 'swarm' ? 1.3 : G.route === 'mist' ? 1.35 : 1;
+    n *= (hero.xpMul || 1) * rMul; G.xp += n; G.wx += n;
     while (G.xp >= need() && !hero.dead && G.lv < DATA.econ.maxLv) {
       G.xp -= need(); G.lv++; RUN.xiu++; G.lvUpT = 2.2; SFX.play('lv'); recompute();
       const lh = healHero(5 + (ML('lvheal') ? hero.maxHp * .05 * ML('lvheal') : 0));
@@ -428,6 +441,11 @@
       nums.push({ x: hero.x, y: hero.y - 56 * K, txt: '当场复活！', t: 0, col: '#ffe88a', big: true });
       SFX.play('lv'); return;
     }
+    if (hero.hp <= 0 && G.extra && G.extra.k === 'dodge') {
+      /* 12/02 躲避存活额外关：死了不算死，回血并回到本站剩余门 */
+      hero.hp = Math.max(Math.round(hero.maxHp * .3), Math.round(G.extra.hpBefore || hero.maxHp * .5));
+      hero.inv = 1.2; finishExtraStage(false); return;
+    }
     if (hero.hp <= 0) { { const k = damageHero.src; G.killer = k && k.type; G.killerElite = !!(k && k.tier); }   /* 记下被谁打死 */
       hero.hp = 0; hero.dead = true; hero.deadT = 0; G.loseT = 3.6; G.deadR = 0; G.shake = Math.max(G.shake, .45); addEventListener('pointerdown', () => { if (G && hero.dead && G.deadR > .4) G.loseT = 0; }, { once: true }); }
   }
@@ -445,7 +463,7 @@
       if (!z.hitD && dist(z, hero) < 20) { z.hitD = true; damageHero(T.dmg * 1.2 * z.dmgMul, T.dtype); } if (Math.random() < .6) parts.push({ x: z.x, y: z.y, vx: R(-20, 20) * K, vy: R(-20, 0) * K, t: 0, T: .35, col: '#d8c08a', g: 0 });
       if (p >= 1) { z.st = 'rec'; z.t = -.3; } return; }
     if (z.st === 'wind') { if (z.t > T.wind + z.windAdd) { z.st = 'strike'; z.t = 0;
-        if (T.bomb) { G.shake = Math.max(G.shake, .2); ESK.impact('fire_hit',z.x,z.y,{scale:2,T:.35}); if (d < T.bomb) damageHero(T.dmg * z.dmgMul, T.dtype); z.hp = 0; kill(z); return; }   // 炸弹兵：自爆
+        if (T.bomb) { ESK.impact('fire_hit',z.x,z.y,{r:T.bomb*2,T:.35}); if (d < T.bomb) damageHero(T.dmg * z.dmgMul, T.dtype); z.hp = 0; kill(z); return; }   // 炸弹兵：自爆
         enemySwing(z);
         if (T.ranged) shots.push({ k: 'arrow', from: z, look: T.shot, x: z.x + z.f * 8 * K, y: z.y - 18 * K, gy: z.y, vx: Math.cos(z.aim) * T.arrow * K, vy: Math.sin(z.aim) * T.arrow * K / YS, a: z.aim, t: 0, life:z.type==='gob_archer'?2.4*130/105:2.4, dmg: T.dmg * z.dmgMul, dtype: T.dtype });
         else { const r = T.r * z.reachMul, da = Math.abs(((ang(z, hero) - z.aim + PI * 3) % (PI * 2)) - PI); if (d < r + 6 && da < T.arc * PI / 360 + .15) damageHero(T.dmg * z.dmgMul, T.dtype); } } return; }
@@ -547,10 +565,11 @@
       if(!r){hero.cs=null;hero.sequence=null;RUN.si=(c.i+1)%RUN.open;hero.gap=.18;return;}   // 场上没敌人了：不放，等下一个敌人
       c.released = true; c.career.a = c.a;
       { const w = c.S.w; SFX.play(w === 'gun' ? 'arrow' : w === 'bow' ? 'arrow' : w === 'staff' ? 'magic' : 'swing'); if (w === 'sword' || w === 'spear') { G.kx = Math.cos(c.a) * 3; G.ky = Math.sin(c.a) * 2; } }   // 11/24 出招声 + 镜头后坐
-      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === (RUN.eq?.main?.w || RUN.weapon) && RUN.eq?.main && RUN.eq.main.t === 1 ? 1.1 : 1) * (1 + ((hero.gx?.a?.prof) || 0))); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
+      const swarmProf = G.route === 'swarm' ? 1.3 : 1;
+      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === (RUN.eq?.main?.w || RUN.weapon) && RUN.eq?.main && RUN.eq.main.t === 1 ? 1.1 : 1) * (1 + ((hero.gx?.a?.prof) || 0)) * swarmProf); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
       G.profTick = (G.profTick || 0) + 1;
       if (G.profTick % 3 === 0) { /* 共享熟练度保底：防止短手技能被远程跳过而一直升不了级 */
-        const shareGain = 1 + ((hero.gx?.a?.prof) || 0);
+        const shareGain = (1 + ((hero.gx?.a?.prof) || 0)) * swarmProf;
         for (let si = 0; si < RUN.open; si++) {
           const b0 = RUN.slots[si];
           if (!b0 || b0 === c.book) continue;
@@ -657,11 +676,13 @@
     G.wi++; G.wave++; const W = STN().waves[G.wi], PT = DATA.phaseT[G.st - 1] || [30, 32, 32, 35]; if(G.wi===0)careerReminder();
     Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] }); if (G.wi === 0 && RUN.watch) { RUN.watch = 0; hero.rShield = 1; nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '守夜护盾', t: 0, col: '#9fdcff' }); }
     if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} return; }
-    const all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * (DATA.countMul || 1))).fill(c)));
+    const swarmMul = G.route === 'swarm' ? 1.4 : 1;
+    const all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * (DATA.countMul || 1) * swarmMul)).fill(c)));
     const nb = 1, iv = W.interval || 10;   /* 12/02 恢复：一整波一起涌上来，不再分批 */
     for (let i = 0; i < all.length; i++) G.q.push({ at: Math.floor(i * nb / Math.max(1, all.length)) * iv + R(0, Math.min(2.2, iv * .2)), type: all[i] });
     for (const [tier, t] of W.ex || []) G.q.push({ at: Math.min(G.T * .35, iv * .8) + R(0, 1.5), type: t, tier: tier === 'boss' ? null : tier });
     if (G.route === 'elite' && G.wi > 0) G.q.push({ at: G.T * .35, type: G.eliteType || 'gob_blade', tier: 'elite', routeElite: true });
+    if (G.route === 'blood' && G.wi === 1) G.q.push({ at: G.T * .32, type: G.eliteType || 'gob_blade', tier: 'elite', routeElite: true });
     G.q.sort((a, b) => a.at - b.at);
     if (G.wi > 0) banner(W.ex && W.ex.length ? '强敌来袭！' : W.breather ? '喘息时刻！' : '增援！', 1.2);
   }
@@ -705,9 +726,115 @@
   }
 
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  /* 12/02 三种额外关：守点(60s) / 躲避存活(30s, 不计死) / 乱码裂缝(45s, 全精英, 每章≤2次) */
+  function startExtraStage(k) {
+    G.fe = null; foes.length = 0; shots.length = 0; warns.length = 0; ESK && ESK.reset(); SK && SK.reset();
+    hero.cs = null; hero.sequence = null;
+    const g = MAP.ground, cy = (g.y0 + g.y1) / 2, [gl, gr] = ground(cy), cx = (gl + gr) / 2;
+    const T = k === 'hold' ? 60 : k === 'dodge' ? 30 : 45;
+    if (k === 'rift') RUN.riftCount = (RUN.riftCount || 0) + 1;
+    G.route = k; G.waveOn = true; G.paused = false; G.ready = 1.4; G.wt = 0; G.T = T; G.W = { extra: k }; G.q = []; G.endT = null;
+    G.extra = { k, cx, cy, r: 78, outT: 0, spT: 0, hazT: .6, stage: 0, spawned: 0, hpBefore: hero.hp };
+    if (k === 'hold') { hero.x = cx; hero.y = cy; banner('守点挑战 · 守住圆圈 60 秒！', 2.4); }
+    else if (k === 'dodge') { hero.x = cx; hero.y = cy; banner('躲避存活 · 存活 30 秒（失败不计死亡）', 2.6); }
+    else if (k === 'rift') {
+      banner('乱码裂缝 · 45 秒内击败所有精英！', 2.4);
+      const pool = ['gob_blade', 'gob_archer', 'gob_mage', 'gob_shield', 'gob_drum', 'gob_troll'];
+      for (let i = 0; i < 3; i++) { warnSpawn({ type: pool[Math.random() * pool.length | 0], tier: 'elite' }); G.extra.spawned++; }
+    }
+    try { window.BGM && BGM.duck(false); } catch (e) {}
+  }
+  function extraTick(dt) {
+    const E = G.extra; if (!E) return;
+    G.wt += dt;
+    const alive = foes.filter(z => !z.dead && !z.flee);
+    if (E.k === 'hold') {
+      if (dist(hero, { x: E.cx, y: E.cy }) > E.r) {
+        E.outT += dt;
+        if (E.outT >= .6) {
+          E.outT -= .6;
+          const d = Math.max(2, Math.round(hero.maxHp * .04));
+          hero.inv = 0; damageHero.src = null; damageHero(d, 'magic');
+          nums.push({ x: hero.x, y: hero.y - 52 * K, txt: '离开圈外！', t: 0, col: '#ff6a5a' });
+        }
+      } else E.outT = Math.max(0, E.outT - dt);
+      E.spT -= dt;
+      if (E.spT <= 0 && alive.length + warns.length < 14) {
+        E.spT = 2.6;
+        const pool = ['goblin', 'gob_kid', 'gob_blade', 'gob_archer'];
+        for (let i = 0; i < 3; i++) warnSpawn({ type: pool[Math.random() * pool.length | 0] });
+      }
+      if (G.wt >= G.T) return finishExtraStage(true);
+    } else if (E.k === 'dodge') {
+      const stg = G.wt < 10 ? 0 : G.wt < 20 ? 1 : 2;
+      if (stg > E.stage) { E.stage = stg; banner(stg === 1 ? '新增：箭雨！' : '新增：震地环！', 1.6); }
+      E.hazT -= dt;
+      if (E.hazT <= 0) {
+        E.hazT = Math.max(.65, 1.1 - stg * .16);
+        const kinds = stg === 0 ? ['rock', 'bomb', 'orb'] : stg === 1 ? ['rock', 'bomb', 'orb', 'arrow'] : ['rock', 'bomb', 'orb', 'arrow', 'quake'];
+        const pick = kinds[Math.random() * kinds.length | 0];
+        ESK && ESK.hazard && ESK.hazard(pick, 8 + G.st * 1.5);
+      }
+      if (G.wt >= G.T) return finishExtraStage(true);
+    } else if (E.k === 'rift') {
+      E.spT += dt;
+      if (E.spT >= 11 && E.spawned < 5) {
+        E.spT = 0; E.spawned++;
+        const pool = ['gob_blade', 'gob_archer', 'gob_mage', 'gob_shield', 'gob_drum', 'gob_troll', 'gob_shaman'];
+        warnSpawn({ type: pool[Math.random() * pool.length | 0], tier: 'elite' });
+      }
+      if (E.spawned >= 5 && !alive.length && !warns.length) return finishExtraStage(true);
+      if (G.wt >= G.T) return finishExtraStage(true);
+    }
+  }
+  function finishExtraStage(win) {
+    const E = G.extra; G.extra = null; G.waveOn = false; G.W = null; G.route = 'fight';
+    foes.length = 0; shots.length = 0; warns.length = 0; ESK && ESK.reset(); SK && SK.reset();
+    const loot = [];
+    if (win && E) {
+      if (E.k === 'hold') {
+        loot.push({ kind: 'manual', id: 'training' });
+        RUN.coins += 20;
+        banner('守点成功！获得修炼手册与 20 铜钱', 2.4);
+      } else if (E.k === 'dodge') {
+        const pool = ITEMS();
+        if (pool.length) loot.push({ kind: 'item', id: pool[Math.random() * pool.length | 0].id });
+        RUN.coins += 25;
+        banner('躲避存活成功！获得宝物与 25 铜钱', 2.4);
+      } else if (E.k === 'rift') {
+        const op = DATA.oathPool(RUN);
+        if (op.length) loot.push({ kind: 'oath', id: op[Math.random() * op.length | 0] });
+        addCrystal(6, hero.x, hero.y);
+        const bk = randBook(3) || randBook(2) || randBook(1);
+        if (bk) loot.push({ kind: 'book', id: bk });
+        banner('乱码裂缝清除！印记 + 6 水晶 + 稀有书', 2.6);
+      }
+    } else if (E && E.k === 'dodge') {
+      banner('躲避挑战失败（不计死亡），返回路线', 2.4);
+    }
+    try { window.BGM && BGM.duck(true); } catch (e) {}
+    fieldEnd(loot, 0, { resumeSavedDoors: true });
+  }
+  function extraDraw() {
+    const E = G.extra; if (!E || G.fe) return;
+    if (E.k === 'hold') {
+      const x = X(E.cx), y = Y(E.cy), r = E.r * K * s, inside = dist(hero, { x: E.cx, y: E.cy }) <= E.r;
+      ctx.save(); ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = inside ? 'rgba(80,220,140,.12)' : 'rgba(255,70,60,.16)';
+      ctx.beginPath(); ctx.ellipse(x, y, r, r / YS, 0, 0, PI * 2); ctx.fill();
+      ctx.strokeStyle = inside ? '#66f0a0' : '#ff5544'; ctx.lineWidth = Math.max(2, 2.5 * u);
+      ctx.setLineDash([6 * u, 4 * u]); ctx.lineDashOffset = -G.t * 28 * u;
+      ctx.beginPath(); ctx.ellipse(x, y, r, r / YS, 0, 0, PI * 2); ctx.stroke();
+      ctx.font = `${Math.round(6.5 * u)}px WenKai, Pix, serif`; ctx.textAlign = 'center'; ctx.lineWidth = 2 * u; ctx.strokeStyle = '#1a1008';
+      const txt = inside ? `守点区域 · 剩余 ${Math.max(0, Math.ceil(G.T - G.wt))}s` : '快回到圈内！';
+      ctx.strokeText(txt, x, y - r / YS - 10 * u); ctx.fillStyle = inside ? '#9affc0' : '#ff7060'; ctx.fillText(txt, x, y - r / YS - 10 * u);
+      ctx.restore();
+    }
+  }
   function spawner(dt) {
     if (G.winT != null || !G.waveOn) return;
     if (G.ready > 0) { G.ready -= dt; return; }
+    if (G.extra) return extraTick(dt);
     if (G.pr) return princessTick(dt);   // 公主现身期间：不刷怪、不计时
     const alive = foes.filter(z => !z.dead && !z.flee && !z.T.boss);
     if (G.W.boss) {
@@ -750,7 +877,7 @@
   function waveEnd() {
     if(RUN.challenge?.mode==='endless'){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);G.paused=false;G.endT=null;healHero(DATA.econ.waveHeal);if(G.wi<STN().waves.length-1)nextPhase();else{G.st++;G.wi=-1;nextWave();}return;}
     G.paused = true; foes = foes.filter(z => !z.flee); if (hero.cs) { if (hero.cs.ph === 'hold') SK.chEnd(); hero.cs = null; } SK.reset(); hero.sequence = null; const E = DATA.econ, fx = hero.fx, cl = G.cleared && !G.timeout;
-    const cw = Math.round((E.waveCoin[0] + E.waveCoin[1] * (G.st - 1) + (cl ? E.clear : 0) + (fx.waveCoin || 0)) * (1 + (fx.coinMul || 0)) * (G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1));
+    const cw = Math.round((E.waveCoin[0] + E.waveCoin[1] * (G.st - 1) + (cl ? E.clear : 0) + (fx.waveCoin || 0)) * (1 + (fx.coinMul || 0)) * (G.route === 'blood' ? 2 : G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1));
     { const left = G.gc.reduce((a, c) => a + c.v, 0) + (G.thief ? G.thief.bag : 0);
       if (left) { RUN.coins += Math.round(left * cMul()); UI.feed(`地上的 ${left} 铜钱已全部收回`); } G.gc = []; G.thief = null; for (const o of G.gi.filter(q => q.kind !== 'pot')) G.drops.push({ kind: o.kind, id: o.id }); G.gi = [];
       const cb = Math.floor((G.maxCombo || 0) / 10) * 2; if (cb) { RUN.coins += cb; UI.feed(`最高连击 ${G.maxCombo}，奖励 ${cb} 铜钱`); } G.maxCombo = 0; }
@@ -765,6 +892,11 @@
     const pickNew = () => { for (let i = 0; i < 6; i++) { const b = randBook(1); if (b && !loot.some(o => o.id === b)) return b; } const f = ids.filter(i => !loot.some(o => o.id === i)); return pick(f.length ? f : ids); };   // 同一次结算不掉两本一样的，同系仅略微加权
     if (book) loot.push(ids.length ? { kind: 'book', id: pickNew() } : { kind: 'use', id: 'meat' });
     for (const d of G.drops) { if (d.kind === 'manual') { loot.push({ kind: 'manual', id: d.id }); continue; } if (d.kind === 'use') { loot.push({ kind: 'use', id: d.id || 'meat' }); continue; } const pool = ITEMS(); if (d.kind !== 'book' && !pool.length) { RUN.coins += 20; continue; } loot.push(d.kind === 'book' && ids.length ? { kind: 'book', id: pickNew() } : { kind: 'item', id: pick(pool)?.id }); }
+    if (G.route === 'blood') {
+      const op = DATA.oathPool(RUN), ip = ITEMS();
+      if (op.length && (Math.random() < .5 || !ip.length)) loot.push({ kind: 'oath', id: op[Math.random() * op.length | 0] });
+      else if (ip.length) loot.push({ kind: 'item', id: ip[Math.random() * ip.length | 0].id });
+    }
     if (!loot.length && Math.random() < .3) loot.push({ kind: 'use', id: 'meat' });
     const last = G.wi === STN().waves.length - 1 || !!(STN().waves[G.wi + 1] || {}).boss;
     fieldEnd(loot, cw); try { window.BGM && BGM.duck(true); } catch (e) {}
@@ -772,13 +904,18 @@
   /* 局内不再掉落任何装备和强化石（改在皇宫卫队长兵器库购买） */
   const IMG = {}; const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'art/ui2/' + n + '.png' }));
   function gearDrop() {}
-  function fieldEnd(loot) {
+  function fieldEnd(loot, _cw, opts) {
     for (const o of [...RUN.bag, ...RUN.gear]) if (o) delete o.fresh;   // 站末：「新拿到」标记清掉
     G.paused = false; G.waveOn = false; const g = MAP.ground, cy = (g.y0 + g.y1) / 2 - 10 * K, [gl, gr] = ground(cy), cx = (gl + gr) / 2, ly = cy + 88 * K, n = loot.length;   // 11/23 位置按地图固定
     G.fe = { t: 0, items: loot.map((o, i) => Object.assign({ x: cx + (i - (n - 1) / 2) * 30 * K, y: ly, st: 0 }, o)),
       pr: { x: cx, y: cy, near: 0, orbs: null, cr: null, said: 0, arm: dist(hero, { x: cx, y: cy }) > 40 }, mer: (() => { const ok = (x, y) => !(G.props || []).some(p => !p.brk && Math.hypot(p.x - x, (p.y - y) * 1.6) < 34 * K); for (const dy of [10, 40, -20, 70]) for (let dx = 40; dx < 260; dx += 20) if (ok(gl + dx * K, cy + dy * K)) return { x: gl + dx * K, y: cy + dy * K, st: 0 }; return { x: gl + 40 * K, y: cy + 10 * K, st: 0 }; })(),   /* 12/02 避开靶子等摆件 */ doors: [], warn: 0, careerGlyph: CAMP?.careerReady?.() ? { x: cx - 34*K, y: cy + 54*K } : null };
     if (G.st === 1) G.fe.sign = { x: cx + ((n - 1) / 2 + 1.6) * 30 * K, y: ly + 6 * K };
     if(G.palace&&G.palace.openAt==null){G.palace.openAt=G.t;SFX.play('door');}
+    if (opts && opts.resumeSavedDoors && RUN._savedDoors && RUN._savedDoors.length) {
+      const saved = RUN._savedDoors; RUN._savedDoors = null;
+      showRoute(true, saved);
+      return;
+    }
     stationEnd();
   }
   const PCV = new Map(); function portalCv(d) { let c = PCV.get(d); if (!c) { c = document.createElement('canvas'); c.width = 40; c.height = 52; PCV.set(d, c); } return c; }
@@ -947,7 +1084,7 @@
     if (M.st < 0 && !SKUL(M, 24)) M.st = 0;
     for (const d of f.doors.filter(d=>!d.delayUntil||G.t>=d.delayUntil)) { if (d.nb > G.t) d.st = 0; else if (Math.abs(d.x - hero.x) < 22 * K && Math.abs(d.y - hero.y) < 18 * K) d.st += dt; else d.st = 0;   // 金门还没开完不能进
       if (d.st > .35) { if ((RUN.xiu > 0 || f.items.length) && !f.warn) { f.warn = 1; d.st = -1; toastMsg(RUN.xiu > 0 ? '还有修炼没拿（去找露米娜），再走进门就出发' : '地上还有东西没捡，再走进门就出发'); return; }
-        if (d.st > .35) { const c = d.c, sx = X(d.x), sy = Y(d.y) - 26 * u; f.doors = []; if (c.rest) { f.pick(c); return; }   /* 11/25 宝箱 / 篝火 / 商人 / 奇遇在当前界面就能完成：不碎屏，直接摆在地图上 */ G.lock = true; UI.FX.shatter(cv, sx, sy, () => { G.lock = false; f.pick(c); }); return; } } }
+        if (d.st > .35) { const c = d.c, sx = X(d.x), sy = Y(d.y) - 26 * u; const others = f.doors.filter(x => x !== d).map(x => x.c); f.doors = []; if (c.rest) { f.pick(c); return; }   /* 11/25 宝箱 / 篝火 / 商人 / 奇遇在当前界面就能完成：不碎屏，直接摆在地图上 */ if (c.extra) RUN._savedDoors = others; G.lock = true; UI.FX.shatter(cv, sx, sy, () => { G.lock = false; f.pick(c); }); return; } } }
   }
   // 头顶对话气泡：每 5 秒说一句（打字机效果，停 3 秒），几句轮流
   function say(x, y, lines, seed) { const t = G.t + (seed || 0), cyc = 5, k = t % cyc; if (k > 3.2) return; const L = lines[Math.floor(t / cyc) % lines.length], n = Math.min(L.length, Math.floor(k * 14) + 1), tx = L.slice(0, n);
@@ -959,8 +1096,8 @@
     const label = (t, x, y, col, sz) => { ctx.font = `${Math.round((sz || 6) * u)}px WenKai, Pix, serif`; ctx.lineWidth = 2 * u; ctx.strokeStyle = '#1a1008'; ctx.strokeText(t, x, y); ctx.fillStyle = col || '#fff3d0'; ctx.fillText(t, x, y); };
     if(f.careerGlyph&&CAMP?.careerReady?.()){const q=f.careerGlyph,x=X(q.x),y=Y(q.y),info=CAMP.careerInfo?.();ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55+.35*Math.sin(G.t*4);ctx.strokeStyle=hero.jobColor||'#ffd86c';ctx.lineWidth=3*u;ctx.beginPath();ctx.ellipse(x,y,22*u,22*u/YS,0,0,PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(x,y,15*u,15*u/YS,0,0,PI*2);ctx.stroke();ctx.fillStyle='rgba(255,210,80,.18)';ctx.beginPath();ctx.ellipse(x,y,19*u,19*u/YS,0,0,PI*2);ctx.fill();ctx.restore();label('转职',x,y-43*u,'#ffe08a',9);if(info){const im=IMG[info.crest]||(IMG[info.crest]=Object.assign(new Image(),{src:info.crest}));if(im.complete&&im.naturalWidth)ctx.drawImage(im,x-12*u,y-12*u,24*u,24*u);}label('E / 点击',x,y+25*u,'#fff0cc',6);}
     const ring = (o, r, p, col) => { if (p <= 0) return; ctx.strokeStyle = col; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r * u, r * u / YS, 0, -PI / 2, -PI / 2 + PI * 2 * Math.min(1, p)); ctx.stroke(); };
-    for (const d of f.doors.filter(d=>!d.delayUntil||G.t>=d.delayUntil)) { const c = d.c, k = c.k, rs = c.rest, ev = k === 'event', bo = k === 'boss', el = k === 'elite';   // 11/23 传送门：纯代码画的旋涡，只写类型
-      const col = bo ? [255, 200, 70] : el ? [225, 60, 200] : ev ? [150, 90, 255] : rs ? [60, 200, 255] : [255, 90, 50], [r0, g0, b0] = col, C = a => `rgba(${r0},${g0},${b0},${a})`;
+    for (const d of f.doors.filter(d=>!d.delayUntil||G.t>=d.delayUntil)) { const c = d.c, k = c.k, rs = c.rest, ev = k === 'event', bo = k === 'boss', el = k === 'elite' || k === 'blood' || k === 'rift';   // 11/23 传送门：纯代码画的旋涡，只写类型
+      const col = c.col || (bo ? [255, 200, 70] : k === 'blood' ? [225, 35, 55] : k === 'swarm' ? [235, 165, 40] : k === 'mist' ? [130, 175, 210] : k === 'hold' ? [75, 210, 135] : k === 'dodge' ? [85, 190, 255] : k === 'rift' ? [195, 70, 255] : el ? [225, 60, 200] : ev ? [150, 90, 255] : rs ? [60, 200, 255] : [255, 90, 50]), [r0, g0, b0] = col, C = a => `rgba(${r0},${g0},${b0},${a})`;
       const near = Math.max(0, 1 - Math.hypot(d.x - hero.x, d.y - hero.y) / (70 * K)), sz = (bo ? 1.25 : 1) * (1 + near * .08) * 1.15, rw = 22 * u * sz, rh = 32 * u * sz, x = X(d.x), cy = Y(d.y) - rh + 2 * u, sp = (el ? 2.2 : 1.4) * (1 + near * 1.5);
       if (d.gate) {   // 11/26 金门（art/src/gate.png → art/obj/gate0–5）：封印 → 链断 → 开一半 → 全开 → 光幕循环；开完才能走进去
         const t = G.t - d.born, fr = t < .35 ? 0 : t < .6 ? 1 : t < .9 ? 2 : t < 1.2 ? 3 : 4 + (Math.floor(G.t / .35) & 1), gim = pim('gate' + fr), gx = X(d.x), gyb = Y(d.y) + 2 * u;
@@ -990,9 +1127,24 @@
         const sc = Math.max(1, Math.round(2.2 * rh / PH)); ctx.imageSmoothingEnabled = false; ctx.drawImage(pc, Math.round(x - PW * sc / 2), Math.round(cy - PH * sc / 2), PW * sc, PH * sc); }
       for (let k = 0; k < 2; k++) if (Math.random() < .5) { const an = R(0, PI * 2); parts.push({ x: d.x + Math.cos(an) * rw / u * K * .55, y: d.y - (rh / u) * K + Math.sin(an) * (rh / u) * K * .75, vx: R(-6, 6) * K, vy: -R(18, 36) * K, t: 0, T: R(.4, .8), col: Math.random() < .3 ? '#fff' : C(1), g: 0 }); }
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; { const lg = ctx.createRadialGradient(x, Y(d.y), 0, x, Y(d.y), rw * 1.8); lg.addColorStop(0, C(.35 + near * .2)); lg.addColorStop(1, C(0)); ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x, Y(d.y), rw * 1.8, rw * 1.8 / YS, 0, 0, 7); ctx.fill(); } ctx.restore();
-      const big = c.lbl ? c.lbl : bo ? '首领' : el ? '精英' : ev ? '奇遇' : rs ? '休整' : '战斗', sub = rs && !ev ? ({ chest: '宝箱', fire: '篝火', shop: '商人' })[k] : '';
-      { const col = `rgb(${Math.min(255, r0 + 40)},${Math.min(255, g0 + 40)},${Math.min(255, b0 + 40)})`; (G.topL ||= []).push(() => { ctx.textAlign = 'center'; label(big, x, cy - rh * 1.12 - 2 * u, col, 9); if (sub) label(sub, x, cy - rh * 1.12 + 8 * u, '#f4ecd8', 6); }); } /* 12/1 门的字放最上层，不被塔挡 */ ring({ x: d.x, y: d.y }, 10, d.st / .35, '#ffe08a'); }
-    for (const o of f.items) { const im = img(o.kind === 'book' ? ({ '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' })[DATA.skills[o.id].sys] : o.kind === 'manual' ? (o.id === 'master' ? 'bk_staff' : 'bk_sword') : o.id), x = X(o.x), y = Y(o.y) - 9 * u - rd((0 * Math.sin(G.t * 3 + o.x) * 2) * u);
+      const big = c.lbl ? c.lbl : bo ? '首领' : el ? '精英' : ev ? '奇遇' : rs ? '休整' : '普通战斗', sub = c.tag || (rs && !ev ? ({ chest: '宝箱', fire: '篝火', shop: '商人' })[k] : '');
+      { const col = `rgb(${Math.min(255, r0 + 40)},${Math.min(255, g0 + 40)},${Math.min(255, b0 + 40)})`; (G.topL ||= []).push(() => {
+        ctx.textAlign = 'center';
+        const portrait = H > W;
+        const baseY = portrait ? (Y(d.y) + 4 * u) : (cy - rh * 1.12 - (sub ? 10 : 2) * u);
+        label(big, x, baseY, col, portrait ? 7.5 : 8.5);
+        if (sub) {
+          const parts2 = (portrait && sub.includes('｜')) ? sub.split('｜') : [sub];
+          const fs = portrait ? 5 : 5.4;
+          parts2.forEach((ln, idx) => {
+            ctx.font = `${Math.round(fs * u)}px WenKai, Pix, serif`;
+            const tw = ctx.measureText(ln).width + 6 * u, ly0 = baseY + (portrait ? 9 : 10) * u + idx * 7 * u;
+            ctx.fillStyle = 'rgba(18,10,8,.82)'; ctx.fillRect(Math.round(x - tw / 2), Math.round(ly0 - u), Math.round(tw), Math.round((fs + 2.2) * u));
+            label(ln, x, ly0, '#f8f0dc', fs);
+          });
+        }
+      }); } /* 12/1 门的字放最上层，不被塔挡；短词条适配PC和手机竖屏 */ ring({ x: d.x, y: d.y }, 10, d.st / .35, '#ffe08a'); }
+    for (const o of f.items) { const im = o.kind === 'oath' ? img('oath/' + o.id) : img(o.kind === 'book' ? ({ '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' })[DATA.skills[o.id].sys] : o.kind === 'manual' ? (o.id === 'master' ? 'bk_staff' : 'bk_sword') : o.id), x = X(o.x), y = Y(o.y) - 9 * u - rd((0 * Math.sin(G.t * 3 + o.x) * 2) * u);
       ctx.fillStyle = 'rgba(30,15,5,.4)'; ctx.beginPath(); ctx.ellipse(x, Y(o.y), 9 * u, 3 * u, 0, 0, 7); ctx.fill(); if (o.kind === 'book') dspr('book_' + ({ '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '掌机': 'gun', '圣典': 'tome', '镰刀': 'scythe', '通用': 'sword' })[DATA.skills[o.id].sys], x, Y(o.y) + 2 * u); else if (o.kind === 'use') dspr('meat', x, Y(o.y) + 2 * u); else if (im.complete && im.naturalWidth) ctx.drawImage(im, x - 9 * u, y - 9 * u, 18 * u, 18 * u); ring(o, 12, o.st / .6, '#ffe08a'); }
     const P = f.pr, px = X(P.x), py = Y(P.y);
     ctx.save(); ctx.globalAlpha = .5 + .15 * Math.sin(G.t * 2); ctx.strokeStyle = '#c8a8ff'; ctx.lineWidth = 2 * u; ctx.setLineDash([4 * u, 4 * u]); ctx.beginPath(); ctx.ellipse(px, py, 62 * u, 62 * u / YS, 0, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(200,170,255,.07)'; ctx.fill(); ctx.restore();
@@ -1030,18 +1182,51 @@
     for (let i = 0; i < n - 1; i++) add(DATA.stations[i], seen);
     const now = new Set(); add(DATA.stations[n - 1], now); return { fresh: [...now].filter(t => !seen.has(t)), all: [...now] };
   }
-  // 11/22 路线（月圆之夜式牌库）：每站打完抽 3 张；选了不打仗的卡（宝箱 / 篝火 / 特价商店 / 奇遇）当场结算，不占站数，然后再抽 3 张只有战斗的卡
-  function showRoute(combatOnly) {
-    const n = G.st + 1, go = route => { if (RUN.robElite && route === 'fight') { route = 'elite'; G.eliteType = 'gob_blade'; } RUN.robElite = 0; G.st++; G.wi = -1; G.route = route; nextWave(); };
-    if (n >= DATA.stations.length) { const bc = [{ k: 'boss', av: 'gob_emperor', name: '哥布林皇帝', sub: '首领', desc: '王座后就是紫色裂缝，最终决战！', btn: '挑战' }]; if (G.fe) { setDoors(bc, () => { G.fe = null; go('boss'); }); const d = G.fe.doors[0]; d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '哥布林皇帝'; return; } return UI.route({ st: n, cards: bc }, () => go('boss')); }
+  /* 12/02 战斗门重设计：普通必出 + 高概率血月/蜂群 + 迷雾 + 第3站起小概率额外关(守点/躲避存活/乱码裂缝) */
+  function buildBattleDoors(n) {
     const S = DATA.stations[n - 1], info = stationInfo(n), main = info.fresh[0] || info.all[info.all.length - 1];
-    const fight = { k: 'fight', av: main, name: S.name, sub: `第 ${n} 站 · Lv${n}`, desc: info.fresh.length ? '会出现：' + info.fresh.map(EN).join('、') : '这一段的老对手。', btn: '前往' };
-    const pool = shuffle(info.all.filter(t => !DATA.enemies[t].ranged)), mk = et => ({ k: 'elite', av: et, et, name: '精英 · ' + DATA.enemies[et].name, sub: `第 ${n} 站 · Lv${n}`, desc: '后两段各多一只精英。铜钱 +50%，精英必掉技能书。', btn: '挑战' });
-    const e1 = mk(pool[0] || 'gob_blade'), e2 = mk(pool[1] || pool[0] || 'gob_blade');
+    const pool = shuffle(info.all.filter(t => !DATA.enemies[t].ranged)), et = pool[0] || 'gob_blade';
+    const normal = { k: 'fight', av: main, lbl: '普通战斗', tag: '常规波次', name: '普通战斗 · ' + S.name, sub: `第 ${n} 站 · Lv${n}`, desc: info.fresh.length ? '会出现：' + info.fresh.map(EN).join('、') : '常规战斗波次。', btn: '前往' };
+    const blood = { k: 'blood', av: et, et, lbl: '血月', tag: '怪伤+25%｜掉落×2', name: '血月 · 高风险', sub: `第 ${n} 站 · Lv${n}`, desc: '怪物伤害 +25%，多 1 只精英；铜钱与书翻倍，必掉宝物或印记。', btn: '挑战', col: [225, 35, 55] };
+    const swarm = { k: 'swarm', av: main, lbl: '蜂群', tag: '怪量+40%｜经验+30%', name: '蜂群 · 大量出没', sub: `第 ${n} 站 · Lv${n}`, desc: '怪物数量 +40%，单只血量 −15%；经验与熟练度 +30%。', btn: '前往', col: [235, 165, 40] };
+    const mist = { k: 'mist', av: main, lbl: '迷雾', tag: '视野缩小｜经验+35%', name: '迷雾 · 常规战', sub: `第 ${n} 站 · Lv${n}`, desc: '视野缩小到人物周围一圈，经验 +35%。', btn: '前往', col: [130, 175, 210] };
+    const extras = [
+      { k: 'hold', extra: true, av: main, lbl: '守点', tag: '守圈60s｜修炼手册', name: '额外关 · 守点', sub: '不占站数', desc: '守住圆圈 60 秒，离圈持续掉血；奖励修炼手册。', btn: '进入', col: [75, 210, 135] },
+      { k: 'dodge', extra: true, av: main, lbl: '躲避存活', tag: '活30s｜败不计死', name: '额外关 · 躲避存活', sub: '不占站数', desc: '30 秒躲避机关技能，活下来得宝物；死了不计死亡。', btn: '进入', col: [85, 190, 255] },
+    ];
+    if ((RUN.riftCount || 0) < 2) extras.push({ k: 'rift', extra: true, av: et, lbl: '乱码裂缝', tag: '全精英45s｜印记+书', name: '额外关 · 乱码裂缝', sub: '不占站数', desc: '只出精英，限时 45 秒；奖励印记 + 水晶 + 稀有书。', btn: '进入', col: [195, 70, 255] });
+    const out = [normal], used = new Set(['fight']);
+    if (n >= 3 && Math.random() < .28) {
+      const ex = extras[Math.random() * extras.length | 0];
+      out.push(ex); used.add(ex.k);
+    }
+    const weighted = [[blood, .42], [swarm, .42], [mist, .16]];
+    while (out.length < 3) {
+      const cand = weighted.filter(([c]) => !used.has(c.k));
+      if (!cand.length) break;
+      const tot = cand.reduce((s, [, w]) => s + w, 0);
+      let r = Math.random() * tot, picked = cand[0][0];
+      for (const [c, w] of cand) { r -= w; if (r <= 0) { picked = c; break; } }
+      out.push(picked); used.add(picked.k);
+    }
+    return shuffle(out);
+  }
+  function showRoute(combatOnly, forcedCards) {
+    const n = G.st + 1, go = route => { if (RUN.robElite && route === 'fight') { route = 'blood'; G.eliteType = 'gob_blade'; } RUN.robElite = 0; G.st++; G.wi = -1; G.route = route; nextWave(); };
+    if (n >= DATA.stations.length) { const bc = [{ k: 'boss', av: 'gob_emperor', name: '哥布林皇帝', sub: '首领', desc: '王座后就是紫色裂缝，最终决战！', btn: '挑战' }]; if (G.fe) { setDoors(bc, () => { G.fe = null; go('boss'); }); const d = G.fe.doors[0]; d.gate = 1; d.born = G.t; d.nb = G.t + 1.3; d.lbl = '哥布林皇帝'; return; } return UI.route({ st: n, cards: bc }, () => go('boss')); }
     let cards;
-    if (combatOnly) cards = [fight, e1, e2];
-    else { const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数' }, R0)); cards = shuffle([fight, Math.random() < .5 ? e1 : rs[1], rs[0]]); }
-    const pick = c => { if (!c.rest) { G.fe = null; G.eliteType = c.et; return go(c.k); } if (G.fe) return fieldRest(c.k); G.paused = true; doRest(c.k); };
+    if (forcedCards && forcedCards.length) cards = forcedCards;
+    else if (combatOnly) cards = buildBattleDoors(n);
+    else {
+      const bDoors = buildBattleDoors(n);
+      const rs = shuffle(DATA.rests.slice()).map(R0 => Object.assign({ rest: true, sub: '不占站数', lbl: '休整', tag: ({ chest: '宝箱', fire: '篝火', shop: '特价商店', event: '奇遇' })[R0.k] || '' }, R0));
+      cards = shuffle([bDoors.find(c => c.k === 'fight') || bDoors[0], Math.random() < .5 ? (bDoors.find(c => c.k !== 'fight') || rs[1]) : rs[1], rs[0]]);
+    }
+    const pick = c => {
+      if (c.rest) { if (G.fe) return fieldRest(c.k); G.paused = true; return doRest(c.k); }
+      if (c.extra) return startExtraStage(c.k);
+      G.fe = null; G.eliteType = c.et; return go(c.k);
+    };
     if (G.fe) return setDoors(cards, pick);
     UI.route({ st: n, cards }, pick);
   }
@@ -1092,7 +1277,7 @@
     }
     return '什么都没有发生。';
   }
-  const cMul = () => (1 + (hero.fx.coinMul || 0)) * (G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1);
+  const cMul = () => (1 + (hero.fx.coinMul || 0)) * (G.route === 'blood' ? 2 : G.route === 'elite' ? 1.5 : 1) * (RUN.coinBoost ? 1.3 : 1);
   // 11/23 地上的铜钱：弹出落地，靠近就吸过来；放着 10 秒以上会招来小咕噜偷钱，撞到它钱会掉出来
   function coinTick(dt) {
     const mag = (40 + (hero.fx.waveCoin || 0) * 8);
@@ -1354,6 +1539,19 @@
     ctx.save(); ctx.globalAlpha = wk; ctx.drawImage(VIG.c, 0, 0); ctx.restore();
     if (hero && !hero.dead && G && G.over == null) { const u0 = W / 640 * 1, hx = X(hero.x), hy = Y(hero.y), r = 110 * (W / 1280) * 2; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = wk;
       const gr = ctx.createRadialGradient(hx, hy - 10, 0, hx, hy - 10, r); gr.addColorStop(0, 'rgba(255,214,150,.20)'); gr.addColorStop(1, 'rgba(255,214,150,0)'); ctx.fillStyle = gr; ctx.fillRect(hx - r, hy - 10 - r, r * 2, r * 2); ctx.restore(); }
+    if (G && !G.fe && G.over == null && hero) {
+      if (G.route === 'mist') {
+        const hx = X(hero.x), hy = Y(hero.y) - 12 * u, rIn = Math.min(W, H) * .20, rOut = Math.min(W, H) * .38;
+        ctx.save();
+        const mg = ctx.createRadialGradient(hx, hy, rIn, hx, hy, rOut);
+        mg.addColorStop(0, 'rgba(12,18,26,0)'); mg.addColorStop(1, 'rgba(10,16,24,.92)');
+        ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H); ctx.restore();
+      } else if (G.route === 'blood') {
+        ctx.save(); ctx.fillStyle = 'rgba(110,12,24,.14)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      } else if (G.route === 'rift') {
+        ctx.save(); ctx.fillStyle = 'rgba(72,18,110,.14)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+      }
+    }
   }
   function num(n, x, y, col, k) {
     const t = String(n); x = rd(x - t.length * 2 * k); y = rd(y);
@@ -1429,7 +1627,7 @@
     }
     const handledFx = new Set();
     for (const o of fx) if (o.tome==='holy_ground'||o.scythe==='grave_pulse') { if(window.PIXEL_SKILL_FX?.effect(ctx,o,X(o.x),Y(o.y),u,YS))handledFx.add(o); }
-    enemyDrawFx(true); SK.drawUnder(ctx, X, Y, u); ESK && ESK.drawUnder(ctx, X, Y, u, G.t); forgeDraw(); chargePreview(); coinDraw(); princessDraw(); fieldDraw(); MECH && MECH.drawUnder(ctx, X, Y, s, G.t); propsUnder();
+    enemyDrawFx(true); SK.drawUnder(ctx, X, Y, u); ESK && ESK.drawUnder(ctx, X, Y, u, G.t); extraDraw(); forgeDraw(); chargePreview(); coinDraw(); princessDraw(); fieldDraw(); MECH && MECH.drawUnder(ctx, X, Y, s, G.t); propsUnder();
     for (const o of shots) if (o.k === 'fire') {   // 火球落点：地上的影子越来越大
       const p = o.t / o.T, r = o.r * u * (.3 + .7 * p); ctx.fillStyle = `rgba(255,90,30,${.15 + .2 * p})`; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r, r / YS, 0, 0, 7); ctx.fill();
     }
