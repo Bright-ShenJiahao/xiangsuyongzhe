@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素风面板示意（勇者属性）</title>
+<style>
+/* 12/02 示意图：精致像素风面板。真正做的时候框件换成生图切出来的像素边框，这里先用 CSS 阶梯描边模拟 */
+@font-face { font-family: FCPix; src: url(../fonts/fusion-pixel-12.woff2) format('woff2'); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; font-family: FCPix, monospace; color: #f4e6c4; -webkit-font-smoothing: none; image-rendering: pixelated;
+  background: #120c08 url(../art/hub/palace.webp) 50% 0 / auto 140% no-repeat; display: flex; align-items: center; justify-content: center; padding: 16px; }
+body::before { content: ''; position: fixed; inset: 0; background: rgba(10, 6, 4, .62); }
+.pn { position: relative; width: min(980px, 100%); padding: 22px 24px 20px;
+  background: repeating-linear-gradient(0deg, #3a2a1c 0 4px, #36271a 4px 8px), #3a2a1c;
+  box-shadow: 0 0 0 4px #1a0f08, 0 0 0 8px #c89238, 0 0 0 12px #6a4318, 0 0 0 16px #1a0f08, 12px 12px 0 16px rgba(0,0,0,.45); }
+.pn::before, .pn::after { content: ''; position: absolute; width: 28px; height: 28px; background:
+  linear-gradient(#ffd860, #ffd860) 0 0/28px 4px no-repeat, linear-gradient(#ffd860, #ffd860) 0 0/4px 28px no-repeat, linear-gradient(#e85a3a, #e85a3a) 8px 8px/8px 8px no-repeat; }
+.pn::before { top: -12px; left: -12px; } .pn::after { top: -12px; right: -12px; transform: scaleX(-1); }
+.hd { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.hd h1 { font-size: 24px; color: #ffd860; text-shadow: 2px 2px 0 #1a0f08; letter-spacing: 2px; }
+.hd .cry { margin-left: auto; font-size: 18px; color: #9fe8ff; text-shadow: 2px 2px 0 #1a0f08; }
+.x { width: 36px; height: 36px; background: #5a2014; color: #ffe9a8; font: 20px FCPix; border: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #a8442a, inset -3px -3px 0 #3a1008; }
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab { padding: 8px 22px 6px; font: 16px FCPix; color: #c8b090; background: #2a1e14; border: 0; cursor: pointer;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 3px 0 #4a3624, 0 -2px 0 #6a4318; }
+.tab.on { color: #2a1606; background: #e8b850; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #ffe9a8, inset -3px -3px 0 #a87428, 0 -2px 0 #ffd860; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.box { background: #241910; padding: 12px 14px; box-shadow: inset 0 0 0 2px #1a0f08, inset 3px 3px 0 #120c08, inset -2px -2px 0 #4a3624; }
+.box h2 { font-size: 16px; color: #ffd860; margin-bottom: 10px; display: flex; gap: 8px; align-items: baseline; text-shadow: 2px 2px 0 #1a0f08; }
+.box h2 small { font-size: 12px; color: #a89070; text-shadow: none; }
+.slots { display: flex; gap: 8px; margin-bottom: 12px; }
+.sl { position: relative; width: 56px; height: 56px; background: #1a120a; box-shadow: inset 0 0 0 2px #0c0805, inset 3px 3px 0 #0c0805, 0 0 0 2px #8a6630; }
+.sl img { width: 100%; height: 100%; padding: 6px; }
+.sl.on { box-shadow: inset 0 0 0 2px #0c0805, 0 0 0 2px #ffd860, 0 0 0 4px #1a0f08; }
+.sl .t { position: absolute; right: -2px; bottom: -2px; padding: 0 3px; font-size: 10px; background: #3a6cd8; color: #fff; box-shadow: 0 0 0 2px #0c0805; }
+.sl.lk::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; filter: grayscale(.2); }
+.bond { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #4a3414; font-size: 13px; color: #ffe08a;
+  box-shadow: inset 0 0 0 2px #1a0f08, inset 0 2px 0 #7a5424; }
+.bond i { font-style: normal; background: #c8342a; color: #fff; padding: 0 5px; box-shadow: 0 0 0 2px #1a0f08; }
+.attr { font-size: 12px; color: #c8b090; margin-bottom: 8px; letter-spacing: 1px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; font-size: 14px; }
+.stats div { display: flex; justify-content: space-between; border-bottom: 2px dotted #4a3624; padding: 3px 0; }
+.stats b { color: #fff4d0; font-weight: normal; }
+.stats .up b { color: #8ef08a; }
+.note { margin-top: 14px; font-size: 12px; color: #a89070; text-align: center; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } .pn { padding: 18px 14px 16px; } .hd h1 { font-size: 20px; } .tab { padding: 8px 14px 6px; } .sl { width: 48px; height: 48px; } .stats { grid-template-columns: 1fr; } }
+</style></head><body>
+<div class="pn">
+  <div class="hd"><h1>勇者属性</h1><span class="cry">◆ 水晶 320</span><button class="x">×</button></div>
+  <div class="tabs"><button class="tab on">技能 · 属性</button><button class="tab">装备</button></div>
+  <div class="grid">
+    <div class="box">
+      <h2>出发技能栏 <small>开局自动轮流出手 · 一轮约 0.6 秒</small></h2>
+      <div class="slots">
+        <div class="sl on"><img src="../art/ui2/sk/h_pages.png" alt=""><span class="t">初</span></div>
+        <div class="sl lk"></div><div class="sl lk"></div><div class="sl lk"></div><div class="sl lk"></div>
+      </div>
+      <div class="bond">📖 圣典 <i>1</i> 再 2 本：圣典伤害 +12%，魔防 +10</div>
+    </div>
+    <div class="box">
+      <h2>属性 <small>含局外强化与装备</small></h2>
+      <div class="attr">力量 3　敏捷 3　智力 3　体魄 3　耐力 3</div>
+      <div class="stats">
+        <div><span>生命</span><b>85</b></div><div><span>物防</span><b>15</b></div>
+        <div class="up"><span>圣典伤害</span><b>+18%</b></div><div><span>魔防</span><b>15</b></div>
+        <div class="up"><span>出手速度</span><b>+12%</b></div><div><span>闪避</span><b>2%</b></div>
+        <div><span>范围</span><b>+6%</b></div><div><span>物理暴击</span><b>4%</b></div>
+        <div><span>移速</span><b>+0%</b></div><div><span>魔法暴击</span><b>4%</b></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">示意图：边框、页签、按钮现在是 CSS 模拟，正式版换成生图切出来的像素框件</p>
+</div>
+</body></html>
