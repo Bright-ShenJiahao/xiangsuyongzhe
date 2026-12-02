@@ -74,12 +74,13 @@ async function play() { const id = ++RUN;
       if (drop) snd('fall'); await type(l, id); if (drop) { await wait(400); amb(''); snd('thud'); } await hold(1700, id); }
     if (m === 'beam') { const h = $('hero'); h.style.opacity = 1; snd('fall'); await wait(50); h.style.top = '62%'; await wait(1500); amb(''); snd('thud'); await wait(700); } }
   finish(); }
-function finish() { if (done) return; done = true; RUN++; amb(''); document.body.style.transition = 'opacity .5s'; document.body.style.opacity = 0; setTimeout(() => { try { parent.postMessage('chapterDone', location.origin); } catch (e) {} }, 520); }
+let SKIPALL = 0;   // 12/02 长按跳过：连后面的地图坠落一起跳过
+function finish() { if (done) return; done = true; RUN++; amb(''); document.body.style.transition = 'opacity .5s'; document.body.style.opacity = 0; setTimeout(() => { try { parent.postMessage(SKIPALL ? 'chapterSkip' : 'chapterDone', location.origin); } catch (e) {} }, 520); }
 // 点一下：打字中 → 直接显示整句；停顿中 → 下一句
 addEventListener('pointerdown', e => { if (e.target.closest('#skip')) return; nudge = $('tap').classList.contains('on') ? 'next' : 'line'; });
 // 长按跳过（和开场动画同一种）
 let holding = 0, h0 = 0; const sk = $('skip');
-function tick() { if (!holding) return; const p = Math.min(1, (performance.now() - h0) / 700); $('skc').style.strokeDashoffset = 50.3 * (1 - p); if (p >= 1) { holding = 0; finish(); return; } requestAnimationFrame(tick); }
+function tick() { if (!holding) return; const p = Math.min(1, (performance.now() - h0) / 700); $('skc').style.strokeDashoffset = 50.3 * (1 - p); if (p >= 1) { holding = 0; SKIPALL = 1; finish(); return; } requestAnimationFrame(tick); }
 sk.addEventListener('pointerdown', e => { e.preventDefault(); holding = 1; h0 = performance.now(); requestAnimationFrame(tick); });
 addEventListener('pointerup', () => { holding = 0; $('skc').style.strokeDashoffset = 50.3; }); addEventListener('pointercancel', () => { holding = 0; });
 addEventListener('keydown', e => { if (e.key === 'Escape') finish(); else nudge = $('tap').classList.contains('on') ? 'next' : 'line'; });

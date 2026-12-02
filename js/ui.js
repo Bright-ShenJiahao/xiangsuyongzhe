@@ -394,8 +394,8 @@
         ['翻滚和身法', `· 翻滚：${touch ? '右下角按钮' : '空格'}。翻滚时无敌，可以穿过敌人的攻击。<br>· 翻滚有 1 格，用掉后 2 秒回满；身法「二段滚」等能多加一格。按钮满格时会发光。<br>· 身法印记会给翻滚加效果。只有<b>满格时那一滚</b>才会触发效果，纯数值的（翻滚距离、回格速度）一直有效。<br>· 暗影步：在敌人出招前一刻翻滚，会化成黑影。`],
         ['流派羁绊', `技能书分剑、枪、弓、法杖、圣典、镰刀、掌机七个流派，另有不分兵器的通用技能「百艺」（出招沿用上一把武器的架势）。每个流派（连同百艺）都有羁绊：技能栏里同一系凑够 3 本触发，凑满 5 本再加强。主加成是「本系招式伤害」，另配一条副加成：<br>· 剑、镰刀：生命<br>· 枪：物防<br>· 弓、掌机：出手更快<br>· 法杖、圣典：魔防<br>· 百艺：只加伤害，数值较小<br>书的说明里会写「剑系羁绊 1/3」，营地技能页最上面能看到全部羁绊。`],
         ['精英和首领', `· 头上发光的是精英，招式比普通哥布林多。<br>· 敌人放大招前，地上会出现<b>红色提示</b>：红圈要砸下来，红线要冲过来。看到就翻滚躲开。<br>· 敌人出招后会停一下，这是反击的好机会。`],
-        ['生命和续关', `· 每局只有 1 条命（宫殿里可以买更多）。<br>· 倒下时如果还有命：「游戏还没完！！！」→ 回到宫殿 → 走进时空门，回到这一站的开头接着打，身上的东西都还在。<br>· 命用完了才算真正结束，局内的书、宝物、铜钱都会清零。<br>· 中途关掉游戏，下次进来会回到这一站的开头。`],
-        ['水晶和宫殿', `· 水晶是永久保留的货币，死了也不会丢。<br>· 哪里有：打小怪偶尔掉、精英常掉、首领必掉，每过一站给一些，商人那里能用铜钱换，奇遇和赌局也有。<br>· 在宫殿里花水晶买永久强化：<br>　公主：续命、生命、复活回血<br>　大法师：技能相关　士兵：翻滚、闪避　大臣：铜钱、折扣、兑换<br>· 出发前找公主「出发准备」，可以换起手技能书和称号。`],
+        ['生命和复活', `· 每局只有 1 条命，倒下就结束这一局，局内的书、宝物、铜钱都会清零；水晶和皇宫里买的装备不会丢。<br>· 在皇宫找公主买「当场复活」：倒下时原地站起来，带一部分生命继续打（只在这一局有效）。裂缝旅商的「1UP 蘑菇」也能多复活一次。<br>· 中途关掉游戏，下次进来会回到这一站的开头。`],
+        ['水晶和宫殿', `· 水晶是永久保留的货币，死了也不会丢。<br>· 哪里有：打小怪偶尔掉、精英常掉、首领必掉，每过一站给一些，商人那里能用铜钱换，奇遇和赌局也有。<br>· 在宫殿里花水晶买永久强化：<br>　公主：祝福（当场复活、生命等）<br>　大法师：出发技能格　卫队长：属性、兵器库　大臣：铜钱、折扣、翻滚<br>· 时空门出发；左侧「勇者属性」可以换装备、重铸词条。`],
         ['称号', `· 打出某种成绩就会解锁称号，永久保留。<br>· 每个称号都有加有减，比如「伤害 +8%，受到伤害 +5%」，看这局想怎么打来选。<br>· 一次只能佩戴 1 个，在宫殿找公主更换。<br>· 图鉴的「称号」页能看到获得条件。`],
         ['铜钱和奇遇', `· 铜钱是局内货币，掉在地上要走过去捡。放太久会被小咕噜偷走——撞到它能抢回来。<br>· 站与站之间能逛商店：买技能书、宝物、印记，还能换水晶。<br>· 路上会遇到奇遇：坏掉的街机、小咕噜的赌局、精灵、旅商……有赚有赔。`],
         ['回血', `· 打怪偶尔掉<b>小血瓶</b>，精英和小首领掉得多：走过去自动喝，回 8% 生命，12 秒后消失。<br>· 站末的矮人商人卖<b>回血药水</b>，买了立刻回 35% 生命。<br>· 站末掉落里的<b>烤肉</b>回 40% 生命；路线选「休整」也能回血。<br>· 第 8 站的泉水能回一次血。`],
@@ -596,11 +596,11 @@
     setTimeout(() => { const p = document.createElement('div'); p.className = 'wmPuff'; p.style.left = cv.style.left; p.style.top = cv.style.top; wm.appendChild(p); try { SFX.play('thud'); } catch (e) {} }, 1500); setTimeout(() => { try { SFX.play('fall'); } catch (e) {} }, 250);   /* 坠落带回声，1.5 秒落地闷响 */
     setTimeout(() => { cv.remove(); wm.querySelectorAll('.wmPuff').forEach(x => x.remove()); $('wmap').classList.remove('fall'); overlay('wmap', false); go(); }, 2300); }
   function playChapter(go,chapter=DATA.storyChapters[0],frame=$('introF')) { const f = frame; f.src = chapter.src+'?h=' + (store.get('hero') || 'm') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };   // 11/30 第一章故事：每次进第一章都播，可长按跳过
-    const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; if(f===$('introF'))bindFrameMessage(f,on);else addEventListener('message',on); }
+    const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone' && e.data !== 'chapterSkip') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(e.data === 'chapterSkip'); }; if(f===$('introF'))bindFrameMessage(f,on);else addEventListener('message',on); }
   function playEnding(go) { const f = $('introF'); f.src = 'demo/chapter.html?end=1&h=' + (store.get('hero') || 'm') + '&v=' + Date.now(); f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };   // 12/1 第一章结局：击败哥布林王后、结算前
     const on = e => { if (e.source !== f.contentWindow || e.origin !== location.origin) return; if (e.data !== 'chapterDone') return; removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; refocus(); go(); }; bindFrameMessage(f, on); }
   function startBattle(b, noFall, noStory) { b = b || lastBuild || build();
-    if (!noFall && !noStory && !/nostory|nofall/.test(window.location.search)) return playChapter(() => startBattle(b, false, true));
+    if (!noFall && !noStory && !/nostory|nofall/.test(window.location.search)) return playChapter(skip => startBattle(b, !!skip, true));
     if (!noFall && !(window.location.search.includes('nofall'))) return mapFall(b, () => startBattle(b, true));
     lastBuild = b; HC = {};
     BATTLE.start({ weapon: lastBuild.weapon, map: 'field', build: lastBuild }); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); tipT = 6;
