@@ -86,6 +86,7 @@ body.narrow #mnBtn{display:block}
 <div id="hud"></div>
 <div id="sideL" class="sideCol">
   <button class="sideBtn" data-m="stats">勇者属性</button>
+  <button class="sideBtn" data-m="rec">战绩</button>
   <button class="sideBtn" data-m="adv">冒险录</button>
   <button class="sideBtn" data-m="codex">图鉴</button>
 </div>
@@ -97,6 +98,7 @@ body.narrow #mnBtn{display:block}
 <button id="mnBtn" title="菜单">≡</button>
 <div id="mnBox">
   <button data-m="stats">勇者属性</button>
+  <button data-m="rec">战绩</button>
   <button data-m="adv">冒险录</button>
   <button data-m="codex">图鉴</button>
   <button data-m="set">设置</button>
@@ -250,19 +252,19 @@ const totalUpLevels = () => ALL_UP_IDS.reduce((s, id) => s + (+owned[id] || 0), 
 const actualCost = base => Math.ceil(base * (1 + .1 * totalUpLevels()));
 
 const NPC = [
-  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['露米娜', '公主的祝福'] },
-  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '出发前想带哪几本，尽管来找我挑。'], up: 'mage', upName: '技能书', tag: ['大法师', '技能书'] },
-  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '国库', rec: 1, tag: ['大臣', '国库'] },
-  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['我是卫队长。想学翻滚和闪避，站过来。', '他们几个只会站岗，真本事得找我。', '又回来了？来，再练一遍。'], up: 's', upName: '战斗训练', tag: ['卫队长', '战斗训练'] },
+  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
+  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '出发前想带哪几本，尽管来找我挑。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
+  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '国库', tag: ['国库'] },
+  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['我是卫队长。想学翻滚和闪避，站过来。', '他们几个只会站岗，真本事得找我。', '又回来了？来，再练一遍。'], up: 's', upName: '战斗训练', tag: ['战斗训练'] },
   { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ['墙不够刻了。', '队长今天心情不错。'] },
   { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
   { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ['屏幕那一边，大概没有哥布林吧。', '要不要给他刻个名字在墙上？'] },
   { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ['别看我，看前面。', '公主殿下在上面等您。'] },
-  { id: 's6', name: '士兵己', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['您的剑……真的能用吗？', '我也想去森林，可是队长不让。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['士兵', '竞技场'] }
+  { id: 's6', name: '士兵己', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['您的剑……真的能用吗？', '我也想去森林，可是队长不让。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技场'] }
 ];
 
-const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['时空门', '出发'] };
-const SPOT = [{ id: 'tp', x: 208, y: 283, r: 64, ring: 0, done: 0, glow: 0, tag: ['高塔传送阵', '前往高塔'] }];
+const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'] };
+const SPOT = [{ id: 'tp', x: 208, y: 283, r: 64, ring: 0, done: 0, glow: 0, tag: ['前往高塔'] }];
 const hero = { x: 561, y: 1100, f: 1, mv: 0 };
 const K = {};
 let joy = null, nearTalk = null, activeRing = null, cam = { x: 561, y: 1100 }, T = 0, last = 0, msg = '', msgT = 0, tpGo = 0, worldOpen = 0;
@@ -349,15 +351,6 @@ function panel(n) {
   if (n.challenge) return challengePanel();
   if (n.id === 'm') return magePanel();
   const L = openPanel(n.upName + `　（水晶 ${crystal}）`);
-  if (n.rec) {
-    PROGRESS.sync();
-    const d = document.createElement('div');
-    d.className = 'up';
-    let R = {};
-    try { R = JSON.parse(LS.get('rec') || '{}'); } catch (e) {}
-    d.innerHTML = `<div><b>战绩</b><small>最远：${R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'} · 击杀 ${(R.kills || 0).toLocaleString()} · 倒下 ${R.deaths || 0} 次 · 通关 ${R.wins || 0} 次</small><small>最快通关：${R.fastestWin ? Math.floor(R.fastestWin / 60) + '分' + Math.floor(R.fastestWin % 60) + '秒' : '—'} · 单局最高伤害：${Math.round(R.maxDamage || 0).toLocaleString()}</small><small>图鉴总完成度：${R.codex?.percent || 0}%（${R.codex?.got || 0}/${R.codex?.tot || 0}）</small></div>`;
-    L.appendChild(d);
-  }
   const totLv = totalUpLevels();
   const note = document.createElement('p');
   note.className = 'note';
@@ -684,9 +677,31 @@ function advPanel() {
     <div class="sec">最近战报（${log.length}/50）</div>${logHtml}`;
 }
 
+function recPanel() {
+  const L = openPanel('战绩');
+  try { PROGRESS.sync(); } catch (e) {}
+  let R = {};
+  try { R = JSON.parse(LS.get('rec') || '{}'); } catch (e) {}
+  const date = CHALLENGE.date(), chRec = CHALLENGE.records(), daily = chRec[date];
+  const dailyTxt = daily ? (daily.win ? '通关' : '第 ' + daily.stage + ' 站') + ` · 击杀 ${daily.kills}` : '今日未挑战';
+  const rows = [
+    ['最远进度', R.best >= 99 ? '通关' : R.best ? '第 ' + R.best + ' 站' : '—'],
+    ['通关次数', `${R.wins || 0} 次`],
+    ['累计击杀', (R.kills || 0).toLocaleString()],
+    ['倒下次数', `${R.deaths || 0} 次`],
+    ['最快通关', R.fastestWin ? `${Math.floor(R.fastestWin / 60)}分${Math.floor(R.fastestWin % 60)}秒` : '—'],
+    ['单局最高伤害', Math.round(R.maxDamage || 0).toLocaleString()],
+    ['图鉴总完成度', `${R.codex?.percent || 0}%（${R.codex?.got || 0}/${R.codex?.tot || 0}）`],
+    ['无尽最远波数', `${chRec.endless || 0} 波`],
+    ['今日每日挑战', dailyTxt]
+  ];
+  L.innerHTML = `<div class="sec">王国战绩</div><div class="statGrid">${rows.map(([k, v]) => `<div class="statCell"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+}
+
 function handleMenuAction(m) {
   $('mnBox').style.display = 'none';
   if (m === 'stats') return statsPanel();
+  if (m === 'rec') return recPanel();
   if (m === 'adv') return advPanel();
   if (!GAME) { msg = '（demo 里不可用）'; msgT = 2; return; }
   if (m === 'home') {
@@ -726,7 +741,7 @@ function ringAt(x, y, rx, ry, p) {
   g.restore();
 }
 
-/* 常驻两行头顶标注：平时 50% 透明，走近变亮并放大 10% */
+/* 常驻头顶标注：支持单行或两行，走近变亮并放大 10% */
 function drawTag(x, y, line1, line2, glow) {
   const k = Math.max(0, Math.min(1, glow || 0));
   const sc = 1 + .1 * k;
@@ -735,18 +750,24 @@ function drawTag(x, y, line1, line2, glow) {
   g.scale(sc, sc);
   g.textAlign = 'center';
   g.lineJoin = 'round';
-  g.globalAlpha = .8 + .2 * k;   /* 12/02 原来太淡太小看不清 */
-  g.font = 'bold 34px WenKai, sans-serif';
+  g.globalAlpha = .8 + .2 * k;
   g.lineWidth = 5;
   g.strokeStyle = '#2a1404';
-  g.strokeText(line1, 0, -30);
-  g.fillStyle = '#ffe6a8';
-  g.fillText(line1, 0, -30);
-  g.font = 'bold 26px WenKai, sans-serif';
-  g.lineWidth = 5;
-  g.strokeText(line2, 0, 6);
-  g.fillStyle = '#ffdca0';
-  g.fillText(line2, 0, 6);
+  if (line2) {
+    g.font = 'bold 34px WenKai, sans-serif';
+    g.strokeText(line1, 0, -30);
+    g.fillStyle = '#ffe6a8';
+    g.fillText(line1, 0, -30);
+    g.font = 'bold 26px WenKai, sans-serif';
+    g.strokeText(line2, 0, 6);
+    g.fillStyle = '#ffdca0';
+    g.fillText(line2, 0, 6);
+  } else if (line1) {
+    g.font = 'bold 30px WenKai, sans-serif';
+    g.strokeText(line1, 0, 4);
+    g.fillStyle = '#ffe6a8';
+    g.fillText(line1, 0, 4);
+  }
   g.restore();
 }
 
