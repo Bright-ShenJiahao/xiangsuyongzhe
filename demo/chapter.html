@@ -65,7 +65,8 @@ function loop() { g.clearRect(0, 0, cv.width, cv.height); const W = cv.width, H 
 loop();
 async function type(s, id) { const el = $('cap'), bl = PRINCE && /^我|我的/.test(s) ? 'blipH' : 'blipN'; el.textContent = ''; for (let i = 1; i <= s.length; i++) { if (id !== RUN) return; if (nudge === 'line') { el.textContent = s; nudge = null; return; } el.textContent = s.slice(0, i); if (i % 2 === 1 && !/[，。、！？…—\s「」]/.test(s[i - 1])) snd(bl); await wait(65); } }
 async function hold(ms, id) { const t0 = performance.now(); $('tap').classList.add('on'); while (performance.now() - t0 < ms) { if (id !== RUN) return; if (nudge) { nudge = null; break; } await wait(30); } $('tap').classList.remove('on'); }
-const END = QS.has('end'), PE = [['p5', 'translate(-50%,-50%) scale(1.1)', ['哥布林皇帝倒下了，王座后的紫色裂缝缓缓合上。', '精灵王与族人的遗志，终于在这片大殿得到安息。', '但远方的天际，仍有另一道紫光在暗处闪烁……'], 'calm']];
+const END = QS.has('end'), PE = [['p5', 'translate(-50%,-50%) scale(1.1)', ['哥布林皇帝倒下了，王座后的紫色裂缝缓缓合上。', '精灵王与族人的遗志，终于在这片大殿得到安息。', '可是东方的天空，升起了一轮血红的月亮。', '古堡的钟声里，有人举起酒杯：「又一个……被拉进来的。欢迎。」'], 'calm']];
+if (QS.get('h') === 'e') PE[0][2].splice(2, 0, '王子望着祭坛，空了一半的亡魂之间，没有那道熟悉的光：「父王的魂……不在这里。」');   // 12/03 第二章伏笔
 async function play() { const id = ++RUN;
   if (!END) { $('ttl').classList.add('on'); snd('drone'); await wait(1800); $('ttl').classList.remove('on'); await wait(700); } else { await wait(600); }
   for (const [pg, end, lines, m] of (END ? PE : P)) { if (id !== RUN) return; document.querySelectorAll('.pg').forEach(e => e.classList.remove('on')); const el = $(pg); el.classList.add('on'); mode = m; snd('page'); amb(AMB[pg] || 'calm');

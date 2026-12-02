@@ -302,9 +302,9 @@ window.DATA = {
   // 11/22 世界势力（铃兰之剑式）：每章一块领地，地图上叠颜色 + 旗帜 + 关系。x/y 是 art/ui2/map.webp 上的比例位置，rx/ry 是领地染色范围
   chapters: [
     { id: 1, name: '精灵森林', title: '精灵森林·哥布林杀手', intro: '烧录之后，它们从裂缝里涌出，砍倒圣树，盖起兵营。精灵的古树林，被哥布林占领，精灵族人被屠戮殆尽。', land: '西部森林', c: '#9ccf3a', sym: '牙', rel: '敌对', x: .2, y: .42, rx: .14, ry: .2, boss: '哥布林皇帝', open: true },
-    { id: 2, name: '暗夜精灵', land: '幽林', c: '#3fae8a', sym: '月', rel: '中立', x: .44, y: .27, rx: .11, ry: .14, boss: '暗夜女祭司' },
+    { id: 4, name: '暗夜精灵', land: '幽林', c: '#3fae8a', sym: '月', rel: '中立', x: .44, y: .27, rx: .11, ry: .14, boss: '暗夜女祭司' },
     { id: 3, name: '矮人废坑', land: '北方雪山', c: '#d0703a', sym: '镐', rel: '敌对', x: .28, y: .12, rx: .13, ry: .12, boss: '失控熔炉魔像' },
-    { id: 4, name: '吸血鬼城堡', land: '东部古堡', c: '#c8283a', sym: '血', rel: '敌对', x: .82, y: .32, rx: .12, ry: .2, boss: '吸血鬼伯爵' },
+    { id: 2, name: '吸血鬼古堡', land: '东部古堡', c: '#c8283a', sym: '血', rel: '敌对', x: .82, y: .32, rx: .12, ry: .2, boss: '吸血鬼领主' },
     { id: 5, name: '魔导国', land: '南方塔城', c: '#5a7cff', sym: '星', rel: '中立', x: .5, y: .66, rx: .15, ry: .17, boss: '大魔导师' },
     { id: 6, name: '黑暗之地', land: '东南焦土', c: '#a040e0', sym: '冥', rel: '敌对', x: .79, y: .76, rx: .14, ry: .17, boss: '???' },
   ],
@@ -369,7 +369,7 @@ window.DATA = {
     { id: 'elitehunter', name: '精英猎人', how: '累计击败 50 只哥布林精英', fx: { elite: .12, mob: -.05 }, d: '对精英伤害 +12%<br><span class="bad">对小怪伤害 −5%</span>', need: (R) => (R.elites || 0) >= 50 },
     { id: 'curious', name: '好奇宝宝', how: '找齐高塔和宫殿里 5 个隐藏的小发现', fx: { coin: .08, hp: -.04 }, d: '铜钱获得 +8%<br><span class="bad">生命上限 −4%</span>', need: () => !!(window.EGG && EGG.count() >= 5) },
     { id: 'savior', name: '精灵拯救者', how: '通关第一章', fx: { hp: .10, take: .05 }, d: '生命上限 +10%<br><span class="bad">受到伤害 +5%</span>', need: (R) => (R.wins || 0) >= 1 },
-    { id: 'kingbane', name: '哥布林王的克星', how: '打倒哥布林王', fx: { boss: .10, hp: -.05 }, d: '对首领伤害 +10%<br><span class="bad">生命上限 −5%</span>', need: (R) => (R.wins || 0) >= 1 },
+    { id: 'kingbane', name: '哥布林王的克星', how: '击败第 6 站哥布林王', fx: { boss: .10, hp: -.05 }, d: '对首领伤害 +10%<br><span class="bad">生命上限 −5%</span>', need: (R) => (R.wins || 0) >= 1 },
   ],
   // 11/24 流派羁绊：技能栏里同一系 3 本触发 / 5 本加强（12/01 改，八系全有）
   sets: {   // 12/01 三本触发、五本加强；主加成统一为「本系招式伤害」，副加成各系一条
