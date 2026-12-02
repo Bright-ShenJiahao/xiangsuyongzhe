@@ -2419,3 +2419,4 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   #camp.fshop .fsDet { height: 250px; }
   #camp.fshop .fsCell.fsLock .fsNm { display: none; }
 }
+#camp.fshop .fsCell.fsLock { justify-content: center; } #camp.fshop .fsCell.fsLock .fsIc { flex: none; }

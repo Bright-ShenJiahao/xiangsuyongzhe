@@ -523,7 +523,7 @@
       c.onclick = () => sel_(i); if (matchMedia('(hover: hover)').matches) c.onmouseenter = () => sel_(i);
       grid.appendChild(c); return c;
     });
-    for (let k = list.length; k < 12; k++) { const c = document.createElement('div'); c.className = 'fsCell fsLock'; c.title = '四叶草：商店选项 +1'; c.innerHTML = '<span class="fsIc"><img src="art/ui2/px/slot_lock.png" alt=""></span><span class="fsNm">四叶草专用</span><span class="fsPr">—</span>'; grid.appendChild(c); }   /* 12/03 第 12 格：没带四叶草时锁着 */
+    for (let k = list.length; k < 12; k++) { const c = document.createElement('div'); c.className = 'fsCell fsLock'; c.innerHTML = '<span class="fsIc"><img src="art/ui2/px/slot_lock.png" alt=""></span>'; grid.appendChild(c); }   /* 12/03 第 12 格：没带四叶草时锁着 */
     function sel_(i) { fsSel = i; cells.forEach((c, k) => c.classList.toggle('on', k === i)); drawDet(); }
     function drawDet() {
       const o = list[fsSel]; det.innerHTML = ''; if (!o) return;
