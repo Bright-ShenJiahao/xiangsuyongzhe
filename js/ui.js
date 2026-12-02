@@ -287,6 +287,7 @@
         add(set, Array.from({ length: Math.max(2, n) }, (_, i) => [action, i % n]), h.name, h.perk, 'gold', '勇者', h.id);
       }
       for (const [k, T] of Object.entries(DATA.enemies)) { const tier = 'grey'; add(k, ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3'].filter(n => SPR.crop(k, n)), T.name, T.boss ? '首领' : T.ranged ? '远程' : '近战', tier, T.boss ? '首领' : T.ranged ? '远程' : '近战', k); }
+      /* 12/02 皇帝二阶段单独一个手办 */ if (DATA.enemies.gob_emperor) add('gob_emperor2', ['idle0', 'idle1', 'walk0', 'walk1', 'walk2', 'walk3'].filter(n => SPR.crop('gob_emperor2', n)), '哥布林皇帝·裂隙吞噬', '首领', 'grey', '首领', 'gob_emperor2');
       const INFO = { gob_thief: '偷铜钱的小贼。撞到它能把铜钱抢回来。', gob_merchant: '在各张卡带之间跑生意的矮人，吝啬又油嘴滑舌。', guard: '高塔最后的守卫。', wizard: '王国的老法师，守在召唤祭坛旁。' };
       // 11/23 简介固定在面板右边，默认选中第一个
       const show = e => { const side = document.querySelector('.cxside'); if (!e || !side) return; d.querySelectorAll('.fig.sel').forEach(x => x.classList.remove('sel')); e.classList.add('sel');

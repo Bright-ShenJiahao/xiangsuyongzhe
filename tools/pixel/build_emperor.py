@@ -32,8 +32,6 @@ for id_, src, h, fh in JOBS:
   E = {}
   for n, im in zip(NAMES, F): im = shrink(im, s); im.save(f'{d}/{n}.png'); E[n] = anchor(im, n)
   fj[id_] = E
-  fd = f'art/figure/{id_}'; os.makedirs(fd, exist_ok=True)
-  for f in os.listdir(fd): os.remove(os.path.join(fd, f))
-  im = shrink(P, fh / P.height); im.save(f'{fd}/0.png'); M[id_] = [[round(im.width / 2, 1), 0]]
-  print(id_, 'scale', round(s, 3), 'idle', F[0].height, '->', round(F[0].height * s), 'fig', im.size)
-json.dump(fj, open('art/goblin/frames.json', 'w'), ensure_ascii=False, separators=(',', ':')); json.dump(M, open('art/figure/meta.json', 'w'))
+  # 12/02 半身头像不再使用：图鉴手办另由 build_fig5.py 生成，这里不写 art/figure
+  print(id_, 'scale', round(s, 3), 'idle', F[0].height, '->', round(F[0].height * s))
+json.dump(fj, open('art/goblin/frames.json', 'w'), ensure_ascii=False, separators=(',', ':'))
