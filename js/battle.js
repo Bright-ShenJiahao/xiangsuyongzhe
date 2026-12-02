@@ -1377,18 +1377,24 @@
       ctx.globalAlpha = 1; }
     AMB.leaves = AMB.leaves.filter(l => l.t < 12);
     // 11/26 雨丝：斜着落的短线，落到地面溅一个小圈
-    const wxRain = WX === 'rain' || (!WX && A.rain), wxSnow = WX === 'snow';
-    if (wxRain || wxSnow) { ctx.save(); ctx.fillStyle = wxRain ? 'rgba(20,35,60,.22)' : 'rgba(200,220,255,.12)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // 整体压暗偏冷
-    if (wxRain) { const n = 160; while (AMB.rain.length < n) AMB.rain.push({ x: R(-60, W + 60), y: R(-H, H), v: R(520, 820), L: R(10, 18), a: R(.35, .65) });
+    const inD = MAP.indoor, wxStorm = WX === 'storm' && !inD, wxRain = (WX === 'rain' && !inD) || wxStorm || (!WX && A.rain), wxSnow = WX === 'snow' && !inD;   // 12/02 室内地图（第 9 站大殿）不下雨雪
+    if (wxRain || wxSnow) { ctx.save(); ctx.fillStyle = wxStorm ? 'rgba(12,20,40,.34)' : wxRain ? 'rgba(20,35,60,.22)' : 'rgba(170,190,230,.16)'; ctx.fillRect(0, 0, W, H); ctx.restore(); }   // 整体压暗偏冷
+    if (wxRain) { const n = wxStorm ? 300 : 200; if (AMB.rain.length > n) AMB.rain.length = n; while (AMB.rain.length < n) AMB.rain.push({ x: R(-60, W + 60), y: R(-H, H), v: R(560, 900) * (wxStorm ? 1.25 : 1), L: R(12, 22), a: R(.5, .85) });
       ctx.save(); ctx.lineWidth = Math.max(1, u * .6);
       for (const r of AMB.rain) { r.y += r.v * dt * H / 800; r.x -= r.v * .22 * dt * H / 800; if (r.y > H + 20) { r.y = R(-80, -10); r.x = R(-60, W + 120); } if (r.y > H * .35 && Math.random() < dt * 1.2) AMB.splash.push({ x: r.x, y: r.y, t: 0 }); ctx.strokeStyle = `rgba(190,210,235,${r.a})`; ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x + r.L * .22 * u * .5, r.y - r.L * u * .5); ctx.stroke(); }
       ctx.restore();
       for (const p of AMB.splash) { p.t += dt; const a = 1 - p.t / .35, k = Math.max(1, u); ctx.fillStyle = `rgba(200,220,245,${.7 * a})`; ctx.fillRect(Math.round(p.x - 3 * k), Math.round(p.y - p.t * 20 * k), k, k); ctx.fillRect(Math.round(p.x + 2 * k), Math.round(p.y - p.t * 16 * k), k, k); ctx.fillRect(Math.round(p.x - k), Math.round(p.y + k), 3 * k, k); }
       AMB.splash = AMB.splash.filter(p => p.t < .35);
-      if (WX === 'rain') { AMB.lt = (AMB.lt ?? R(6, 12)) - dt; if (AMB.lt <= 0) { AMB.lt = R(8, 16); AMB.fl = .25; } if (AMB.fl > 0) { AMB.fl -= dt; ctx.fillStyle = `rgba(220,230,255,${AMB.fl * .9})`; ctx.fillRect(0, 0, W, H * .22); } } }   // 远处闪电：只亮天空一条，不闪全屏
-    if (wxSnow) { const n = 140; while (AMB.snow.length < n) AMB.snow.push({ x: R(0, W), y: R(-H, H), v: R(25, 70), ph: R(0, 7), z: Math.random() < .4 ? 1 : 2, a: R(.55, .95) });
-      for (const f of AMB.snow) { f.y += f.v * f.z * .6 * dt * H / 800; f.x += Math.sin(G.t * 1.2 + f.ph) * 14 * dt * f.z; if (f.y > H + 6) { f.y = R(-40, -4); f.x = R(0, W); }
-        const k = Math.max(1, u) * f.z * .5; ctx.fillStyle = `rgba(245,250,255,${f.a * (f.z === 1 ? .55 : 1)})`; ctx.fillRect(Math.round(f.x), Math.round(f.y), Math.max(1, Math.round(k * 2)), Math.max(1, Math.round(k * 2))); } }
+      if (wxStorm) { AMB.lt = (AMB.lt ?? R(2, 4)) - dt; if (AMB.lt <= 0) { AMB.lt = R(4, 8); AMB.fl = .35; const pts = [], k = Math.max(1, u); let x = R(W * .1, W * .9), y = 0; while (y < H * R(.2, .32)) { pts.push([x, y]); x += R(-14, 14) * k; y += R(8, 16) * k; } AMB.bolt = pts; try { SFX.play('rock'); } catch (e) {} }   // 雷雨：天空劈一道像素闪电
+        if (AMB.fl > 0) { AMB.fl -= dt; const a = Math.min(1, AMB.fl / .35); const g = ctx.createLinearGradient(0, 0, 0, H * .4); g.addColorStop(0, `rgba(220,230,255,${.55 * a})`); g.addColorStop(1, 'rgba(220,230,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * .4);
+          if (AMB.bolt && AMB.fl > .15) { const k = Math.max(1, u); ctx.save(); ctx.strokeStyle = '#f4f8ff'; ctx.lineWidth = 2 * k; ctx.shadowColor = '#9fc8ff'; ctx.shadowBlur = 8 * k; ctx.beginPath(); AMB.bolt.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore(); } } }
+      else if (WX === 'rain' && !inD) { AMB.lt = (AMB.lt ?? R(6, 12)) - dt; if (AMB.lt <= 0) { AMB.lt = R(8, 16); AMB.fl = .25; } if (AMB.fl > 0) { AMB.fl -= dt; ctx.fillStyle = `rgba(220,230,255,${AMB.fl * .9})`; ctx.fillRect(0, 0, W, H * .22); } } }   // 远处闪电：只亮天空一条，不闪全屏
+    if (wxSnow) { const n = 190; while (AMB.snow.length < n) { const z = Math.random() < .45 ? 1 : Math.random() < .75 ? 2 : 3; AMB.snow.push({ x: R(0, W), y: R(-H, H), v: R(22, 48), ph: R(0, 7), z, a: z === 1 ? R(.35, .55) : R(.7, 1) }); }   // 12/02 雪：三层，近处是十字大雪花，阵风吹斜
+      AMB.gust = (AMB.gust ?? 0) + dt; const wind = 18 + Math.max(0, Math.sin(AMB.gust * .35)) * 55, k = Math.max(1, u);
+      for (const f of AMB.snow) { f.y += f.v * (.5 + f.z * .45) * dt * H / 800; f.x += (Math.sin(G.t * 1.1 + f.ph) * 10 + wind) * dt * (.4 + f.z * .3); if (f.y > H + 8) { f.y = R(-40, -4); f.x = R(-W * .2, W); } if (f.x > W + 8) f.x = -8;
+        const x = Math.round(f.x), y = Math.round(f.y); ctx.fillStyle = `rgba(248,252,255,${f.a})`;
+        if (f.z === 3) { ctx.fillRect(x - k, y, 3 * k, k); ctx.fillRect(x, y - k, k, 3 * k); } else ctx.fillRect(x, y, f.z * k, f.z * k); }
+      const g = ctx.createLinearGradient(0, H * .78, 0, H); g.addColorStop(0, 'rgba(235,242,255,0)'); g.addColorStop(1, 'rgba(235,242,255,.16)'); ctx.fillStyle = g; ctx.fillRect(0, H * .78, W, H * .22); }   // 地面一层薄雪雾
   }
   const BKI = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' };
   function slotOf(o) { if (o.kind === 'book') { const S = DATA.skills[o.id]; return { src: 'art/ui2/' + BKI[S.sys] + '.png', name: S.name, rare: S.tier >= 3 }; } const it = DATA.startItems.find(i => i.id === o.id) || {}; return { src: 'art/ui2/' + o.id + '.png', name: it.name || '宝物', em: it.icon, rare: (it.price || 0) >= 44 }; }
