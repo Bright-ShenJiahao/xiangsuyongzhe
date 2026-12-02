@@ -80,8 +80,8 @@ window.JOBS = (() => {
     return book;
   }
   function swap(book, i, j) { if (!book.job || !book.job.children[i] || !book.job.children[j]) return false; for (const a of [book.job.children, book.job.origins]) [a[i], a[j]] = [a[j], a[i]]; book.id = book.job.children[0].id; return true; }
-  const manuals = { training: { name: '练习手册', desc: '选择一个未满级技能，熟练度+20', price: 34 }, master: { name: '大师手册', desc: '选择一个未满级技能，直接升1级（最高Lv7）', price: 52 } };
-  function applyManual(type, skill) { if (!manuals[type] || !skill || skill.job || level(skill) >= 7) return false; skill.xp = type === 'training' ? Math.min(DATA.prof[6], (skill.xp || 0) + TRAINING_XP) : DATA.prof[Math.min(6, level(skill))]; return true; }
+  const manuals = { whetstone: {name:'职业砥石',desc:'对一本未满的一转职业书使用，职业进度 +10（最高28）。它加职业进度，不加技能熟练度；大师手册才是技能升1级。',price:48}, training: { name: '练习手册', desc: '选择一个未满级技能，熟练度+20', price: 34 }, master: { name: '大师手册', desc: '选择一个未满级技能，直接升1级（最高Lv7）', price: 52 } };
+  function applyManual(type, skill) {if(type==='whetstone'){if(!skill?.job||skill.job.final||skill.job.progress>=PROGRESS_MAX)return false;skill.job.progress=Math.min(PROGRESS_MAX,(skill.job.progress||0)+10);return true;} if (!manuals[type] || !skill || skill.job || level(skill) >= 7) return false; skill.xp = type === 'training' ? Math.min(DATA.prof[6], (skill.xp || 0) + TRAINING_XP) : DATA.prof[Math.min(6, level(skill))]; return true; }
   function normalize(r) { for (const b of books(r)) if (b.job) { b.job.origins ||= b.job.children.map(s => family(DATA.skills[s.id])); b.job.progress = Math.min(PROGRESS_MAX, Math.max(0, b.job.progress || 0)); } r.careerCount = Math.max(r.careerCount || 0, books(r).reduce((n, b) => n + (b.job ? b.job.final ? 2 : 1 : 0), 0)); r.finalCareer ||= books(r).some(b => b.job?.final); }
   return { PROGRESS_MAX, TRAINING_XP, careers, finals, key, family, leaves, books, skills, level, name, desc, refs, finalKey, hasFinal, canPair, merge, swap, manuals, applyManual, normalize };
 })();

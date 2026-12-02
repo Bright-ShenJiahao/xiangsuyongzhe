@@ -22,7 +22,7 @@ window.BOSS_SCENE=function(A){
     if(state.phase==='jump'&&z){state.phase='fight';impact('rock_hit',z,38);if(state.fall)impact('quake_ring',z,60);sound('pon');}
     if(state.phase==='watch'&&!G.fe){state.next-=dt;if(state.next<=0){state.next=6+Math.random()*3;state.peek=2;
       if(G.st===2&&!G.tw[1]?.brk){const src={type:id,T:DATA.enemies[id],x:origin[0]*q,y:origin[1]*q};A.esk()?.emit({k:'firearrow',x:src.x,y:src.y,a:Math.atan2((A.hero().y-src.y)*YS,A.hero().x-src.x),v:180*K/2,t:0,r:8,d:DATA.enemies[id].dmg*.6,life:1.5,o:src});}
-      if(G.st===4){sound('excl');impact('horn_wave',{x:origin[0]*q,y:origin[1]*q},45);}
+      if(G.st===4){SFX.beep(1800,180,.09,'sawtooth',.05);SFX.mobHurt('wolf_free');impact('horn_wave',{x:origin[0]*q,y:origin[1]*q},45);}
       if(G.st===5){state.brazierBoost=true;for(const p of G.props.filter(p=>p.k==='brazier'))impact('fire_hit',p,28);}
     }}
     if(z&&G.st===5&&A.mud(z)<1)z.wetUntil=G.t+3;

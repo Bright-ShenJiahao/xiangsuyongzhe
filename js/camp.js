@@ -11,11 +11,12 @@
 
   // ---------- 通用：东西的样子 ----------
   const dots = (L) => '●'.repeat(L) + '○'.repeat(7 - L);
+  const SUPPLIES={swift:{name:'迅捷合剂',desc:'只在下一站生效：出手速度 +12%、移速 +10%。不叠加。',icon:'manual_training'},blessing:{name:'赐福晶球',desc:'下一次站末，多领1次公主赐福三选一。每站限购1个。',icon:'manual_master'}};
   function thing(o) {   // 返回 { icon(dom), name, desc, sell }
-    if (!o) return null;
+    if (!o) return null;if(o.kind==='supply'){const t=SUPPLIES[o.id];return {icon:UI.pi(t.icon),name:t.name,sub:'补给 · 购买后生效',desc:t.desc,sell:0};}
     // 出售：书半价（22 / 34 / 52 → 11 / 17 / 26），宝物拿基价的 35%
     if (o.job) return { tier: o.job.final ? 4 : 3, icon: UI.careerIcon(o), name: JOBS.name(o), sub: o.job.final ? '最终职业书' : '职业书', desc: `<b>职业效果：</b>${JOBS.desc(o)}<br>` + JOBS.leaves(o).map(s => `· <b>${SK[s.id].name}</b> Lv${JOBS.level(s)}：${SK[s.id].brief || ''}`).join('<br>') + (o.job.final ? '<br><small>最终职业书，已是最高形态</small>' : `<br><small>职业进度 ${Math.min(o.job.progress || 0, JOBS.PROGRESS_MAX)}/${JOBS.PROGRESS_MAX}（这本书完整放一次 +1；练满后可和另一本练满的职业书最终转职）</small>`), sell: null };   // 11/27 原技能简介 + 职业效果 + 进度
-    if (o.kind === 'manual') return { icon: UI.pi(o.id === 'master' ? 'manual_master' : 'manual_training'), name: JOBS.manuals[o.id].name, sub: '手册 · 点选后点技能，或拖拽使用', desc: JOBS.manuals[o.id].desc, sell: 0 };
+    if (o.kind === 'manual') return { icon: UI.pi(o.id === 'master' ? 'manual_master' : 'manual_training'), name: JOBS.manuals[o.id].name, sub: o.id==='whetstone'?'职业进度 · 点选后点职业书使用':'手册 · 点选后点技能，或拖拽使用', desc: JOBS.manuals[o.id].desc, sell: 0 };
     if (o.kind === 'book') { const S = SK[o.id], st = DATA.setOf(R().slots), n = st.n[S.sys] || 0, L = DATA.sets[S.sys], nx = L && L.find(t => t[0] > n); return { tier: S.tier, icon: UI.bookOf(o.id), name: S.name, sub: `${S.sys} · ${DATA.tierName[S.tier]}`, desc: S.desc + (L ? `<br><small class="${st.on[S.sys] ? 'on' : 'off'}">${S.sys}系羁绊 ${n}/${nx ? nx[0] : L[L.length - 1][0]}${nx ? '：' + nx[2] : '（已满）'}</small>` : ''), brief: S.brief, sell: null }; }   /* 局内技能书只能解锁购买或拆解，不能卖钱或带回皇宫。 */
     if (o.kind === 'oup') return { icon: UI.pi('reroll'), name: '印记升级 +1', sub: '裂缝里的符文', desc: '随机让一个已装备、未满级的誓约印记升 1 级', sell: 0 };
     if (o.kind === 'oath') { const O = DATA.oaths[o.id], L = Math.min(5, o.lv || 1), ic = UI.pi('oath/' + o.id); ic.classList.add('oimg');
@@ -35,6 +36,7 @@
     if (o.kind === 'oath') { const O = DATA.oaths[o.id]; if (O.mv && rep?.stepChoice) { r.mv[0] = { kind: 'oath', id: o.id, lv: 1, mv: true }; B().recompute(); return true; } const has = [...r.oath, ...r.mv, ...r.bag].find(x => x && x.kind === 'oath' && x.id === o.id);
       if (has) { if (has.lv >= 5) { r.coins += 20; toast(`${O.name} 已满级，换成 20 铜钱`); return true; } has.lv++; B().recompute(); toast(`${O.name} 升到 Lv${has.lv}`); return true; }
       const A = O.mv ? r.mv : r.oath, j = A.indexOf(null); if (j >= 0) { A[j] = { kind: 'oath', id: o.id, lv: 1, mv: !!O.mv }; B().recompute(); return true; } }
+    if(o.kind==='supply'){const target={chapter:r.chapter||1,st:rep.st+1};if(o.id==='swift'){r.swiftAt=target;toast('下一站获得迅捷合剂效果');}else{if(r.blessBoughtSt===`${r.chapter||1}:${rep.st}`){toast('本站已买过赐福晶球');return false;}r.blessBoughtSt=`${r.chapter||1}:${rep.st}`;r.blessAt=target;toast('下一次站末多领1次赐福');}B().saveCareer();return true;}
     if (o.kind === 'manual') { const free = r.bag.indexOf(null); if (free < 0) { toast('物品栏满了，先腾出一格'); return false; } r.bag[free] = { kind: 'manual', id: o.id }; B().saveCareer(); return true; }
     if (o.kind === 'use') { const c = USE(o.id), h = B().hero(); B().healHero(h.maxHp * c.heal); toast(`吃掉${c.name}，回复生命`); return true; }
     if (o.kind === 'book') { const j = r.slots.findIndex((s, k) => !s && k < r.open); if (j >= 0 && DATA.canEquipCommon(r.slots,o,j)) { r.slots[j] = { id: o.id, lv: 1, xp: o.xp || 0 }; toast(`${SK[o.id].name} 自动装上第 ${j + 1} 格` + (r.tipP ? '' : ' · 按 P 调整顺序')); r.tipP = 1; return true; } }   // 技能栏有空位就直接装上
@@ -318,7 +320,7 @@
   }
   function careerActions(cur, cs, btn, box) {
     const r = R(), raw = ARR0(r, cs)[cs.i];
-    if (cur.kind === 'manual') { btn('点左边技能格使用', () => toast('手册已选中，再点左边未满级技能格；也可拖拽'), true); return; }
+    if (cur.kind === 'manual') { btn('点左边技能格使用', () => toast(cur.id==='whetstone'?'砥石已选中，再点左边未满的一转职业书；也可拖拽':'手册已选中，再点左边未满级技能格；也可拖拽'), true); return; }
     if (cur.kind !== 'book') return;
     if (raw.job) {
       btn('调换招式顺序', () => chooseCareer('选择要前移的招式', raw.job.children.map((s,i) => ({ label: `${i+1}. ${SK[s.id].name}${i ? ' ↑' : '（移到末尾）'}`, i })), x => { const j = x.i ? x.i-1 : raw.job.children.length-1; JOBS.swap(raw,x.i,j); B().careerChanged(); B().saveCareer(); sel=null; loadout(box); return true; }));
@@ -373,8 +375,8 @@
       if (e.button) return; const x0 = e.clientX, y0 = e.clientY; let gh = null; dragged = false;
       /* 12/02 练习手册：直接拖到技能格上使用（金框=能用；悬停显示效果） */
       const it0 = ARR0(R(), p)[p.i], man = it0 && it0.kind === 'manual' ? it0 : null;
-      const manLeaf = c => { const b = R().slots[+c.dataset.i]; if (!b) return null; const ls = (b.job ? JOBS.leaves(b) : [b]).filter(x => !x.job && JOBS.level(x) < 7); return ls.sort((a, b2) => JOBS.level(a) - JOBS.level(b2))[0] || null; };
-      const manText = lf => { const L = JOBS.level(lf), nm = DATA.skills[lf.id].name; return man.id === 'master' ? `${nm} Lv${L} → Lv${L + 1}` : `${nm} Lv${L} 熟练度 +${JOBS.TRAINING_XP}`; };
+      const manLeaf = c => { const b = R().slots[+c.dataset.i]; if (!b) return null;if(man.id==='whetstone')return b.job&&!b.job.final&&(b.job.progress||0)<JOBS.PROGRESS_MAX?b:null; const ls = (b.job ? JOBS.leaves(b) : [b]).filter(x => !x.job && JOBS.level(x) < 7); return ls.sort((a, b2) => JOBS.level(a) - JOBS.level(b2))[0] || null; };
+      const manText = lf => {if(man.id==='whetstone')return `职业进度 ${lf.job.progress||0} → ${Math.min(JOBS.PROGRESS_MAX,(lf.job.progress||0)+10)}`; const L = JOBS.level(lf), nm = DATA.skills[lf.id].name; return man.id === 'master' ? `${nm} Lv${L} → Lv${L + 1}` : `${nm} Lv${L} 熟练度 +${JOBS.TRAINING_XP}`; };
       const mv = ev => {
         if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
         if (!gh) { const ic = el.querySelector('.pi, canvas, .ic'); gh = document.createElement('div'); gh.className = 'dragghost'; if (ic) gh.appendChild(ic.cloneNode(true)); if (ic && ic.tagName === 'CANVAS') gh.firstChild.getContext('2d').drawImage(ic, 0, 0); document.body.appendChild(gh); el.classList.add('dragging'); dragged = true; if (man) for (const c of box.querySelectorAll('[data-t=s]')) if (manLeaf(c)) c.classList.add('mantgt'); }
@@ -387,7 +389,7 @@
         removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
         if (!gh) return; gh.remove(); el.classList.remove('dragging'); for (const c of box.querySelectorAll('.mantgt')) c.classList.remove('mantgt');
         const t = document.elementFromPoint(ev.clientX, ev.clientY), c = t && t.closest('[data-t]');
-        if (man) { const lf = ev.type !== 'pointercancel' && c && c.dataset.t === 's' && manLeaf(c); if (lf && ARR0(R(), p)[p.i] === man && JOBS.applyManual(man.id, lf)) { ARR0(R(), p)[p.i] = null; B().careerChanged();B().saveCareer(); toast(`${DATA.skills[lf.id].name} 熟练度提升`); } else if (c && c.dataset.t === 's') toast('这个技能已经满级'); sel = null; loadout(box); setTimeout(() => { dragged = false; }, 0); return; }
+        if (man) { const lf = ev.type !== 'pointercancel' && c && c.dataset.t === 's' && manLeaf(c); if (lf && ARR0(R(), p)[p.i] === man && JOBS.applyManual(man.id, lf)) { ARR0(R(), p)[p.i] = null; B().careerChanged();B().saveCareer(); toast(man.id==='whetstone'?'职业进度 +10':`${DATA.skills[lf.id].name} 熟练度提升`); } else if (c && c.dataset.t === 's') toast('这个技能已经满级'); sel = null; loadout(box); setTimeout(() => { dragged = false; }, 0); return; }
         if (ev.type!=='pointercancel'&&c && c !== el && box.contains(c)) { sel = p; pick({ t: c.dataset.t, i: +c.dataset.i }, box); } else loadout(box);
         setTimeout(() => { dragged = false; }, 0);
       };
@@ -400,7 +402,7 @@
     if (sel.t === p.t && sel.i === p.i) { sel = null; return loadout(box); }
     const ARR = q => ARR0(r, q), get = q => ARR(q)[q.i], put = (q, v) => { ARR(q)[q.i] = v; };
     let a = get(sel), b = get(p);
-    if(a?.kind==='manual'&&sel.t==='b'&&p.t==='s'){const leaves=b?(b.job?JOBS.leaves(b):[b]):[],lf=leaves.filter(x=>!x.job&&JOBS.level(x)<7).sort((x,y)=>JOBS.level(x)-JOBS.level(y))[0];if(!lf)return toast('请选择未满级的技能');if(JOBS.applyManual(a.id,lf)){put(sel,null);sel=null;B().careerChanged();B().saveCareer();toast('手册已使用，熟练度提升');return loadout(box);}return;}
+    if(a?.kind==='manual'&&sel.t==='b'&&p.t==='s'){const leaves=b?(b.job?JOBS.leaves(b):[b]):[],lf=a.id==='whetstone'?(b?.job&&!b.job.final&&(b.job.progress||0)<JOBS.PROGRESS_MAX?b:null):leaves.filter(x=>!x.job&&JOBS.level(x)<7).sort((x,y)=>JOBS.level(x)-JOBS.level(y))[0];if(!lf)return toast('请选择未满级的技能');if(JOBS.applyManual(a.id,lf)){put(sel,null);sel=null;B().careerChanged();B().saveCareer();toast(a.id==='whetstone'?'职业进度 +10':'手册已使用，熟练度提升');return loadout(box);}return;}
     const toSlot = (o, q) => q.t !== 's' || !o || o.kind === 'book' || o.lv;   // 技能格只能放技能
     const asSlot = o => o && o.kind === 'book' ? { ...o } : o, asBag = o => o && !o.kind ? { ...o, kind: 'book' } : o;   // 熟练度跟着书走
     if ((a && p.t === 's' && !toSlot(a, p)) || (b && sel.t === 's' && !toSlot(b, sel))) { toast('技能格只能放技能书'); sel = p.t !== 's' && b ? p : null; return loadout(box); }
@@ -464,9 +466,10 @@
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();
       const g = document.createElement('div'); g.className = 'cards' + (rep.field ? ' shelf' : ''); body.appendChild(g);
-      r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">🧪</span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">💎</span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), basePrice = Math.round(o.price * pm), price = o.sale ? Math.max(1, Math.round(basePrice * .6)) : basePrice;
+      r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">🧪</span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">💎</span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), basePrice = o.fixedPrice?o.price:Math.round(o.price * pm), price = o.sale ? Math.max(1, Math.round(basePrice * .6)) : basePrice;
         if (o.sale) { d.classList.add('sale'); d.insertAdjacentHTML('afterbegin', '<span class="sale-tag">特价 6折</span>'); }
         if (o.sold) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已买</p>'); }
+        else if(o.kind==='supply'&&o.id==='blessing'&&r.blessBoughtSt===`${r.chapter||1}:${rep.st}`){d.classList.add('sold');d.insertAdjacentHTML('beforeend','<p class="dim">本站已购</p>');}
         else if (o.kind === 'slot' && o.n !== r.open + 1) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已开</p>'); }
         else {
           if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
@@ -520,6 +523,9 @@
     L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
     if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
     if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st >= 5 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
+    if(Math.random()<.65)L.push({kind:'supply',id:'swift',price:20,fixedPrice:true});
+    if(rep.st>=4&&r.blessBoughtSt!==`${r.chapter||1}:${rep.st}`&&Math.random()<.5)L.push({kind:'supply',id:'blessing',price:40,fixedPrice:true});
+    if(r.slots.some(b=>b?.job&&!b.job.final&&(b.job.progress||0)<JOBS.PROGRESS_MAX))L.push({kind:'manual',id:'whetstone',price:48,fixedPrice:true});
     /* 12/02 每次进店必有 1 件 6 折特价商品 */
     if (L.length) L[Math.random() * L.length | 0].sale = true;
     return L;

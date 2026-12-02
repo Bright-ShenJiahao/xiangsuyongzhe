@@ -29,7 +29,7 @@
     Object.keys(DATA.skills).forEach(k=>add(seen.has('s:'+k)));DATA.startItems.forEach(i=>add(seen.has('i:'+i.id)));Object.keys(DATA.oaths).filter(k=>!DATA.oaths[k].retired).forEach(k=>add(seen.has('o:'+k)));
     if(window.JOBS){Object.keys(JOBS.careers).forEach(k=>add(seen.has('j:'+k)));Object.keys(JOBS.finals).forEach(k=>add(seen.has('j:'+k)));}
     DATA.titles.filter(t=>t.id!=='collector').forEach(t=>add(titles.has(t.id)));(window.EGG?.LIST||[]).forEach(e=>add(eggs.has(e.id)));for(let i=1;i<=9;i++)add(seen.has('place:'+i));return {got,tot,percent:tot?Math.floor(got/tot*100):0};},
-    sync(){const p=this.summary(),r=read('xsyz-rec',{});r.codex=p;write('xsyz-rec',r);if(p.tot&&p.got===p.tot){const own=read('xsyz-titles',[]);if(!own.includes('collector')){own.push('collector');write('xsyz-titles',own);}}return p;},
+    sync(){const p=this.summary(),r=read('xsyz-rec',{});r.codex=p;r.ach||={};const keys=window.SEEN?.keys?.()||[];if(keys.filter(k=>k.startsWith('s:')).length>=30)r.ach.bookworm=true;if(Array.from({length:9},(_,i)=>i+1).every(i=>keys.includes('place:'+i)))r.ach.explorer=true;write('xsyz-rec',r);for(const t of DATA.titles)if(t.need(r,{}))EGG.unlockTitle(t.id);if(p.tot&&p.got===p.tot){const own=read('xsyz-titles',[]);if(!own.includes('collector')){EGG.unlockTitle('collector');}}return p;},
   };
   const dyes=[{id:'base',name:'原色',angle:0,cost:0},{id:'blue',name:'青蓝',angle:100,cost:30},{id:'gold',name:'赤金',angle:260,cost:60},{id:'violet',name:'紫影',angle:180,cost:0,win:true}];
   const cache=new WeakMap();

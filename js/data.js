@@ -1005,3 +1005,25 @@ DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b
  gob_blade:{enter:'这片林子，归哥布林了！',half:'刀……还没钝呢！',skill:'看我的回旋斩！',die:'大哥……我先走一步……'}
  });
 })();
+
+/* 称号兼成就：三组、20项，首次奖励总计150永久水晶。 */
+(() => {
+ const groups={collector:'收集探索',rookie:'通关进度',gobkiller:'战斗挑战',undying:'战斗挑战',gale:'战斗挑战',gambler:'收集探索',gollum:'收集探索',elitehunter:'战斗挑战',curious:'收集探索',savior:'通关进度',kingbane:'通关进度'};
+ const rewards={collector:20,savior:20,kingbane:10,elitehunter:10};
+ for(const t of DATA.titles){t.group=groups[t.id];t.reward=rewards[t.id]||5;t.icon=t.id;}
+ Object.assign(DATA.titles.find(t=>t.id==='collector'),{fx:{dmg:.05,hp:.05},d:'毕业加成：伤害 +5%、生命上限 +5%'});
+ Object.assign(DATA.titles.find(t=>t.id==='rookie'),{fx:{hp:.05,dmg:-.01},d:'生命上限 +5%<br><span class="bad">伤害 −1%</span>'});
+ Object.assign(DATA.titles.find(t=>t.id==='kingbane'),{how:'击败第6站哥布林王',need:r=>!!r.ach?.king6});
+ Object.assign(DATA.titles.find(t=>t.id==='savior'),{how:'通关第一章，击败哥布林皇帝',need:r=>!!r.ach?.emperor||(r.wins||0)>=1});
+ const list=[
+ ['firstboss','破阵先锋','通关进度','击败任意首领或小头目','boss',5],
+ ['career','职业初成','通关进度','完成1次一转','career',5],
+ ['finalcareer','百炼成宗','通关进度','完成1次最终转职','finalcareer',10],
+ ['fivebond','同道之力','战斗挑战','激活任意流派5件套羁绊','fivebond',5],
+ ['flawless','毫发无伤','战斗挑战','从首领出场到击败它期间不受伤','flawless',10],
+ ['speedrun','疾行勇者','战斗挑战','15分钟内通关第一章','speedrun',5],
+ ['masterbook','炉火纯青','战斗挑战','把任意技能练到Lv7','masterbook',5],
+ ['explorer','遍历战区','收集探索','到访第一章全部9站','explorer',5],
+ ['bookworm','博览群书','收集探索','收集30种技能书','bookworm',5]];
+ for(const[id,name,group,how,flag,reward]of list)DATA.titles.push({id,name,group,how,reward,icon:'rookie',fx:{},d:'成就纪念称号 · 无数值加减',need:r=>!!r.ach?.[flag]});
+})();

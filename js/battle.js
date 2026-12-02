@@ -193,7 +193,7 @@
     hero.ob = {}; while (RUN.oath.length < DATA.oathSize) RUN.oath.push(null); RUN.oath.forEach((o, i) => { if (o && DATA.oaths[o.id] && (!DATA.oaths[o.id].w || DATA.heldWeapons(RUN).has(DATA.oaths[o.id].w))) hero.ob[o.id] = DATA.oathLv[Math.min(5, o.lv || 1) - 1] * (i === 0 ? 1 : .5); }); for (const o of RUN.mv || []) if (o && DATA.oaths[o.id]) hero.ob[o.id] = DATA.oathLv[Math.min(5, o.lv || 1) - 1]; if (OB('traveler')) hero.eva += .01;
     { const rn = hero.rune; if (rn && rn.t > 0) { if (rn.k === 'rage') m.dmg *= 1.25; if (rn.k === 'haste') m.spd *= 1.3; if (rn.k === 'wind') m.move *= 1.3; } } /* 符文加成 */
     m.spd *= 1 + .08 * OB('jifeng'); hero.rollMax *= 1 - .08 * OB('qingyu'); hero.rollMul = 1 + .15 * OB('youlong');
-    { const st = DATA.setOf(RUN.slots), F = {}; RUN._bonds ||= {}; for (const [sys, t] of Object.entries(st.on)) { for (const [k, v] of Object.entries(t[1])) F[k] = (F[k] || 0) + v; if ((RUN._bonds[sys] || 0) < t[0] && G && G.waveOn && !G.fe) { RUN._bonds[sys] = t[0]; banner(`★ 羁绊达成：${sys} ${t[0]}本（${t[2]}）`, 2.4); } } hero.setF = F;
+    { const st = DATA.setOf(RUN.slots), F = {}; RUN._bonds ||= {}; for (const [sys, t] of Object.entries(st.on)) {if(t[0]>=5)titleFlag('fivebond'); for (const [k, v] of Object.entries(t[1])) F[k] = (F[k] || 0) + v; if ((RUN._bonds[sys] || 0) < t[0] && G && G.waveOn && !G.fe) { RUN._bonds[sys] = t[0]; banner(`★ 羁绊达成：${sys} ${t[0]}本（${t[2]}）`, 2.4); } } hero.setF = F;
       if (F.dmg) m.dmg *= 1 + F.dmg; if (hero.fx) for (const k of Object.keys(F)) if (/^s(spd|rng|dmg)_/.test(k)) hero.fx[k] = (hero.fx[k] || 0) + F[k];
       const pd = (c.pdef || 0) + (F.pdef || 0), md = (c.mdef || 0) + (F.mdef || 0), tMul = Math.max(.3, 1 - (gx.a.takeRed || 0)); hero.pIn = (1 - Math.min(.5, pd / (pd + 100))) * tMul; hero.mIn = (1 - Math.min(.5, md / (md + 100))) * tMul; }
     hero.rollN0 = 1; if (hero.rollN == null || hero.rollN > hero.rollN0) hero.rollN = hero.rollN0; hero.eva += .01 * ML('eva') + (TT().eva || 0); hero.critP += TT().crit || 0; hero.critM += TT().crit || 0; m.move *= 1 + (TT().move || 0); if (hero.fx) hero.fx.coinMul = (hero.fx.coinMul || 0) + (TT().coin || 0) + .10 * ML('greed'); if (TT().take) { hero.pIn *= 1 + TT().take; hero.mIn *= 1 + TT().take; } if (hero.fx && ML('disc')) hero.fx.shop = (hero.fx.shop || 0) - .05 * ML('disc'); /* 局外：闪避、贪婪、折扣 */
@@ -214,7 +214,7 @@
       if (H === 'q') m.spd *= 1.06;                             // 月冠公主「月冠吐纳」出手速度 +6%
     }
     hero.critP=Math.min(.35,hero.critP);hero.critM=Math.min(.35,hero.critM);hero.critMulP=Math.min(2.5,hero.critMulP);hero.critMulM=Math.min(2.5,hero.critMulM);
-    m.spd = Math.min(1.3, m.spd); m.area = Math.min(1.25, m.area);
+    m.spd = Math.min(1.3, m.spd);if(RUN.swiftAt?.chapter===(RUN.chapter||1)&&RUN.swiftAt.st===G.st){m.spd*=1.12;m.move*=1.10;} m.area = Math.min(1.25, m.area);
     return c;
   }
   const DROP_T = 1.0;   /* 11/25 落地动画：下落 1 秒 + 落地 PON!! */
@@ -284,7 +284,7 @@
     const z = { type, T, tier, x: p.x, y: p.y, hp, maxHp: hp, f: 1, t: R(0, 1), st: 'run', cd: R(.3, 1), flash: 0, kbx: 0, kby: 0, kbT: 0,
       v: T.boss ? 0 : Math.random() * 3 | 0, k: T.boss ? (T.k || 1) : (TT ? TT.size : R(.94, 1.06)) * (T.k || 1), shieldHp: T.shield || 0, sumT: 3, as: R(.85, 1.15), sp: T.spd * R(.9, 1.1),
       dmgMul: (TT ? TT.dmg : 1) * (1 + .15 * HT('dmg')) * (G.route === 'blood' ? 1.25 : 1), reachMul: TT && TT.reach || 1, windAdd: TT && TT.wind || 0, hornCast: 0 };
-    z.sp0 = z.sp;
+    z.sp0 = z.sp;z.takenStart=G.taken||0;
     clampG(z); foes.push(z); if (JC) JC.spawned(z);
     if (T.boss || tier === 'mini') { bossLine(z, 'enter'); try { SFX.bossEnter && SFX.bossEnter(z.type); } catch (e) {} }
     if (T.boss) { try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} }
@@ -385,7 +385,7 @@
     if(z.dead)return;
     if(z.T.reviveOnce&&z.tier==='mini'&&!z.revived){z.revived=1;z.hp=Math.max(1,Math.ceil(z.maxHp*.15));z.flash=.25;z.bubble={txt:'吼——还没完！',t:2.4};const d=dist(hero,z);if(d<65){const a=ang(z,hero);hero.x+=Math.cos(a)*48*K;hero.y+=Math.sin(a)*48*K/YS;clampG(hero);}ESK&&ESK.impact('quake_ring',z.x,z.y,{r:65,T:.35,grow:true});return;}
     z.dead=true;if(JC)JC.killed(z,secondary);
-    if(z.T.boss||z.tier==='mini'){bossLine(z,'die');try{SFX.bossDie&&SFX.bossDie(z.type);}catch(e){}}
+    if(z.T.boss||z.tier==='mini'){titleFlag('boss');if((G.taken||0)===(z.takenStart||0))titleFlag('flawless');if(z.type==='gob_king'&&G.st===6)titleFlag('king6');if(z.type==='gob_emperor'&&G.st===9){titleFlag('emperor');if(G.t<=900)titleFlag('speedrun');}bossLine(z,'die');try{SFX.bossDie&&SFX.bossDie(z.type);}catch(e){}}
     if(z.tier==='mini'&&(z.type==='gob_giant'||z.type==='gob_hero')){const mate=foes.find(q=>!q.dead&&q!==z&&q.tier==='mini'&&(q.type==='gob_giant'||q.type==='gob_hero'));if(mate&&!mate.enraged){mate.enraged=1;mate.sp0*=1.15;mate.dmgMul*=1.2;mate.bubble={txt:'竟敢伤我同伴！',t:2.8};}}
     if(!secondary){for(const [flag,timer,damage] of [['ember','burnT','burnD'],['snake','poisonVisualT','poisonD']])if(hero.fx[flag]&&z[timer]>0&&!z[flag+'Spread'])for(const q of foes.filter(q=>q!==z&&!q.dead&&dist(z,q)<65).slice(0,2)){q[timer]=3;q[damage]=z[damage]||1;q[flag+'Spread']=true;}}
     if(OB('scavenge')&&Math.random()<.05*OB('scavenge'))RUN.coins++;
@@ -685,7 +685,7 @@
     RUN.dmgW = {};
     if (G.wi >= STN().waves.length - 1) return stationEnd();
     if(RUN.challenge?.mode==='endless'&&G.st>=DATA.stations.length)G.st=1;
-    applyStationMap(); { const SL = (DATA.stationLines || {})[G.st]; const L = SL ? (RUN.hero === 'e' ? SL.e : SL.h) : (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L, lumina: SL && SL.p || '' } : null; }
+    applyStationMap();recompute(); { const SL = (DATA.stationLines || {})[G.st]; const L = SL ? (RUN.hero === 'e' ? SL.e : SL.h) : (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L, lumina: SL && SL.p || '' } : null; }
     G.wi = -1; Object.assign(G, { firstArm: true, prayerUsed: false, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false, forgeT: 0 });
     if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${!MAP.indoor && !wxOff() && G.wxRoll ? ' · ' + WXN[WX || G.wxRoll] : ''}`, 2); G.paused = false; try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
   }
@@ -933,7 +933,7 @@
   /* 局内不再掉落任何装备和强化石（改在皇宫卫队长兵器库购买） */
   const IMG = {}; const img = n => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'art/ui2/' + n + '.png' }));
   function gearDrop() {}
-  function fieldEnd(loot, _cw, opts) {
+  function fieldEnd(loot, _cw, opts) {if(!opts?.resumeSavedDoors&&RUN.blessAt?.chapter===(RUN.chapter||1)&&G.st>=RUN.blessAt.st){RUN.xiu=(RUN.xiu||0)+1;RUN.blessAt=null;saveRun();}
     for (const o of [...RUN.bag, ...RUN.gear]) if (o) delete o.fresh;   // 站末：「新拿到」标记清掉
     G.paused = false; G.waveOn = false; const g = MAP.ground, cy = (g.y0 + g.y1) / 2 - 10 * K, [gl, gr] = ground(cy), cx = (gl + gr) / 2, ly = cy + 88 * K, n = loot.length;   // 11/23 位置按地图固定
     G.fe = { t: 0, items: loot.map((o, i) => Object.assign({ x: cx + (i - (n - 1) / 2) * 30 * K, y: ly, st: 0 }, o)),
@@ -1195,7 +1195,7 @@
     ctx.restore();
   }
   // 一站打完：免费开格（第 4 站后开第 4 格，第 8 站后开第 5 格），再出 3 张路线卡三选一
-  function stationEnd() {
+  function stationEnd() {liveTitles();
     if ((G.st === 3 || G.st === 4) && !RUN.specDone && window.UI && UI.specPick) {
       RUN.specDone = 1;
       UI.specPick(w => { RUN.specW = w; const bk = randBook(1, w); if (bk && window.CAMP) { CAMP.learn({ kind: 'book', id: bk, lv: 1, xp: 0 }); toastMsg(`专精「${(DATA.weapons[w] || {}).name || w}」：获赠《${DATA.skills[bk].name}》，后续该系掉落提高！`); } if (!G.fe) G.paused = true; showRoute(); });
@@ -1503,8 +1503,9 @@
     for (const a of [fx, parts, nums, burns]) for (let i = a.length - 1; i >= 0; i--) { const o = a[i]; o.t += dt; if (o.vx != null) { o.x += o.vx * dt; o.y += o.vy * dt; o.vy += (o.g || 0) * dt; } if (o.t >= (o.T || (o.txt ? 1.4 : .75))) a.splice(i, 1); }
   }
   /* 11/25 战斗中也检查称号：每站结算 / 击败首领时（累计战绩 + 本局进度），达成就在左下角报一次 */
+  function titleFlag(k){if(RUN.challenge)return;RUN.ach||={};if(RUN.ach[k])return;RUN.ach[k]=true;try{const r=JSON.parse(localStorage.getItem('xsyz-rec')||'{}');r.ach={...r.ach,[k]:true};localStorage.setItem('xsyz-rec',JSON.stringify(r));}catch(e){}}
   function liveTitles() { if(RUN.challenge)return; try { const R0 = JSON.parse(localStorage.getItem('xsyz-rec') || '{}'); R0.kills = (R0.kills || 0) + Math.max(0, G.kills - (RUN.recK || 0)); R0.elites = (R0.elites || 0) + (RUN.elites || 0); if (G.winT != null) R0.wins = (R0.wins || 0) + 1;
-      const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); let n = 0; for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id); (RUN.newT = RUN.newT || []).push(t.name); UI.feed('★ 获得称号：' + t.name, 't'); try { EGG.chime(); } catch (e) {} n++; } if (n) localStorage.setItem('xsyz-titles', JSON.stringify(own)); } catch (e) {} }
+      if(JOBS.skills(RUN).some(s=>JOBS.level(s)>=7))titleFlag('masterbook');if(SEEN.keys().filter(k=>k.startsWith('s:')).length>=30)titleFlag('bookworm');R0.ach={...R0.ach,...RUN.ach};const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); let n = 0; for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id);EGG.unlockTitle(t.id); (RUN.newT = RUN.newT || []).push(t.name); UI.feed('★ 获得称号：' + t.name, 't'); try { EGG.chime(); } catch (e) {} n++; } if (n) localStorage.setItem('xsyz-titles', JSON.stringify(own)); } catch (e) {} }
   function vicStats() { const sk = RUN.slots.filter(Boolean).map(k => ({ id: k.id, name: JOBS.name(k), L: k.job ? null : profL(k), p: (() => { if (k.job) return k.job.final ? 1 : k.job.progress / JOBS.PROGRESS_MAX; const nx = DATA.prof[profL(k)]; return nx ? Math.min(1, (k.xp || 0) / nx) : 1; })() }));
     return { time: G.t, kills: G.kills, combo: G.bestCombo || G.maxCombo || 0, coins: Math.round(G.earned || 0), taken: Math.round(G.taken || 0), lv: G.lv, xp: G.xp / need(), dmg: RUN.dmgAll || {}, sk, got: RUN.got || [] }; }
   function recordScore(win){
@@ -1533,7 +1534,7 @@
     if(RUN.challenge){clearSave();const result={challenge:RUN.challenge,cont:0,win:G.over==='win',kills:G.kills,time:G.t,lv:G.lv,weapon:RUN.weapon,st:G.st,wi:G.wi,dmg:RUN.dmgAll,cry:0};CHALLENGE.activate(null);UI.result(result);return;}
     let cont = 0; if (G.over !== 'win') { const S = loadSave(), used = (RUN.livesUsed || 0) + 1, lives = RUN.lives || 1; if (S && used < lives) { S.RUN.livesUsed = used; S.RUN.lives = lives; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} cont = lives - used; } }   // 11/24 续命：还有命就留着本站存档
     try { const R0 = JSON.parse(localStorage.getItem('xsyz-rec') || '{}'); R0.best = Math.max(R0.best || 0, G.over === 'win' ? 99 : G.st); R0.kills = (R0.kills || 0) + Math.max(0, G.kills - (RUN.recK || 0)); if (G.over === 'win'&&!RUN.winRecorded) R0.wins = (R0.wins || 0) + 1; else R0.deaths = (R0.deaths || 0) + 1; R0.runs = (R0.runs || 0) + (cont||RUN.winRecorded ? 0 : 1); R0.elites = (R0.elites || 0) + (RUN.elites || 0); RUN.elites = 0; localStorage.setItem('xsyz-rec', JSON.stringify(R0));
-      const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id); (RUN.newT = RUN.newT || []).push(t.name); } localStorage.setItem('xsyz-titles', JSON.stringify(own));
+      const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); for (const t of DATA.titles) if (!own.includes(t.id) && t.need(R0, RUN)) { own.push(t.id);EGG.unlockTitle(t.id); (RUN.newT = RUN.newT || []).push(t.name); } localStorage.setItem('xsyz-titles', JSON.stringify(own));
       if (cont) { const S = loadSave(); if (S) { S.RUN.recK = S.G.kills || 0; S.RUN.elites = 0; S.RUN.newT = RUN.newT || []; localStorage.setItem(SAVE, JSON.stringify(S)); } } } catch (e) {}   // 续关：已记过的击杀 / 精英不重复记，新称号留到结算页   // 11/24 称号解锁   // 11/24 大臣的战绩
     /* 技能书只解锁购买或拆解，不兑换局外货币。 */
     let sellG = 0, sellB = 0; if (G.over === 'win') { gs();
@@ -1746,7 +1747,7 @@
       if(o.k==='arrow')window.ENEMY_EDGE?.(ctx,o,X(o.x),Y(o.y),Math.atan2(o.vy,o.vx),u);
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
-      else if (o.k === 'arrow') enemyArrow(o,X(o.x),Y(o.y));
+      else if (o.k === 'arrow') {window.ENEMY_EDGE?.(ctx,o,X(o.x),Y(o.y),Math.atan2(o.vy,o.vx),u);enemyArrow(o,X(o.x),Y(o.y));}
       else if (o.k === 'axe') drawAxe(X(o.cx), Y(o.cy), o.t * 14);
       else if (o.k === 'harrow') { const a = Math.atan2(o.vy, o.vx); for (let j = 0; j < 9; j++) { ctx.fillStyle = j < 2 ? '#e8ecf4' : j > 6 ? '#e8e0c8' : '#8a5a2a'; ctx.fillRect(X(o.x) - rd(Math.cos(a) * j * 1.6 * u), Y(o.y) - rd(Math.sin(a) * j * 1.6 * u), u + 1, u + 1); } }
       else if (o.k === 'fire'&&o.staff&&window.STAFF_SKILL_FX?.effect(ctx,o,X(o.x),Y(o.y),u,YS)) {}
@@ -1887,7 +1888,7 @@
     G.xtal = MAP.xtal ? { x: MAP.xtal[0] * (MAPW / 1672), y: MAP.xtal[1] * (MAPW / 1672), c: 0, cd: 0, w: -1 } : null; G.horn = -1;   // 11/30 第2站：结界水晶 / 哨塔号角
     G.decor = (MAP.decor || []).map(([file,x,y,base]) => ({ file, x, y, base, alpha: 1, last: G.t, image: Object.assign(new Image(), { src: 'art/map/outpost_items/' + file }) }));
     G.birds = (MAP.birds || (G.st<=6 ? [[310,75],[600,95],[980,65],[1450,145]] : [])).map(([x,y],i)=>({x:x*q,y:y*q,t:1,fly:false,dir:i%2?1:-1,wait:i*2}));
-    try { SEEN.add('place:' + G.st); } catch(e) {}
+    try { SEEN.add('place:' + G.st);if(Array.from({length:9},(_,i)=>i+1).every(i=>SEEN.keys().includes('place:'+i)))titleFlag('explorer'); } catch(e) {}
     NEWBOSS=window.BOSS_SCENE?.({G,MAP,K,YS,q,hero:()=>hero,foes:()=>foes,spawn,walk:walkPt,mud:mudMul,esk:()=>ESK,num:(z,txt,col)=>nums.push({x:z.x,y:z.y-44*K,txt,t:0,col}),damage:(z,d)=>hurt(z,d,hero,0,null,{extra:true}),hurtHero:(d,z)=>{damageHero.src=z;damageHero(d,z.T.dtype||'phys');},sound:n=>SFX.play(n)});
     G.cp = [];   // 飞行中的石头 / 箭 / 魔弹
   }
@@ -1990,7 +1991,7 @@
           else G.cp.push({ k: 'orb', x: c.tx, y: c.ty, t: 0, T: .45, dmg: 6 + 3 * G.st }); } }
       else if (c.st === 'rec' && c.t > .5) c.st = 'idle';
     }
-    for (let i = G.cp.length - 1; i >= 0; i--) { const o = G.cp[i]; o.t += dt;
+    for (let i = G.cp.length - 1; i >= 0; i--) { const o = G.cp[i];if(o.edgeHold>0){o.edgeHold-=dt;continue;} o.t += dt;
       if (o.k === 'arrow') { o.x += o.vx * dt; o.y += o.vy * dt; if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 14 * K) { damageHero(o.dmg, 'phys'); G.cp.splice(i, 1); continue; } if (o.t >= o.T) {enemyShotEnd(o,true);G.cp.splice(i, 1);} }
       else if (o.t >= o.T) {
         if (o.k === 'rock') { G.shake = Math.max(G.shake, .35); propHit(o.x, o.y, 70 * K); for (let j = 0; j < 14; j++) parts.push({ x: o.x, y: o.y, vx: R(-90, 90) * K, vy: R(-110, -20) * K, t: 0, T: R(.4, .8), col: j % 2 ? '#8a8a92' : '#b8b8c0', g: 240 * K }); if (!hero.dead && Math.hypot(o.x - hero.x, (o.y - hero.y) * YS) < 62 * K) damageHero(o.dmg, 'phys'); G.cp.push({ k: 'hit', x: o.x, y: o.y, t: 0, T: .45 }); }
@@ -2066,7 +2067,7 @@
       if (G.horn >= 0 && G.horn < 1.4 && c.k === 'archer' && !c.dead) hornIcon(X(c.x), Y(c.y) - 40 * u * (MAP.cliffScale ?? 1)); } });
     for (const o of G.cp || []) L.push({ y: 99999, d: () => {
       if (o.k === 'rock') { const p = o.t / o.T, x = o.sx + (o.x - o.sx) * p, y = o.sy + (o.y - o.sy) * p, ar = Math.sin(p * PI) * 150 * K; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(X(x), Y(o.sy + (o.y - o.sy) * p + 30 * K * (1 - p)), 8 * u, 4 * u, 0, 0, 7); ctx.fill(); const I = pim('rock1'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.translate(X(x), Y(y) - ar * s); ctx.rotate(o.t * 9); ctx.drawImage(I, -I.naturalWidth * u / 2, -I.naturalHeight * u / 2, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
-      else if (o.k === 'arrow') enemyArrow(o,X(o.x),Y(o.y));
+      else if (o.k === 'arrow') {window.ENEMY_EDGE?.(ctx,o,X(o.x),Y(o.y),Math.atan2(o.vy,o.vx),u);enemyArrow(o,X(o.x),Y(o.y));}
       else if (o.k === 'orb') { /* 落点在预警圈里，不单独画 */ }
       else if (o.k === 'hit') { const I = pim('rockhit'); if (okI(I)) { ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1 - o.t / o.T; ctx.drawImage(I, X(o.x) - I.naturalWidth * u / 2, Y(o.y) - I.naturalHeight * u, I.naturalWidth * u, I.naturalHeight * u); ctx.restore(); } }
       else if (o.k === 'burst') { const p = o.t / o.T, r = (14 + 34 * p) * K * s; ctx.strokeStyle = `rgba(190,150,255,${1 - p})`; ctx.lineWidth = 2 * u; ctx.beginPath(); ctx.ellipse(X(o.x), Y(o.y), r, r / YS, 0, 0, 7); ctx.stroke(); } } });
@@ -2107,7 +2108,7 @@
   };
   window.BATTLE = { sim: SIM, healHero: n => healHero(n),
     init, start, frame, fit, roll, saveRun,
-    careerChanged() { hero.cs = null; hero.sequence = null; SK.chEnd(); careerColorSync(); recompute(); saveRun(); },
+    careerChanged() {if(RUN.careerCount)titleFlag('career');if(RUN.finalCareer)titleFlag('finalcareer');if(JOBS.skills(RUN).some(s=>JOBS.level(s)>=7))titleFlag('masterbook');liveTitles(); hero.cs = null; hero.sequence = null; SK.chEnd(); careerColorSync(); recompute(); saveRun(); },
     saveCareer() { saveRun(); },
     exportChapter() { saveRun(); try { localStorage.setItem('pxyz.chapterBuild', JSON.stringify({ RUN, hp: hero.hp / hero.maxHp, chapter: (RUN.chapter || 1) + 1 })); } catch (e) {} },
     continueChapter() { const data = JSON.parse(localStorage.getItem('pxyz.chapterBuild') || 'null'); if (!data) return false; start({ weapon: data.RUN.weapon, map: 'field', resume: { RUN: { ...data.RUN, chapter: data.chapter }, G: { st: 1, wi: -1, kills: 0, t: 0, xp: 0, lv: 1 }, hp: data.hp } }); return true; },

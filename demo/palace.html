@@ -1021,7 +1021,7 @@ function advPanel() {
     <div class="sec">最近战报（${log.length}/50）</div>${logHtml}`;
 }
 
-function titlePanel() {
+function titlePanel() {PROGRESS.sync();
   const L = openPanel('称号', true);
   let ownT = [];
   try { ownT = JSON.parse(LS.get('titles') || '[]'); } catch (e) {}
@@ -1044,26 +1044,29 @@ function titlePanel() {
   const grid = document.createElement('div');
   grid.className = 'ttlGrid';
   L.appendChild(grid);
-  for (const t of DATA.titles) {
+  for(const group of ['通关进度','战斗挑战','收集探索']){const heading=document.createElement('h3');heading.textContent=group;heading.style.cssText='grid-column:1/-1;color:#edcc83;margin:12px 0 4px';grid.appendChild(heading);
+  for (const t of DATA.titles.filter(t=>t.group===group)) {
     const has = ownT.includes(t.id);
     const on = curId === t.id;
     const card = document.createElement('div');
     card.className = 'ttlCard' + (on ? ' on' : '') + (has ? '' : ' lk');
     const ic = document.createElement('div');
     ic.className = 'ttlIc';
-    ic.innerHTML = has ? `<img src="art/meta/title_${t.id}.png" onerror="this.outerHTML='称'" alt="">` : '🔒';
+    ic.innerHTML = has ? `<img src="art/meta/title_${t.icon||t.id}.png" onerror="this.outerHTML='称'" alt="">` : '🔒';
     const info = document.createElement('div');
     info.className = 'ttlInfo';
     info.innerHTML = has
       ? `<b>${t.name}</b><small>${t.d.replace(/<br>/g, ' · ')}</small><small style="color:#9e8c6e">条件：${t.how}</small>`
-      : `<b>？？？</b><small>获得条件：${t.how}</small>`;
+      : `<b>${t.name}</b><small>获得条件：${t.how}</small>`;
     const btn = document.createElement('button');
     if (!has) { btn.textContent = '未获得'; btn.disabled = true; }
     else if (on) { btn.textContent = '佩戴中'; btn.className = 'px-btn px-btn-gold'; btn.disabled = true; }
     else { btn.textContent = '佩戴'; btn.onclick = () => { LS.set('title', t.id); msg = `已佩戴称号「${t.name}」`; msgT = 2; titlePanel(); }; }
+    const reward=document.createElement('small');reward.textContent=`首次解锁：永久水晶 +${t.reward}`;info.appendChild(reward);
     card.append(ic, info, btn);
     grid.appendChild(card);
   }
+}
 }
 
 function guidePanel() {

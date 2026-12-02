@@ -1,5 +1,5 @@
 /* 11/25 高塔 / 宫殿的隐藏小发现（5 个）：找齐给称号「好奇宝宝」。
-   EGG.has/count/find；奖励铜钱存 xsyz-bonusCoin（下一局开局带上，一次性）；EGG.plaque 是上方居中的称号木牌（宫殿/高塔用）；EGG.ring 画脚下转圈。 */
+   EGG.has/count/find；首次奖励10永久水晶，记录随存档槽独立；EGG.plaque 是上方居中的称号木牌（宫殿/高塔用）；EGG.ring 画脚下转圈。 */
 (function () {
   const LIST = [
     { id: 'diary', where: '高塔', name: '前任勇者的旧日记', say: '祭坛后面压着一本旧日记……', text: '「第 47 天。哥布林王的胡子，比我想的长。如果有人读到这页：别在森林里睡觉。」' },
@@ -14,10 +14,11 @@
   let css = 0, pl, plT;
   function plaque(name, desc) { if (!css) { css = 1; const s = document.createElement('style'); s.textContent = '#eggPlq{position:fixed;left:50%;top:0;transform:translate(-50%,-140%);z-index:99990;min-width:min(420px,86vw);padding:10px 26px 12px;text-align:center;background:linear-gradient(#3a2814,#2a1c0e);border:3px solid #e8c070;border-top:0;border-radius:0 0 12px 12px;box-shadow:0 6px 18px #000a,inset 0 0 0 2px #7a5a24;transition:transform .45s cubic-bezier(.2,1.4,.4,1);font-family:WenKai,"Kaiti SC",serif;pointer-events:none}#eggPlq.on{transform:translate(-50%,0)}#eggPlq small{display:block;color:#d8c08a;font-size:13px;letter-spacing:.3em}#eggPlq b{display:block;color:#ffd77a;font-size:28px;letter-spacing:.12em;text-shadow:0 2px 0 #000,0 0 14px #ffb83a88;margin:2px 0}#eggPlq i{display:block;font-style:normal;color:#cdbb97;font-size:13px}'; document.head.appendChild(s); pl = document.createElement('div'); pl.id = 'eggPlq'; document.body.appendChild(pl); }
     pl.innerHTML = `<small>获得称号</small><b>${name}</b><i>${desc}</i>`; requestAnimationFrame(() => pl.classList.add('on')); clearTimeout(plT); plT = setTimeout(() => pl.classList.remove('on'), 3800); chime(); }
-  function grant() { try { const own = JSON.parse(localStorage.getItem('xsyz-titles') || '[]'); if (own.includes('curious')) return; own.push('curious'); localStorage.setItem('xsyz-titles', JSON.stringify(own)); plaque('好奇宝宝', '在高塔和宫殿找齐 5 个隐藏的小发现'); } catch (e) {} }
-  window.EGG = { LIST, has: id => !!get()[id], count: () => LIST.filter(e => get()[e.id]).length, plaque, chime,
+  function unlockTitle(id) {try{const own=JSON.parse(localStorage.getItem('xsyz-titles')||'[]');if(own.includes(id))return false;const title=window.DATA?.titles?.find(t=>t.id===id),n=title?.reward||5;own.push(id);localStorage.setItem('xsyz-titles',JSON.stringify(own));localStorage.setItem('xsyz-crystal',String((+localStorage.getItem('xsyz-crystal')||0)+n));return true;}catch(e){return false;}}
+  function grant(){if(unlockTitle('curious'))plaque('好奇宝宝','在高塔和宫殿找齐5个隐藏的小发现 · 水晶 +5');}
+  window.EGG = { unlockTitle, LIST, has: id => !!get()[id], count: () => LIST.filter(e => get()[e.id]).length, plaque, chime,
     find(id) { const e = LIST.find(x => x.id === id); if (!e || get()[id]) return null; const o = get(); o[id] = 1; localStorage.setItem('xsyz-eggs', JSON.stringify(o));
-      if (e.coin) localStorage.setItem('xsyz-bonusCoin', String((+localStorage.getItem('xsyz-bonusCoin') || 0) + e.coin)); try { SEEN.add('f:' + id); } catch (x) {}
-      tone(1175, .12, 0, .05); tone(1568, .2, .08, .05); if (this.count() >= LIST.length) setTimeout(grant, 1500); return e; },
+      localStorage.setItem('xsyz-crystal',String((+localStorage.getItem('xsyz-crystal')||0)+10)); try { SEEN.add('f:' + id); } catch (x) {}
+      tone(1175, .12, 0, .05); tone(1568, .2, .08, .05); if (this.count() >= LIST.length) setTimeout(grant, 1500); return {...e,coin:0,crystal:10}; },
     ring(g, x, y, p) { g.save(); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y, 22, 8, 0, 0, 7); g.stroke(); g.strokeStyle = '#ffd77a'; g.shadowColor = '#ffb83a'; g.shadowBlur = 6; g.beginPath(); g.ellipse(x, y, 22, 8, 0, -Math.PI / 2, -Math.PI / 2 + 6.2832 * p); g.stroke(); g.restore(); } };
 })();
