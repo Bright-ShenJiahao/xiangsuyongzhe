@@ -6,7 +6,7 @@
 @font-face { font-family: WenKai; src: url(art/font/kai.woff2?v=19); }
 html,body{margin:0;height:100%;background:#0c0908;overflow:hidden;touch-action:none;color:#f4e6c4;font:14px FCPix,WenKai,monospace;user-select:none}
 canvas{display:block}
-#bub { position: fixed; z-index: 12; display: none; transform: translate(-50%, -100%); background: rgba(250,244,230,.96); border: 3px solid #3a2814; color: #3a2814; font: clamp(14px, 1.9vw, 20px) WenKai, serif; padding: 4px 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
+#bub { position: fixed; z-index: 12; display: none; transform: translate(-50%, -100%); background: rgba(250,244,230,.96); border: 3px solid #3a2814; color: #3a2814; font: clamp(14px, 1.9vw, 20px) WenKai, serif; padding: 4px 12px; white-space: normal; max-width:calc(100vw - 32px);box-sizing:border-box; overflow-wrap:anywhere; pointer-events: none; box-shadow: 0 3px 0 rgba(0,0,0,.35); }
 #bub::after { content: ''; position: absolute; left: 50%; top: 100%; width: 10px; height: 8px; margin-left: -5px; background: #3a2814; }
 #hud{position:fixed;left:12px;top:12px;z-index:20;pointer-events:none;text-shadow:2px 2px 0 #1a0f08;line-height:1.5;font-size:15px;color:#ffe9a8}
 #hud small{color:#d8c49a;font-size:12px}
@@ -356,15 +356,15 @@ let refundNote = 0;
 })();
 
 const NPC = [
-  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['欢迎回来，让我为你祈祷祝福吧。', '有我的祝福，你就不会轻易倒下。', '累了就歇一会儿，我会一直等你。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
-  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['出发前要带哪几本书，来找我。', '局内拿过的书，可以在我这儿买进书库。', '格子越多、阶越高，开局越强。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
-  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['商店、掉落、铜钱……国库的事归我管。', '钱要花在刀刃上啊，勇者大人。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
-  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['想变强就来训练，武器装备也找我买。', '买到的装备，去「勇者属性」里穿上。', '强化石也在我这儿，词条自己洗。'], up: 's', upName: '战斗训练', tag: ['训练 · 兵器库'] },
-  { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ['墙不够刻了。', '队长今天心情不错。'] },
-  { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
-  { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ['屏幕那一边，大概没有哥布林吧。', '要不要给他刻个名字在墙上？'] },
-  { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ['别看我，看前面。', '公主殿下在上面等您。'] },
-  { id: 's6', name: '竞技教官', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想守住更多波敌人？无尽模式在这儿。', '勇者、武器、装备和皇宫强化都会带进去。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技教官','竞技场'] }
+  { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ["你回来了。……我一直在这里。", "不许逞强。受伤了就回来，我会帮你治好。", "我的祝福不多，但每一份都是真心的。", "你说的「屏幕那边」……也有星星吗？"], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
+  { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ["哼，又来借书？记得别把书页弄皱了。", "这些书比你年纪大多了，尊重一点。", "我才不是担心你，我是担心我的书。", "……你上次用的那招，还算有点样子。"], up: 'mage', upName: '技能书', tag: ['技能书'] },
+  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ["每一枚铜钱都是国库的血汗，花之前想清楚。", "打折？我们这里没有打折。……好吧，就这一次。", "账本上又多了一笔……唉，又是你。", "勇者大人，省下来的钱，也是战斗力啊。"], up: 'c', upName: '经济强化', tag: ['经济强化'] },
+  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ["站直了！你这姿势，哥布林都能看出破绽。", "好装备是第二条命，别省这点水晶。", "我年轻时一个人守过城门三天三夜。……没人信。", "训练不会骗你，哥布林也不会手下留情。"], up: 's', upName: '战斗训练', tag: ['训练 · 兵器库'] },
+  { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ["墙不够刻了。", "队长今天心情不错。……大概。"] },
+  { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ["他又回来了。", "站岗好无聊。……要不你替我站一会儿？"] },
+  { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ["屏幕那一边，大概没有哥布林吧。", "要不要给他刻个名字在墙上？"] },
+  { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ["别看我，看前面。", "公主殿下在上面等您。"] },
+  { id: 's6', name: '竞技教官', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ["无尽试炼没有终点，只有你倒下的那一刻！", "第几波了？不够！再来！", "我见过撑到第三十波的人。……你会是第二个吗？"], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技教官','竞技场'] }
 ];
 
 const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'], lines: ['走进来，选章节和难度，就能出发。'] };
@@ -432,6 +432,7 @@ function say(n, s) {
   const o = NPC.find(q => q.id === n.id) || (n.id === 'portal' ? PORTAL : n.id === 'tp' ? SPOT[0] : n);
   BUB = { n: o, txt: s, t: 0, T: Math.max(4.5, 1.5 + s.length * .25) };
 }
+addEventListener('pointerup',e=>{if(EDIT||e.target.closest('button,#panel,#sideL,#sideR'))return;const d=devicePixelRatio||1,x=(e.clientX*d-VW/2)/Z+cam.x,y=(e.clientY*d-VH/2)/Z+cam.y,n=NPC.find(n=>Math.hypot(n.x-x,(n.y-y)*1.4)<100&&Math.hypot(n.x-hero.x,(n.y-hero.y)*1.4)<170);if(n){n.li=((n.li??-1)+1)%n.lines.length;say(n,n.lines[n.li]);}});
 function drawBub() {
   const b = $('bub');
   if (!BUB) { b.style.display = 'none'; return; }
@@ -440,8 +441,8 @@ function drawBub() {
   const n = BUB.n, d = devicePixelRatio || 1;
   const offY = n.id === 'portal' ? 160 : n.id === 'tp' ? 78 : n.tag ? (n.kind === 'captain' ? 168 : n.kind === 'princess' ? 146 : 156) : (n.kind === 'princess' ? 95 : 108);
   b.textContent = BUB.txt.slice(0, Math.ceil(BUB.t * 16));
-  b.style.left = (n.x * Z + VW / 2 - cam.x * Z) / d + 'px';
-  b.style.top = ((n.y - offY) * Z + VH / 2 - cam.y * Z) / d + 'px';
+  b.style.left=Math.max(16+b.offsetWidth/2,Math.min(innerWidth-16-b.offsetWidth/2,(n.x*Z+VW/2-cam.x*Z)/d))+'px';
+  b.style.top=Math.max(24+b.offsetHeight,Math.min(innerHeight-20,((n.y-offY)*Z+VH/2-cam.y*Z)/d))+'px';
   b.style.display = 'block';
 }
 
@@ -1315,7 +1316,7 @@ function editDraw() {
 
 const FUNC_TARGETS = [...NPC.filter(n => n.up), ...SPOT, PORTAL];
 
-function triggerTarget(o) {
+function triggerTarget(o) {if(NPC.includes(o)&&o.lines?.length){o.li=((o.li??-1)+1)%o.lines.length;say(o,o.lines[o.li]);}
   if (o === PORTAL) {
     if (GAME) { worldOpen = 1; clearPalaceInput(); parent.postMessage('openWorldMap', '*'); }
     else { msg = '走进时空门 → 世界地图（demo 到此为止）'; msgT = 2.5; o.done = 0; }
@@ -1350,25 +1351,6 @@ function loop(n) {
   if (hero.y > 1180 && Math.abs(hero.x - 561) < 120 && !msgT) { msg = '大门紧闭……门缝外全是乱码。'; msgT = 2.5; }
   if (msgT > 0) msgT -= dt;
 
-  /* 靠近任意 NPC（包括 4 个普通士兵）以及时空门/传送阵自动说台词 */
-  {
-    const TALKERS = [...NPC, PORTAL, ...SPOT];
-    let nb = null, bd = EDIT ? 0 : 120;
-    for (const o of TALKERS) {
-      if (!o.lines || !o.lines.length) continue;
-      const d = Math.hypot(o.x - hero.x, (o.y - hero.y) * 1.4);
-      if (d < bd) { bd = d; nb = o; }
-    }
-    if (nb !== nearTalk) {
-      nearTalk = nb;
-      if (nb && T - (nb.spT || -99) > 7) {
-        nb.spT = T;
-        nb.li = ((nb.li == null ? -1 : nb.li) + 1) % nb.lines.length;
-        say(nb, nb.lines[nb.li]);
-      }
-    }
-  }
-
   /* 统一计时圈与标签高亮：同一时刻只允许一个目标转圈，杜绝双圈重叠 */
   {
     let best = null, bestD = 1e9;
@@ -1393,9 +1375,10 @@ function loop(n) {
 
   eggStep(dt);
 
-  if (!EDIT) cam.x += (Math.max(Math.min(hero.x, W - VW / Z / 2), VW / Z / 2) - cam.x) * .1;
+  const focus=BUB?.auto&&!hero.mv?BUB.n:hero;
+  if (!EDIT) cam.x += (Math.max(Math.min(focus.x, W - VW / Z / 2), VW / Z / 2) - cam.x) * .1;
   if (VW / Z >= W) cam.x = W / 2;
-  if (!EDIT) cam.y += (Math.max(Math.min(hero.y - 60, H - VH / Z / 2), VH / Z / 2) - cam.y) * .1;
+  if (!EDIT) cam.y += (Math.max(Math.min(focus.y - 60, H - VH / Z / 2), VH / Z / 2) - cam.y) * .1;
 
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = '#0c0908';
@@ -1500,8 +1483,8 @@ if (GAME) {
     if (CRY) { msg = `带回 ${CRY} 水晶`; msgT = 2; await w(1800); }
     if (refundNote > 0) { msg = `已退还旧强化水晶 +${refundNote}`; msgT = 2.6; await w(2200); }
     for (const [who, txt] of L) {
-      const n = NPC.find(o => o.name === who) || NPC.find(o => o.id === (who === '露米娜' ? 'p' : 's')) || NPC[0];
-      say(n, txt);
+      const n = NPC.find(o => o.name === who) || NPC.find(o=>o.id===(who==='士兵甲'?'s3':who==='士兵乙'?'s2':who==='露米娜'?'p':'m')) || NPC[0];
+      say(n, txt);BUB.auto=true;
       await w(Math.max(2200, txt.length * 160));
     }
   })();

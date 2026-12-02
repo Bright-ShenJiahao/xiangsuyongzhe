@@ -467,6 +467,7 @@
       if(rep.rift){RIFT_GOODS.shop(body,B().riftAPI());return;}
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();
+      if(rep.field){const quote=document.createElement('p');quote.className='dim center';quote.textContent=r.shop.some(o=>o.sale&&!o.sold)?DATA.merchantLines.sale:DATA.merchantLines.greet[Math.floor(Math.random()*DATA.merchantLines.greet.length)];body.append(quote);}
       const g = document.createElement('div'); g.className = 'cards' + (rep.field ? ' shelf' : ''); body.appendChild(g);
       r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">🧪</span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic" style="font-size:34px">💎</span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), basePrice = o.fixedPrice?o.price:Math.round(o.price * pm), price = o.sale ? Math.max(1, Math.round(basePrice * .6)) : basePrice;
         if (o.sale) { d.classList.add('sale'); d.insertAdjacentHTML('afterbegin', '<span class="sale-tag">特价 6折</span>'); }
@@ -474,7 +475,7 @@
         else if(o.kind==='supply'&&o.id==='blessing'&&r.blessBoughtSt===`${r.chapter||1}:${rep.st}`){d.classList.add('sold');d.insertAdjacentHTML('beforeend','<p class="dim">本站已购</p>');}
         else if (o.kind === 'slot' && o.n !== r.open + 1) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已开</p>'); }
         else {
-          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return;if(o.kind==='item'){const bought=[...r.gear,...r.bag].find(i=>i?.kind==='item'&&i.id===o.id);if(bought)bought.buyPrice=price;} if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
+          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if(r.coins<price){merchantTalk('poor');return;} if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return;if(o.kind==='item'){const bought=[...r.gear,...r.bag].find(i=>i?.kind==='item'&&i.id===o.id);if(bought)bought.buyPrice=price;} if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true;merchantTalk('buy'); B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
             r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
             if (o.banned) { d.classList.add('sold'); btnTo(d, '解除封印', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除封印（铜钱不退）'); render(); }, 'ban'); }
@@ -499,6 +500,7 @@
       if (Q.extra) { const others=ids.filter(i=>i!==a),b=others[Math.floor(Math.random()*others.length)]; o.adds.push([b, Q.extra]); } out.push(o); }
     return out;
   }
+  function merchantTalk(kind){if(rep?.rift)return;B().merchantSpeech?.(kind);toast(DATA.merchantLines[kind]);}
   function rollShop() {
     // 货架：3 件宝物 + 2 本书（新书 22，已有的升 Lv2 34，再往上 52）。开技能格改成在「技能」页点锁
     const r = R(), P = DATA.price, items = shuffle(DATA.itemPool(r)).slice(0, 3 + MLm('shelf') + Math.max(0,Math.floor(B().hero()?.fx?.options||0))).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));

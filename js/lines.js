@@ -6,7 +6,7 @@ window.LINES = [
   { id: 'p2', who: 'p', pri: 90, if: c => c.n === 2, say: [['露米娜', '被打倒，又站在这里……果然，你的身体和我们不一样。']] },
   { id: 'p3', who: 'p', pri: 95, if: c => c.n >= 3, say: [['露米娜', '我们的人倒下就不会再起来。只有你……会一直回来。']] },
   { id: 'p5', who: 'p', pri: 80, if: c => c.n >= 5, say: [['露米娜', '你又回来了。我好像开始习惯等你了。']] },
-  { id: 'p8', who: 'p', pri: 95, if: c => c.n >= 8, say: [['露米娜', '这座塔以前有很多人。祭典的时候，从这里能看到整座城的灯。']] },
+  { id: 'p8', who: 'p', pri: 95, if: c => c.n >= 8, say: [['露米娜', '皇宫以前有很多人。祭典的时候，从这里能看到整座城的灯。']] },
   { id: 'p12', who: 'p', pri: 85, if: c => c.n >= 12, say: [['露米娜', '每次你回来，身上的「乱码」好像都多了一点……疼吗？']] },
   { id: 'p15', who: 'p', pri: 95, if: c => c.n >= 15, say: [['露米娜', '父王最后一句话是「守住祭坛」。所以我一直在这里。']] },
   { id: 'p20', who: 'p', pri: 85, if: c => c.n >= 20, say: [['露米娜', '二十次了。你从来没有说过「不想打了」。……谢谢你。']] },
@@ -43,11 +43,19 @@ window.LINES = [
   { id: 's_w2', who: 's', pri: 20, if: c => c.wins >= 1, say: [['士兵乙', '我有点想去森林走走了。'], ['士兵甲', '先等哥布林搬走。']] },
   { id: 's12', who: 's', pri: 15, if: c => c.n >= 12, say: [['士兵乙', '他身上那些闪的是什么？'], ['士兵甲', '别看。看久了会头晕。']] },
 ];
-// 挑这次要说的：公主 1 句（必说）+ 法师（死因对得上优先）或士兵 1 段
-window.pickLines = function (c, seen) {
-  const ok = l => (l.rep || !seen.has(l.id)) && (!l.if || l.if(c)), best = L => L.filter(ok).sort((a, b) => b.pri - a.pri || Math.random() - .5)[0];
-  const out = [], p = best(LINES.filter(l => l.who === 'p' && !l.rep)) || LINES.filter(l => l.rep)[Math.random() * 3 | 0]; out.push(p);
-  const m = best(LINES.filter(l => l.who === 'm')), s = best(LINES.filter(l => l.who === 's'));
-  const two = m || (s && (s.pri >= 20 || Math.random() < .6) ? s : null); if (two) out.push(two);
-  return out;
-};
+LINES.push({id:'m_gob_emperor',who:'m',pri:80,if:c=>c.killer==='gob_emperor',say:[["大法师", "那顶王冠后面就是裂缝……它比你想的更了解这盘卡带。"]]});
+LINES.push({id:'m_gob_paladin',who:'m',pri:80,if:c=>c.killer==='gob_paladin',say:[["大法师", "那个骑士虽然是哥布林，剑术倒是正统的。别跟他硬拼，绕到他身后。"]]});
+LINES.push({id:'m_gob_giant',who:'m',pri:80,if:c=>c.killer==='gob_giant',say:[["大法师", "那个大个子出手很慢，但你要是站在他面前，就别怪他。"]]});
+LINES.push({id:'m_gob_hero',who:'m',pri:80,if:c=>c.killer==='gob_hero',say:[["大法师", "那个不说话的……剑比嘴快。看到他收剑的时候，就是你的机会。"]]});
+LINES.push({id:'m_gob_necro',who:'m',pri:80,if:c=>c.killer==='gob_necro',say:[["大法师", "骷髅打不完的，先打那个举杖的。这点常识都没有？"]]});
+LINES.push({id:'m_gob_troll',who:'m',pri:80,if:c=>c.killer==='gob_troll',say:[["大法师", "巨魔皮厚，但怕火。……你身上有火吗？"]]});
+LINES.push({id:'m_gob_beacon',who:'m',pri:80,if:c=>c.killer==='gob_beacon',say:[["大法师", "哨塔不拆，箭就射不完。先拆塔，再拆人。"]]});
+LINES.push({id:'m_gob_tamer',who:'m',pri:80,if:c=>c.killer==='gob_tamer',say:[["大法师", "鞭子会把你拉过去。看到他扬手，就往旁边滚。"]]});
+LINES.push({id:'m_gob_burner',who:'m',pri:80,if:c=>c.killer==='gob_burner',say:[["大法师", "他身上的火怕水，你没注意到地上的泥坑吗？"]]});
+LINES.push({id:'m_gob_riftpriest',who:'m',pri:80,if:c=>c.killer==='gob_riftpriest',say:[["大法师", "她在借亡魂的力量。把亡魂放出来，她就没那么嚣张了。"]]});
+LINES.push({id:'s_spear',who:'s',pri:70,if:c=>c.weapon==='spear',say:[["士兵甲", "这次拿枪了。"], ["士兵乙", "戳得挺远，就是总戳空。"]]});
+LINES.push({id:'s_tome',who:'s',pri:70,if:c=>c.weapon==='tome',say:[["士兵乙", "他拿着书去打架？"], ["士兵甲", "听说那本书会发光，打人很疼。"]]});
+LINES.push({id:'s_scythe',who:'s',pri:70,if:c=>c.weapon==='scythe',say:[["士兵甲", "镰刀……他是来收麦子的吗？"], ["士兵乙", "收的是哥布林。"]]});
+LINES.push({id:'s_gun',who:'s',pri:70,if:c=>c.weapon==='gun',say:[["士兵乙", "那块发光的塑料砖头是什么？"], ["士兵甲", "他说那叫掌机。……我也想要一个。"]]});
+/* 最近三局按句子去重，保留公主必说与一个点评来源。 */
+window.pickLines=function(c,seen){let history=[];try{history=JSON.parse(localStorage.getItem('xsyz-returnRecent')||'[]');}catch(e){}const recent=new Set(history.slice(-3).flat()),eligible=l=>(!l.if||l.if(c))&&l.say.every(p=>!recent.has(p[1])),best=L=>L.filter(eligible).sort((a,b)=>b.pri-a.pri||Math.random()-.5)[0];const p=best(LINES.filter(l=>l.who==='p'))||LINES.find(l=>l.who==='p'&&l.rep),m=!c.win&&best(LINES.filter(l=>l.who==='m')),soldier=best(LINES.filter(l=>l.who==='s')),other=m&&soldier?(Math.random()<.5?m:soldier):m||soldier,out=[p,...(other?[other]:[])];history.push(out.flatMap(l=>l.say.map(p=>p[1])));localStorage.setItem('xsyz-returnRecent',JSON.stringify(history.slice(-3)));return out;};

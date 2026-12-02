@@ -24,7 +24,7 @@ window.ESKILL = function (A) {
   const dmg = (z, m) => (z.T.dmg || 6) * (z.dmgMul || 1) * m;
   function reset() { marks = []; ents = []; shots = []; visuals = []; st = { grab: 0, grabT: 0, pull: null, curses: [] }; }
   function begin(z, k) { const h = hero(); z.eLock = 1; z.es = { k, t: 0, aim: ang(z, h), isBossSkill: !!(z.T.boss || z.tier === 'mini') }; const w = Math.max(z.es.isBossSkill ? .6 : 0, WARN[k] || .6), mark = m => marks.push({ ...m, o:z, move: k });z.es.warn=w;
-    if (z.es.isBossSkill) { try { window.SFX && SFX.beep(980, 740, .09, 'square', .08); } catch (e) {} if (A.bossLine && (z.T.newBoss||z.type==='gob_blade'||Math.random()<.45)) A.bossLine(z, 'skill'); }
+    if (z.es.isBossSkill) { try { window.SFX && SFX.beep(980, 740, .09, 'square', .08); } catch (e) {} if (A.bossLine) A.bossLine(z, 'skill'); }
     if (k === 'hook' || k === 'whip' || k === 'crack' || k === 'roll') mark({ k: 'line', x: z.x, y: z.y, a: z.es.aim, len: (['hook','whip'].includes(k) ? 300 : 420) * C, t: 0, T: w, thin: k === 'hook' });
     if (k === 'grab') mark({ k: 'circle', x: h.x, y: h.y, r: 22, t: 0, T: w, nohit: 1 });
     if (k === 'fire') for (let i = 0; i < 6; i++) mark({ k: 'circle', x: h.x + R(-120, 120) * C, y: h.y + R(-80, 80) * C, r: 26, t: 0, T: w + i * .08, fire: 1, z });
@@ -81,7 +81,7 @@ window.ESKILL = function (A) {
     const busy = foes.filter(z => z.es && !z.dead && z.tier === 'elite').length;
     for (const q of foes) if (q.hornT > 0) q.hornT -= dt;
     for (const z of foes) { dashTick(z,dt);if(z.es?.pack&&!z.es.dash){z.es=null;z.eLock=0;}const big = !z.dead && (z.tier === 'mini' || z.T.boss) && BOSS[z.type];
-      if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half');A.feature?.(z,'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; z.flash = .8; z.jit = .6; try { window.BGM && BGM.phase2 && BGM.phase2(true); } catch (e) {} A.say('哥布林皇帝狂暴了！裂缝扩大！'); for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
+      if (big) { if (!z.halfSaid && z.hp < z.maxHp / 2) { z.halfSaid = 1; if (A.bossLine) A.bossLine(z, 'half');A.feature?.(z,'half'); if (z.type === 'gob_emperor' && !z.ph2) { z.ph2 = 1; z.flash = .8; z.jit = .6; try { window.BGM && BGM.phase2 && BGM.phase2(true); } catch (e) {}  for (let i = 0; i < 6; i++) { const p = { x: z.x + R(-110, 110) * C, y: z.y + R(-70, 70) * C }; A.clamp(p); A.spawn(i < 4 ? 'gob_kid' : 'gob_hero', p); } } }
         if (!z.es) { if (z.ecd == null) z.ecd = z.type==='gob_giant'?2.4:z.type==='gob_hero'?5:R(1.5,2.5); z.ecd -= dt * (z.hornT > 0 ? 1.6 : 1); if (z.ecd <= 0 && !z.cc && dist(z, h) < 320 && !(['gob_giant','gob_hero'].includes(z.type)&&foes.some(q=>q!==z&&!q.dead&&['gob_giant','gob_hero'].includes(q.type)&&q.es))) { const L = z.ph2 && BOSS2[z.type] ? BOSS2[z.type] : BOSS[z.type]; z.ecd = (z.T.boss ? R(2.5, 3.5) : R(4, 5)) * (z.ph2 ? .7 : 1)*(['gob_giant','gob_hero'].includes(z.type)?1.2:1);if(z.type==='gob_tamer'&&z.ph2)z.ecd*=.7; begin(z, L[Math.random() * L.length | 0]); } continue; } }
       if (big) { const E = z.es; E.t += dt; z.f = h.x < z.x ? -1 : 1; z.moving = false; z.st = E.fired ? 'run' : 'wind';
         if (!E.fired && E.t >= (E.warn||WARN[E.k]||.6)) { E.fired = 1; E.ft = E.t; fire(z); }
