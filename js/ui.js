@@ -229,7 +229,7 @@
       return;
     }
     if (k === 'item') for (const it of DATA.startItems.slice().sort((a, b) => DATA.itemTier(a) - DATA.itemTier(b))) { const tr = DATA.itemTier(it); card(SEEN.has('i:' + it.id), own('art/ui2/' + it.id + '.png'), it.name, '宝物 · ' + DATA.tierName[DATA.itemTier(it)], typeof it.d === 'function' ? it.d(1) : (it.desc || '')); g.lastChild.classList.add('t' + tr); }
-    if (k === 'oath') for (const [id, O] of Object.entries(DATA.oaths)) { const ic = own('art/ui2/oath/' + id + '.png'); ic.classList.add('oimg'); card(SEEN.has('o:' + id), ic, O.name, O.mv ? '身法印记' : '誓约印记', O.d(DATA.oathLv[4]) + '<br><span class="lv">（满级效果）</span>'); }
+    if (k === 'oath') for (const [id, O] of Object.entries(DATA.oaths).filter(([,O])=>!O.retired)) { const ic = own('art/ui2/oath/' + id + '.png'); ic.classList.add('oimg'); card(SEEN.has('o:' + id), ic, O.name, O.mv ? '身法印记' : '誓约印记', O.d(DATA.oathLv[4]) + '<br><span class="lv">（满级效果）</span>'); }
     if (k === 'job' && window.JOBS) { const FN = { sword: '剑', spear: '枪', bow: '弓', staff: '法杖', gun: '掌机', common: '通用', tome: '圣典', scythe: '镰刀' };
       g.insertAdjacentHTML('beforeend', '<div class="cxh">— 一转 —</div>'); for (const [f, [n, d]] of Object.entries(JOBS.careers)) card(SEEN.has('j:' + f), own('art/jobs/' + f + '.png'), n, `一转 · ${FN[f] || f}系两本 Lv7 合成`, d);
       g.insertAdjacentHTML('beforeend', '<div class="cxh">— 最终职业 —</div>'); for (const [key, [n, d]] of Object.entries(JOBS.finals)) card(SEEN.has('j:' + key), own('art/jobs/' + key.replace('|', '-') + '.png'), n, '最终职业 · ' + key.split('|').map(f => FN[f] || f).join(' + '), d); }

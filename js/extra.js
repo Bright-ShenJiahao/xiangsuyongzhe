@@ -26,7 +26,7 @@
   // Count real ownership, not debug-mode visibility. The completion title excludes itself.
   window.PROGRESS={summary(){const seen=new Set(window.SEEN?.keys?.()||read('xsyz-seen',[])),titles=new Set(read('xsyz-titles',[])),eggs=new Set(Object.keys(read('xsyz-eggs',{})));let got=0,tot=0;const add=v=>{tot++;if(v)got++;};
     DATA.heroes.forEach(()=>add(true));Object.keys(DATA.enemies).forEach(k=>add(seen.has('e:'+k)));for(let i=0;i<5;i++)add(true);
-    Object.keys(DATA.skills).forEach(k=>add(seen.has('s:'+k)));DATA.startItems.forEach(i=>add(seen.has('i:'+i.id)));Object.keys(DATA.oaths).forEach(k=>add(seen.has('o:'+k)));
+    Object.keys(DATA.skills).forEach(k=>add(seen.has('s:'+k)));DATA.startItems.forEach(i=>add(seen.has('i:'+i.id)));Object.keys(DATA.oaths).filter(k=>!DATA.oaths[k].retired).forEach(k=>add(seen.has('o:'+k)));
     if(window.JOBS){Object.keys(JOBS.careers).forEach(k=>add(seen.has('j:'+k)));Object.keys(JOBS.finals).forEach(k=>add(seen.has('j:'+k)));}
     DATA.titles.filter(t=>t.id!=='collector').forEach(t=>add(titles.has(t.id)));(window.EGG?.LIST||[]).forEach(e=>add(eggs.has(e.id)));for(let i=1;i<=9;i++)add(seen.has('place:'+i));return {got,tot,percent:tot?Math.floor(got/tot*100):0};},
     sync(){const p=this.summary(),r=read('xsyz-rec',{});r.codex=p;write('xsyz-rec',r);if(p.tot&&p.got===p.tot){const own=read('xsyz-titles',[]);if(!own.includes('collector')){own.push('collector');write('xsyz-titles',own);}}return p;},

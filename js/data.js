@@ -31,7 +31,7 @@ window.DATA = {
   },
   // 武器三阶：加成该武器系所有招式伤害
   weaponNames: { gun: ['旧掌机','改装掌机','终极掌机'], common: ['旅人手套','冒险手套','大师手套'], sword: ['铁剑', '精钢剑', '传说之剑'], spear: ['铁枪', '精钢枪', '传说之枪'], bow: ['木弓', '复合弓', '传说之弓'], staff: ['木杖', '秘银杖', '传说之杖'] },
-  weaponDmg: [0, .15, .30],
+  weaponDmg: [.08, .18, .30],
   // 附魔词条：[名字, [低, 中, 高阶石的数值], 钥匙]（百分比）
   affixes: [['暴击率', [2, 4, 7], 'crit'], ['暴击伤害', [8, 16, 28], 'critMul'], ['出手速度', [3, 6, 10], 'spd'], ['范围', [3, 6, 10], 'area'], ['对精英伤害', [4, 8, 14], 'elite']],
   stoneNames: ['', '低阶', '中阶', '高阶'],
@@ -54,7 +54,7 @@ window.DATA = {
     traveler: { name: '旅人步', ch: '旅', mv: 1, d: () => '普通翻滚；闪避 +1%' },
     xianfeng: { name: '先锋之誓', ch: '旗', v: .20, d: m => `每站开打头 10 秒，技能伤害 +${Math.round(20 * m)}%` },
     sanji: { name: '三击之誓', ch: '三', v: .40, d: m => `每放到第 3 招，这一招伤害 +${Math.round(40 * m)}%` },
-    jingshou: { name: '静守之誓', ch: '盾', v: .25, d: m => `站着不动 1 秒后，下一招伤害 +${Math.round(25 * m)}%` },
+    jingshou: { name: '静守之誓', ch: '盾', v: .25, d: m => `站着不动 0.6 秒后，下一招伤害 +${Math.round(25 * m)}%` },
     fanji: { name: '反击之誓', ch: '反', v: .20, d: m => `翻滚后的下一招：范围 +${Math.round(20 * m)}%，暴击率 +${Math.round(30 * m)}%` },
     tulong: { name: '屠龙之誓', ch: '龙', v: .12, d: m => `对精英和首领伤害 +${Math.round(12 * m)}%；打倒精英回复 ${Math.round(5 * m)}% 生命` },
     jifeng: { name: '疾风之誓', ch: '风', v: .08, d: m => `出手快 ${Math.round(8 * m)}%` },
@@ -633,7 +633,7 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
   Object.assign(DATA.oaths, {
     ballistics: oath('弹道之誓','弹',m=>`主修每次释放多一发35%弱弹；辅修伤害+${Math.round(10*m)}%`),
     calamity: oath('灾厄之誓','厄',m=>`目标每种持续伤害对其+${Math.round(4*m)}%，最多两种`),
-    backstab: oath('背袭之誓','背',m=>`背后命中伤害+${Math.round(20*m)}%`),
+    backstab: oath('背袭之誓','背',m=>`命中背后或冻结/眩晕/缓滞敌人伤害+${Math.round(20*m)}%`),
     scavenge: oath('搜刮之誓','财',m=>`击杀${Math.round(5*m)}%额外掉铜钱`),
     stone: oath('石肤之誓','石',m=>`受到伤害-${Math.round(8*m)}%`),
     momentum: oath('蓄势之誓','势',m=>`同系连续第二/三/四次释放伤害+${Math.round(10*m)}/${Math.round(20*m)}/${Math.round(30*m)}%`),
@@ -644,9 +644,9 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
     mark_gun: oath('连击之誓','连',()=> '连击上限15，受伤只扣3层','gun'),
     mark_tome: oath('审判之誓','审',m=>`审判惩击回复提高${Math.round(50*m)}%`,'tome'),
     mark_scythe: oath('诅咒之誓','咒',()=> '诅咒死亡传染两名敌人','scythe'),
-    mist: {...oath('迷雾步','雾',()=> '翻滚后0.5秒普通怪丢失目标'),mv:1},
-    frosttrail: {...oath('霜痕步','痕',()=> '翻滚路径减速15%，持续1秒'),mv:1},
-    sigil: {...oath('符印步','印',()=> '穿过带标记敌人使标记延长0.8秒；掌机翻滚后下次受伤保留连击'),mv:1},
+    mist: {...oath('迷雾步','雾',m=>`闪避+${Math.round(5*m)}%，翻滚冷却-${Math.round(4*m)}%；翻滚后${(.5*m).toFixed(1)}秒普通怪丢失目标`),mv:1},
+    frosttrail: {...oath('霜痕步','痕',m=>`移速+${Math.round(4*m)}%，翻滚冷却-${Math.round(4*m)}%；翻滚路径减速${Math.round(15*m)}%，持续${m.toFixed(1)}秒`),mv:1},
+    sigil: {...oath('符印步','印',m=>`闪避与移速+${Math.round(3*m)}%；穿过标记敌人延长${(.8*m).toFixed(1)}秒；掌机翻滚后下次受伤保留连击`),mv:1},
   });
   DATA.oaths.youlong.d=()=> '移速+5%、翻滚距离+15%；满格穿敌后终点风浪推开小怪';
   DATA.oaths.canying.d=()=> '闪避+5%、移速+3%；满格翻滚在起点留假身1.5秒';
@@ -986,3 +986,7 @@ DATA.skills.frost_arrow.dt='phys';DATA.skills.rolling_pipe.dt='magic';
  s.mirrorbarrage.brief=`三面镜影，每弹${fmt(s.mirrorbarrage.dmg)}伤`;
  s.mirrorbarrage.desc=`三面镜影持续3秒，每0.25秒各发1枚${fmt(s.mirrorbarrage.dmg)}伤魔弹；结束在敌群处爆发${fmt(s.mirrorbarrage.dmg*9)}基础伤害。弹幕共享同目标36次上限。`;
 })();
+
+/* Shared weapon detail text follows the actual equipped tier. */
+DATA.weaponEffect=(w,t)=>t===1?'本系熟练度 +10%':t===2?'本系施加的标记持续 +0.5秒':({sword:'引爆破绽时追加飞剑',spear:'位移结束追击附近敌人',bow:'击杀猎物时追加追踪箭',staff:'火焰反应爆炸半径 +30%',gun:'连击满10时追加一发数码弹',scythe:'传播诅咒时附加暗影伤害'}[w]||'本系伤害强化，无额外触发效果');
+DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b=>window.JOBS?JOBS.leaves(b):[b]).map(s=>DATA.skills[s.id]?.w));return DATA.oathPool(r).filter(id=>!/^mark_(sword|spear|bow|staff|gun|tome|scythe)$/.test(id)||held.has(DATA.oaths[id].w||id.slice(5)));};

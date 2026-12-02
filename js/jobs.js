@@ -113,7 +113,7 @@ JOBS.combat = A => {
     if (A.num && G().t - (z.reactPopAt ?? -99) >= .45) { z.reactPopAt = G().t; A.num(z, e === 'fire' ? '融化!' : '感电!', e === 'fire' ? '#ff9a40' : '#fff070'); }
     if(has('staff|tome'))mark('judgment',z,c);
     if(has('staff|scythe')&&z.curseT>0)spread(z,c);
-    if(e==='fire'){const radius=R().weapon==='staff'&&R().eq?.main?.t===3?39:30;for(const q of [z,...nearby(z,99,radius)])extra(q,10*(1+.5*oath('mark_staff')),c.sk.id,'magic',true);}
+    if(e==='fire'){const radius=(R().eq?.main?.w || R().weapon)==='staff'&&R().eq?.main?.t===3?39:30;for(const q of [z,...nearby(z,99,radius)])extra(q,10*(1+.5*oath('mark_staff')),c.sk.id,'magic',true);}
     if(e==='lightning'&&c.sk.id==='chain'&&!mage)z.slowL=0;
     if (mage) H().jobRange = .2;
     else if (e === 'fire') { z.slowL = 0; if (z.cc?.k === 'freeze') z.cc = null; }
@@ -130,7 +130,7 @@ JOBS.combat = A => {
     z.breakN = 0; z.breakT = 0; fx(z, '#ffd86a', 28); extra(z, 4 * n*(1+.2*oath('mark_sword')), c.sk.id, 'phys', true);
     if(has('sword|tome'))mark('judgment',z,c);
     if(has('sword|scythe')&&z.curseT>0)spread(z,c);
-    if(R().weapon==='sword'&&R().eq?.main?.t===3)shot(c,n,null,'crescent');
+    if((R().eq?.main?.w || R().weapon)==='sword'&&R().eq?.main?.t===3)shot(c,n,null,'crescent');
     if (final(c) === 'sword|sword') for (let i = 0; i < n; i++) shot(c, 4, null, 'crescent', { a: i * Math.PI * 2 / n, pierce: 99 });
     if (final(c) === 'sword|staff' && G().lastElement) for (const q of [z, ...nearby(z, 2, 70)]) applyElement(c, q, G().lastElement);
   }
@@ -185,7 +185,7 @@ JOBS.combat = A => {
     const h = H(), moved = distance(h, c.start); if (moved < 1) return;
     if(f==='spear|tome')for(const z of live())if(distance(z,h)<42)mark('judgment',z,c);
     if(f==='spear|scythe'||oath('mark_spear')){const dx=h.x-c.start.x,dy=(h.y-c.start.y)*YS,len=dx*dx+dy*dy||1;for(const z of live()){const t=Math.max(0,Math.min(1,((z.x-c.start.x)*dx+(z.y-c.start.y)*YS*dy)/len)),p={x:c.start.x+dx*t,y:c.start.y+dy*t/YS};if(distance(z,p)<18)mark(f==='spear|scythe'?'curse':'imbalance',z,c);}}
-    if (f === 'spear|spear' || (R().weapon==='spear'&&R().eq?.main?.t===3)) { const q = nearby(h)[0]; if (q) { fx(q, '#fff6a0'); extra(q, 8, c.sk.id, 'magic'); } }
+    if (f === 'spear|spear' || ((R().eq?.main?.w || R().weapon)==='spear'&&R().eq?.main?.t===3)) { const q = nearby(h)[0]; if (q) { fx(q, '#fff6a0'); extra(q, 8, c.sk.id, 'magic'); } }
     if (f === 'spear|bow') { const q = live().filter(z => z.preyT > 0).sort((a,b) => distance(a,h)-distance(b,h))[0]; if (q) shot(c, 6, q, 'arrow', { pierce: 99 }); }
     if (f === 'spear|gun') for (let i = 0; i < 4; i++) shot(c, 3, null, 'shadow', { a: i * Math.PI / 2 });
     if (f === 'sword|spear' || f === 'spear|staff') {
@@ -199,7 +199,7 @@ JOBS.combat = A => {
   function killed(z,secondary=false) { if(secondary)return;
     if(z.curseT>0){spread(z);if(equipped('scythe')||z.curseSummon&&Math.random()<.25)summon(z);}
     if(z.preyT>0&&has('bow|scythe'))summon(z);
-    if(z.preyT>0&&R().weapon==='bow'&&R().eq?.main?.t===3){const q=nearby(z)[0];if(q)shot({a:0,sk:{id:'bow'}},4,q,'feather');}
+    if(z.preyT>0&&(R().eq?.main?.w || R().weapon)==='bow'&&R().eq?.main?.t===3){const q=nearby(z)[0];if(q)shot({a:0,sk:{id:'bow'}},4,q,'feather');}
  if(z.bounty){R().coins+=10;z.bounty=false;} if(z.preyT>0&&(has('bow|bow')||oath('mark_bow'))) {const q=nearby(z,1)[0];if(q){q.preyT=4;q.preyN=z.preyN||1;q.preyAt=G().t;}} }
   function spawned(z) { if(z.tier==='elite'&&has('bow|common')&&G().bountyStation!==G().st){G().bountyStation=G().st;z.bounty=true;fx(z,'#ffd86a',22);} }
   function damaged() { if(H().sigilGuard){H().sigilGuard=false;return;} const c=H().cs?.career;if(c&&final(c)==='spear|gun'&&displacement(c))return;H().jobCombo=Math.max(0,(H().jobCombo||0)-(has('gun|gun')||oath('mark_gun')?3:5)); }
@@ -210,7 +210,7 @@ JOBS.combat = A => {
   function spread(z,c=context('d_curse')) {
     if(!(z.curseT>0))return;
     const n=oath('mark_scythe')?2:1;
-    for(const q of nearby(z,n,80))if(G().t-(q.infectedAt??-99)>=3){q.infectedAt=G().t;q.curseT=4;q.curseN=Math.max(1,q.curseN||0);if(R().weapon==='scythe'&&R().eq?.main?.t===3)extra(q,5,c.sk.id,'magic');}
+    for(const q of nearby(z,n,80))if(G().t-(q.infectedAt??-99)>=3){q.infectedAt=G().t;q.curseT=4;q.curseN=Math.max(1,q.curseN||0);if((R().eq?.main?.w || R().weapon)==='scythe'&&R().eq?.main?.t===3)extra(q,5,c.sk.id,'magic');}
   }
   function judgment(z,c){
     if(G().t-(z.judgmentPopAt??-99)>=.45){z.judgmentPopAt=G().t;A.num?.(z,'审判!','#ffe078');}
@@ -230,7 +230,7 @@ JOBS.combat = A => {
     const [n,t]=fields,max=kind==='break'&&has('sword|sword')||kind==='judgment'&&has('tome|tome')?5:3;
     if((z[n]||0)>=max-(kind==='judgment'?1:0)){z[n]=0;z[t]=0;if(kind==='judgment')judgment(z,c);else {fx(z);extra(z,6,c.sk.id,kind==='curse'?'magic':'phys',true);}}
     else {z[n]=(z[n]||0)+1;z[t]=kind==='imbalance'?Math.min(4.5,2.5+1.5*oath('mark_spear')):4;
-      if(R().eq?.main?.t===2&&c.S?.w===R().weapon)z[t]+=.5;
+      if(R().eq?.main?.t===2&&c.S?.w===(R().eq?.main?.w || R().weapon))z[t]+=.5;
     }
     return true;
   }
@@ -261,7 +261,7 @@ JOBS.combat = A => {
     c.nativeFirst ||= false;
     if(!c.nativeFirst){c.nativeFirst=true;for(const [key,kind] of [['mark_break','break'],['mark_imbalance','imbalance'],['mark_prey','prey'],['mark_frost','frost']])if(H().fx[key]&&Math.random()<.15)mark(kind,z,c);}
     if(H().fx.riftEye&&G().t-(z.overloadAt??-99)>=3){const count=[z.breakT>0,z.preyT>0,z.imbalanceT>0,z.judgmentT>0,z.curseT>0,z.slowL>0,z.cc?.k==='freeze',z.burnT>0,z.bleedT>0,z.poisonVisualT>0].filter(Boolean).length;if(count>=3){z.overloadAt=G().t;extra(z,15,id,'magic');fx(z,'#b58aff');}}
-    if(R().weapon==='gun'&&R().eq?.main?.t===3&&H().jobCombo>=10&&!c.release.legendShot){c.release.legendShot=true;shot(c,3,z,'shadow');}
+    if((R().eq?.main?.w || R().weapon)==='gun'&&R().eq?.main?.t===3&&H().jobCombo>=10&&!c.release.legendShot){c.release.legendShot=true;shot(c,3,z,'shadow');}
   }
   return { begin, hit, end, factor, tick, killed, spawned, damaged, range, displacement, mark, detonate, spread, summon, judgment };
 

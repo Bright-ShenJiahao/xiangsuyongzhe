@@ -514,9 +514,9 @@
       const RL = [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI];
       if (RL.length) RL[Math.random() * RL.length | 0].sale = true;
       return RL; }
-    const L = items.concat(books), ok = DATA.oathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
+    const L = items.concat(books), ok = DATA.shopOathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
     /* 12/02 商店固定有 1 个印记格（特价商人 2 个） */
-    if(ok.length)L.push(pk());
+    const general=ok.filter(id=>!DATA.oaths[id].w&&!DATA.oaths[id].mv);if(general.length)L.push({kind:'oath',id:general[Math.floor(Math.random()*general.length)],price:38});const exclusive=ok.filter(id=>/^mark_/.test(id));if(exclusive.length&&Math.random()<.5)L.push({kind:'oath',id:exclusive[Math.floor(Math.random()*exclusive.length)],price:38});
     L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
     if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
     if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st >= 5 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
@@ -594,8 +594,8 @@
     drawSil(box);
     let tt = document.getElementById('eqTT'); if (!tt) { tt = document.createElement('div'); tt.id = 'eqTT'; tt.className = 'eqTT'; document.body.appendChild(tt); } tt.style.display = 'none';
     const det = $('eqDet');
-    const wTip = (it, tag) => { const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword; return `<h5 class="tr${it.t}">${gname(it)}<span>${tag || W0.name + ' · ' + it.t + ' 阶'}</span></h5><div class="g">${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%${it.t === 1 ? '；该系熟练度 +10%' : it.t === 2 ? '；该系标记持续 +0.5秒' : ''}</div>` + (it.aff && it.aff.length ? affTxt(it.aff).map(t => `<div class="g">✦ ${t}</div>`).join('') : '') + `<div class="d">词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</div>`; };
-    const wDet = it => { const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword; return `<b class="tr${it.t}">${gname(it)}</b> <i>· ${it.t} 阶 · ${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%${it.t === 1 ? '；该系熟练度 +10%' : it.t === 2 ? '；该系标记持续 +0.5秒' : ''}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i><br>` + ((it.aff || []).map(a => `<span class="aff">✦ ${affTxt([a])[0]}</span>`).join('') || '<i>还没有词条</i>'); };
+    const wTip = (it, tag) => { const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword; return `<h5 class="tr${it.t}">${gname(it)}<span>${tag || W0.name + ' · ' + it.t + ' 阶'}</span></h5><div class="g">${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%；${DATA.weaponEffect(it.w||wp,it.t)}</div>` + (it.aff && it.aff.length ? affTxt(it.aff).map(t => `<div class="g">✦ ${t}</div>`).join('') : '') + `<div class="d">词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</div>`; };
+    const wDet = it => { const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword; return `<b class="tr${it.t}">${gname(it)}</b> <i>· ${it.t} 阶 · ${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%；${DATA.weaponEffect(it.w||wp,it.t)}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i><br>` + ((it.aff || []).map(a => `<span class="aff">✦ ${affTxt([a])[0]}</span>`).join('') || '<i>还没有词条</i>'); };
     const gTip = (it, tag, extra) => { const D = DATA.gear[it.id]; return `<h5 class="tr${it.t}">${gname(it)}<span>${tag}</span></h5>${statTxt(D, it.t).map(t => `<div class="g">${t}</div>`).join('')}` + (it.aff && it.aff.length ? affTxt(it.aff).map(t => `<div class="g">✦ ${t}</div>`).join('') : '') + `<div class="d">词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</div>${extra || ''}`; };
     const gDet = (it, tag) => `<b class="tr${it.t}">${gname(it)}</b> <i>· ${tag}　${statTxt(DATA.gear[it.id], it.t).join('　')}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>` + (it.aff && it.aff.length ? '<br>' + it.aff.map(a => `<span class="aff">✦ ${affTxt([a])[0]}</span>`).join('') : '');
     const saveGear = () => DATA.gearStore.save({ eq: r.eq, gbag: r.gbag, stones: r.stones });
@@ -607,7 +607,7 @@
       const tier = it.t || 1, needStone = r.stones[tier] || 0, stLbl = DATA.stoneNames[tier] + '强化石';
       const W0 = DATA.weapons[it.w || wp] || DATA.weapons.sword;
       const head = it.k === 'w'
-        ? `<b class="tr${it.t}">${gname(it)}</b> <i>· ${it.t} 阶 · ${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%${it.t === 1 ? '；该系熟练度 +10%' : it.t === 2 ? '；该系标记持续 +0.5秒' : ''}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>`
+        ? `<b class="tr${it.t}">${gname(it)}</b> <i>· ${it.t} 阶 · ${W0.name}系招式伤害 +${Math.round(DATA.weaponDmg[it.t - 1] * 100)}%；${DATA.weaponEffect(it.w||wp,it.t)}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>`
         : `<b class="tr${it.t}">${gname(it)}</b> <i>· ${DATA.gear[it.id].tag}　${statTxt(DATA.gear[it.id], it.t).join('　')}　词条 ${(it.aff || []).length}/${it.t === 3 ? 2 : 1}</i>`;
       const affRows = (it.aff || []).map((a, idx) => `<div class="eqAffRow"><span class="aff">✦ ${affTxt([a])[0]}</span><button class="btn mini px-btn eqReforgeBtn" data-rf="${idx}" ${needStone > 0 ? '' : 'disabled'}>重铸（1 颗${stLbl}，剩 ${needStone}）</button></div>`).join('');
       const btns = eqFocus.where === 'eq'

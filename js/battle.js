@@ -201,10 +201,10 @@
     m.dmg *= 1 + .03 * ML('pow'); hero.critMulP += .08 * ML('cdm'); hero.critMulM += .08 * ML('cdm'); hero.critP += .01 * ML('crit'); hero.critM += .01 * ML('crit'); m.move *= 1 + .02 * ML('spd'); m.area *= 1 + .03 * ML('area'); hero.xpMul *= 1 + .06 * ML('xpg'); if (ML('iron')) { hero.pIn *= 1 - .03 * ML('iron'); hero.mIn *= 1 - .03 * ML('iron'); } /* 局外强化：力道/暴击/移速/范围/成长+6%/减伤 */
     const max = Math.round((c.hp + 3 * (G.lv - 1)) * (1 - (RUN.hpCut || 0)) * (1 + .05 * ML('hp')) * (1 + ((hero.setF || {}).hp || 0)) * (1 + (TT().hp || 0)) * (RUN.hero === 'k' ? 1.1 : 1)); hero.hp = hero.maxHp ? Math.max(1, Math.min(max, hero.hp + max - hero.maxHp)) : max; hero.maxHp = max;
     const a=hero.gx.a;
-    hero.eva=Math.min(.25,hero.eva+(a.eva||0)+(OB('canying')?.05:0)+(OB('anying')?.08:0)+(OB('zhendi')?.03:0)+(OB('sigil')?.03:0)+(OB('mist')?.05:0));
-    m.move=Math.min(1.3,m.move+(a.move||0)+(OB('youlong')?.05:0)+(OB('canying')?.03:0)+(OB('qingyu')?.04:0)+(OB('frosttrail')?.04:0)+(OB('sigil')?.03:0)+.05*OB('jifeng'));
+    hero.eva=Math.min(.25,hero.eva+(a.eva||0)+(OB('canying')?.05:0)+(OB('anying')?.08:0)+(OB('zhendi')?.03:0)+.03*OB('sigil')+.05*OB('mist'));
+    m.move=Math.min(1.3,m.move+(a.move||0)+(OB('youlong')?.05:0)+(OB('canying')?.03:0)+(OB('qingyu')?.04:0)+.04*OB('frosttrail')+.03*OB('sigil')+.05*OB('jifeng'));
     const rcd = Math.min(5, ML('rollcd') || (ML('roll3') ? 2 : 0));
-    hero.rollMax*=Math.max(.2,(1-.10*rcd)-(a.roll||0)-(OB('zhendi')?.05:0)-(OB('mist')?.04:0)-(OB('frosttrail')?.04:0));
+    hero.rollMax*=Math.max(.2,(1-.10*rcd)-(a.roll||0)-(OB('zhendi')?.05:0)-.04*OB('mist')-.04*OB('frosttrail'));
     hero.fx.coinMul=(hero.fx.coinMul||0)+(a.coin||0);
     { const H = RUN.hero;   /* 12/01 人物被动 */
       if (H === 'm') hero.fx.coinMul += .10;                    // 阿远「欧皇附体」铜钱 +10%
@@ -255,7 +255,7 @@
       if (OB('erduan')) { hero.rShield = 1; nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '护盾', t: 0, col: '#9fdcff' }); }
       if (OB('jinghua')) { if (ESK && ESK.cleanse) ESK.cleanse(); healHero(hero.maxHp * .01 * OB('jinghua')); fx.push({ k: 'ring', x: hero.x, y: hero.y, t: 0, T: .4, r: 34, col: '#bfffd0' }); }
        }
-    if(OB('mist'))hero.mistT=.5;if(OB('qingyu'))hero.featherT=2;if(OB('sigil')&&(RUN.weapon==='gun'||DATA.heldWeapons(RUN).has('gun')))hero.sigilGuard=true;
+    if(OB('mist'))hero.mistT=.5*OB('mist');if(OB('qingyu'))hero.featherT=2;if(OB('sigil')&&(RUN.weapon==='gun'||DATA.heldWeapons(RUN).has('gun')))hero.sigilGuard=true;
     if (OB('anying')) { const soon = foes.some(z => !z.dead && z.st === 'wind' && z.T.wind + (z.windAdd || 0) - z.t < .25 && dist(z, hero) < (z.T.reach || 40) * 1.6 + 30) || tele.some(q => q.T - q.t < .25 && Math.hypot(q.x - hero.x, (q.y - hero.y) * YS) < 220 * K);
       if (soon) { const m = OB('anying'); hero.shadowT = .8 * m; hero.inv = Math.max(hero.inv, .8 * m); G.slowMo = .3;  nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '暗影！', t: 0, col: '#b48cff' }); } }
     const c = hero.cs; if (c && (c.ph === 'wu' || c.ph === 'rc')) { if (c.ph === 'wu') nums.push({ x: hero.x, y: hero.y - 50 * K, txt: c.S.name + ' 中断', t: 0, col: '#c8b890' }); endCast(c.ph === 'rc'); }
@@ -292,7 +292,7 @@
   }
   // ---------- 怪身上的状态 ----------
   // 缓滞：每层减速 15%，最多 4 层，叠满冻结 1 秒；硬控（眩晕 / 定身 / 浮空 / 冻结）之后 3 秒内不再被硬控；精英时间减半，小头目和首领免疫
-  const markBonus = () => RUN.eq?.main?.t === 2 && hero.effectWeapon === RUN.weapon ? .5 : 0;
+  const markBonus = () => RUN.eq?.main?.t === 2 && hero.effectWeapon === (RUN.eq?.main?.w||RUN.weapon) ? .5 : 0;
   function status(z, o, d) {
     if (o.slowP) { z.slowP = Math.max(z.slowP || 0, o.slowP[0]); z.slowPT = Math.max(z.slowPT || 0, o.slowP[1]); }
     if(o.slow) {let count=o.slow+(OB('mark_staff')&&Math.random()<.2*OB('mark_staff')?1:0);
@@ -346,7 +346,7 @@
     if ((z.tier || T.boss) && OB('tulong')) addDamage += .12 * OB('tulong');
     if(hero.gx){const tags=DATA.skills[sid]?.tags||[];addDamage+=Math.max(0,...tags.map(t=>hero.gx.a['tag_'+t]||0));if([z.breakT,z.preyT,z.imbalanceT,z.judgmentT,z.curseT,z.slowT].some(t=>t>0))addDamage+=hero.gx.a.marked||0;}
     if(OB('calamity'))addDamage+=.04*OB('calamity')*Math.min(2,[z.burnT>0,z.bleedT>0,z.poisonVisualT>0].filter(Boolean).length);
-    if(from&&(from.x-z.x)*(z.f||1)<0)addDamage+=.2*OB('backstab')+(RUN.hero==='c'?.25:0);
+    const behind=from&&(from.x-z.x)*(z.f||1)<0;if(behind||z.slowL>0||z.slowPT>0||['freeze','stun'].includes(z.cc?.k))addDamage+=.2*OB('backstab');if(behind&&RUN.hero==='c')addDamage+=.25;
     if (hero.gx) { const sw = S && S.w, stype = sw === 'sword' || sw === 'spear' ? 'str' : sw === 'bow' || sw === 'gun' ? 'agi' : (sw === 'staff' || sw === 'tome' || sw === 'scythe') ? 'int' : (S && S.type); addDamage += (dt === 'magic' ? hero.gx.dmgM : hero.gx.dmgP) + (stype === 'str' ? hero.gx.dmgStr : stype === 'agi' ? hero.gx.dmgAgi : stype === 'int' ? hero.gx.dmgInt : 0); if (z.tier || T.boss) addDamage += hero.gx.a.elite || 0; if (T.boss) addDamage += hero.gx.a.boss || 0; if (o.dot) addDamage += hero.gx.a.dot || 0; } /* 装备流派招式伤害、对精英、对首领、异常持续伤害 */
     let synCrit = 0;
     if (S && !o.dot) {
@@ -572,7 +572,7 @@
     if (!c && (G.ready > 0 || G.fe)) return;   // 12/1 站末休息场地不自动出招
     if (!c) { if (hero.gap > 0) { hero.gap -= dt; return; } const i = hero.sequence ? hero.sequence.i : readySlot(); if (i < 0) return; const book = RUN.slots[i]; if (!hero.sequence || hero.sequence.book !== book) hero.sequence = { book, i, index: 0, release: { targets: new Set(), firstHit: false } }; const seq = hero.sequence, sk = JOBS.leaves(book)[seq.index], S = DATA.skills[sk.id], T = skillT(S, sk); c = hero.cs = { i, sk, S, book, ph: 'wu', t: 0, dur: T.wu, rc: T.rc, a: aimNow(), mul: 1, cr: 0, ar: 0 }; faceTo(c.a); c.career = JC.begin(book, sk, seq.index, seq.release, c.a);
       if (!seq.counted) { G.castN = (G.castN || 0) + 1; seq.counted = true; } if (OB('sanji') && G.castN % 3 === 0) c.mul += .4 * OB('sanji');
-      if (OB('jingshou') && hero.stillT >= 1) { c.mul += .25 * OB('jingshou'); hero.stillT = 0; }
+      if (OB('jingshou') && hero.stillT >= .6) { c.mul += .25 * OB('jingshou'); hero.stillT = 0; }
       if (OB('fanji') && hero.afterRoll > 0) { c.cr = .3 * OB('fanji'); c.ar = .2 * OB('fanji'); hero.afterRoll = 0; }
       if(seq.index===0){const fam=JOBS.family(c.S);hero.sameCount=hero.lastFamily===fam?(hero.sameCount||1)+1:1;hero.lastFamily=fam;}if(OB('momentum'))c.mul+=.1*OB('momentum')*Math.min(3,Math.max(0,(hero.sameCount||1)-1));
       if (OB('xianfeng') && (G.stT || 0) < 10) c.mul += .2 * OB('xianfeng'); if (hero.lzT > 0) c.mul += .12 * OB('lianzhan');
@@ -1465,8 +1465,8 @@
         if (OB('zhendi') && hero.rollFull) { const sec = .2 * OB('zhendi'); G.shake = Math.max(G.shake, .1); fx.push({ k: 'ring', x: hero.x, y: hero.y, t: 0, T: .35, r: 46 });
         for (const z of foes) if (!z.dead && !z.flee && dist(z, hero) < 46 && !(z.zdT > G.t)) { z.zdT = G.t + 2; hurt(z, 0, hero, 30, null, { cc: ['stun', z.T.boss || z.tier === 'mini' ? sec / 2 : sec], quiet: true }); } } } if (hero.rollBuf > 0) { hero.rollBuf -= dt; if (hero.roll <= 0 && hero.rollCd <= 0) roll(); }
       if(hero.roll>0)for(const z of foes)if(!z.dead&&dist(z,hero)<26){
-        if(OB('frosttrail')){z.slowP=Math.max(z.slowP||0,.15);z.slowPT=Math.max(z.slowPT||0,1);}
-        if(!hero.pushed.has(z)){if(OB('sigil'))for(const key of ['breakT','preyT','imbalanceT','judgmentT','curseT','slowT'])if(z[key]>0)z[key]+=.8;
+        if(OB('frosttrail')){z.slowP=Math.max(z.slowP||0,.15*OB('frosttrail'));z.slowPT=Math.max(z.slowPT||0,OB('frosttrail'));}
+        if(!hero.pushed.has(z)){if(OB('sigil'))for(const key of ['breakT','preyT','imbalanceT','judgmentT','curseT','slowT'])if(z[key]>0)z[key]+=.8*OB('sigil');
           if(!OB('zhendi'))hero.pushed.add(z);}
       }
       if (hero.roll > 0 && OB('zhendi') && hero.rollFull) for (const z of foes) if (!z.dead && !z.flee && !hero.pushed.has(z) && dist(z, hero) < 26) { hero.pushed.add(z); const a = Math.atan2(z.y - hero.y, z.x - hero.x); z.kbx += Math.cos(a) * 26 * K; z.kby += Math.sin(a) * 26 * K; }   // 震地步：路上的怪被推开

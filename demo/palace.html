@@ -358,13 +358,13 @@ let refundNote = 0;
 const NPC = [
   { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['欢迎回来，让我为你祈祷祝福吧。', '有我的祝福，你就不会轻易倒下。', '累了就歇一会儿，我会一直等你。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
   { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['出发前要带哪几本书，来找我。', '局内拿过的书，可以在我这儿买进书库。', '格子越多、阶越高，开局越强。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
-  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['商店、掉落、铜钱……国库的事归我管。', '战绩记录也在我这儿，随时可以看。', '钱要花在刀刃上啊，勇者大人。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
-  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['想变强就来训练，武器装备也找我买。', '买到的装备，去「勇者属性」里穿上。', '强化石也在我这儿，词条自己洗。'], up: 's', upName: '战斗训练', tag: ['战斗训练'] },
+  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['商店、掉落、铜钱……国库的事归我管。', '钱要花在刀刃上啊，勇者大人。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
+  { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['想变强就来训练，武器装备也找我买。', '买到的装备，去「勇者属性」里穿上。', '强化石也在我这儿，词条自己洗。'], up: 's', upName: '战斗训练', tag: ['训练 · 兵器库'] },
   { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ['墙不够刻了。', '队长今天心情不错。'] },
   { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
   { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ['屏幕那一边，大概没有哥布林吧。', '要不要给他刻个名字在墙上？'] },
   { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ['别看我，看前面。', '公主殿下在上面等您。'] },
-  { id: 's6', name: '士兵己', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想比比身手？每日挑战和无尽模式在这儿。', '竞技场不带局外加成，全看你的本事。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技场'] }
+  { id: 's6', name: '竞技教官', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想比比身手？每日挑战和无尽模式在这儿。', '竞技场不带局外加成，全看你的本事。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技教官','竞技场'] }
 ];
 
 const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'], lines: ['走进来，选章节和难度，就能出发。'] };
@@ -666,7 +666,7 @@ function captainPanel(tab) {
     const affDesc = t === 1 ? '0–1 词条' : t === 2 ? '1 词条' : '2 词条';
     const card = document.createElement('div');
     card.className = 'armCard t' + t;
-    card.innerHTML = `<img src="art/ui2/w_${armWp}${t}.png" alt=""><b>${wNames[t - 1]}</b><small>${TIER_LBL[t]} · ${wLabel}伤害 +${dmgPct}%<br>${affDesc}</small>`;
+    card.innerHTML = `<img src="art/ui2/w_${armWp}${t}.png" alt=""><b>${wNames[t - 1]}</b><small>${TIER_LBL[t]} · ${wLabel}伤害 +${dmgPct}%<br>${DATA.weaponEffect(armWp,t)}<br>${affDesc}</small>`;
     const btn = document.createElement('button');
     btn.textContent = gs.gbag.length >= bagMax ? '物品栏满' : `💎 ${price}`;
     btn.disabled = crystal < price || gs.gbag.length >= bagMax;
@@ -1134,13 +1134,14 @@ function ringAt(x, y, rx, ry, p) {
 /* 常驻头顶标注：支持单行或两行，走近变亮并放大 10% */
 function drawTag(x, y, line1, line2, glow) {
   const k = Math.max(0, Math.min(1, glow || 0));
-  const sc = 1 + .1 * k;
+  const important=line1==='训练 · 兵器库'||line1==='竞技教官';
+  const sc = (1 + .1 * k)*(important?Math.max(1,11*(devicePixelRatio||1)/(26*Z)):1);
   g.save();
   g.translate(x, y);
   g.scale(sc, sc);
   g.textAlign = 'center';
   g.lineJoin = 'round';
-  g.globalAlpha = .8 + .2 * k;
+  g.globalAlpha = important?1:.8 + .2 * k;
   g.lineWidth = 5;
   g.strokeStyle = '#2a1404';
   if (line2) {
