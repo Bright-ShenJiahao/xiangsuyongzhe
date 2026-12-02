@@ -7,5 +7,5 @@ txt = ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(R
 chars = {c for c in txt if ord(c) > 127} | set(map(chr, range(32, 127))) | set('…—·！？，。：；「」（）★▾▸')
 o = subset.Options(); o.flavor = 'woff2'; o.name_IDs = ['*']
 f = subset.load_font(os.path.join(R, 'tools', 'fonts', 'FusionPixel12-SC.woff'), o); s = subset.Subsetter(o); s.populate(text=''.join(chars)); s.subset(f)
-os.makedirs(os.path.join(R, 'art', 'font'), exist_ok=True); out = os.path.join(R, 'art', 'font', 'pixel.woff2'); subset.save_font(f, out, o)
+os.makedirs(os.path.join(R, 'art', 'font'), exist_ok=True); out = os.path.join(R, 'art', 'font', 'fpixel.woff2'); subset.save_font(f, out, o)
 print(len(chars), 'chars', os.path.getsize(out) // 1024, 'KB')
