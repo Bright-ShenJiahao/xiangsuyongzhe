@@ -57,7 +57,7 @@ window.PIXEL_SKILL_FX = (() => {
   function sword(ctx,x,y,a,u,length=24,tip=false,id='guard',t=0){
     const b=box(id),s=length*u/(b[2]-b[0])*(id==='guard'?2:1);
     const draw=(xx,yy,aa,alpha=1)=>{ctx.save();ctx.globalAlpha*=alpha;scope(ctx,xx,yy,aa,1,null,()=>art(ctx,id,phase(t%.4,.4),s,s,u,tip?[56,32]:id==='huntingblade'?[34,32]:null));ctx.restore();};
-    if(id==='guard')for(let j=3;j>=1;j--){const ph=a-Math.PI/2;draw(x+(Math.cos(ph-j*.14)-Math.cos(ph))*40*u,y+(Math.sin(ph-j*.14)-Math.sin(ph))*40*u/1.35,a-j*.14,.42-j*.09);}
+    if(id==='guard'){const R0=geometry('guard').orbit,F=Math.PI;for(let j=3;j>=1;j--){const ph=a-Math.PI/2;draw(x+(Math.cos(ph-j*.14)-Math.cos(ph))*R0*u,y+(Math.sin(ph-j*.14)-Math.sin(ph))*R0*u/1.35,a-j*.14+F,.42-j*.09);}draw(x,y,a+F);return;}   // 12/03 剑尖朝飞行方向（原来倒着飞）；残影半径跟环绕半径
     draw(x,y,a);
   }
   function projectile(ctx,p,x,y,u,ys=1.35){

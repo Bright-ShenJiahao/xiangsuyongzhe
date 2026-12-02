@@ -2458,3 +2458,9 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #prep .pnHead .pnName span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #prep .pnHead .hquote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (orientation: portrait), (max-width: 760px) { #prep .pnHead { height: 128px; } }
+/* 12/03 连杀大字移到画面正中、人物头顶上方 */
+#streakEdge { right: auto !important; left: 50% !important; top: 30% !important; text-align: center !important; transform: translateX(-50%) scale(.6); }
+#streakEdge.on { animation: streakMid 1.75s cubic-bezier(.2,.9,.3,1) forwards !important; }
+#streakEdge .st-big { font-size: 46px; }
+@keyframes streakMid { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1.25); } 24% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(.95); } }
+@media (orientation: portrait), (max-width: 760px) { #streakEdge { top: 34% !important; } #streakEdge .st-big { font-size: 34px; } }
