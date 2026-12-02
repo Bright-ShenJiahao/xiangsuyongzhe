@@ -2189,3 +2189,25 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 .card.sale { outline: 2px solid #f7c956; outline-offset: -3px; }
 .card .sale-tag { white-space: nowrap; font-family: Pix, WenKai, monospace; }
 @media(max-width:560px) { .oathCard span { width:100%; } .oathBox h3 {font-size:16px;} }
+
+/* Local chest reels reuse the existing gold pixel frame. */
+.chestReels {position:fixed;z-index:140;width:300px;box-sizing:border-box;padding:17px 15px;background:#25180f;border:14px solid transparent;border-image:url('../art/ui2/px/panel.png') 16 fill stretch;image-rendering:pixelated;color:#ffe6a0;text-align:center;font-family:WenKai,monospace;max-width:calc(100vw - 20px);}
+.chestSlots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0;}
+.chestSlots button {min-width:0;border:2px solid #b3893c;background:#19121e;color:#fff0c0;min-height:80px;padding:5px;cursor:pointer;}
+.chestSlots img {display:block;width:32px;height:32px;object-fit:contain;margin:0 auto 5px;image-rendering:pixelated;}
+.chestSlots span {font-size:12px;overflow-wrap:anywhere;}
+.chestReels small {font-size:11px;}.reelTitle{font-size:17px;}
+.chestLights {position:absolute;inset:-9px;pointer-events:none;border:4px dotted #ffdc67;animation:reel-lights .2s steps(2) infinite;}
+.chestReels.jackpot {animation:reel-win .12s steps(2) 10;}
+@keyframes reel-lights {to{border-color:#92622b;}}
+@keyframes reel-win {to{background-color:#b87c24;box-shadow:0 0 0 4px #ffe787;}}
+#riftHUD {position:absolute;right:8px;top:68px;display:grid;grid-template-columns:repeat(4,26px);gap:3px;z-index:15;}
+#riftHUD button {width:26px;height:26px;padding:3px;border:1px solid #bd8df1;background:#271d38;cursor:pointer;}#riftHUD img {width:18px;height:18px;object-fit:contain;image-rendering:pixelated;}
+.riftOffer {cursor:pointer;color:#ffe8b3;min-width:0;}.riftOffer img {width:36px;height:36px;object-fit:contain;image-rendering:pixelated;}.riftOffer strong{display:block;color:#ff9292;}.riftOffer:disabled{opacity:.55;}
+@media(max-width:560px){#riftHUD{top:64px;grid-template-columns:repeat(3,24px);}#riftHUD button{width:24px;height:24px;}.riftShelf{grid-template-columns:1fr!important;}.chestReels{padding:13px 9px;}}
+
+#camp.fshop .cards.riftShelf {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;overflow:visible;}
+#camp.fshop .cards.riftShelf .riftOffer {width:auto!important;height:auto!important;min-height:240px;max-height:none;white-space:normal;padding:14px;}
+#camp.fshop .cards.riftShelf .riftOffer b,#camp.fshop .cards.riftShelf .riftOffer p,#camp.fshop .cards.riftShelf .riftOffer small {white-space:normal;overflow:visible;text-overflow:clip;display:block;}
+.riftInfo {position:fixed;z-index:170;right:12px;top:100px;max-width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:18px;background:#271b35;border:3px solid #e4c675;color:#fff1cb;box-shadow:0 3px 0 #120c19;}.riftInfo button{display:block;margin-top:12px;}
+@media(max-width:560px){#camp.fshop .cards.riftShelf {grid-template-columns:1fr;}#camp.fshop .cards.riftShelf .riftOffer {min-height:150px;}#camp.fshop #cBody{max-height:calc(100dvh - 260px);overflow-y:auto;}}

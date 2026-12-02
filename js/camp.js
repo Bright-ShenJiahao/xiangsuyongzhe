@@ -460,6 +460,7 @@
         if (!rep.pickOne) btnTo(d, '丢弃', () => { loot.splice(i, 1); render(); }); g.appendChild(d); });
       body.insertAdjacentHTML('beforeend', rep.pickOne ? '<p class="dim center">只能选一本，选了另外两本就消失</p>' : '<p class="dim center">没处理的战利品出发时就没了；局内不能卖，带回去才能卖给大法师</p>');
     } else if (tab === 'shang') {
+      if(rep.rift){RIFT_GOODS.shop(body,B().riftAPI());return;}
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();
       const g = document.createElement('div'); g.className = 'cards' + (rep.field ? ' shelf' : ''); body.appendChild(g);

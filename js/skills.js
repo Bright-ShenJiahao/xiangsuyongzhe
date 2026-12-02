@@ -672,12 +672,12 @@ window.SKILLS = (A) => {
   });
   function summonSkeleton(p, opts={}) {
     const minions=actors.filter(o=>o.kind==='skeleton'&&!o.dead);
-    if(minions.length>=(opts.limit||4)+Q('summon'))return false;
+    if(minions.length>=Math.max(opts.limit||4,minions.some(o=>o.opts?.army)?6:4)+Q('summon'))return false;
     A.fx({scythe:'summon',skill:'d_harvest',x:p.x,y:p.y,t:0,T:.35});
-    actor({kind:'skeleton',sid:'_skeleton',x:p.x,y:p.y,T:2,every:.5,maxTicks:4,opts,
-      update:(o,dt)=>{const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(distance>18){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
+    actor({kind:'skeleton',sid:'_skeleton',x:p.x,y:p.y,T:opts.army?99999:2,every:.5,maxTicks:opts.army?999999:4,opts,
+      update:(o,dt)=>{const z=nearOf(o,240);if(!z)return;const a=A.ang(o,z),distance=D2(o,z);if(opts.army){o.hitCD=(o.hitCD||0)-dt;if(distance<22&&o.hitCD<=0){o.hitCD=1;o.hits=(o.hits??2)-1;if(o.hits<=0)o.dead=true;}}if(distance>(opts.ranged?160:18)){o.x+=Math.cos(a)*80*K*dt;o.y+=Math.sin(a)*80*K*dt/YS;A.clamp(o);}},
       tick:o=>{const z=nearOf(o,opts.ranged?220:28);if(!z)return;
-        if(opts.ranged)shoot({x:o.x,y:o.y-12*K,a:A.ang(o,z),v:220,life:1,r:6,pierce:0,d:opts.d||3,sid:'_skeleton',look:'shadow',o:{extra:true,dt:'magic'}});
+        if(opts.ranged)shoot({x:o.x,y:o.y-12*K,a:A.ang(o,z),v:220,life:1,r:6,pierce:0,d:opts.d||3,sid:'_skeleton',look:opts.role==='archer'?'arrow':'shadow',o:{extra:true,dt:opts.role==='archer'?'phys':'magic'}});
         else A.hurt(z,opts.d||3,o,0,'_skeleton',{extra:true,dt:'magic'});
         // 永夜巫妖是追加攻击不挂效果规则的唯一明确职业例外。
         if(opts.curse&&!o.cursed?.has(z)){o.cursed ||= new Set();o.cursed.add(z);A.mark('curse',z);}
@@ -689,7 +689,7 @@ window.SKILLS = (A) => {
     for(let i=actors.length-1;i>=0;i--){const o=actors[i];if(!o)continue;withCast(o.cast,()=>{o.t+=dt;o.ti-=dt;if(!o.dead&&o.update)o.update(o,dt);if(o.tick&&!o.dead)while(o.ti<=1e-7&&(!o.maxTicks||o.ticks<o.maxTicks)){o.ti+=o.every;o.ticks++;o.tick(o);}});if(o.dead||o.t>=o.T){actors.splice(i,1);if(o.end)withCast(o.cast,()=>o.end(o));}}
   }
   function interceptShot(p,dt) {
-    if(p.k!=='arrow')return false;const q={x:p.x+p.vx*dt,y:(p.gy??p.y)+p.vy*dt};
+    if(p.k!=='arrow')return false;for(const o of actors)if(o.kind==='skeleton'&&o.opts?.army&&!o.dead&&inCircle({x:p.x+p.vx*dt,y:(p.gy??p.y)+p.vy*dt},o,14)){o.hits=(o.hits??2)-1;if(o.hits<=0)o.dead=true;return true;}const q={x:p.x+p.vx*dt,y:(p.gy??p.y)+p.vy*dt};
     for(const o of actors)if(!o.dead&&(o.kind==='shield'||o.kind==='brick')&&inCircle(q,o,o.kind==='shield'?30:18)){
       if(o.kind==='shield')withCast(o.cast,()=>{const z=p.from;if(z&&!z.dead){bolt([{x:o.x,y:o.y},{x:z.x,y:z.y-12*K}],'#bfe8ff');A.hurt(z,p.dmg*2,o,0,o.sid,{extra:true,dt:p.dtype||'phys',hitGroup:'reflect',maxHits:99});}});
       else {o.hp--;if(o.hp<=0){o.dead=true;puff(o,16,'#c88c58');}}return true;
@@ -698,7 +698,7 @@ window.SKILLS = (A) => {
   function drawPool(ctx,X,Y,u) {
     const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,w*u),Math.max(1,h*u));};
     const tokenBoxes=new Set();for(const o of actors){if(o.dead||o.kind==='cross'||o.kind==='holy'&&o.sid==='h_water')continue;const x=X(o.x),y=Y(o.y)-8*u;
-      if(o.kind==='skeleton'){SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});}
+      if(o.kind==='skeleton'){ctx.save();if(o.opts?.army)ctx.filter=o.opts.role==='foot'?'sepia(1) hue-rotate(35deg)':o.opts.role==='archer'?'sepia(1) hue-rotate(150deg)':'sepia(1) hue-rotate(245deg)';SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});ctx.restore();}
       else if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
@@ -937,7 +937,7 @@ window.SKILLS = (A) => {
     cast(c) { if (!F().length) return null; if(c.sid==='h_sword'&&later.some(o=>o.cast?.sid===c.sid))return null; if (c.S.poolV2) clearPoolSkill(c.sid); active = { hits: new Map(), effects: new Set(), thunderBonus: null, bonus: c.bonus || 0, career: c.career, sid: c.sid }; const token = active; const r = C[c.S.kind || c.sk.id](c); if(r===false){active=null;return false;} if (r && r.hold) { const channel = Object.assign({ ti: r.every, cast: token, scale: area(), elapsed: 0 }, r); if (['storm', 'dragon', 'blizzard', 'starfall', 'abyss','sworddomain','moonshower','balllightning','arcaneorb','gravitywell','mirrorbarrage'].includes(c.sk.id)) { if (r.snow || r.spin || c.sk.id === 'dragon') followers = followers.filter(f => !f.follow); channel.follow = !!(r.snow || r.spin || c.sk.id === 'dragon'); followers.push(channel); active = null; return true; } ch = channel; active = null; return ch; } if (c.S.sys === '剑' && c.sk.id !== 'phantom') for (const g of ghosts) if (g.mimic && g.spun && g.t < g.T) withCast(g.cast, () => ghostSpin(g)); active = null; return true; },
     chEnd() { if (ch && ch.end) withCast(ch.cast, ch.end); ch = null; }, ch: () => ch,
     extraShot(p) { const prev = active; active = null; try { return shoot({ ...p, o: { ...p.o, extra: true, jobExtra: true } }); } finally { active = prev; } },
-    summon:summonSkeleton, interceptShot, has: id => !!C[id], tick, drawUnder, drawOver,
+    clearArmy:()=>{actors=actors.filter(o=>!o.opts?.army);},summon:summonSkeleton, interceptShot, has: id => !!C[id], tick, drawUnder, drawOver,
     reset() { projs = []; zones = []; swords = []; orbs = []; ghosts = []; later = []; marks = []; followers = []; actors = []; active = null; ch = null; },
   };
 };
