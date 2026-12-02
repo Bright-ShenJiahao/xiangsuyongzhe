@@ -343,3 +343,30 @@
     font-size: 12px;
   }
 }
+
+/* ===== 12/02 换成生图切出的像素框件（art/ui2/px，tools/pixel/build_uikit.py），九宫格拉伸 ===== */
+.px-panel {
+  box-shadow: 10px 10px 0 rgba(0, 0, 0, .45) !important;
+  border: 30px solid transparent !important;
+  border-image: url(../art/ui2/px/panel.png) 120 fill / 60px / 8px round !important;
+  background: none !important;
+}
+.px-panel::before, .px-panel::after { display: none !important; }
+.px-tab {
+  border: 8px solid transparent !important; box-shadow: none !important; background: none !important;
+  border-image: url(../art/ui2/px/tab_off.png) 22 fill / 11px stretch !important; color: #c8b090 !important;
+}
+.px-tab.on { border-image-source: url(../art/ui2/px/tab_on.png) !important; color: #2a1606 !important; }
+.px-btn {
+  border: 8px solid transparent !important; box-shadow: none !important; background: none !important;
+  border-image: url(../art/ui2/px/btn.png) 22 fill / 11px stretch !important;
+}
+.px-btn-gold { border-image-source: url(../art/ui2/px/btn_gold.png) !important; color: #2a1606 !important; }
+.px-btn-red { border-image-source: url(../art/ui2/px/btn_red.png) !important; }
+.px-btn[disabled] { border-image-source: url(../art/ui2/px/btn_off.png) !important; }
+.px-slot { box-shadow: none !important; background: url(../art/ui2/px/slot.png) center / 100% 100% no-repeat !important; }
+.px-slot.on, .px-slot.sel, .px-slot.eqCur { background-image: url(../art/ui2/px/slot_on.png) !important; }
+.px-x { box-shadow: none !important; background: url(../art/ui2/px/close.png) center / 100% 100% no-repeat !important; color: transparent !important; }
+@media (max-width: 760px) {
+  .px-panel { border-width: 18px !important; border-image-width: 36px !important; border-image-outset: 4px !important; }
+}
