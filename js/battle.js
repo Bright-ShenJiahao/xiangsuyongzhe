@@ -1710,7 +1710,7 @@
         if (B && z.st === 'wind' && Math.floor(z.t * 12) % 2) SPR.draw(ctx, spType, n, 0, X(z.x), Y(z.y), z.f < 0, u, { k: z.k, white: .35 });
       }
     }
-    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(X(hero.x), Y(hero.y) - 56 * u, ['露米娜：' + G.enter.lumina], -G.enter.t0-3); else G.enter = null; }
+    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(Math.round(ctx.canvas.width / 2), Math.round(118 * u), ['露米娜（传音）：' + G.enter.lumina], -G.enter.t0-3);   /* 12/02 公主不在场：台词不挂在勇者头上，改成屏幕上方传音 */ else G.enter = null; }
     for (const o of shots) {
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
