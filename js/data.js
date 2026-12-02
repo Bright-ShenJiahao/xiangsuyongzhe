@@ -990,3 +990,18 @@ DATA.skills.frost_arrow.dt='phys';DATA.skills.rolling_pipe.dt='magic';
 /* Shared weapon detail text follows the actual equipped tier. */
 DATA.weaponEffect=(w,t)=>t===1?'本系熟练度 +10%':t===2?'本系施加的标记持续 +0.5秒':({sword:'引爆破绽时追加飞剑',spear:'位移结束追击附近敌人',bow:'击杀猎物时追加追踪箭',staff:'火焰反应爆炸半径 +30%',gun:'连击满10时追加一发数码弹',scythe:'传播诅咒时附加暗影伤害'}[w]||'本系伤害强化，无额外触发效果');
 DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b=>window.JOBS?JOBS.leaves(b):[b]).map(s=>DATA.skills[s.id]?.w));return DATA.oathPool(r).filter(id=>!/^mark_(sword|spear|bow|staff|gun|tome|scythe)$/.test(id)||held.has(DATA.oaths[id].w||id.slice(5)));};
+
+/* Four chapter-one guardians use existing packed art and the miniboss HUD. */
+(() => {
+ const specs=[['gob_beacon','烽火督军','伯恩加尔',2,300,38,11,'phys'],['gob_tamer','血鞭驯兽师','卡兹洛克',4,380,52,13,'phys'],['gob_burner','焚村者','斯科尔奇',5,420,30,14,'magic'],['gob_riftpriest','裂隙祭司','莫瑞丝',7,500,32,15,'magic']];
+ for(const [id,title,name,st,hp,spd,dmg,dtype] of specs){DATA.enemies[id]={name:title,pdef:8,mdef:8,hp,miniHp:hp,fixedHp:true,newBoss:true,spd,reach:60,arc:90,r:55,dmg,wind:.8,cool:2.2,dtype,k:1,spr:id,ai:'boss'};DATA.bossNames[id]=[title,name];const waves=DATA.stations[st-1].waves;waves.at(-1).ex=[...(waves.at(-1).ex||[]),['mini',id]];}
+ DATA.enemies.gob_tamer.spr2='gob_tamer2';
+ DATA.enemies.gob_tamer2={...DATA.enemies.gob_tamer,name:'徒步驯兽师',spr:'gob_tamer2',spd:30};DATA.bossNames.gob_tamer2=DATA.bossNames.gob_tamer;
+ Object.assign(DATA.bossLines,{
+ gob_beacon:{enter:'警戒火，烧光入侵者！',half:'警戒号！弓手上塔！',skill:'火箭齐射！',die:'烽火……熄了……'},
+ gob_tamer:{enter:'黑狼，咬碎他！',half:'畜生！竟敢甩下我！',skill:'狼群，冲锋！',die:'我的狼……去哪了……'},
+ gob_burner:{enter:'这座村子还没烧干净！',half:'别让泥水碰到我！',skill:'让火盆吞没你！',die:'火……怎么灭了……'},
+ gob_riftpriest:{enter:'亡魂，献上你们的力量！',half:'裂缝，赐我新的仆从！',skill:'灵魂锁链，收紧！',die:'裂隙……抛弃了我……'},
+ gob_blade:{enter:'这片林子，归哥布林了！',half:'刀……还没钝呢！',skill:'看我的回旋斩！',die:'大哥……我先走一步……'}
+ });
+})();
