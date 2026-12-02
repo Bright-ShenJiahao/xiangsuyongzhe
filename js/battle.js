@@ -706,6 +706,14 @@
       if (hit || p.t >= p.T) { const o = hit || p.orbs[Math.random() * p.orbs.length | 0]; p.done = o; p.t2 = 0; toastMsg(doEvent(o.k)); for (let k = 0; k < 20; k++) { const an = R(0, PI * 2); parts.push({ x: o.x, y: o.y, vx: Math.cos(an) * 60 * K, vy: Math.sin(an) * 60 * K, t: 0, T: .6, col: o.c, g: 0 }); } }
     } else if ((p.t2 += dt) > 1.2) { G.pr = null; nextPhase(); }
   }
+  function luminaCall(txt, t) {   // 12/02 传音框：像素框 + 露米娜小头像（裁她的像素小人上半身）+ 名字 + 台词，淡入淡出
+    const a = Math.min(1, t / .25, (3 - t) / .3); if (a <= 0) return; const fs = Math.round(7 * u), cw = ctx.canvas.width;
+    ctx.save(); ctx.font = `${fs}px WenKai, Pix, serif`; const tw = Math.min(ctx.measureText(txt).width, cw * .7), av = 30 * u, pad = 5 * u, bw = av + tw + pad * 3, bh = av + pad * 2, bx = Math.round((cw - bw) / 2), by = Math.round(70 * u + (1 - a) * -8 * u);
+    ctx.globalAlpha = a; ctx.fillStyle = 'rgba(24,16,30,.9)'; ctx.fillRect(bx, by, bw, bh); ctx.strokeStyle = '#c8a8ff'; ctx.lineWidth = Math.max(1, u); ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.strokeRect(bx + 2 * u, by + 2 * u, bw - 4 * u, bh - 4 * u);
+    const ax = bx + pad, ay = by + pad; ctx.fillStyle = '#3a2a4a'; ctx.fillRect(ax, ay, av, av); ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, av, av); ctx.clip(); SPR.drawHero(ctx, 'idle', 0, ax + av / 2, ay + av * 1.45, false, u * 1.1, { w: 'staff', c: 'p' }); ctx.restore();
+    if (Math.floor(G.t * 4) % 2) { ctx.fillStyle = '#c8a8ff'; ctx.fillRect(ax + av - 4 * u, ay + 2 * u, 2 * u, 2 * u); }   // 传音信号灯
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#e6d4ff'; ctx.font = `${Math.round(6 * u)}px WenKai, Pix, serif`; ctx.fillText('露米娜 · 传音', ax + av + pad, ay);
+    ctx.fillStyle = '#fff4e0'; ctx.font = `${fs}px WenKai, Pix, serif`; ctx.fillText(txt, ax + av + pad, ay + av - fs - u, tw); ctx.restore(); }
   function princessDraw() {
     const p = G.pr; if (!p) return; const fade = p.done ? Math.max(0, 1 - p.t2 / 1.2) : Math.min(1, p.t / .6);
     ctx.save(); ctx.globalAlpha = fade;
@@ -1710,7 +1718,7 @@
         if (B && z.st === 'wind' && Math.floor(z.t * 12) % 2) SPR.draw(ctx, spType, n, 0, X(z.x), Y(z.y), z.f < 0, u, { k: z.k, white: .35 });
       }
     }
-    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) say(Math.round(ctx.canvas.width / 2), Math.round(118 * u), ['露米娜（传音）：' + G.enter.lumina], -G.enter.t0-3);   /* 12/02 公主不在场：台词不挂在勇者头上，改成屏幕上方传音 */ else G.enter = null; }
+    if (G.enter && G.enter.t0!=null && G.t>=G.enter.t0 && !hero.dead) { const dt = G.t - G.enter.t0; if (dt < 3.0) say(X(hero.x), Y(hero.y) - 46 * u, [G.enter.line], -G.enter.t0); else if (G.enter.lumina && dt < 6.0) luminaCall(G.enter.lumina, dt - 3);   /* 12/02 公主不在场：屏幕上方传音框（头像+名字+台词） */ else G.enter = null; }
     for (const o of shots) {
       if (o.k === 'arrow' && o.look === 'rock') { const x=X(o.x),ground=Y(o.gy),p=Math.min(1,o.t/(o.life||2.4));ctx.save();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,ground,4*u,2*u,0,0,7);ctx.fill();ctx.restore();enemyArt('rock',Math.floor(o.t*12)%4,x,ground-Math.sin(p*PI)*30*u); }
       else if (o.k === 'arrow' && o.look === 'bolt') enemyArt(enemyBolt(o),Math.floor(o.t*8)%2,X(o.x),Y(o.y),u/2,Math.atan2(o.vy,o.vx));
