@@ -64,7 +64,7 @@ window.SKILLS = (A) => {
       aftershock(.18, (k, dm) => spin(dm, { extra: true, hitGroup: 'aftershock_' + k }));
       if (c.L >= 7) zone({ x: h.x, y: h.y, r: r * .7, T: 1, every: .2, d: c.d * .4, sid: c.sid, look: 'wind' }); },
     guard(c) { swords = []; const n = (c.L >= 3 ? 2 : 1) + Q('summon'), ph0 = R(0, 7); for (let i = 0; i < n; i++) swords.push({ cast: active, hits: c.L >= 3 ? 8 : 6, life: c.L >= 5 ? 7.5 : 6, ph: ph0 + i * PI * 2 / n, d: c.d, sid: c.sid, L: c.L, cd: new Map() }); },
-    wave(c) { const h = H(), n = 3 + Q('shot'); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y, a: c.a + (i - (n - 1) / 2) * .25, v: 240, life: .7, r: 12, pierce: c.L >= 5 ? 99 : 3, d: c.d, sid: c.sid, look: 'crescent', back: c.L >= 7 }); },
+    wave(c) { const h = H(), n = 3 + Q('shot'); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y, a: c.a + (i - (n - 1) / 2) * .25, v: c.L >= 3 ? 300 : 240, life: .7, r: 12, pierce: c.L >= 5 ? 99 : 3, d: c.d, sid: c.sid, look: 'crescent', back: c.L >= 7 }); },
     phantom(c) { const h = H(), {L,w} = PIXEL_SKILL_FX.geometry('phantom',c.L,area()), e = P(h.x, h.y, c.a, L);
       const go = (dm = 1, o = {}) => { const hh = H(); A.fx({ k: 'swordArt', art: 'trail', x: hh.x, y: hh.y - 10 * K, a: c.a, L, w, t: 0, T: .25, col: '#bfe8ff' }); hitAll(z => inLine(z, hh, c.a, L, w), c.d * dm, Object.assign({ sid: c.sid, kb: 6, bleed: c.L >= 5 }, o)); };
       go(); aftershock(.14, (k, dm) => go(dm, { extra: true, hitGroup: 'aftershock_' + k }));
@@ -77,18 +77,18 @@ window.SKILLS = (A) => {
     storm(c) { return { hold: (c.L >= 5 ? 3 : 2) * (1 + .3 * Q('summon')), move: c.L >= 3 ? 1.3 : 1, every: .2, spin: true,
       tick: () => { const h = H(), {r} = PIXEL_SKILL_FX.geometry('storm',c.L,area()); hitAll(z => inCircle(z, h, r), c.d, { sid: c.sid, kb: 6 }); },
       end: () => { if (c.L >= 7) { const h = H(); A.fx({ k: 'swordArt', art: 'ring', x: h.x, y: h.y, t: 0, T: .4, r: 60 * area(), gold: true }); hitAll(z => inCircle(z, h, 60 * area()), c.d * 3, { sid: c.sid, kb: 16, extra: true }); } } }; },
-    holysword(c) { const p0 = dense(40) || H(), n = c.L >= 3 ? 9 : 6;
-      const runDrop = (pt, grp) => { const o = grp ? { sid: c.sid, kb: 8, hitGroup: grp } : { sid: c.sid, kb: 8 };
-        for (let i = 0; i < n; i++) { const p = { x: pt.x + R(-40, 40) * K, y: pt.y + R(-28, 28) * K }; A.tele({ k: 'circle', x: p.x, y: p.y, r: 24, t: 0, T: .3 + i * .1 }); A.fx({ k: 'swordArt', art: 'fall', x: p.x, y: p.y, t: 0, T: .3 + i * .1, r: 24 }); wait(.3 + i * .1, () => { A.fx({ k: 'swordArt', art: 'impact', x: p.x, y: p.y, t: 0, T: .3, r: 24 }); hitAll(z => inCircle(z, p, 24), c.d, o); }); }
-        A.fx({ k: 'swordArt', art: 'fall', x: pt.x, y: pt.y, t: 0, T: .4 + n * .1, r: 60, big: true });
-        wait(.4 + n * .1, () => { A.fx({ k: 'swordArt', art: 'impact', x: pt.x, y: pt.y, t: 0, T: .5, r: 60, big: true }); hitAll(z => inCircle(z, pt, 60), c.d, Object.assign({ sid: c.sid, kb: 16, finisher: true }, grp ? { hitGroup: grp + '_fin' } : {})); }); };
+    holysword(c) { const p0 = dense(40) || H(), n = c.L >= 3 ? 9 : 6, rainR=c.L>=5?30:24, finalR=c.L>=7?80:60;
+      const runDrop = (pt, grp) => { const o = grp ? { sid: c.sid, kb: 8, slow:c.L>=5?1:0, hitGroup: grp } : { sid: c.sid, kb: 8, slow:c.L>=5?1:0 };
+        for (let i = 0; i < n; i++) { const p = { x: pt.x + R(-40, 40) * K, y: pt.y + R(-28, 28) * K }; A.tele({ k: 'circle', x: p.x, y: p.y, r: rainR, t: 0, T: .3 + i * .1 }); A.fx({ k: 'swordArt', art: 'fall', x: p.x, y: p.y, t: 0, T: .3 + i * .1, r: rainR }); wait(.3 + i * .1, () => { A.fx({ k: 'swordArt', art: 'impact', x: p.x, y: p.y, t: 0, T: .3, r: rainR }); hitAll(z => inCircle(z, p, rainR), c.d, o); }); }
+        A.fx({ k: 'swordArt', art: 'fall', x: pt.x, y: pt.y, t: 0, T: .4 + n * .1, r: finalR, big: true });
+        wait(.4 + n * .1, () => { A.fx({ k: 'swordArt', art: 'impact', x: pt.x, y: pt.y, t: 0, T: .5, r: finalR, big: true }); hitAll(z => inCircle(z, pt, finalR), c.d*(c.L>=7?2:1), Object.assign({ sid: c.sid, kb: 16, finisher: true }, grp ? { hitGroup: grp + '_fin' } : {})); }); };
       runDrop(p0); dropPts([p0], 50).forEach((p, k) => runDrop(p, 'drop_' + k)); },
     /* ---- 枪 ---- */
     spear(c) { const h = H(), L = 82 * MR * (c.L >= 3 ? 1.25 : 1) * area(), w = 14 * area(), go = (dm = 1, o = {}) => { const hh = H(), a = o.a ?? A.aimNow(c.a); spearFx(c,'thrust',{ k: 'thrust', x: hh.x, y: hh.y - 12 * K, a, L, w, t: 0, T: .2 }); hitAll(z => inLine(z, hh, a, L, w), c.d * dm, Object.assign({ sid: c.sid, kb: 12 }, o)); return a; };
       const a = go(); if (c.L >= 5) wait(.15, () => go());
       aftershock(.14, (k, dm) => go(dm, { a, extra: true, hitGroup: 'aftershock_' + k }));
       if (c.L >= 7) { const e = P(h.x, h.y, a, L * .8); shoot({ x: e.x, y: e.y, a, v: 300, life: .4, r: 10, pierce: 99, d: c.d * .6, sid: c.sid, o: { extra: true }, look: 'beam' }); } },
-    sweep(c) { const h = H(), r = 48 * MR * (c.L >= 3 ? 1.25 : 1) * area(), half = 1.4, st = c.L >= 5 ? .6 : .3, go = (rev, dm = 1, o = {}) => { const hh = H(), a = o.a ?? A.aimNow(c.a); spearFx(c,'sweep',{ k: 'slash', x: hh.x, y: hh.y - 10 * K, a, t: 0, T: .22, r, half, rev, wood: true }); hitAll(z => inFan(z, hh, a, r, half), c.d * dm, Object.assign({ sid: c.sid, kb: 22, cc: ['stun', st] }, o)); return a; };
+    sweep(c) { const h = H(), r = 115 * (c.L >= 3 ? 1.25 : 1) * area(), half = 1.4, st = c.L >= 5 ? .6 : .3, go = (rev, dm = 1, o = {}) => { const hh = H(), a = o.a ?? A.aimNow(c.a); spearFx(c,'sweep',{ k: 'slash', x: hh.x, y: hh.y - 10 * K, a, t: 0, T: .22, r, half, rev, wood: true }); hitAll(z => inFan(z, hh, a, r, half), c.d * dm, Object.assign({ sid: c.sid, kb: 22, cc: ['stun', st] }, o)); return a; };
       const a0 = go(); if (c.L >= 7) wait(.2, () => go(true));
       aftershock(.14, (k, dm) => go(k % 2 === 1, dm, { a: a0, extra: true, hitGroup: 'aftershock_' + k })); },
     javelin(c) { const h = H(), n = (c.L >= 7 ? 2 : 1) + Q('shot'); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y - 14 * K, a: c.a + (i - (n - 1) / 2) * .12, v: 300, life: .8, r: 9, pierce: c.L >= 3 ? 4 : 2, d: c.d, sid: c.sid, look: 'spear', o: { slowP: [.5, 2] },
@@ -102,17 +102,18 @@ window.SKILLS = (A) => {
       wait(.6, () => { for (const z of hit) if (!z.dead) { A.hurt(z, c.d * .67, z, 0, c.sid, { extra: true }); if (c.L >= 7) { spearFx(c,'impact',{ k: 'ring', x: z.x, y: z.y, t: 0, T: .3, r: 22, col: '#c8a066' }); hitAll(o => o !== z && inCircle(o, z, 22), c.d * .5, { sid: c.sid, kb: 8, extra: true }); } } }); },
     drill(c) { const h = H(), n = 1 + Q('shot'); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y - 10 * K, a: c.a + (i - (n - 1) / 2) * .22, v: 60, life: 2, r: 14 * (c.L >= 3 ? 1.3 : 1) * area(), pierce: 999, d: c.d, sid: c.sid, look: 'drill', tick: .2, pullSide: c.L >= 5,
       onEnd: p => { if (c.L >= 7) { spearFx(c,'impact',{ k: 'boom', x: p.x, y: p.y + 10 * K, t: 0, T: .4, r: 40 }); A.shake(.2); hitAll(z => inCircle(z, { x: p.x, y: p.y + 10 * K }, 40), c.d * 4, { sid: c.sid, kb: 16, extra: true }); } } }); },
-    leap(c) { const h=H(),r=50*MR*area(),m=A.moveDir?.()||[0,0],a=Math.hypot(m[0],m[1])>.1?Math.atan2(m[1],m[0]):c.a,p=P(h.x,h.y,a,160);h.x=p.x;h.y=p.y;h.inv=Math.max(h.inv||0,.5);A.clamp(h);
+    leap(c) { const h=H(),r=50*MR*(c.L>=3?1.25:1)*area(),m=A.moveDir?.()||[0,0],a=Math.hypot(m[0],m[1])>.1?Math.atan2(m[1],m[0]):c.a,p=P(h.x,h.y,a,160);h.x=p.x;h.y=p.y;h.inv=Math.max(h.inv||0,.5);A.clamp(h);
       const boom = (pt, grp) => { spearFx(c,'leap_impact',{k:'ring',x:pt.x,y:pt.y,t:0,T:.4,r,col:'#8be8ff'});hitAll(z=>inCircle(z,pt,r),c.d,Object.assign({sid:c.sid,kb:18},grp?{hitGroup:grp}:{}));const n=c.L>=7?12:8;for(let i=0;i<n;i++){const an=a+i/n*PI*2;spearFx(c,'thunder_ray',{k:'line',x:pt.x,y:pt.y,a:an,L:130,w:10,t:0,T:.35,col:'#8be8ff'});hitAll(z=>inLine(z,pt,an,130,12),c.d*4/22,Object.assign({sid:c.sid,kb:8,extra:i>=8},grp?{hitGroup:grp+'_r'}:{}));} };
+      if(c.L>=5)zone({x:p.x,y:p.y,r,T:2,every:.4,d:c.d*.15,sid:c.sid,look:'spark',o:{cc:['stun',.2],on:z=>A.mark('imbalance',z,c)}});
       boom(p); dropPts([p], 50).forEach((q, k) => boom(q, 'drop_' + k)); },
-    dragon(c) { let th = A.ang(H(), near() || H()); const cnt = 1 + Q('summon'); return { hold: 3, move: 1, every: .5,
-      tick: () => { const h = H(), used = []; for (let i = 0; i < cnt; i++) { const z = dense(35, 220, used) || (i === 0 ? near() : F().find(f => !used.some(u0 => D2(u0, f) < 30)) || near()); if (!z) continue; const p = { x: z.x, y: z.y }; used.push(p); th = A.ang(h, p); spearFx(c,'dragon_soul',{ k: 'orb', a:th+PI/2, x: p.x, y: p.y - 14 * K, t: 0, T: .25, r: c.L >= 3 ? 20 : 16, col: '#6fd8c8' }); hitAll(q => inCircle(q, p, c.L >= 3 ? 40 : 34), c.d, Object.assign({ sid: c.sid, kb: 10 }, i ? { hitGroup: 'summon_' + i } : {})); } },   /* 12/01：扑向怪堆撕咬；召唤扩编多龙齐扑 */
+    dragon(c) { let th = A.ang(H(), near() || H()); const cnt = 1 + Q('summon'); return { hold: c.L>=5?3.9:3, move: 1, every: .5,
+      tick: () => { const h = H(), used = []; for (let i = 0; i < cnt; i++) { const z = dense(35, 220, used) || (i === 0 ? near() : F().find(f => !used.some(u0 => D2(u0, f) < 30)) || near()); if (!z) continue; const p = { x: z.x, y: z.y }; used.push(p); th = A.ang(h, p); spearFx(c,'dragon_soul',{ k: 'orb', a:th+PI/2, x: p.x, y: p.y - 14 * K, t: 0, T: .25, r: c.L >= 3 ? 20 : 16, col: '#6fd8c8' }); hitAll(q => inCircle(q, p, c.L >= 3 ? 40 : 34), c.d, Object.assign({ sid: c.sid, kb: 10, bleed:c.L>=5 }, i ? { hitGroup: 'summon_' + i } : {})); } },   /* 12/01：扑向怪堆撕咬；召唤扩编多龙齐扑 */
       end: () => { if (c.L >= 7) { const p = dense(40) || H(); spearFx(c,'impact',{ k: 'boom', x: p.x, y: p.y, t: 0, T: .5, r: 55 }); A.shake(.4); hitAll(z => inCircle(z, p, 55), c.d * .8, { sid: c.sid, kb: 20, extra: true, finisher: true }); } } }; },
     /* ---- 弓 ---- */
     bow(c) { const h = H(), n = 1 + Q('shot'), arrow = (a0, split) => { for (let j = 0; j < n; j++) shoot({ x: h.x, y: h.y - 16 * K, a: a0 + (j - (n - 1) / 2) * .12, v: 320, life: .7, r: 8, pierce: 1 + (c.L >= 3 ? 1 : 0), d: c.d, sid: c.sid, look: 'arrow',
       onHit: (p, z) => { if (split && !p.split) { p.split = 1; for (let i = -1; i <= 1; i++) shoot({ x: p.x, y: p.y, a: p.a + PI + i * .5, v: 260, life: .3, r: 6, pierce: 0, d: c.d * .5, sid: c.sid, o: { extra: true }, look: 'arrow', skip: z }); } } }); };
       arrow(c.a, c.L >= 7); if (c.L >= 5) wait(.1, () => arrow(A.aimNow(c.a), c.L >= 7)); },
-    fan(c) { const h = H(), n = (c.L >= 3 ? 7 : 5) + Q('shot'), go = () => { const a0 = A.aimNow(c.a); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y - 16 * K, a: a0 + (i - (n - 1) / 2) * (1 / Math.max(1, n - 1)), v: 300, life: .35, r: 8, pierce: 0, d: c.d, sid: c.sid, look: 'arrow', kb: c.L >= 5 ? 18 : 6 }); };
+    fan(c) { const h = H(), n = (c.L >= 3 ? 7 : 5) + Q('shot'), go = () => { const a0 = A.aimNow(c.a); for (let i = 0; i < n; i++) shoot({ x: h.x, y: h.y - 16 * K, a: a0 + (i - (n - 1) / 2) * (1 / Math.max(1, n - 1)), v: 300, life: .52, r: 8, pierce: 0, d: c.d, sid: c.sid, look: 'arrow', kb: c.L >= 5 ? 18 : 6 }); };
       go(); if (c.L >= 7) wait(.3, go); },
     homing(c) { const h = H(), n = (c.L >= 3 ? 5 : 3) + Q('shot'), used = new Set(); for (let i = 0; i < n; i++) { const t = near(1e9, used) || near(); if (t) used.add(t);
       shoot({ x: h.x, y: h.y - 16 * K, a: c.a + (i - (n - 1) / 2) * .9, v: 200, life: 1.6, r: 8, pierce: 0, d: c.d, sid: c.sid, look: 'feather', home: t, o: c.L >= 5 ? { slowP: [.3, 2] } : {},
@@ -135,7 +136,7 @@ window.SKILLS = (A) => {
       let p1 = dense(r, 150); if (!p1) { const e = P(h.x, h.y, c.a, 150 * area()); p1 = e; } ball(p1); const used = [p1];
       if (c.L >= 7) { const p2 = dense(r, 150, used); if (p2) { ball(p2); used.push(p2); } }
       dropPts(used, r, 180).forEach((p, k) => ball(p, 'drop_' + k)); },
-    nova(c) { const h = H(), r = 44 * (c.L >= 3 ? 1.25 : 1) * area();
+    nova(c) { const h = H(), r = 95 * (c.L >= 3 ? 1.25 : 1) * area();
       const burst = (pt, grp) => { staffFx(c,'frost_nova',{ k: 'frost', x: pt.x, y: pt.y, t: 0, T: .45, r }); hitAll(z => inCircle(z, pt, r), c.d, Object.assign({ sid: c.sid, kb: 14, slow: c.L >= 5 ? 2 : 1 }, grp ? { hitGroup: grp } : {})); };
       burst(h); dropPts([h], r, 200).forEach((p, k) => burst(p, 'drop_' + k));
       if (c.L >= 7) for (let i = 0; i < 8; i++) shoot({ x: h.x, y: h.y - 8 * K, a: i / 8 * PI * 2, v: 200, life: .5, r: 7, pierce: 1, d: c.d * .4, sid: c.sid, look: 'ice', o: { slow: 1 } }); },
@@ -144,7 +145,7 @@ window.SKILLS = (A) => {
         staffFx(c,'chain_lightning',{pts,t:0,T:.25}); };
       const used = new Set(), total = (c.L >= 7 ? 2 : 1) + Q('shot');
       for (let i = 0; i < total; i++) { const t = near(1e9, used) || near(); if (!t) break; used.add(t); one(t, i ? 'shot_' + i : null); } },
-    pillar(c) { const n = (c.L >= 3 ? 2 : 1) + Q('drop'), used = new Set(); for (let i = 0; i < n; i++) { const t = near(1e9, used) || near(); if (!t) return; used.add(t); const p = { x: t.x + (i >= (c.L >= 3 ? 2 : 1) && used.size <= i ? R(-18, 18) * K : 0), y: t.y }; A.tele({ k: 'circle', x: p.x, y: p.y, r: 26, t: 0, T: .5, gold: true });
+    pillar(c) { const n = (c.L >= 7 ? 3 : c.L >= 3 ? 2 : 1) + Q('drop'), used = new Set(); for (let i = 0; i < n; i++) { const t = near(1e9, used) || near(); if (!t) return; used.add(t); const p = { x: t.x + (i >= (c.L >= 3 ? 2 : 1) && used.size <= i ? R(-18, 18) * K : 0), y: t.y }; A.tele({ k: 'circle', x: p.x, y: p.y, r: 26, t: 0, T: .5, gold: true });
       wait(.5, () => { staffFx(c,'holy_pillar',{ k: 'pillar', x: p.x, y: p.y, t: 0, T: c.L >= 5 ? 1.5 : .4, r: 26, col: '#fff2b0' });
         hitAll(z => inCircle(z, p, 26), c.d, Object.assign({ sid: c.sid, kb: 8 }, i >= (c.L >= 3 ? 2 : 1) ? { hitGroup: 'drop_' + i } : {}));
         if (c.L >= 5) zone({ x: p.x, y: p.y, r: 26, T: 1.5, every: .3, d: c.d * .3, sid: c.sid, look: 'holy' }); }); } },
@@ -155,12 +156,12 @@ window.SKILLS = (A) => {
           end: c.L >= 7 ? (z0) => { staffFx(c,'dark_burst',{ k: 'boom', x: z0.x, y: z0.y, t: 0, T: .4, r: r, col: 'dark' }); hitAll(q => inCircle(q, z0, r), c.d * 3, { sid: c.sid, kb: 10, dt: 'magic' }); } : null }); };
       addFog(p); dropPts([p], 40, 220).forEach((q, k) => addFog(q, 'drop_' + k)); },
     thunder(c) { const n = 4 + Q('drop'), pts = []; for (let i = 0; i < n; i++) { const p = dense(24, 200, pts) || (F()[i % Math.max(1, F().length)] && { x: F()[i % Math.max(1, F().length)].x + (i >= 4 ? R(-14, 14) * K : 0), y: F()[i % Math.max(1, F().length)].y + (i >= 4 ? R(-10, 10) * K : 0) }); if (p) pts.push(p); }
-      pts.forEach((p, i) => { A.tele({ k: 'circle', x: p.x, y: p.y, r: 24, t: 0, T: .3 + i * .15 }); wait(.3 + i * .15, () => { staffFx(c,'thunder_bolt',{pts:[{ x: p.x + R(-6, 6) * K, y: p.y - 140 * K }, { x: p.x + R(-8, 8) * K, y: p.y - 70 * K }, { x: p.x, y: p.y }],r:12,height:140,t:0,T:.3}); A.shake(.12);
-        for (const z of F()) if (inCircle(z, p, 24)) A.hurt(z, c.d, p, 10, c.sid, Object.assign({ dt: 'magic' }, i >= 4 ? { hitGroup: 'drop_' + i } : {}));
+      pts.forEach((p, i) => { A.tele({ k: 'circle', x: p.x, y: p.y, r: c.L>=3?30:24, t: 0, T: .3 + i * .15 }); wait(.3 + i * .15, () => { staffFx(c,'thunder_bolt',{pts:[{ x: p.x + R(-6, 6) * K, y: p.y - 140 * K }, { x: p.x + R(-8, 8) * K, y: p.y - 70 * K }, { x: p.x, y: p.y }],r:c.L>=3?15:12,height:140,t:0,T:.3}); A.shake(.12);
+        for (const z of F()) if (inCircle(z, p, c.L>=3?30:24)) A.hurt(z, c.d, p, 10, c.sid, Object.assign({ dt: 'magic' }, i >= 4 ? { hitGroup: 'drop_' + i } : {}));
         if (c.L >= 5) zone({ x: p.x, y: p.y, r: 20, T: 1.5, every: .3, d: c.d * .2, sid: c.sid, look: 'spark' }); }); });
       if (c.L >= 7) { const p = dense(50) || pts[0]; if (p) wait(.4 + n * .15, () => { staffFx(c,'thunder_bolt',{pts:[{ x: p.x, y: p.y - 160 * K }, { x: p.x + 10 * K, y: p.y - 80 * K }, { x: p.x, y: p.y }],r:25,height:160,t:0,T:.45}); A.shake(.4); hitAll(z => inCircle(z, p, 50), c.d * 2, { sid: c.sid, kb: 18, extra: true }); }); } },
-    blizzard(c) { const hold = (c.L >= 5 ? 3.5 : 2.5) * (1 + .3 * Q('summon')), r = 70 * (c.L >= 3 ? 1.25 : 1) * area(); return { hold, move: 1, every: .15, snow: r,
-      tick: () => { const h = H(), a = R(0, PI * 2), d = Math.sqrt(Math.random()) * r, p = P(h.x, h.y, a, d); staffFx(c,'ice_shard',{ k: 'icicle', x: p.x, y: p.y, t: 0, T: .3 }); hitAll(z => inCircle(z, p, 10), c.d, { sid: c.sid, kb: 2, slow: 1 }); },
+    blizzard(c) { const hold = (c.L >= 5 ? 3.5 : 2.5) * (1 + .3 * Q('summon')), r = 120 * (c.L >= 3 ? 1.25 : 1) * area(); return { hold, move: 1, every: .15, snow: r,
+      tick: () => { const h = H(), a = R(0, PI * 2), d = Math.sqrt(Math.random()) * r, targets=F().filter(z=>inCircle(z,h,r)), target=targets[Math.floor(Math.random()*targets.length)], p = target?{x:target.x,y:target.y}:P(h.x, h.y, a, d); staffFx(c,'ice_shard',{ k: 'icicle', x: p.x, y: p.y, t: 0, T: .3 }); hitAll(z => inCircle(z, p, 10), c.d, { sid: c.sid, kb: 2, slow: 1 }); },
       end: () => { if (c.L >= 7) for (const z of F()) if (z.cc && z.cc.k === 'freeze') { staffFx(c,'ice_break',{ k: 'frost', x: z.x, y: z.y, t: 0, T: .3, r: 14 }); A.hurt(z, c.d * 3, z, 6, c.sid, { dt: 'magic' }); } } }; },
     abyss(c) { const p = dense(50) || H(), pr = 90 * (c.L >= 3 ? 1.3 : 1); return { hold: 4 * (1 + .3 * Q('summon')), move: 1, every: .3, gate: p, gateRadius: pr,
       tick: () => { for (const z of F()) if (D2(z, p) < pr && !z.T.boss) A.pull(z, p, z.tier ? 12 : 30, .3); const L = F().filter(z => D2(z, p) < 50); for (let i = 0; i < 3 && L.length; i++) { const z = L.splice(Math.random() * L.length | 0, 1)[0]; staffFx(c,'abyss_tentacle',{pts:[{ x: p.x, y: p.y }, { x: z.x, y: z.y - 10 * K }],t:0,T:.2}); A.hurt(z, c.d, p, 2, c.sid, { dt: 'magic', curse: c.L >= 5 }); } },
@@ -849,9 +850,9 @@ window.SKILLS = (A) => {
     // 地面区域
     for (let i = zones.length - 1; i >= 0; i--) { const z0 = zones[i]; active = z0.cast; z0.t += dt; z0.ti -= dt; if (z0.ti <= 0) { z0.ti = z0.every; for (const z of fs) if (inCircle(z, z0, z0.r)) A.hurt(z, z0.d, z0, 2, z0.sid, Object.assign({ quiet: true }, z0.o)); } if (z0.t >= z0.T) { zones.splice(i, 1); if (z0.end) z0.end(z0); } }
     // 守护之刃
-    for (let i = swords.length - 1; i >= 0; i--) { const s = swords[i]; active = s.cast; s.life -= dt; s.ph += 4 * dt; const p = P(h.x, h.y, s.ph + i * PI * 2 / swords.length, 40); s.x = p.x; s.y = p.y;   // 11/22 变大：半径 26→40
+    for (let i = swords.length - 1; i >= 0; i--) { const s = swords[i]; active = s.cast; s.life -= dt; s.ph += 4 * dt; const p = P(h.x, h.y, s.ph + i * PI * 2 / swords.length, PIXEL_SKILL_FX.geometry('guard').orbit); s.x = p.x; s.y = p.y;
       for (const z of fs) { const cd = s.cd.get(z) || 0; if (cd > 0) { s.cd.set(z, cd - dt); continue; } if (!inCircle(z, s, 12)) continue; s.cd.set(z, .4); A.hurt(z, s.d, h, 14, s.sid, { bleed: s.L >= 5 }); if (--s.hits <= 0) break; }
-      if (s.hits <= 0 || s.life <= 0) { swords.splice(i, 1); if (s.L >= 7) { const t = nearOf(s, 160); if (t) shoot({ x: s.x, y: s.y - 12 * K, a: A.ang(s, t), v: 320, life: .6, r: 8, pierce: 0, d: s.d * 2, sid: s.sid, o: { extra: true }, look: 'sword' }); } } }
+      if (s.hits <= 0 || s.life <= 0) { swords.splice(i, 1); if (s.L >= 7) { const t = nearOf(s, 240); if (t) shoot({ x: s.x, y: s.y - 12 * K, a: A.ang(s, t), v: 320, life: .6, r: 8, pierce: 0, d: s.d * 2, sid: s.sid, o: { extra: true }, look: 'sword' }); } } }
     // 暗影宝珠
     for (let i = orbs.length - 1; i >= 0; i--) { const o = orbs[i]; active = o.cast; o.ph += 2 * dt; const p = P(h.x, h.y - 26 * K, o.ph + i * 2.1, 18); o.x = p.x; o.y = p.y; o.cd -= dt;
       if (o.cd <= 0) { const t = nearOf({ x: o.x, y: o.y + 26 * K }, 170); if (t) { o.cd = .8; o.shots--; shoot({ x: o.x, y: o.y, a: A.ang(o, { x: t.x, y: t.y - 12 * K }), v: 200, life: .9, r: 7, pierce: 0, d: o.d, sid: o.sid, look: 'shadow', o: { dt: 'magic', curse: o.L >= 5 } }); } }

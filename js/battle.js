@@ -1773,7 +1773,7 @@
     const g=FXTINT.context(ctx,RUN.hero);
     const c = hero.cs; if (!c || c.ph !== 'wu') return; const id = c.sk.id, p = Math.min(1, c.t / c.dur), L = profL(c.sk), ar = hero.m.area;
     g.save(); g.translate(X(hero.x), Y(hero.y)); g.fillStyle = 'rgba(255,216,106,.16)'; g.strokeStyle = '#ffd86a'; g.lineWidth = u;
-    if (id === 'flash') { const r = 52 * 1.8 * (L >= 5 ? 1.3 : 1) * ar * u; g.scale(1, 1 / YS); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * p, c.a - PI / 2, c.a + PI / 2); g.closePath(); g.fill(); g.beginPath(); g.arc(0, 0, r, c.a - PI / 2, c.a + PI / 2); g.stroke(); }
+    if (id === 'flash') { const r = PIXEL_SKILL_FX.geometry('flash',L,ar).r * u; g.scale(1, 1 / YS); g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * p, c.a - PI / 2, c.a + PI / 2); g.closePath(); g.fill(); g.beginPath(); g.arc(0, 0, r, c.a - PI / 2, c.a + PI / 2); g.stroke(); }
     else if (id === 'pierce') { g.scale(1, 1 / YS); g.rotate(c.a); const w = (L >= 5 ? 15 : 10) * 2 * u; g.fillRect(0, -w / 2, 600 * u * p, w); }
     else if (id === 'leap') { const r = 40 * ar * u; g.beginPath(); g.ellipse(0, 0, r * p, r * p / YS, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(0, 0, r, r / YS, 0, 0, 7); g.stroke(); }
     g.restore();

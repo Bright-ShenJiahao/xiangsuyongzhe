@@ -969,3 +969,21 @@ DATA.terms = [
   DATA.skillQty = Q;
   for (const id of Object.keys(DATA.skills)) DATA.skills[id].qty = Q[id] || 'drop';
 })();
+
+/* Skill finishing pass: automatic, single-track milestones only. */
+(() => {
+  const ranges={nova:95,whirl:105,blizzard:120,sweep:115,sword:115,storm:115,guard:120,fan:145,flash:140};
+  for(const [id,rg] of Object.entries(ranges))DATA.skills[id].rg=rg;
+  const milestones={
+    guard:{l3:'飞剑增至2把，每把接触次数由6增至8次',l5:'飞剑持续时间增至7.5秒，碰到的怪流血'},
+    wave:{l3:'风刃速度与飞行距离 +25%'},
+    holysword:{l5:'剑雨半径由24增至30格，命中叠1层缓滞',l7:'收尾巨剑半径由60增至80格，伤害翻倍'},
+    leap:{l3:'落地震击半径 +25%',l5:'落点留下2秒雷区，每0.4秒造成15%技能伤害、短暂麻痹并附加失衡'},
+    dragon:{l3:'龙魂撕咬范围由34增至40格',l5:'龙魂持续时间 +30%，撕咬附带流血'},
+    pillar:{l7:'同时降下3道光柱'},
+    thunder:{l3:'落雷命中半径由24增至30格'}
+  };
+  for(const [id,values] of Object.entries(milestones))Object.assign(DATA.skills[id],values);
+  for(const id of ['u_fist','u_rift','u_ring','u_venom','u_wall'])Object.assign(DATA.skills[id],{wu:.45,rc:.45});
+  for(const id of ['u_titan','u_stomp','u_daggers','u_plague','u_bulwark'])Object.assign(DATA.skills[id],{wu:.55,rc:.55});
+})();
