@@ -333,8 +333,8 @@
         sync(); row.append(lb, inp, val); return row;
       };
       d.appendChild(mkSlider('音乐', () => BGM.vol, v => { BGM.vol = v; }));
-      { const row = document.createElement('div'); row.className = 'pxrow'; const lb = document.createElement('label'); lb.textContent = '战斗音乐'; lb.style.flex = '1'; row.appendChild(lb); const bs = []; const sync = () => { const k = localStorage.getItem('xsyz-bgmBattle') || 'rand'; for (const b of bs) b.classList.toggle('gold', b.dataset.k === k); };
-        for (const [k, t] of [['bh', '激昂'], ['bl', '轻快'], ['bc', '平静'], ['rand', '随机']]) { const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = t; b.dataset.k = k; b.style.marginLeft = '4px'; b.onclick = () => { localStorage.setItem('xsyz-bgmBattle', k); sync(); try { BGM.battleChoice(); } catch (e) {} }; bs.push(b); row.appendChild(b); } sync(); d.appendChild(row); }
+      { const row = document.createElement('div'); row.className = 'pxrow'; const lb = document.createElement('label'); lb.textContent = '战斗音乐'; lb.style.flex = '1'; row.appendChild(lb); const bs = []; const sync = () => { const k = localStorage.getItem('xsyz-bgmBattle') || 'chip'; for (const b of bs) b.classList.toggle('gold', b.dataset.k === k); };
+        for (const [k, t] of [['chip', '按站'], ['bh', '激昂'], ['bl', '轻快'], ['bc', '平静'], ['rand', '随机']]) { const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = t; b.dataset.k = k; b.style.marginLeft = '4px'; b.onclick = () => { localStorage.setItem('xsyz-bgmBattle', k); sync(); try { BGM.battleChoice(); } catch (e) {} }; bs.push(b); row.appendChild(b); } sync(); d.appendChild(row); }
       d.appendChild(mkSlider('音效', () => SFX.vol, v => { SFX.vol = v; }, () => { if (SFX.on) SFX.play('pick'); }));
       const mkToggle = (name, key) => {
         const row = document.createElement('div'); row.className = 'pxrow';

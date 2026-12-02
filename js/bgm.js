@@ -1,6 +1,6 @@
 /* 12/02 BGM：非战斗保留原 art/bgm/*.mp3；战斗 5 首采用截然不同的调式、节拍、音色与律动 */
 (() => {
-  const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3' };
+  const MP3 = { t1: 'art/bgm/t1.mp3', u1: 'art/bgm/u1.mp3', h1: 'art/bgm/h1.mp3', k1: 'art/bgm/k1.mp3', bh: 'art/bgm/b_hot.m4a', bl: 'art/bgm/b_light.m4a', bc: 'art/bgm/b_calm.m4a' };   /* 12/02 Gemini 战斗曲（单声道 40k 压小），设置里可选 */
   const SCENE = { title: 't1', prep: 't1', battle: null };
   const N = {
     C2:65.41, Cs2:69.30, Db2:69.30, D2:73.42, Eb2:77.78, E2:82.41, F2:87.31, Fs2:92.50, G2:98.00, Gs2:103.83, Ab2:103.83, A2:110.00, Bb2:116.54, B2:123.47,
@@ -180,7 +180,8 @@
   window.BGM = {
     play(id, ms) { outMs = ms || 600; want = id || null; start(); },
     scene(s) { if (s in SCENE) this.play(SCENE[s]); },
-    battle(st, isBoss) { const id = isBoss ? 'bt5' : st <= 2 ? 'bt1' : st <= 4 ? 'bt2' : st <= 6 ? 'bt3' : 'bt4'; ph2 = false; this.play(id, 500); },
+    battle(st, isBoss) { const pick = localStorage.getItem('xsyz-bgmBattle') || 'chip', G3 = ['bh', 'bl', 'bc'], gm = pick === 'rand' ? G3[Math.random() * 3 | 0] : G3.includes(pick) ? pick : null; const id = isBoss ? 'bt5' : gm || (st <= 2 ? 'bt1' : st <= 4 ? 'bt2' : st <= 6 ? 'bt3' : 'bt4'); ph2 = false; this.play(id, 500); },
+    battleChoice() { if (cur && /^bt[1-4]$|^b[hlc]$/.test(cur)) this.battle(+(window.BATTLE && BATTLE.g && BATTLE.g() && BATTLE.g().st) || 1, false); },
     phase2(on) { const v = !!on; if (ph2 === v) return; ph2 = v; if (cur === 'bt5') runChip('bt5'); },
     duck(on) { ducked = !!on; if (au) fade(au, mp3Target(), 300); if (CHIP[cur]) syncChip(300); },
     get vol() { return vol; },
