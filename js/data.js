@@ -1017,3 +1017,7 @@ DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b
  ['bookworm','博览群书','收集探索','收集30种技能书','bookworm',5]];
  for(const[id,name,group,how,flag,reward]of list)DATA.titles.push({id,name,group,how,reward,icon:'rookie',fx:{},d:'成就纪念称号 · 无数值加减',need:r=>!!r.ach?.[flag]});
 })();
+
+/* 跨页面共用的故事与无尽称号。 */
+for(const[id,name,how]of [['hero37','第37位勇者','遇到笔记、存档幽灵与墓碑'],['metauthor','见过作者的人','遇到非常稀有的作者奇遇']])DATA.titles.push({id,name,how,group:'收集探索',icon:'curious',reward:5,fx:{},d:'故事纪念称号',need:r=>!!r.eventStory?.[id]});
+DATA.titles.push({id:'endlesswalker',name:'无尽行者',how:'无尽模式守住第30波',group:'战斗挑战',reward:10,icon:'gale',fx:{},d:'踏过深渊30层的纪念',need:()=>Number(JSON.parse(localStorage.getItem('xsyz-challenges')||'{}').endless||0)>=30});

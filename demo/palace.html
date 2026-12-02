@@ -364,7 +364,7 @@ const NPC = [
   { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
   { id: 's4', name: '士兵丁', x: 742, y: 995, kind: 'guard', av: PORT.guard, lines: ['屏幕那一边，大概没有哥布林吧。', '要不要给他刻个名字在墙上？'] },
   { id: 's5', name: '士兵戊', x: 380, y: 1100, kind: 'guard', av: PORT.guard, lines: ['别看我，看前面。', '公主殿下在上面等您。'] },
-  { id: 's6', name: '竞技教官', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想比比身手？每日挑战和无尽模式在这儿。', '竞技场不带局外加成，全看你的本事。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技教官','竞技场'] }
+  { id: 's6', name: '竞技教官', x: 742, y: 890, kind: 'guard', av: PORT.guard, lines: ['想守住更多波敌人？无尽模式在这儿。', '勇者、武器、装备和皇宫强化都会带进去。'], challenge: true, up: 'challenge', upName: '竞技场', tag: ['竞技教官','竞技场'] }
 ];
 
 const PORTAL = { id: 'portal', x: 878, y: 300, r: 62, ring: 0, done: 0, glow: 0, tag: ['出发'], lines: ['走进来，选章节和难度，就能出发。'] };
@@ -956,42 +956,14 @@ function drawAnim(pool, id, done) {
   step();
 }
 
-function challengePanel() {
-  const list = openPanel('竞技场');
-  const date = CHALLENGE.date(), records = CHALLENGE.records(), best = records[date];
-  for (const [mode, name, desc] of [
-    ['daily', '每日挑战', date + ' · 种子 ' + CHALLENGE.seed(date) + ' · 固定勇者与起手剑，无局外数值加成，只记成绩。'],
-    ['endless', '无尽模式', '循环战斗，不提供局外数值加成，只记最远波数。']
-  ]) {
-    const row = document.createElement('div');
-    row.className = 'up';
-    const text = document.createElement('div'), title = document.createElement('b'), note = document.createElement('small');
-    title.textContent = name;
-    note.textContent = desc;
-    text.append(title, note);
-    const score = document.createElement('small');
-    score.textContent = mode === 'endless'
-      ? '本档最远：' + (records.endless || 0) + ' 波'
-      : best ? '本档最佳：' + (best.win ? '通关' : '第 ' + best.stage + ' 站') + ' · 击杀 ' + best.kills + ' · ' + Math.floor(best.time) + ' 秒' : '本档今日还没有成绩';
-    text.appendChild(score);
-    const go = document.createElement('button');
-    go.textContent = '开始挑战';
-    go.onclick = () => {
-      if (!GAME) { msg = '（demo 里不可用）'; msgT = 2; return; }
-      parent.postMessage('challenge:' + mode, location.origin);
-    };
-    row.append(text, go);
-    list.appendChild(row);
-  }
-}
+function challengePanel(){const list=openPanel('无尽模式'),records=CHALLENGE.records(),row=document.createElement('div');row.className='up';const text=document.createElement('div');text.innerHTML='<b>无尽模式</b><small>继承皇宫全部养成；每波免费选卡，无商店和铜钱，每6波换图。</small><small>本档最远：'+(records.endless||0)+'波</small>';const go=document.createElement('button');go.textContent='开始无尽';go.onclick=()=>{if(!GAME){msg='（demo里不可用）';msgT=2;return;}parent.postMessage('challenge:endless',location.origin);};row.append(text,go);list.append(row);}
 
 function advPanel() {
   const L = openPanel('冒险录');
   try { PROGRESS.sync(); } catch (e) {}
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
   const log = read('xsyz-log', []), hw = read('xsyz-hw', {}), rec = read('xsyz-rec', {});
-  const date = CHALLENGE.date(), chRec = CHALLENGE.records(), daily = chRec[date];
-  const dailyTxt = daily ? (daily.win ? '通关' : '第 ' + daily.stage + ' 站') + ` · 击杀 ${daily.kills}` : '今日未挑战';
+  const chRec=CHALLENGE.records();
   const cntH = {};
   for (const x of log) cntH[x.heroName || x.hero] = (cntH[x.heroName || x.hero] || 0) + 1;
   const fav = Object.entries(cntH).sort((a, b) => b[1] - a[1])[0]?.[0] || '暂无';
@@ -1014,7 +986,7 @@ function advPanel() {
       <div class="statCell"><span>单局最高伤害</span><b>${Math.round(rec.maxDamage || 0).toLocaleString()}</b></div>
       <div class="statCell"><span>图鉴完成度</span><b>${rec.codex?.percent || 0}%（${rec.codex?.got || 0}/${rec.codex?.tot || 0}）</b></div>
       <div class="statCell"><span>无尽最远</span><b>${chRec.endless || 0} 波</b></div>
-      <div class="statCell"><span>今日挑战</span><b>${dailyTxt}</b></div>
+
     </div>
     <div class="sec">勇者 × 武器（出发 / 通关）</div>
     <table class="advTbl"><tr><th>勇者</th><th>武器</th><th>出发 / 通关</th></tr>${hwRows}</table>
@@ -1076,7 +1048,7 @@ function guidePanel() {
     ['大法师 · 技能书', '配置开局携带的技能书（最多解锁 3 格，每格单独强化可带品阶）；可在书库购买局内见过的初阶书，或抽取中阶 / 高阶书。'],
     ['卫队长 · 战斗训练与兵器库', '「战斗训练」提升闪避、力道、暴击、出手速度、开局五维与四类数量强化；「兵器库」出售 6 部位三流派永久装备及一至三阶强化石。'],
     ['大臣 · 经济强化', '提升开局铜钱、商店折扣、货架、幸运、重投、宝箱、成长、贪婪、排除、水晶收成、熟客与血瓶常备；各强化均支持免费洗点。'],
-    ['士兵 · 竞技场', '提供「每日挑战」与「无尽模式」，不带局外数值加成，纯粹检验操作与搭配实力。'],
+    ['士兵 · 竞技场', '提供无尽模式，继承皇宫养成；免费选卡成长，每6波轮换战场。'],
     ['时空门 · 出发', '走进时空门打开世界地图，选择章节与难度（怪更多 / 更痛 / 命更少）后正式出发冒险。'],
     ['高塔传送阵 · 前往高塔', '站上传送阵前往高塔，可在高塔祭坛切换不同的勇者角色。'],
     ['左侧功能按钮', '「勇者属性」查看综合数值并穿戴/强化/重铸/分解永久装备；「冒险录」查看战绩与战报；「图鉴」查看收集；「称号」切换佩戴称号。']

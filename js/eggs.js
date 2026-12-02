@@ -7,6 +7,7 @@
     { id: 'rail', where: '高塔', name: '栏杆边的黑烟', say: '远处的森林里，几缕黑烟正在升起……', text: '站在栏杆边往远处看，森林里有几处黑烟。那是哥布林的营地。' },
     { id: 'throne', where: '宫殿', name: '垫子下的纸条', say: '王座的垫子下面，压着一张纸条。', text: '国王的字迹：「公主要是问起，我没有来过这里。」' },
     { id: 'cat', where: '宫殿', name: '门缝里的钱袋', say: '一小袋铜钱，被从门缝底下推了进来。', text: '一只布偶猫在门外蹭了蹭，把一袋铜钱从门缝底下推了进来。', coin: 15 }];
+LIST.push({id:'author',where:'奇遇',name:'作者',say:'咦？你怎么跑到这里来了？',text:'像素森林里的现代电脑桌，背后坐着正在修bug的作者。',bonus:true});
   const get = () => { try { return JSON.parse(localStorage.getItem('xsyz-eggs') || '{}'); } catch (e) { return {}; } };
   const sfx = () => localStorage.getItem('xsyz-sfx') !== '0';
   let AC; function tone(f, d, t, v) { if (!sfx()) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const a = AC, o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .02); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(a.destination); o.start(s); o.stop(s + d + .05); } catch (e) {} }

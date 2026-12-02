@@ -846,8 +846,8 @@
     const AT = Object.entries(S.attrs || {}).map(([k, v]) => `${(DATA.attrs.find(a => a.id === k) || {}).name || k} ${v}`).join('　');
     const VS = r.vs || { combo: r.combo || 0, taken: r.taken || 0, lv: r.lv || 1, xp: r.xp || 0, sk: (S.slots || []).filter(Boolean).slice(0, 3).map(s => ({ name: (DATA.skills[s.id] || {}).name || s.id, L: s.lv || 1, p: Math.min(1, ((s.xp || 0) % 20) / 20) })) };
     bx.classList.toggle('rLose', !r.win); bx.classList.add('rNew', 'fc');   // 12/02 结算页改红白机（勇者斗恶龙）窗口风格
-    bx.innerHTML = `<div class="rHead"><h2 id="rTitle">${r.challenge ? '挑战结束' : r.win ? '第一章 · ' + ((DATA.chapters[0] || {}).name || '精灵森林') + ' 通关' : '勇者倒下了'}</h2>${rspr(r.win ? 'seal_win' : 'seal_lose', 54)}<div class="rTag">${H ? H.name : ''} · ${W.name || ''}${r.challenge ? ' · 挑战' : ' · 第一章'}</div><div class="rRank rRankWait">${rspr('rank' + rank, 64)}<b>${RN}</b></div></div>
-      <p id="rMsg">${r.win ? '哥布林皇帝倒下了，精灵森林重新安静下来。' : '眼前一黑……回到皇宫，变强之后再来。'}</p>
+    bx.innerHTML = `<div class="rHead"><h2 id="rTitle">${r.challenge ? '无尽挑战结束' : r.win ? '第一章 · ' + ((DATA.chapters[0] || {}).name || '精灵森林') + ' 通关' : '勇者倒下了'}</h2>${rspr(r.win ? 'seal_win' : 'seal_lose', 54)}<div class="rTag">${H ? H.name : ''} · ${W.name || ''}${r.challenge ? ' · 无尽' : ' · 第一章'}</div><div class="rRank rRankWait">${rspr('rank' + rank, 64)}<b>${RN}</b></div></div>
+      <p id="rMsg">${r.endlessReached?'坚持到第 '+r.endlessReached+' 波 · 守住 '+r.endlessWave+' 波 · 历史最佳 '+r.endlessBest+' 波':r.win ? '哥布林皇帝倒下了，精灵森林重新安静下来。' : '眼前一黑……回到皇宫，变强之后再来。'}</p>
       <div class="rGrid rG7"><div><small>用时</small><b>${mmss(r.time)}</b></div><div><small>击倒</small><b data-n="${r.kills || 0}">0</b></div><div><small>最高连击</small><b data-n="${VS.combo || 0}">0</b></div><div><small>铜钱</small><b data-n="${S.coins || 0}">0</b></div><div><small>水晶</small><b data-n="${r.cry || 0}" data-p="+">+0</b></div><div><small>等级</small><b>Lv ${r.lv || 1}</b></div>${r.win ? `<div><small>受到伤害</small><b data-n="${VS.taken || 0}">0</b></div>` : `<div class="rProg"><small>进度</small><i><em data-w="${Math.round(prog * 100)}" style="width:0"></em></i><span>${pTxt}</span></div>`}</div>
       ${(() => { let ht = 0; try { ht = Object.values(JSON.parse(localStorage.getItem('xsyz-heat') || '{}')).reduce((a, b) => a + (+b || 0), 0); } catch (e) {}
         const ks = Math.round((r.kills || 0) * 2), ts = r.win ? Math.max(0, 1800 - Math.round(r.time || 0)) : Math.round((r.time || 0) * .5), ns = Math.max(0, 500 - Math.round(VS.taken || 0)), dm = +(1 + ht * .1).toFixed(1), totSc = Math.round((ks + ts + ns) * dm);
@@ -938,8 +938,8 @@
         openPalacePrep(tab, f);
         return;
       }
-      if (typeof e.data === 'string' && ['challenge:daily', 'challenge:endless'].includes(e.data)) {
-        const begin = () => { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; BATTLE.stop(); BATTLE.clearSave(); const mode = e.data.split(':')[1], date = CHALLENGE.date(); const build = { hero: 'm', weapon: 'sword', book1: DATA.weapons.sword.start || 'sword', challenge: { mode, date, seed: CHALLENGE.seed(date) } }; refocus(); startBattle(build, true, true); };
+      if (typeof e.data === 'string' && e.data==='challenge:endless') {
+        const begin = () => { removeEventListener('message', on); f.style.display = 'none'; f.src = 'about:blank'; BATTLE.stop(); const chosen={...build(),...ENDLESS.build()}; refocus(); startBattle(chosen, true, true); };
         if (BATTLE.loadSave()) confirmBox('开始挑战？', '当前冒险将被挑战替换。挑战只记录成绩，不提供局外数值加成。', '开始挑战', false, begin);
         else begin();
         return;
@@ -975,7 +975,7 @@
     f.src = 'demo/palace.html?game&cry=' + (r.cry || 0) + '&cont=' + (r.cont || 0) + '&h=' + (store.get('hero') || 'm') + '&L=' + encodeURIComponent(JSON.stringify(say)) + '&v=' + Date.now();   /* 11/24 死后回宫殿（塔顶开场只在第一次） */ f.style.display = 'block'; f.onload = () => { try { f.contentWindow.focus(); } catch (e) {} };
     f.dataset.pal = f.src.replace(/&v=\d+$/, ''); hubMsgs(f, go); }
   function again() { BATTLE.stop(); overlay('result', false); const r = lastRes || {};
-    if(r.challenge)return startBattle({hero:'m',weapon:'sword',book1:DATA.weapons.sword.start||'sword',challenge:r.challenge},true,true);
+    if(r.challenge?.mode==='endless')return startBattle({...build(),...ENDLESS.build()},true,true);
     if (!r.cont) return playTower(r, () => startBattle(palaceBuild()));
     playTower(r, () => { const s = r.cont && BATTLE.loadSave(); if (s) mapFall(s.RUN || s.opt.build || s.opt, () => { HC = {}; BATTLE.start(Object.assign({}, s.opt, { resume: s, cont: 1, drop: 1 })); show('battle'); for (const id of ['levelup', 'pause', 'result', 'camp']) overlay(id, false); }); else startBattle(palaceBuild()); }); }
   // 11/22 切走自动暂停：只在正中间显示一个暂停图标（点一下 / 按任意键继续）；按 P 或点右上角才进备战页
