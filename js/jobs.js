@@ -1,6 +1,6 @@
 // 职业书保留原技能对象；只有整本完成才累计职业进度。
 window.JOBS = (() => {
-  const PROGRESS_MAX = 40, TRAINING_XP = 20;
+  const PROGRESS_MAX = 28, TRAINING_XP = 20;
   const order = ['sword', 'spear', 'bow', 'staff', 'gun', 'common', 'tome', 'scythe'];
   const careers = {
     sword: ['疾风剑士', '首次命中追加一道4伤风刃并叠1层破绽'],
@@ -80,7 +80,7 @@ window.JOBS = (() => {
     return book;
   }
   function swap(book, i, j) { if (!book.job || !book.job.children[i] || !book.job.children[j]) return false; for (const a of [book.job.children, book.job.origins]) [a[i], a[j]] = [a[j], a[i]]; book.id = book.job.children[0].id; return true; }
-  const manuals = { training: { name: '修炼手册', desc: '选择一个未满级技能，熟练度+20', price: 34 }, master: { name: '大师手册', desc: '选择一个未满级技能，直接升1级（最高Lv7）', price: 52 } };
+  const manuals = { training: { name: '练习手册', desc: '选择一个未满级技能，熟练度+20', price: 34 }, master: { name: '大师手册', desc: '选择一个未满级技能，直接升1级（最高Lv7）', price: 52 } };
   function applyManual(type, skill) { if (!manuals[type] || !skill || skill.job || level(skill) >= 7) return false; skill.xp = type === 'training' ? Math.min(DATA.prof[6], (skill.xp || 0) + TRAINING_XP) : DATA.prof[Math.min(6, level(skill))]; return true; }
   function normalize(r) { for (const b of books(r)) if (b.job) { b.job.origins ||= b.job.children.map(s => family(DATA.skills[s.id])); b.job.progress = Math.min(PROGRESS_MAX, Math.max(0, b.job.progress || 0)); } r.careerCount = Math.max(r.careerCount || 0, books(r).reduce((n, b) => n + (b.job ? b.job.final ? 2 : 1 : 0), 0)); r.finalCareer ||= books(r).some(b => b.job?.final); }
   return { PROGRESS_MAX, TRAINING_XP, careers, finals, key, family, leaves, books, skills, level, name, desc, refs, finalKey, hasFinal, canPair, merge, swap, manuals, applyManual, normalize };
@@ -145,7 +145,7 @@ JOBS.combat = A => {
   const displacement = c => !!(c.S.displacement || c.S.moveSkill || ['spear','drill','leap','knightcharge','returningthrust'].includes(c.sk.id));
   function begin(book, sk, index, release, a) {
     const c = { book, sk, S: DATA.skills[sk.id], index, release, a, family: book.job?.origins[index], start: { x: H().x, y: H().y } };
-    c.color=book.job?.final?'#ffd36a':({sword:'#83ed8a',spear:'#72d9ff',bow:'#e5edff',staff:'#ff8af2',gun:'#70f2ff',common:'#ffd46e'}[c.family]||null);
+    c.color=book.job?.final?'#ffd36a':({sword:'#83ed8a',spear:'#72d9ff',bow:'#e5edff',staff:'#ff8af2',gun:'#70f2ff',tome:'#fff2a6',scythe:'#c87dff',common:'#ffd46e'}[c.family]||null);
     if (c.S.w === 'staff') { const e = element(sk.id); if (e !== 'arcane') G().lastElement = e; }
     if (c.family === 'staff' && element(sk.id) === 'arcane') { c.arcaneElement = ['fire','ice','lightning'][(R().elementCycle || 0) % 3]; R().elementCycle = (R().elementCycle || 0) + 1; }
     c.arrowElement = c.S.w === 'bow' ? H().jobArrowElement : null;
@@ -213,6 +213,7 @@ JOBS.combat = A => {
     for(const q of nearby(z,n,80))if(G().t-(q.infectedAt??-99)>=3){q.infectedAt=G().t;q.curseT=4;q.curseN=Math.max(1,q.curseN||0);if(R().weapon==='scythe'&&R().eq?.main?.t===3)extra(q,5,c.sk.id,'magic');}
   }
   function judgment(z,c){
+    if(G().t-(z.judgmentPopAt??-99)>=.45){z.judgmentPopAt=G().t;A.num?.(z,'审判!','#ffe078');}
     const amount=6*(has('gun|tome')&&H().jobCombo>=10?1.5:1),radius=has('tome|tome')?38:0;
     fx(z,'#fff0b0',radius||18);
     extra(z,amount,c.sk.id,'magic',true);
@@ -220,13 +221,14 @@ JOBS.combat = A => {
     if(equipped('tome'))A.heal(H().maxHp*.005*(1+.5*oath('mark_tome')));
     if(has('tome|scythe')&&z.curseT>0)spread(z,c);
   }
-  function mark(kind,z,c=context()) {
+  function mark(kind,z,c=context(),dur) {
     if(z.dead)return false;
-    if(kind==='frost')return A.status(z,{slow:1},0);
+    if(kind==='slow'||kind==='frost'){A.status(z,{slow:1},0);return true;}
+    if(kind==='bleed'){A.status(z,{bleed:1},Math.max(1,A.skillDamage?.(c.S,c.sk)||c.S?.dmg||1));z.bleedT=Math.max(z.bleedT||0,dur||3);return true;}
     if(kind==='prey'){const count=has('bow|bow')?2:1;const current=live().filter(q=>q!==z&&q.preyT>0).sort((a,b)=>(a.preyAt||0)-(b.preyAt||0));while(current.length>=count){const old=current.shift();old.preyT=0;old.preyN=0;}z.preyAt=G().t;}
     const fields=markFields[kind];if(!fields)return false;
     const [n,t]=fields,max=kind==='break'&&has('sword|sword')||kind==='judgment'&&has('tome|tome')?5:3;
-    if((z[n]||0)>=max){z[n]=0;z[t]=0;if(kind==='judgment')judgment(z,c);else {fx(z);extra(z,6,c.sk.id,kind==='curse'?'magic':'phys',true);}}
+    if((z[n]||0)>=max-(kind==='judgment'?1:0)){z[n]=0;z[t]=0;if(kind==='judgment')judgment(z,c);else {fx(z);extra(z,6,c.sk.id,kind==='curse'?'magic':'phys',true);}}
     else {z[n]=(z[n]||0)+1;z[t]=kind==='imbalance'?Math.min(4.5,2.5+1.5*oath('mark_spear')):4;
       if(R().eq?.main?.t===2&&c.S?.w===R().weapon)z[t]+=.5;
     }
@@ -235,6 +237,7 @@ JOBS.combat = A => {
   function detonate(kind,z,c=context()) {
     if(kind==='break'){if(z.breakN)burst(c,z);return;}
     const fields=markFields[kind];if(!fields||!z[fields[0]]||!(z[fields[1]]>0))return;
+    if(kind==='imbalance')extra(z,8*(1+.2*oath('mark_spear')),c.sk.id,'phys',true);
     if(kind==='curse')spread(z,c);
     z[fields[0]]=0;z[fields[1]]=0;fx(z,kind==='judgment'?'#fff0b0':'#bfe8ff',30);
     if(kind==='judgment') {if(has('tome|scythe')&&z.curseT>0)spread(z,c);return;}

@@ -165,7 +165,7 @@
           + `<div class="cxbSec"><b>基础数值</b><div class="cxbStats"><span>伤害 <em>${S.dmg}</em></span><span>间隔 <em>${cyc}s</em></span><span>射程 <em>${S.rg || 200}</em></span><span>命中 <em>${hits}次</em></span></div></div>`
           + `<div class="cxbSec"><b>出招方式</b><p>${S.brief || S.desc}</p></div>`
           + `<div class="cxbSec"><b>特殊效果</b><p>${linkTerms(S.desc)}</p></div>`
-          + `<div class="cxbSec"><b>修炼效果</b><div class="cxbLvs">${lvs}</div></div>`;
+          + `<div class="cxbSec"><b>熟练效果</b><div class="cxbLvs">${lvs}</div></div>`;
       };
       const showDetail = (id, openSheet) => {
         const S = DATA.skills[id]; if (!S) return;
@@ -292,7 +292,7 @@
       // 11/23 简介固定在面板右边，默认选中第一个
       const show = e => { const side = document.querySelector('.cxside'); if (!e || !side) return; d.querySelectorAll('.fig.sel').forEach(x => x.classList.remove('sel')); e.classList.add('sel');
         if (e.classList.contains('lock')) { side.innerHTML = '<div class="cxbig"></div><b>？？？</b><p>还没遇到过这个敌人。</p>'; return; } const k = e.dataset.k, T = DATA.enemies[k], H = DATA.heroes.find(h => h.id === k), cv = e.querySelector('canvas');
-        side.innerHTML = `<div class="cxbig"></div><b>${e.querySelector('b').textContent}</b>` + (H ? `<p>${H.desc || ''}</p><p class="g">◆ ${H.pn ? H.pn + ' · ' : ''}${H.perk}</p>` : T ? `<p>${T.boss ? '首领' : T.ranged ? '远程' : '近战'} · ${T.dtype === 'magic' ? '魔法' : '物理'}伤害</p><div class="st"><span>生命 <i>${T.hp}</i></span><span>伤害 <i>${T.dmg}</i></span><span>移速 <i>${T.spd}</i></span><span>物防 <i>${T.pdef || 0}</i></span><span>魔防 <i>${T.mdef || 0}</i></span></div>` : `<p>${INFO[k] || ''}</p>`);
+        side.innerHTML = `<div class="cxbig"></div><b>${e.querySelector('b').textContent}</b>` + (H ? `<p>${H.desc || ''}</p><p class="g">◆ ${H.pn ? H.pn + ' · ' : ''}${H.perk}</p>` : T ? `<p>${DATA.enemyTrait(T)}</p><p>${T.boss ? '首领' : T.ranged ? '远程' : '近战'} · ${T.dtype === 'magic' ? '魔法' : '物理'}伤害</p><div class="st"><span>生命 <i>${T.hp}</i></span><span>伤害 <i>${T.dmg}</i></span><span>移速 <i>${T.spd}</i></span><span>物防 <i>${T.pdef || 0}</i></span><span>魔防 <i>${T.mdef || 0}</i></span></div>` : `<p>${INFO[k] || ''}</p>`);
         if (cv) { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; c2.style.height = Math.min(150, parseFloat(cv.style.height) * 1.5) + 'px'; side.querySelector('.cxbig').appendChild(c2); const a = anims.find(x => x.c === cv); for(let i=anims.length-1;i>=0;i--)if(!anims[i].c.isConnected)anims.splice(i,1); if (a) {const preview={ c: c2, fr: a.fr, i: a.i, below: a.below };anims.push(preview);draw(preview);} } };
       d.addEventListener('click', ev => show(ev.target.closest('.fig')));
       for (const [k, n, note] of [['gob_thief', '小咕噜', '小偷'], ['gob_merchant', '矮人商人', '商人'], ['guard', '王国卫兵', '守卫'], ['wizard', '大法师', '王国'], ['minister', '大臣', '王国']]) add(null, [], n, note, 'blue', note, k);   // 11/24 底座：勇者金、NPC 蓝、怪物灰   // 11/23 NPC 也进图鉴
@@ -400,7 +400,7 @@
         ['铜钱和奇遇', `· 铜钱是局内货币，掉在地上要走过去捡。放太久会被小咕噜偷走——撞到它能抢回来。<br>· 站与站之间能逛商店：买技能书、宝物、印记，还能换水晶。<br>· 路上会遇到奇遇：坏掉的街机、小咕噜的赌局、精灵、旅商……有赚有赔。`],
         ['回血', `· 打怪偶尔掉<b>小血瓶</b>，精英和小首领掉得多：走过去自动喝，回 8% 生命，12 秒后消失。<br>· 站末的矮人商人卖<b>回血药水</b>，买了立刻回 35% 生命。<br>· 站末掉落里的<b>烤肉</b>回 40% 生命；路线选「休整」也能回血。<br>· 第 8 站的泉水能回一次血。`],
         ['装备和附魔', `· 暂停页的「装备」里：主手是这局的兵器（只能升阶，换不了系），另有头盔、铠甲、腰带、鞋子、配饰。<br>· 装备打完一站偶尔掉落，点物品栏里的装备就能换上。<br>· <b>附魔石</b>拖到主手兵器上，随机加一个词条；词条满了再拖会提升已有词条。两颗低阶能合成一颗中阶。<br>· 通关时装备自动卖成水晶，死了全丢。`],
-        ['符文和修炼', `· 打烂木桶、木箱、箭塔偶尔掉<b>符文</b>，走过去捡起，头上会显示 10 秒的增益。<br>· 一站打完，公主露米娜会帮你<b>修炼</b>：三个光球选一个，加属性；有多次修炼时，拿完一个 2 秒后自动出下一组。<br>· 站在刷新水晶上可以换一组光球。`],
+        ['符文和赐福', `· 打烂木桶、木箱、箭塔偶尔掉<b>符文</b>，走过去捡起，头上会显示 10 秒的增益。<br>· 一站打完，公主露米娜会帮你<b>赐福</b>：三个光球选一个，加属性；有多次赐福时，拿完一个 2 秒后自动出下一组。<br>· 站在刷新水晶上可以换一组光球。`],
         ['结算和评级', `· 一局结束会出结算页：用时、击倒、构筑、每个技能的伤害占比。<br>· 评级：通关按用时，15 分钟内「传说」，25 分钟内「英雄」，再慢「勇者」；没通关时打到第 6 站以上是「勇者」，其余「见习」。<br>· 「继续游戏」回到皇宫：通关后以后从这里去下一章，失败后可以用水晶强化，再从精灵森林重新开始。`]];
       const bar = document.createElement('div'); bar.className = 'cxtop'; const box = document.createElement('div'); box.className = 'hbox';
       if (window.LUMINA_AI) {

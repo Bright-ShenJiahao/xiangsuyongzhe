@@ -967,3 +967,22 @@ DATA.terms = [
   for(const id of ['u_fist','u_rift','u_ring','u_venom','u_wall'])Object.assign(DATA.skills[id],{wu:.45,rc:.45});
   for(const id of ['u_titan','u_stomp','u_daggers','u_plague','u_bulwark'])Object.assign(DATA.skills[id],{wu:.55,rc:.55});
 })();
+
+/* Positive weaknesses only; no additional resistance dimensions. */
+DATA.chapters[0].profScale=1;
+for(const [id,weak] of Object.entries({gob_ghost:['圣光'],skeleton:['圣光'],gob_necro:['圣光'],gob_troll:['火'],wolf_free:['火'],gob_rock:['雷','刺'],gob_shield:['雷','刺'],gob_mage:['斩','射'],gob_shaman:['斩','射']}))DATA.enemies[id].weak=weak;
+DATA.enemyTrait=T=>[(T.res==='iron'?'硬甲':T.res==='magic'?'魔抗':T.res==='spirit'?'灵体':T.pdef>=6?'高物防':T.ranged?'远程攻击':'近身攻击'),T.weak?.length?'弱'+T.weak.join('/'):''].filter(Boolean).join(' · ');
+DATA.skills.frost_arrow.dt='phys';DATA.skills.rolling_pipe.dt='magic';
+(() => {
+ const fmt=n=>Number(n.toFixed(2)),s=DATA.skills;
+ s.u_venom.brief=`毒镖直伤${fmt(s.u_venom.dmg)}，附带持续毒伤`;
+ s.u_venom.desc=`扇形7镖，同目标最多1镖直伤${fmt(s.u_venom.dmg)}；中毒6跳各${fmt(s.u_venom.dmg*2/3)}，间隔0.5秒；移动时每跳额外${fmt(s.u_venom.dmg/3)}。`;
+ s.huntingblade.brief=`连续3斩，每斩${fmt(s.huntingblade.dmg)}伤`;
+ s.huntingblade.desc=`连续3次追猎斩，每次基础${fmt(s.huntingblade.dmg)}伤；首击挂破绽，收尾对破绽目标追加${fmt(s.huntingblade.dmg*2)}伤。`;
+ s.sworddomain.brief=`剑阵每跳${fmt(s.sworddomain.dmg)}伤，结束飞剑`;
+ s.sworddomain.desc=`剑阵持续3秒，每0.25秒造成${fmt(s.sworddomain.dmg)}基础伤害；结束向四周放12道飞剑，每道${fmt(s.sworddomain.dmg*7/4)}伤。`;
+ s.gravitywell.brief=`引力井每跳${fmt(s.gravitywell.dmg)}伤，结束塌缩`;
+ s.gravitywell.desc=`引力井持续2秒，每0.25秒造成${fmt(s.gravitywell.dmg)}基础伤害；结束塌缩造成${fmt(s.gravitywell.dmg*4)}基础伤害。`;
+ s.mirrorbarrage.brief=`三面镜影，每弹${fmt(s.mirrorbarrage.dmg)}伤`;
+ s.mirrorbarrage.desc=`三面镜影持续3秒，每0.25秒各发1枚${fmt(s.mirrorbarrage.dmg)}伤魔弹；结束在敌群处爆发${fmt(s.mirrorbarrage.dmg*9)}基础伤害。弹幕共享同目标36次上限。`;
+})();

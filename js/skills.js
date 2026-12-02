@@ -485,9 +485,9 @@ window.SKILLS = (A) => {
         shoot({ x: h.x, y: h.y - 16 * K, a, v: dist0 / Math.max(.08, travel), life: travel, r: 10, pierce: 999, d: 0, sid: c.sid, look: 'frostarrow',
           onEnd: () => {
             actor({ kind: 'frost_burst', sid: c.sid, x: pt.x, y: pt.y, r, T: .38 });
-            hitAll(z => inCircle(z, pt, r), c.d, Object.assign({ sid: c.sid, dt: 'magic', kb: 8, slow: slowN, slowP: [.35, 2] }, grp ? { hitGroup: grp } : {}));
-            zone({ x: pt.x, y: pt.y, r, T: 2, every: .5, d: c.d * .28, sid: c.sid, look: 'frostmist', o: Object.assign({ dt: 'magic', slow: 1, slowP: [.3, .6] }, grp ? { hitGroup: grp + '_m' } : {}),
-              end: c.L >= 7 ? z0 => { actor({ kind: 'frost_burst', sid: c.sid, x: z0.x, y: z0.y, r: r * 1.1, T: .35 }); hitAll(q => inCircle(q, z0, r * 1.1), c.d * .9, { sid: c.sid, dt: 'magic', kb: 12, extra: true }); } : null });
+            hitAll(z => inCircle(z, pt, r), c.d, Object.assign({ sid: c.sid, dt: 'phys', kb: 8, slow: slowN, slowP: [.35, 2] }, grp ? { hitGroup: grp } : {}));
+            zone({ x: pt.x, y: pt.y, r, T: 2, every: .5, d: c.d * .28, sid: c.sid, look: 'frostmist', o: Object.assign({ dt: 'phys', slow: 1, slowP: [.3, .6] }, grp ? { hitGroup: grp + '_m' } : {}),
+              end: c.L >= 7 ? z0 => { actor({ kind: 'frost_burst', sid: c.sid, x: z0.x, y: z0.y, r: r * 1.1, T: .35 }); hitAll(q => inCircle(q, z0, r * 1.1), c.d * .9, { sid: c.sid, dt: 'phys', kb: 12, extra: true }); } : null });
           } });
       };
       const p0 = dense(55, 220) || (near() && { x: near().x, y: near().y }) || P(H().x, H().y, c.a, 130);
