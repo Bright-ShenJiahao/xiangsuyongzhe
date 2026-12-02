@@ -2356,3 +2356,54 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #prep .pnHead .pnName span { font-size: 14px; color: #5a4020; }
 #prep .pnHead .hquote { font-size: 13px; color: #7a6040; font-style: italic; }
 @media (orientation: portrait), (max-width: 760px) { #prep .pnHead { padding: 6px 10px; } #prep .pnHead .pnName h5 { font-size: 20px !important; } #prep .pnHead .pnName span, #prep .pnHead .hperk { font-size: 12px !important; } #prep .pnHead .hquote { font-size: 11px; } }
+
+/* ===== 12/03 矮人商人商店重做：深棕底 + 金边，左货架 5×2 + 右详情栏 ===== */
+#camp.fshop .cbox { background: #2a1a10 !important; border: 4px solid #3a2410 !important; box-shadow: inset 0 0 0 3px #d8a840, inset 0 0 0 6px #3a2410, 0 8px 30px rgba(0,0,0,.7) !important; padding: 16px 18px 12px !important; width: min(1000px, 96vw) !important; max-width: 1000px; max-height: 94vh !important; display: flex !important; flex-direction: column; overflow: hidden !important; }
+#camp.fshop .chead { border-bottom: 3px solid #d8a840 !important; margin-bottom: 10px; flex: none; }
+#camp.fshop .chead h2 { font-family: FCPix, monospace !important; color: #ffd870 !important; text-shadow: 2px 2px 0 #1a0e06 !important; font-size: 26px !important; letter-spacing: 2px; -webkit-font-smoothing: none; }
+#camp.fshop #cCoin { box-shadow: 0 0 0 2px #d8a840 !important; }
+#camp.fshop .cbody { flex: 1 1 auto; min-height: 0; overflow: auto !important; }
+#camp.fshop .cfoot { flex: none; }
+#camp.fshop .fs2 { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+#camp.fshop .fsGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; background: #1e120a; box-shadow: inset 0 0 0 2px #5a3a1a; }
+#camp.fshop .fsCell { --cc: #c9a050; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-width: 0; aspect-ratio: 1 / 1.25; padding: 8px 4px 6px; background: url(../art/ui2/px/slot.png) center / 100% 100% no-repeat; image-rendering: pixelated; border: none; box-shadow: 0 0 0 3px var(--cc); cursor: pointer; color: #fff3d8; font: inherit; }
+#camp.fshop .fsCell.cat-book { --cc: #4a90e0; } #camp.fshop .fsCell.cat-oath { --cc: #d84040; } #camp.fshop .fsCell.cat-item { --cc: #f0c040; } #camp.fshop .fsCell.cat-sup { --cc: #50b860; } #camp.fshop .fsCell.cat-manual { --cc: #a060d8; }
+#camp.fshop .fsCell.on { box-shadow: 0 0 0 3px var(--cc), 0 0 0 6px #fff0b0, 0 0 14px 4px rgba(255,220,120,.5); z-index: 1; }
+#camp.fshop .fsCell.sold { filter: brightness(.45) saturate(.4); }
+#camp.fshop .fsIc { width: 55%; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
+#camp.fshop .fsIc > *, #camp.fshop .fdIc > * { width: 100% !important; height: auto !important; max-height: 100%; image-rendering: pixelated; object-fit: contain; }
+#camp.fshop .fsIc canvas, #camp.fshop .fdIc canvas { width: 100% !important; height: auto !important; }
+#camp.fshop .fsNm { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 13px; color: #fff3d8; text-shadow: 1px 1px 0 #1a0e06; }
+#camp.fshop .fsPr { display: flex; align-items: center; gap: 3px; font-family: FCPix, monospace; font-size: 15px; color: #ffe08a; text-shadow: 1px 1px 0 #1a0e06; white-space: nowrap; }
+#camp.fshop .fsPr em, #camp.fshop .fdPr em { font-style: normal; font-size: 11px; color: #ff5a4a; margin-left: 2px; }
+#camp.fshop .pc { display: inline-block; width: 12px; height: 12px; flex: none; background: #e8a830; box-shadow: inset 0 0 0 2px #5a3208, inset 4px 4px 0 -2px #ffe890; }
+#camp.fshop .fsDet { min-height: 320px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 26px 24px; border: 28px solid transparent; border-image: url(../art/ui2/px/panel.png) 52 fill / 26px stretch; image-rendering: pixelated; margin: -18px -10px; color: #f0e0c0; }
+#camp.fshop .fdIc { width: 72px; height: 72px; display: flex; align-items: center; justify-content: center; }
+#camp.fshop .fdNm { font-size: 19px; color: #ffe08a; text-align: center; text-shadow: 2px 2px 0 #1a0e06; }
+#camp.fshop .fdCat { font-size: 12px; padding: 1px 8px; color: #1a0e06; background: #c9a050; }
+#camp.fshop .fdCat.cat-book { background: #4a90e0; color: #fff; } #camp.fshop .fdCat.cat-oath { background: #d84040; color: #fff; } #camp.fshop .fdCat.cat-item { background: #f0c040; } #camp.fshop .fdCat.cat-sup { background: #50b860; color: #fff; } #camp.fshop .fdCat.cat-manual { background: #a060d8; color: #fff; }
+#camp.fshop .fdDesc { width: 100%; font-size: 13px; line-height: 1.55; color: #f0e0c0; text-align: left; }
+#camp.fshop .fdDesc small { display: block; margin-top: 4px; } #camp.fshop .fdDesc small.off { color: #b8a070; } #camp.fshop .fdDesc small.on { color: #90e070; }
+#camp.fshop .fdBad { width: 100%; font-size: 13px; color: #ff6a5a; }
+#camp.fshop .fdBan { width: 100%; font-size: 12px; color: #c8b088; text-align: center; } #camp.fshop .fdBan .btn { margin-top: 4px; }
+#camp.fshop .fdBuy { width: 100%; margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 2px solid #5a3a1a; }
+#camp.fshop .fdPr { display: flex; align-items: center; gap: 4px; font-family: FCPix, monospace; font-size: 20px; color: #ffe08a; } #camp.fshop .fdPr s { color: #a08060; font-size: 14px; }
+#camp.fshop .fdBtn:disabled { filter: grayscale(1) brightness(.7); cursor: default; }
+#camp.fshop .fsFoot { display: flex; justify-content: center; margin-top: 12px; }
+@media (orientation: portrait), (max-width: 760px) {
+  #camp.fshop .cbox { width: 98vw !important; max-height: 96vh !important; padding: 10px 8px 8px !important; }
+  #camp.fshop .chead h2 { font-size: 20px !important; }
+  #camp.fshop .fs2 { grid-template-columns: 1fr; gap: 8px; }
+  #camp.fshop .fsGrid { gap: 5px; padding: 6px; }
+  #camp.fshop .fsCell { aspect-ratio: 1 / 1.1; padding: 5px 2px 3px; box-shadow: 0 0 0 2px var(--cc); }
+  #camp.fshop .fsCell.on { box-shadow: 0 0 0 2px var(--cc), 0 0 0 4px #fff0b0; }
+  #camp.fshop .fsNm { display: none; }
+  #camp.fshop .fsIc { width: 62%; }
+  #camp.fshop .fsPr { font-size: 12px; }
+  #camp.fshop .fsDet { min-height: 0; margin: 0; padding: 4px 8px; border-width: 18px; border-image-width: 18px; gap: 4px; }
+  #camp.fshop .fdIc { width: 48px; height: 48px; }
+  #camp.fshop .fdNm { font-size: 16px; }
+  #camp.fshop .fsFoot { margin-top: 6px; }
+}
+#camp.fshop .fsFoot .pc, #camp.fshop .fdBuy .pc { background: #e8a830 !important; border: none !important; }
+@media (orientation: portrait), (max-width: 760px) { #camp.fshop .fsPr em { font-size: 9px; margin-left: 0; } }

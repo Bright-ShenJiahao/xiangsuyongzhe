@@ -433,7 +433,7 @@
   // ---------- 波间结算页 ----------
   // 11/22 站末整备只剩 修炼 / 商店 / 背包（技能栏 + 物品栏）。掉落自动进背包，背包满了才出「待收」页；结算只在通关 / 死亡；属性在暂停页看
   const TABS = [['shi', '待收'], ['shang', '商店'], ['ji', '背包']];
-  function open(report) { prevFill = null;
+  function open(report) { prevFill = null; fsSel = 0;
     rep = report; loot = report.loot.map(o => Object.assign({ lv: 1 }, o)); sel = null;
     if (!rep.pickOne) loot = loot.filter(o => !learn(o, true));   // 自动收进背包（装不下的留在「待收」）
     tab = report.tab==='xiu'?'ji':report.tab || (loot.length ? 'shi' : 'shang');
@@ -469,6 +469,7 @@
       if(rep.rift){RIFT_GOODS.shop(body,B().riftAPI());return;}
       const fx = B().hero().fx, pm = (1 + (fx.shop || 0)) * (1 + DATA.price.stUp * (rep.st - 1)) * (rep.disc || 1) * (1 - .03 * (r.luck || 0)) * (rep.rift ? 1 : 1);   // 每站涨 7%
       if (!r.shop) r.shop = rollShop();
+      if (rep.field) return fieldShop(body, pm, fx);   /* 12/03 矮人商人：左货架 5×2 + 右详情栏 */
       if(rep.field){const quote=document.createElement('p');quote.className='dim center';quote.textContent=r.shop.some(o=>o.sale&&!o.sold)?DATA.merchantLines.sale:DATA.merchantLines.greet[Math.floor(Math.random()*DATA.merchantLines.greet.length)];body.append(quote);}
       const g = document.createElement('div'); g.className = 'cards' + (rep.field ? ' shelf' : ''); body.appendChild(g);
       r.shop.forEach((o, i) => { const d = o.kind === 'pot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic"><img src="art/ui2/hp_vial.png" alt=""></span><b>回血药水</b><small>立刻回复 35% 生命</small><p>满血时买了也会浪费</p>`; return e; })() : o.kind === 'cry' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic"><img src="art/meta/crystal.png" alt=""></span><b>水晶 ×${o.n}</b><small>局外货币，带回宫殿用</small><p>死了也不会丢</p>`; return e; })() : o.kind === 'slot' ? (() => { const e = document.createElement('div'); e.className = 'card'; e.innerHTML = `<span class="ic">${UI.piH('slotplus')}</span><b>开第 ${r.open + 1} 格</b><small>技能栏多开一格</small><p>有铜钱随时能买</p>`; return e; })() : card(thing(o), o), basePrice = o.fixedPrice?o.price:Math.round(o.price * pm), price = o.sale ? Math.max(1, Math.round(basePrice * .6)) : basePrice;
@@ -496,6 +497,69 @@
   // 卡片：图标 · 名字 · 类别 · 分隔线 · 说明（说明区固定高度、垂直居中，按钮永远在最下面对齐）
   function card(t, o) { const d = document.createElement('div'); d.className = 'card ' + o.kind + (t.tier ? ' ct' + t.tier : ''); d.appendChild(iconEl(t)); d.insertAdjacentHTML('beforeend', `<b class="${t.tier ? 'tn' + t.tier : ''}">${t.name}</b><small>${t.sub}</small><i class="hr"></i><p class="desc" title="${String(t.desc).replace(/<br>/g, '\n').replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">${t.brief || t.desc}</p>`); return d; }
   function btnTo(d, label, fn, gold) { let f = d.querySelector('.cb'); if (!f) { f = document.createElement('div'); f.className = 'cb'; d.appendChild(f); } const b = document.createElement('button'); b.className = 'btn mini' + (gold === 'ban' ? ' ban' : gold ? ' gold' : ''); b.innerHTML = label; b.onclick = fn; f.appendChild(b); }
+  /* ---------- 12/03 矮人商人商店：左货架 5×2 + 右详情栏；点格子只选中，详情栏「购买」才扣钱 ---------- */
+  let fsSel = 0;
+  const FS_CAT = { item: ['宝物', 'item'], pair: ['宝物', 'item'], book: ['技能书', 'book'], final: ['技能书', 'book'], oath: ['印记', 'oath'], oup: ['印记', 'oath'], manual: ['手册', 'manual'], pot: ['药水', 'sup'], supply: ['补给', 'sup'], cry: ['水晶', 'sup'], slot: ['扩充', 'sup'] };
+  function fsInfo(o) {
+    const r = R(), img = src => { const e = document.createElement('img'); e.src = src; e.alt = ''; return e; };
+    if (o.kind === 'pot') return { icon: img('art/ui2/hp_vial.png'), name: '回血药水', desc: '立刻回复 35% 生命。<br><small class="off">满血时买了也会浪费</small>' };
+    if (o.kind === 'cry') return { icon: img('art/meta/crystal.png'), name: `水晶 ×${o.n}`, desc: '局外货币，带回宫殿用。<br><small class="off">死了也不会丢</small>' };
+    if (o.kind === 'slot') return { icon: UI.pi('slotplus'), name: `开第 ${r.open + 1} 格`, desc: '技能栏多开一格。' };
+    const t = thing(o); return { icon: t.icon, name: t.name, desc: t.desc, tier: t.tier };
+  }
+  function fsState(o) {   // 返回 null = 可买；否则是灰掉的文字
+    const r = R(); if (o.sold) return '已买';
+    if (o.kind === 'supply' && o.id === 'blessing' && r.blessBoughtSt === `${r.chapter || 1}:${rep.st}`) return '本站已购';
+    if (o.kind === 'slot' && o.n !== r.open + 1) return '已开'; if (o.banned) return '已刻印'; return null;
+  }
+  function fieldShop(body, pm, fx) {
+    const r = R(), list = r.shop, priceOf = o => { const b = o.fixedPrice ? o.price : Math.round(o.price * pm); return [b, o.sale ? Math.max(1, Math.round(b * .6)) : b]; };
+    if (fsSel >= list.length) fsSel = 0;
+    const wrap = document.createElement('div'); wrap.className = 'fs2'; const grid = document.createElement('div'); grid.className = 'fsGrid'; const det = document.createElement('div'); det.className = 'fsDet'; wrap.append(grid, det); body.appendChild(wrap);
+    const cells = list.map((o, i) => {
+      const c = document.createElement('button'), f = fsInfo(o), [, pr] = priceOf(o), st = fsState(o); c.type = 'button'; c.className = 'fsCell cat-' + (FS_CAT[o.kind] || ['', 'sup'])[1] + (st ? ' sold' : '') + (i === fsSel ? ' on' : '');
+      const ic = document.createElement('span'); ic.className = 'fsIc'; ic.appendChild(f.icon); c.appendChild(ic);
+      c.insertAdjacentHTML('beforeend', `<span class="fsNm">${f.name}</span><span class="fsPr">${st ? st : `<i class="pc"></i>${pr}${o.sale ? '<em>6折</em>' : ''}`}</span>`);
+      c.onclick = () => sel_(i); if (matchMedia('(hover: hover)').matches) c.onmouseenter = () => sel_(i);
+      grid.appendChild(c); return c;
+    });
+    function sel_(i) { fsSel = i; cells.forEach((c, k) => c.classList.toggle('on', k === i)); drawDet(); }
+    function drawDet() {
+      const o = list[fsSel]; det.innerHTML = ''; if (!o) return;
+      const f = fsInfo(o), cat = FS_CAT[o.kind] || ['其他', 'sup'], [bp, pr] = priceOf(o), st = fsState(o);
+      let desc = String(f.desc || ''); const bad = []; desc = desc.replace(/<span class="bad">([\s\S]*?)<\/span>/g, (_, t) => { bad.push(t); return ''; }).replace(/(<br>\s*)+$/, '').replace(/^(\s*<br>)+/, '');
+      const ic = document.createElement('div'); ic.className = 'fdIc'; ic.appendChild(f.icon); det.appendChild(ic);
+      det.insertAdjacentHTML('beforeend', `<b class="fdNm">${f.name}</b><span class="fdCat cat-${cat[1]}">${cat[0]}</span><div class="fdDesc">${desc}</div>` + (bad.length ? `<div class="fdBad">${bad.join('　')}</div>` : ''));
+      if (o.kind === 'book') { r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
+        const bx = document.createElement('div'); bx.className = 'fdBan';
+        if (o.banned) { bx.innerHTML = '已刻印：本局掉落和商店都不再出现这本书<br>'; const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = '解除刻印'; b.onclick = () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除刻印（铜钱不退）'); render(); }; bx.appendChild(b); }
+        else if (!st) { bx.innerHTML = `刻印：5 铜钱，本局不再出现这本书（剩 ${r.banLeft} 次）<br>`; const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = '刻印'; b.disabled = r.banLeft <= 0; b.onclick = () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已刻印：本局掉落与商店排除'); render(); }; bx.appendChild(b); }
+        det.appendChild(bx); }
+      const ft = document.createElement('div'); ft.className = 'fdBuy'; ft.innerHTML = `<span class="fdPr"><i class="pc"></i>${o.sale ? `<s>${bp}</s> ` : ''}${pr}${o.sale ? '<em>6折</em>' : ''}</span>`;
+      const b = document.createElement('button'); b.className = 'btn gold fdBtn'; const poor = r.coins < pr;
+      b.textContent = st || (poor ? '铜钱不足' : '购买'); b.disabled = !!st || poor; b.onclick = () => buy(o, pr); ft.appendChild(b); det.appendChild(ft);
+    }
+    function buy(o, price) {
+      if (fsState(o)) return; if (r.coins < price) { merchantTalk('poor'); return; }
+      if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); }
+      else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); }
+      else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); }
+      else if (!learn(o)) return;
+      if (o.kind === 'item') { const got = [...r.gear, ...r.bag].find(i => i?.kind === 'item' && i.id === o.id); if (got) got.buyPrice = price; }
+      if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`;
+      r.coins -= price; o.sold = true; merchantTalk('buy'); B().saveCareer(); render();
+    }
+    fsKey = e => { const n = list.length; if (!n) return false;
+      if (e.key === 'ArrowRight') sel_((fsSel + 1) % n); else if (e.key === 'ArrowLeft') sel_((fsSel + n - 1) % n);
+      else if (e.key === 'ArrowDown') sel_(Math.min(n - 1, fsSel + 5)); else if (e.key === 'ArrowUp') sel_(Math.max(0, fsSel - 5));
+      else if (e.key === 'Enter') { const ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && !ae.classList.contains('fsCell') && !ae.classList.contains('fdBtn')) return false; const o = list[fsSel]; buy(o, priceOf(o)[1]); } else return false; return true; };
+    drawDet();
+    const [c0, c1, c2] = DATA.price.refresh, cost = (fx.freeRoll && !r.rr) ? 0 : Math.round((c0 + c1 * (rep.st - 1) + c2 * r.rr) * (1 + (fx.reroll || 0))), left = DATA.price.refreshMax + MLm('reroll') - r.rr;
+    const w = document.createElement('div'); w.className = 'fsFoot'; const rb = document.createElement('button'); rb.className = 'btn'; rb.innerHTML = `翻一翻货架 <span class="pc"></span>${cost} <small>(${left}/${DATA.price.refreshMax + MLm('reroll')})</small>`; rb.disabled = left <= 0;
+    rb.onclick = () => { if (r.coins < cost) return toast('铜钱不够'); r.coins -= cost; r.rr++; r.shop = rollShop(); fsSel = 0; render(); }; w.appendChild(rb); body.appendChild(w);
+  }
+  let fsKey = null;
+  addEventListener('keydown', e => { if (!fsKey || !rep || !rep.field || tab !== 'shang' || !$('camp').classList.contains('on')) return; if (fsKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   function rollXiu(n) {n=Math.max(1,n-(R().eventFx?.lessBlessChapter===(R().chapter||1)?1:0));n+=Math.max(0,Math.floor(B().hero()?.fx?.options||0));
     const out = [], ids = shuffle(DATA.attrs.map(a => a.id)),main=DATA.weapons[R().weapon]?.type||'str';if(ids.includes(main)){ids.splice(ids.indexOf(main),1);ids.unshift(main);}
     for (let k = 0; k < n; k++) { let x = Math.random(), q = 0; for (let j = DATA.rarity.length - 1; j > 0; j--) { if (x < DATA.rarity[j].p) { q = j; break; } x -= DATA.rarity[j].p; }
@@ -524,16 +588,18 @@
       const RL = [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI];
       if (RL.length) RL[Math.random() * RL.length | 0].sale = true;
       return RL; }
-    const L = items.concat(books), ok = DATA.shopOathPool(r), pk = () => ({ kind: 'oath', id: ok[Math.random() * ok.length | 0], price: 38 });
-    /* 12/02 商店固定有 1 个印记格（特价商人 2 个） */
-    const general=ok.filter(id=>!DATA.oaths[id].w&&!DATA.oaths[id].mv);if(general.length)L.push({kind:'oath',id:general[Math.floor(Math.random()*general.length)],price:38});const exclusive=ok.filter(id=>/^mark_/.test(id));if(exclusive.length&&Math.random()<.5)L.push({kind:'oath',id:exclusive[Math.floor(Math.random()*exclusive.length)],price:38});
-    L.push({ kind: 'cry', id: 'cry', n: 4, price: 30 });
-    if (MLm('potstock') || Math.random() < .45) L.push({ kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) });   /* 血瓶常备：买后商店必出回血药水 */
-    if (r.trainingBoughtSt !== `${r.chapter || 1}:${rep.st}`) L.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st >= 5 && Math.random() < .25) L.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
-    if(Math.random()<.65)L.push({kind:'supply',id:'swift',price:20,fixedPrice:true});
-    if(rep.st>=4&&r.blessBoughtSt!==`${r.chapter||1}:${rep.st}`&&Math.random()<.5)L.push({kind:'supply',id:'blessing',price:40,fixedPrice:true});
-    if(r.slots.some(b=>b?.job&&!b.job.final&&(b.job.progress||0)<JOBS.PROGRESS_MAX))L.push({kind:'manual',id:'whetstone',price:48,fixedPrice:true});
-    /* 12/02 每次进店必有 1 件 6 折特价商品 */
+    /* 12/03 货架固定 10 件：3 本技能书 → 2 个印记 → 5 件随机（宝物可多件；水晶、回血药水、补给、手册每种最多 1 件），随机 1 件 6 折 */
+    const ok = DATA.shopOathPool(r), oaths = [], gen = shuffle(ok.filter(id => !DATA.oaths[id].w && !DATA.oaths[id].mv)), rest = shuffle(ok.slice());
+    for (const id of gen.concat(rest)) { if (oaths.length >= 2) break; if (!oaths.includes(id)) oaths.push(id); }
+    const stKey = `${r.chapter || 1}:${rep.st}`, singles = [{ kind: 'cry', id: 'cry', n: 4, price: 30 }, { kind: 'pot', id: 'pot', price: 20 + 4 * (rep.st || 1) }];
+    const sup = [{ kind: 'supply', id: 'swift', price: 20, fixedPrice: true }]; if (rep.st >= 4 && r.blessBoughtSt !== stKey) sup.push({ kind: 'supply', id: 'blessing', price: 40, fixedPrice: true }); singles.push(sup[Math.random() * sup.length | 0]);
+    const man = []; if (r.trainingBoughtSt !== stKey) man.push({ kind: 'manual', id: 'training', price: JOBS.manuals.training.price }); if (rep.st >= 5) man.push({ kind: 'manual', id: 'master', price: JOBS.manuals.master.price });
+    if (r.slots.some(b => b?.job && !b.job.final && (b.job.progress || 0) < JOBS.PROGRESS_MAX)) man.push({ kind: 'manual', id: 'whetstone', price: 48, fixedPrice: true }); if (man.length) singles.push(man[Math.random() * man.length | 0]);
+    const itemsAll = shuffle(DATA.itemPool(r)).map(i => ({ kind: 'item', id: i.id, price: i.price || 25 }));
+    const tok = shuffle(singles.concat(itemsAll.slice(0, 5)));   // 候选：每种单件 + 最多 5 件宝物，洗牌后取 5
+    let rnd = tok.slice(0, 5); if (MLm('potstock') && !rnd.some(o => o.kind === 'pot')) rnd[4] = singles[1];   /* 血瓶常备：必出回血药水 */
+    for (let k = 5; rnd.length < 5 && k < tok.length; k++) rnd.push(tok[k]);
+    const L = books.concat(oaths.map(id => ({ kind: 'oath', id, price: 38 })), rnd);
     if (L.length) L[Math.random() * L.length | 0].sale = true;
     return L;
   }
