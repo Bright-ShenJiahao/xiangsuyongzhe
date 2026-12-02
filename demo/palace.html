@@ -26,7 +26,10 @@ body.narrow #mnBtn{display:block}
 #panel .phdr h3{margin:0;color:#ffd77a;font-size:18px}
 #pc{flex:none;width:32px;height:32px;padding:0!important;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:6px;cursor:pointer}
 #pc:hover{background:#6b3822;border-color:#ffd77a;color:#fff}
-#pl{overflow:auto;flex:1;min-height:0}
+#pl{overflow:auto;flex:1;min-height:0;scrollbar-width:none;-ms-overflow-style:none;cursor:grab}
+#pl::-webkit-scrollbar{display:none}
+#pl.dragging{cursor:grabbing}
+#pl.dragging *{pointer-events:none}
 #panel, #panel * { font-family: WenKai, serif; }
 #panel button{font:inherit;padding:8px 16px;background:#4a2e1c;border:2px solid #c9a15a;color:#ffe9a8;border-radius:5px;cursor:pointer}
 #panel button:hover:not([disabled]){background:#5e3b22;border-color:#ffd77a}
@@ -63,7 +66,7 @@ body.narrow #mnBtn{display:block}
 .upGrid .upi{width:34px;height:34px}
 .upGrid .up b{font-size:14px}
 .upGrid .up small{font-size:11.5px;line-height:1.3}
-.upGrid .up button{padding:4px 8px!important;font-size:13px;min-width:64px}
+.upGrid .up button{padding:4px 8px!important;font-size:13px;width:82px;flex:none;text-align:center;box-sizing:border-box}
 .upi{width:40px;height:40px;object-fit:contain;flex:none;image-rendering:auto}
 .up>div{flex:1;min-width:0}
 .up small{display:block;color:#c8b890;line-height:1.45}
@@ -270,7 +273,7 @@ const actualCost = base => Math.ceil(base * (1 + .1 * totalUpLevels()));
 const NPC = [
   { id: 'p', name: '露米娜', x: 405, y: 333, kind: 'princess', av: PORT.p, lines: ['你回来了。想变得更强，就来找我领受祝福吧。', '左边地上的传送阵，能带你去高塔。', '王座……父王走后，一直空着。'], up: 'p', upName: '公主的祝福', tag: ['公主的祝福'] },
   { id: 'm', name: '大法师', x: 912, y: 710, kind: 'mage', av: PORT.mage, lines: ['你带回来的那些技能书，我研究过了。', '出发前想带哪几本，尽管来找我挑。'], up: 'mage', upName: '技能书', tag: ['技能书'] },
-  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '国库', tag: ['国库'] },
+  { id: 'c', name: '大臣', x: 210, y: 710, kind: 'minister', av: PORT.mage, lines: ['老臣是王国的大臣，国库和账本都归我管。', '勇者大人的战绩，老臣一笔一笔都记着呢。', '国库空了……水晶给老臣，老臣替您打点。'], up: 'c', upName: '经济强化', tag: ['经济强化'] },
   { id: 's', name: '卫队长', x: 380, y: 890, kind: 'captain', av: PORT.guard, lines: ['我是卫队长。想学翻滚和闪避，站过来。', '他们几个只会站岗，真本事得找我。', '又回来了？来，再练一遍。'], up: 's', upName: '战斗训练', tag: ['战斗训练'] },
   { id: 's2', name: '士兵乙', x: 742, y: 1100, kind: 'guard', av: PORT.guard, lines: ['墙不够刻了。', '队长今天心情不错。'] },
   { id: 's3', name: '士兵丙', x: 380, y: 995, kind: 'guard', av: PORT.guard, lines: ['他又回来了。', '站岗好无聊。'] },
@@ -363,6 +366,25 @@ function openPanel(title, wide = false) {
 }
 $('pc').onclick = () => $('panel').style.display = 'none';
 $('panel').onclick = e => { if (e.target.id === 'panel') $('panel').style.display = 'none'; };
+/* 弹窗内容区去掉滚动条，支持鼠标/触屏直接按住上下拖动（移动超过 6px 才进入拖动，不误触按钮） */
+(function bindDragScroll() {
+  const el = $('pl');
+  let down = false, moved = false, sy = 0, st = 0;
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || el.scrollHeight <= el.clientHeight + 2) return;
+    down = true; moved = false; sy = e.clientY; st = el.scrollTop;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dy = e.clientY - sy;
+    if (!moved && Math.abs(dy) > 6) { moved = true; el.classList.add('dragging'); }
+    if (moved) { el.scrollTop = st - dy; e.preventDefault(); }
+  });
+  const end = () => { if (!down) return; down = false; if (moved) setTimeout(() => el.classList.remove('dragging'), 0); };
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+})();
 
 function panel(n) {
   if (n.challenge) return challengePanel();
