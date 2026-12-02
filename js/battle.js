@@ -1600,7 +1600,7 @@
     const q = MAPW / 1672, deep = !!MAP.zone;
     const own = !!MAP.props;   // 11/26 新地图自带摆设 / 鸟 / 图腾坐标（地图像素 1672×941）；没写的走旧的按站号规则
     G.props = (own ? MAP.props : (PDEF[G.st] || []).filter(d => deep ? G.st >= 4 : G.st <= 3)).map(([k, x, y]) => ({ k, x: x * q, y: y * q, hp: PROP_HP[k], brk: 0, hitT: 0 }));
-    G.barracks = null; G.cages=(MAP.cages||[]).map(([x,y])=>({x:x*(MAPW/1672),y:y*(MAPW/1672),open:0,t:0})); G.inMud=null;
+    G.barracks = isBarracks()?{phase:'watch',t:0,next:R(6,9),roar:0,drum:0}:null; /* 12/02 恢复：酋长先在高台观战，最后一波跳下 */ G.cages=(MAP.cages||[]).map(([x,y])=>({x:x*(MAPW/1672),y:y*(MAPW/1672),open:0,t:0})); G.inMud=null;
     G.propRespawn = { done: false, at: R(18, 36) };   // 每站战斗时间内随机再刷新一次箱子/物件
     G.cl = own ? (MAP.cliff || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : deep ? (CDEF[G.st] || []).map(([k, x, y], i) => ({ k, x: x * q, y: y * q, cd: 3 + i * 1.7, st: 'idle', t: 0 })) : [];
     G.tw = (MAP.towers || []).map(([x, y, bx, by], i) => ({ i, x: x * (MAPW / 1672), y: y * (MAPW / 1672), bx, by, brk: 0, ft: -1, wood: Object.assign(new Image(), { src: 'art/map/outpost_tower/wood' + i + '.png' }), broken: Object.assign(new Image(), { src: 'art/map/outpost_tower/broken' + i + '.png' }) }));   // 11/30 可拆哨塔
