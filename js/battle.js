@@ -302,7 +302,7 @@
     z.sp = (z.sp0 || z.sp) * (1 - .15 * (z.slowL || 0)) * (1 - (z.slowP || 0));
   }
   // 打怪：o = { dt 伤害类型, crit 额外暴击, slow 缓滞层数, slowP [减速, 秒], burn, bleed, curse, vuln, cc [硬控, 秒], airVuln, quiet }
-  function hurt(z, d, from, kb = 14, sid, o = {}) {
+  function hurt(z, d, from, kb = 14, sid, o = {}) { if (RUN.whetSt && RUN.whetSt === G.st) d *= 1.15;
     const token = o.cast; if (token) {
       const group = o.hitGroup || (o.finisher ? 'finisher' : 'base'); token.hitGroups ||= new Map();
       if (!token.hitGroups.has(group)) token.hitGroups.set(group, group === 'base' ? token.hits : new Map());
@@ -654,10 +654,10 @@
   function nextPhase() {
     if(RUN.challenge?.mode==='endless'&&G.waveOn){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);}
     G.wi++; G.wave++; const W = STN().waves[G.wi], PT = DATA.phaseT[G.st - 1] || [30, 32, 32, 35]; if(G.wi===0)careerReminder();
-    Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] });
+    Object.assign(G, { W, wt: 0, T: W.boss ? 0 : PT[G.wi] || DATA.waveT, waveOn: true, q: [] }); if (G.wi === 0 && RUN.watch) { RUN.watch = 0; hero.rShield = 1; nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '守夜护盾', t: 0, col: '#9fdcff' }); }
     if (W.boss) { G.bossT = 2.2; G.trickle = 6; banner('首领战！', 2); try { window.BGM && BGM.battle && BGM.battle(G.st, true); } catch (e) {} return; }
     const all = shuffle(Object.entries(DATA.codes).flatMap(([k, c]) => Array(Math.round((W[k] || 0) * (DATA.countMul || 1))).fill(c)));
-    const nb = W.batches || 3, iv = W.interval || 10;
+    const nb = 1, iv = W.interval || 10;   /* 12/02 恢复：一整波一起涌上来，不再分批 */
     for (let i = 0; i < all.length; i++) G.q.push({ at: Math.floor(i * nb / Math.max(1, all.length)) * iv + R(0, Math.min(2.2, iv * .2)), type: all[i] });
     for (const [tier, t] of W.ex || []) G.q.push({ at: Math.min(G.T * .35, iv * .8) + R(0, 1.5), type: t, tier: tier === 'boss' ? null : tier });
     if (G.route === 'elite' && G.wi > 0) G.q.push({ at: G.T * .35, type: G.eliteType || 'gob_blade', tier: 'elite', routeElite: true });
@@ -869,7 +869,7 @@
         o.books = []; G.paused = true; UI.slot(slotPool(), L.map(id => slotOf({ kind: 'book', id })), () => { G.paused = false;   /* 11/24 开箱先转老虎机 */
         o.books = L.map((id, i) => ({ kind: 'book', id, x: o.x + (i - (L.length - 1) / 2) * 36 * K, y: o.y + 34 * K, st: 0 })); toastMsg(L.length === 3 ? '三本书选一本' : `${L.length} 本书选一本`); }); } return; }
     if (o.k === 'chest') { for (const b of o.books) { if (SKUL(b, 14)) b.st += dt; else b.st = 0; if (b.st > .3) { CAMP.learn(b, true); gotFeed(b); f.rest = null; return showRoute(true); } } return; }
-    if (o.k === 'fire') { if (o.out) return; if (SKUL(o, 22)) o.st += dt; else o.st = 0; if (o.st > 1) { const h0 = hero.hp; healHero(hero.maxHp * .5); nums.push({ x: hero.x, y: hero.y - 44 * K, v: Math.round(hero.hp - h0), t: 0, col: '#7cff8a' }); RUN.xiu++; f.pr.said = 0; toastMsg('回复 50% 生命，修炼 +1（去找露米娜）'); o.out = G.t; showRoute(true); } }
+    if (o.k === 'fire') { if (o.out) return; if (SKUL(o, 22)) o.st += dt; else o.st = 0; if (o.st > 1) { const h0 = hero.hp; healHero(hero.maxHp * .5); nums.push({ x: hero.x, y: hero.y - 44 * K, v: Math.round(hero.hp - h0), t: 0, col: '#7cff8a' }); const bo = ['whet', 'medi', 'watch'][Math.random() * 3 | 0]; let bt = ''; if (bo === 'whet') { RUN.whetSt = G.st + 1; bt = '磨刀：下一站技能伤害 +15%'; } else if (bo === 'watch') { RUN.watch = 1; bt = '守夜：下一站开局有一层护盾'; } else { for (const sk of JOBS.skills(RUN)) if (sk) sk.xp = Math.min(DATA.prof[6], (sk.xp || 0) + DATA.prof[6] * .2); bt = '冥想：已装备的书熟练度大幅提升'; } toastMsg('回复 50% 生命 · ' + bt);   /* 12/02 篝火：回血 + 随机一项 */ o.out = G.t; showRoute(true); } }
   }
   // 奇遇场景物（临时：代码画的像素小景，等出图替换）
   const EVI = {}; const evi = n => EVI[n] || (EVI[n] = Object.assign(new Image(), { src: 'art/ev/' + n + '.png' }));
