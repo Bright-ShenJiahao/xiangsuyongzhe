@@ -1029,11 +1029,11 @@
     document.querySelectorAll('.specMod').forEach(e => e.remove());
     const m = document.createElement('div'); m.className = 'specMod';
     m.style.cssText = 'position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px';
-    const b = document.createElement('div'); b.style.cssText = 'width:min(480px,94vw);background:#1b130d;border:3px solid #ffd45a;padding:16px;color:#f4e6c8;text-align:center;font-family:WenKai,Pix,serif';
-    b.innerHTML = '<h3 style="margin:0 0 6px;color:#ffd45a">★ 流派专精 · 选择主修武器系</h3><p style="margin:0 0 12px;font-size:13px;color:#c8b890">获赠一本该系技能书，并大幅提高后续该系掉落率</p><div class="specGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px"></div>';
+    const b = document.createElement('div'); b.className = 'px-panel'; b.style.cssText = 'width:min(500px,94vw);padding:6px;color:#f4e6c8;text-align:center;font-family:WenKai,Pix,serif;image-rendering:pixelated';
+    b.innerHTML = '<h3 style="margin:0 0 6px;color:#ffd45a">★ 流派专精 · 选择主修武器系</h3><p style="margin:0 0 12px;font-size:13px;color:#c8b890">获赠一本该系技能书，并大幅提高后续该系掉落率</p><div class="specGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>';
     const g = b.querySelector('.specGrid');
     for (const w of ['sword', 'spear', 'bow', 'staff', 'gun', 'tome', 'scythe']) {
-      const btn = document.createElement('button'); btn.className = 'btn mini gold'; btn.textContent = (DATA.weapons[w] || {}).name || w;
+      const btn = document.createElement('button'); btn.className = 'px-btn'; btn.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;font-size:13px;cursor:pointer'; const ic = { staff: 'bk_wand' }[w] || 'bk_' + w; btn.innerHTML = '<img src="art/ui2/' + ic + '.png" style="width:32px;height:32px;image-rendering:pixelated" onerror="this.remove()"><span>' + ((DATA.weapons[w] || {}).name || w) + '</span>';
       btn.onclick = () => { m.remove(); cb(w); }; g.appendChild(btn);
     }
     m.appendChild(b); document.body.appendChild(m);

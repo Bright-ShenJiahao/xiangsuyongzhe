@@ -747,7 +747,7 @@
     for (const o of [...RUN.bag, ...RUN.gear]) if (o) delete o.fresh;   // 站末：「新拿到」标记清掉
     G.paused = false; G.waveOn = false; const g = MAP.ground, cy = (g.y0 + g.y1) / 2 - 10 * K, [gl, gr] = ground(cy), cx = (gl + gr) / 2, ly = cy + 88 * K, n = loot.length;   // 11/23 位置按地图固定
     G.fe = { t: 0, items: loot.map((o, i) => Object.assign({ x: cx + (i - (n - 1) / 2) * 30 * K, y: ly, st: 0 }, o)),
-      pr: { x: cx, y: cy, near: 0, orbs: null, cr: null, said: 0, arm: dist(hero, { x: cx, y: cy }) > 40 }, mer: { x: gl + 40 * K, y: cy + 10 * K, st: 0 }, doors: [], warn: 0, careerGlyph: CAMP?.careerReady?.() ? { x: cx - 34*K, y: cy + 54*K } : null };
+      pr: { x: cx, y: cy, near: 0, orbs: null, cr: null, said: 0, arm: dist(hero, { x: cx, y: cy }) > 40 }, mer: (() => { const ok = (x, y) => !(G.props || []).some(p => !p.brk && Math.hypot(p.x - x, (p.y - y) * 1.6) < 34 * K); for (const dy of [10, 40, -20, 70]) for (let dx = 40; dx < 260; dx += 20) if (ok(gl + dx * K, cy + dy * K)) return { x: gl + dx * K, y: cy + dy * K, st: 0 }; return { x: gl + 40 * K, y: cy + 10 * K, st: 0 }; })(),   /* 12/02 避开靶子等摆件 */ doors: [], warn: 0, careerGlyph: CAMP?.careerReady?.() ? { x: cx - 34*K, y: cy + 54*K } : null };
     if (G.st === 1) G.fe.sign = { x: cx + ((n - 1) / 2 + 1.6) * 30 * K, y: ly + 6 * K };
     if(G.palace&&G.palace.openAt==null){G.palace.openAt=G.t;SFX.play('door');}
     stationEnd();
