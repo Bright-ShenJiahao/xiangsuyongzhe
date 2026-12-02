@@ -390,7 +390,7 @@
         }
         G.paused = false;
       });
-    } else if ((z.tier === 'elite' && Math.random() < .25) || (z.tier === 'mini' && /gob_chief|gob_paladin|gob_king/.test(z.type))) G.gi.push({ kind: 'oath', x: z.x + 10 * K, y: z.y, t: 0 });
+    } else if ((z.tier === 'elite' && Math.random() < .25) || ((z.tier === 'mini' || z.T.boss) && /gob_chief|gob_paladin|gob_king/.test(z.type))) G.gi.push({ kind: 'oath', x: z.x + 10 * K, y: z.y, t: 0 });
     { const pc = z.T.boss ? 0 : z.tier === 'elite' ? .35 : z.tier === 'mini' ? .5 : .012; if (Math.random() < pc) G.gi.push({ kind: 'pot', x: z.x + R(-8, 8) * K, y: z.y, t: 0 }); }   // 12/1 小血瓶：走过去自动喝，回 8% 生命
     if (z.tier === 'mini') { G.wMini++; G.gi.push({ kind: 'item', x: z.x, y: z.y, t: 0 }); }
     { const da = Math.atan2(z.y - hero.y, z.x - hero.x); for (let i = 0; i < 14; i++) parts.push({ x: z.x + R(-8, 8) * K, y: z.y - R(4, 30) * K, vx: (Math.cos(da) * R(30, 120) + R(-40, 40)) * K, vy: R(-160, -40) * K, t: 0, T: R(.5, 1), col: ['#8fd14a', '#5a8a2a', '#e8e0c8', '#c49a5c', '#3a2410'][i % 5], g: 360 * K, sz: i < 6 ? 3 : 2 }); }   // 11/24 像素碎块
