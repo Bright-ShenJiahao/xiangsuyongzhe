@@ -698,7 +698,8 @@ window.SKILLS = (A) => {
   function drawPool(ctx,X,Y,u) {
     const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,w*u),Math.max(1,h*u));};
     const tokenBoxes=new Set();for(const o of actors){if(o.dead||o.kind==='cross'||o.kind==='holy'&&o.sid==='h_water')continue;const x=X(o.x),y=Y(o.y)-8*u;
-      if(o.kind==='skeleton'){ctx.save();if(o.opts?.army)ctx.filter=o.opts.role==='foot'?'sepia(1) hue-rotate(35deg)':o.opts.role==='archer'?'sepia(1) hue-rotate(150deg)':'sepia(1) hue-rotate(245deg)';SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});ctx.restore();}
+      if(o.kind==='skeleton'){ctx.save();if(o.opts?.army){const dx=o.x-(o.lx??o.x);if(Math.abs(dx)>.02)o.fl=dx<0;const mv=Math.abs(dx)+Math.abs(o.y-(o.ly??o.y))>.05;o.lx=o.x;o.ly=o.y;const fr=(o.hitCD||0)>.75?'strike':mv?'walk'+(Math.floor(o.t*8)%4):'idle'+(Math.floor(o.t*2)%2);SPR.draw(ctx,'skel_'+(o.opts.role||'foot'),fr,0,x,Y(o.y),!!o.fl,u,{});}   /* 12/02 亡灵大军正式美术：步兵/弓手/法师 */
+        else SPR.draw(ctx,'skeleton','walk'+(Math.floor(o.t*8)%4),0,x,Y(o.y),false,u,{});ctx.restore();}
       else if(o.kind==='cross'){if(!window.HANDHELD_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS))gunImage(ctx,'cross'+(Math.floor(o.t*10)%2),x,y,u);}
       else if(o.kind==='block'){gunImage(ctx,'blk'+o.frame,x,y,u);}
       else if(o.kind==='grave'){if(!window.SCYTHE_SKILL_FX?.actor(ctx,o,x,Y(o.y),u,YS)){rect(x-7*u,y-13*u,14,18,'rgba(150,120,175,.35)');rect(x-5*u,y-15*u,10,3,'#b794cd');}}
