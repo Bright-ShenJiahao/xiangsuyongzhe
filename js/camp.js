@@ -505,7 +505,8 @@
     if (o.kind === 'pot') return { icon: img('art/ui2/hp_vial.png'), name: '回血药水', desc: '立刻回复 35% 生命。<br><small class="off">满血时买了也会浪费</small>' };
     if (o.kind === 'cry') return { icon: img('art/meta/crystal.png'), name: `水晶 ×${o.n}`, desc: '局外货币，带回宫殿用。<br><small class="off">死了也不会丢</small>' };
     if (o.kind === 'slot') return { icon: UI.pi('slotplus'), name: `开第 ${r.open + 1} 格`, desc: '技能栏多开一格。' };
-    const t = thing(o); return { icon: t.icon, name: t.name, desc: t.desc, tier: t.tier };
+    const t = thing(o); if (o.kind === 'book') return { icon: t.icon, name: t.name, desc: `${t.sub}<br>${t.brief || t.desc}`, tier: t.tier };   /* 12/03 技能书只显示「系别·阶级 + 一句话简介」 */
+    return { icon: t.icon, name: t.name, desc: t.desc, tier: t.tier };
   }
   function fsState(o) {   // 返回 null = 可买；否则是灰掉的文字
     const r = R(); if (o.sold) return '已买';

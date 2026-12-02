@@ -2420,3 +2420,16 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   #camp.fshop .fsCell.fsLock .fsNm { display: none; }
 }
 #camp.fshop .fsCell.fsLock { justify-content: center; } #camp.fshop .fsCell.fsLock .fsIc { flex: none; }
+/* 12/03 修：固定高度时说明被挤成 0 高 → 其他块不收缩，说明至少 3 行、超出在栏内滚动 */
+#camp.fshop .fsDet > * { flex-shrink: 0; }
+#camp.fshop .fsDet > .fdDesc { flex: 1 1 auto; min-height: 4.6em; overflow-y: auto; }
+#camp.fshop .fsDet .fdIc img, #camp.fshop .fsDet .fdIc canvas { max-height: 56px; }
+#camp.fshop .fsDet { overflow-y: auto; }
+#camp.fshop .fsDet { overflow: hidden !important; }
+#camp.fshop .fsDet > .fdDesc { min-height: 2.8em; }
+#camp.fshop .fsDet .fdBan { font-size: 11px !important; line-height: 1.4; margin: 2px 0 !important; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+#camp.fshop .fsDet .fdBan br { display: none; } #camp.fshop .fsDet .fdBan .btn { height: 24px !important; min-height: 0 !important; padding: 0 8px !important; font-size: 12px !important; }
+#camp.fshop .fsDet .fdIc { margin: 0 !important; }
+#camp.fshop .fsDet { height: 410px !important; }
+#camp.fshop .fsDet .fdBan { font-size: 11px !important; }
+@media (orientation: portrait), (max-width: 760px) { #camp.fshop .fsDet { height: 300px !important; } }
