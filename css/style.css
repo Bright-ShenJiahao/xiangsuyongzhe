@@ -2233,3 +2233,51 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 /* 无尽卡片：只压暗背景，卡片自身滑入；手机保留足够触摸高度。 */
 .endlessMode #coins{display:none!important}.endlessCards,.endlessReplace{position:fixed;inset:0;z-index:180;background:#070915c9;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}.endlessReplace{z-index:210}.endlessPanel{width:min(1120px,96vw);max-height:92vh;overflow:auto;padding:20px;box-sizing:border-box;background:#221b20;border:14px solid transparent;border-image:url('../art/ui2/px/panel.png') 16 fill stretch;color:#f3d894;text-align:center;animation:endless-in .35s steps(7)}.endlessPanel h2{font-size:22px}.endlessPanel p{font-size:14px}.endlessGrid{display:flex;gap:12px;margin:18px 0;justify-content:center}.endlessCard{flex:1;max-width:220px;min-height:240px;min-width:0;background:#302933;color:#e7d6b7;border:3px solid #987445;padding:16px 12px;display:flex;flex-direction:column;gap:18px;text-align:left;white-space:normal;cursor:pointer}.endlessCard small{color:#b2a6bb}.endlessCard b{font:20px WenKai,serif;line-height:1.3}.endlessCard span{font:14px WenKai,serif;line-height:1.5}.endlessCard.q3{border-color:#b087e1}.endlessCard.q4{border-color:#efd181;background:#3b3027}.endlessCard:disabled{opacity:.65}.endlessPanel>button,.endlessReplace button{min-height:44px;padding:9px 18px;margin:6px;background:#3c3041;border:2px solid #b78f4e;color:#ffe0a3;font:15px WenKai;white-space:normal}.endlessReplace .endlessPanel{max-width:540px}.endlessReplace button{display:block;width:100%;box-sizing:border-box}#endlessRift{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:repeating-radial-gradient(ellipse,#100d21 0 25px,#2a1b43 26px 30px,#090c18 31px 55px);color:#cfb5ef;font:24px WenKai;animation:endless-rift 1s steps(12) infinite}@keyframes endless-in{from{transform:translateY(45px);opacity:0}to{transform:none;opacity:1}}@keyframes endless-rift{to{background-position:48px 32px}}
 @media(max-width:760px){.endlessCards{padding:8px}.endlessPanel{padding:10px;max-height:94vh;border-width:10px}.endlessPanel h2{font-size:19px;margin:8px 0}.endlessGrid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}.endlessCard{max-width:none;min-height:88px;width:100%;box-sizing:border-box;padding:10px 12px;gap:5px}.endlessCard b{font-size:17px}.endlessCard span{font-size:13px}.endlessGrid.n5,.endlessGrid.n6{grid-template-columns:repeat(6,minmax(0,1fr))}.endlessGrid.n5 .endlessCard,.endlessGrid.n6 .endlessCard{grid-column:span 2;min-height:150px;padding:9px 7px}.endlessGrid.n5 .endlessCard:nth-child(4){grid-column:2/span 2}.endlessGrid.n5 .endlessCard b,.endlessGrid.n6 .endlessCard b{font-size:15px}.endlessGrid.n5 .endlessCard span,.endlessGrid.n6 .endlessCard span{font-size:12px}}
+
+/* 无尽像素卡牌：卡背入场、横向翻面，所有闪光与粒子仅附着卡片。 */
+.endlessCards{padding:18px 12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.endlessCards>.endlessPanel{width:min(1240px,100%);max-height:96dvh;overflow-y:auto;overflow-x:hidden;padding:20px 22px;border:0;background:none;animation:none;color:#fff0c9;scrollbar-width:thin}
+.endlessCards h2,.endlessCards .ecHint,.endlessCards .ecReroll{font-family:FCPix,monospace!important;text-shadow:2px 2px #100e19}
+.endlessCards h2{margin:4px 0 8px;font-size:24px}.endlessCards .ecHint{margin:0 0 12px;font-size:14px;color:#d2c5a7}
+.endlessCards .endlessGrid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:16px;margin:30px 0 20px;padding:12px 10px 18px;box-sizing:border-box}
+.endlessCards .endlessGrid .pixelCard{position:relative;display:block;flex:1 1 125px;width:100%;max-width:210px;min-width:0;min-height:0;aspect-ratio:3/4;box-sizing:border-box;margin:0;padding:0;border:0;background:transparent;color:#fff1cc;text-align:center;white-space:normal;box-shadow:none;overflow:visible;container-type:inline-size;isolation:isolate;transition:transform .18s steps(5),opacity .28s ease;touch-action:pan-y}
+.endlessCards .pixelCard:disabled{opacity:1;cursor:default}.endlessCards .pixelCard:not(:disabled):hover{transform:translateY(-5px)}
+.endlessCards .pixelCard:focus-visible{outline:2px solid #fff4ae;outline-offset:5px;filter:none}
+.endlessCards .pixelCard span{font:inherit;box-sizing:border-box}
+.pixelCard .ecArrival,.pixelCard .ecFlip,.pixelCard .ecFront,.pixelCard .ecBack{display:block;position:absolute;inset:0;pointer-events:none}
+.pixelCard .ecArrival{animation:ec-arrive .32s steps(8) var(--deal-delay) both}
+.pixelCard .ecFlip{animation:ec-flip .48s ease-in-out calc(.32s + var(--deal-delay)) both;transform-origin:center}
+.pixelCard .ecFront{animation:ec-front .48s steps(1,end) calc(.32s + var(--deal-delay)) both}
+.pixelCard .ecBack{animation:ec-back .48s steps(1,end) calc(.32s + var(--deal-delay)) both}
+.pixelCard .ecBack>img,.pixelCard .ecFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
+.pixelCard .ecBadge{position:absolute;z-index:2;top:-7%;left:37%;width:26%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 2px #170d13)}
+.pixelCard .ecNumber{position:absolute;top:14%;left:12%;width:76%;font:clamp(9px,5.8cqw,12px)/1.1 FCPix,monospace;color:#d4c7b5}
+.pixelCard .ecIcon{position:absolute;left:31%;top:22%;width:38%;height:22%;display:flex;align-items:center;justify-content:center}
+.pixelCard .ecIcon img{width:100%!important;height:100%!important;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 3px #100b13)}
+.pixelCard .ecName{position:absolute;top:46%;left:12%;width:76%;height:15%;display:flex;align-items:center;justify-content:center;font:clamp(11px,8.5cqw,18px)/1.12 FCPix,monospace!important;font-weight:400;white-space:normal;overflow-wrap:anywhere;text-shadow:1px 2px #10090c;overflow:auto;scrollbar-width:none;pointer-events:auto;touch-action:pan-y}
+.pixelCard .ecDescription{position:absolute;top:63%;bottom:10%;left:12%;width:76%;display:block;font:clamp(9px,5.8cqw,13px)/1.2 FCPix,monospace!important;color:#e8dac2;white-space:pre-line;overflow-wrap:anywhere;text-shadow:1px 1px #170b0e;overflow:auto;scrollbar-width:thin;pointer-events:auto;touch-action:pan-y}
+.pixelCard .ecName::-webkit-scrollbar{display:none}
+.pixelCard.goldRevealed .ecFrame{animation:ec-gold 1.25s ease-in-out infinite alternate}
+.pixelCard .ecBurst{position:absolute;inset:0;pointer-events:none;z-index:3}
+.pixelCard .ecBurst i{position:absolute;width:4px;height:4px;box-shadow:0 0 4px #ffe090;animation:ec-spark .8s steps(10) forwards}
+.endlessCards .pixelCard.ecChosen{z-index:5;animation:ec-pick .32s steps(7) both;pointer-events:none}
+.endlessCards .pixelCard.ecDismiss{opacity:0;transform:translateY(14px) scale(.94);pointer-events:none}
+.pixelCard.faceUp .ecArrival,.pixelCard.faceUp .ecFlip{animation:none}.pixelCard.faceUp .ecBack{display:none}.pixelCard.faceUp .ecFront{animation:none;opacity:1}
+.endlessCards .ecReroll{min-height:44px;background:#342539;border:3px solid #c69b56;color:#fff0ba;cursor:pointer}.endlessCards .ecReroll:disabled{opacity:.45;cursor:default}
+@keyframes ec-arrive{from{opacity:0;transform:translateY(65px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ec-flip{0%{transform:scaleX(1)}50%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes ec-front{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes ec-back{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes ec-gold{from{filter:drop-shadow(0 0 4px #f4a820) drop-shadow(0 0 8px #d58b2680)}to{filter:drop-shadow(0 0 10px #ffe482) drop-shadow(0 0 18px #ffbd4180)}}
+@keyframes ec-spark{0%{opacity:0;transform:translate(0,0) scale(1.8)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--spin)) scale(.4)}}
+@keyframes ec-pick{0%{transform:scale(1)}55%{transform:scale(1.09) translateY(-4px)}100%{transform:scale(1.06);opacity:0}}
+@media(max-width:760px){
+ .endlessCards{padding:8px}.endlessCards>.endlessPanel{padding:16px 4px 8px;max-height:96dvh}.endlessCards h2{font-size:20px}.endlessCards .ecHint{font-size:12px}
+ .endlessCards .endlessGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 10px;padding:12px 6px;margin:22px 0 12px}
+ .endlessCards .pixelCard{grid-column:span 3;max-width:none;width:100%;min-height:0;padding:0}
+ .endlessCards .endlessGrid.n3 .pixelCard:nth-child(3){grid-column:2/span 3}
+ .endlessCards .endlessGrid[data-dense="true"] .pixelCard{grid-column:span 2}
+ .endlessCards .endlessGrid.n5 .pixelCard:nth-child(4){grid-column:2/span 2}.endlessCards .endlessGrid.n5 .pixelCard:nth-child(5){grid-column:4/span 2}
+ .endlessCards .pixelCard .ecDescription{line-height:1.1!important}
+ .pixelCard .ecBurst i{width:3px;height:3px}
+}
