@@ -6,7 +6,7 @@
 @font-face { font-family: FCPix; src: url(../fonts/fusion-pixel-12.woff2) format('woff2'); }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { min-height: 100vh; font-family: FCPix, monospace; color: #f4e6c4; -webkit-font-smoothing: none; image-rendering: pixelated;
-  background: #120c08 url(../art/map/forest.webp) 50% 50% / cover no-repeat; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  background: linear-gradient(rgba(10,6,4,.68), rgba(10,6,4,.68)), url(../art/map/forest.webp) 50% 50% / cover no-repeat, #120c08; display: flex; align-items: center; justify-content: center; padding: 16px; }
 body::before { content: ''; position: fixed; inset: 0; background: rgba(10, 6, 4, .62); }
 .pn { position: relative; width: min(980px, 100%); padding: 22px 24px 20px;
   background: repeating-linear-gradient(0deg, #3a2a1c 0 4px, #36271a 4px 8px), #3a2a1c;
