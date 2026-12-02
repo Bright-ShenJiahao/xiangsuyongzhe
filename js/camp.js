@@ -21,7 +21,7 @@
     if (o.kind === 'oup') return { icon: UI.pi('reroll'), name: '印记升级 +1', sub: '裂缝里的符文', desc: '随机让一个已装备、未满级的誓约印记升 1 级', sell: 0 };
     if (o.kind === 'oath') { const O = DATA.oaths[o.id], L = Math.min(5, o.lv || 1), ic = UI.pi('oath/' + o.id); ic.classList.add('oimg');
       return { icon: ic, name: O.name, sub: `${O.mv ? '身法印记' : '誓约印记'} · Lv${L}`, desc: O.d(DATA.oathLv[L - 1]) + (L < 5 ? `<br><small class="off">下一级：${O.d(DATA.oathLv[L])}</small>` : '<br><small class="on">已满级</small>'), sell: 10 + 6 * L }; }
-    if (o.kind === 'item') { const it = ITEM(o.id), L = Math.min(5, o.lv || 1); return { icon: UI.pi(it.eventOnly?'piggy':o.id), name: it.name, sub: '宝物', desc: it.d ? it.d(1) : it.desc, sell: Math.round((it.price || 25) * DATA.price.sell) }; }
+    if (o.kind === 'item') { const it = ITEM(o.id), L = Math.min(5, o.lv || 1); return { icon: UI.pi(it.eventOnly?'piggy':o.id), name: it.name, sub: '宝物', desc: it.d ? it.d(1) : it.desc, sell: Math.floor((o.buyPrice??it.price??25)*.4) }; }
     const c = USE(o.id); return { icon: UI.pi(o.id), name: c.name, sub: '消耗品', desc: c.desc, sell: 3 };
   }
   function iconEl(t) { const s = document.createElement('span'); s.className = 'ic' + (t.tier ? ' tr t' + t.tier : ''); if (t.icon) s.appendChild(t.icon); else s.textContent = t.emoji; return s; }
@@ -278,6 +278,8 @@
         else chooseCareer(`拆解《${srcS.name}》· 选择要提升熟练度的技能`, targets, applySalvage);
       });
       const A = cs.t === 'g' ? r.gear : r.bag;
+      if(cur.kind==='item'&&!isPalace()&&!r.challenge){const buyPrice=cur.buyPrice??ITEM(cur.id)?.price??25,back=Math.floor(buyPrice*.4);btn(`回收 +${back}铜钱`,()=>UI.confirm('确认回收宝物？',`「${t.name}」将被回收，按买价40%返还${back}铜钱。`,'确认回收',false,()=>{if(A[cs.i]!==cur)return;A[cs.i]=null;r.coins+=back;sel=null;B().recompute();B().saveCareer();toast(`已回收，铜钱 +${back}`);loadout(box);}));}
+
       if (cur.kind === 'item' && cs.t === 'b') btn('放上', () => { const j = r.gear.indexOf(null); if (j < 0) return toast('宝物格满了：拖到一件宝物上替换'); r.gear[j] = cur; r.bag[cs.i] = null; sel = null; B().recompute(); loadout(box); }, true);
       if (cs.t === 'g' && !F) btn('收进物品栏', () => { const j = r.bag.indexOf(null); if (j < 0) return toast('物品栏满了'); r.bag[j] = cur; r.gear[cs.i] = null; sel = null; B().recompute(); loadout(box); });
       if (cur.kind === 'use') btn('吃掉', () => { learn(cur); A[cs.i] = null; sel = null; loadout(box); }, true);
@@ -472,7 +474,7 @@
         else if(o.kind==='supply'&&o.id==='blessing'&&r.blessBoughtSt===`${r.chapter||1}:${rep.st}`){d.classList.add('sold');d.insertAdjacentHTML('beforeend','<p class="dim">本站已购</p>');}
         else if (o.kind === 'slot' && o.n !== r.open + 1) { d.classList.add('sold'); d.insertAdjacentHTML('beforeend', '<p class="dim">已开</p>'); }
         else {
-          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return; if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
+          if (!o.banned) btnTo(d, rep.field ? `<span class="pc"></span>${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${UI.pxNum(price, '#3a2410', 0)}` : `买 ${UI.piH('coin', 1)}${o.sale ? `<s class="oldp">${basePrice}</s> ` : ''}${price}`, () => { if (r.coins < price) return toast('铜钱不够'); if (o.kind === 'pot') { const n = B().healPct(.35); toast(n > 0 ? `回复了 ${Math.round(n)} 生命` : '已经是满血了'); } else if (o.kind === 'cry') { B().addCrystal(o.n); toast(`水晶 +${o.n}`); } else if (o.kind === 'slot') { r.open = Math.min(DATA.slotsMax, r.open + 1); toast('技能格 +1'); } else if (!learn(o)) return;if(o.kind==='item'){const bought=[...r.gear,...r.bag].find(i=>i?.kind==='item'&&i.id===o.id);if(bought)bought.buyPrice=price;} if (o.kind === 'manual' && o.id === 'training') r.trainingBoughtSt = `${r.chapter || 1}:${rep.st}`; r.coins -= price; o.sold = true; B().saveCareer(); render(); }, true);
           if (o.kind === 'book') {
             r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
             if (o.banned) { d.classList.add('sold'); btnTo(d, '解除封印', () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除封印（铜钱不退）'); render(); }, 'ban'); }
@@ -512,7 +514,7 @@
       }
       return pool[Math.random() * pool.length | 0];
     };
-    while (books.length < 1 && pool.length) { const id = pickShopBook(); if (!books.some(b => b.id === id)) books.push({ kind: 'book', id, lv: 1, xp: 0, price: DATA.tierPrice[SK[id].tier] }); if (pool.every(i => books.some(b => b.id === i))) break; }
+    while (books.length < 3 && pool.length) { const id = pickShopBook();pool.splice(pool.indexOf(id),1); if (!books.some(b => b.id === id)) books.push({ kind: 'book', id, lv: 1, xp: 0, price: DATA.tierPrice[SK[id].tier] }); if (!pool.length) break; }
     const ok0 = DATA.oathPool(r); if (rep.rift) { const pk0 = () => ({ kind: 'oath', id: ok0[Math.random() * ok0.length | 0], price: 46 }), costI = shuffle(DATA.itemPool(r).filter(i => i.cost)).slice(0, 1).map(i => ({ kind: 'item', id: i.id, price: Math.round((i.price || 40) * 1.3) }));
       const RL = [pk0(), pk0(), { kind: 'oup', id: 'oup', price: 52 }, ...costI];
       if (RL.length) RL[Math.random() * RL.length | 0].sale = true;
