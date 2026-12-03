@@ -64,22 +64,26 @@ function flatRoofTex(col){return tex(32,32,(g)=>{fr(g,0,0,32,32,col);g.fillStyle
 
 /* ============ 地图：96×96 格，1 格 = 1 个单位 ============ */
 const MW=96,MH=96,BLOCK=16,RW=4;
-const ROAD=0,WALK=1,BLD=2,GRASS=3;
+const ROAD=0,WALK=1,BLD=2,GRASS=3,DIRT=4;
 let tile,solid,world;
 function buildWorld(){
   if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
   tile=new Uint8Array(MW*MH);solid=new Uint8Array(MW*MH);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)tile[y*MW+x]=(x%BLOCK<RW||y%BLOCK<RW)?ROAD:WALK;
-  const builds=[],trees=[],cars=[],walls=[],lamps=[];
+  const builds=[],trees=[],cars=[],walls=[],lamps=[],conts=[];
   for(let by=0;by<MH/BLOCK;by++)for(let bx=0;bx<MW/BLOCK;bx++){const x0=bx*BLOCK+RW,y0=by*BLOCK+RW,w=BLOCK-RW;
     const center=bx===2&&by===2,park=!center&&Math.random()<.2;
     if(center){ // 中央广场：一圈矮石墙 + 篝火
       for(let k=1;k<w-1;k++){if(Math.abs(k-w/2)<2)continue;walls.push([x0+k,y0+1],[x0+k,y0+w-2]);walls.push([x0+1,y0+k],[x0+w-2,y0+k]);}
       continue;}
     if(park){for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=GRASS;for(let i=0;i<6;i++)trees.push([RI(x0+2,x0+w-3),RI(y0+2,y0+w-3)]);continue;}
-    const split=RI(0,2),hx=x0+RI(5,w-5);
-    const rects=split===0?[[x0+1,y0+1,x0+w-1,y0+w-1]]:[[x0+1,y0+1,hx-1,y0+w-1],[hx+1,y0+1,x0+w-1,y0+w-1]];
-    for(const r of rects)builds.push(r);
+    /* 12/03 开阔小镇：空地货柜区、小房子之间留空，楼以 1~3 层为主 */
+    if(Math.random()<.3){for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=DIRT;
+      for(let i=0;i<RI(2,4);i++){const horiz=Math.random()<.5,cw=horiz?5:2,ch=horiz?2:5,cx=RI(x0+1,x0+w-1-cw),cy=RI(y0+1,y0+w-1-ch);let ok=true;for(let y=cy-1;y<cy+ch+1;y++)for(let x=cx-1;x<cx+cw+1;x++)if(solid[y*MW+x])ok=false;if(ok)conts.push([cx,cy,cw,ch]);}
+      continue;}
+    const n=RI(2,4);for(let i=0;i<n;i++){for(let t=0;t<12;t++){const bw=RI(3,6),bd=RI(3,5),bx2=RI(x0+1,x0+w-1-bw),by2=RI(y0+1,y0+w-1-bd);
+        if(builds.some(([a,b,c,d])=>bx2<c+2&&bx2+bw>a-2&&by2<d+2&&by2+bd>b-2))continue;builds.push([bx2,by2,bx2+bw,by2+bd]);break;}}
+    if(Math.random()<.5)trees.push([x0+RI(1,w-2),y0+w-2]);
     if(Math.random()<.7)lamps.push([x0,y0+RI(2,w-3)]);
   }
   for(let i=0;i<34;i++){const horiz=Math.random()<.5,lane=RI(0,MW/BLOCK-1)*BLOCK,pos=RI(2,MW-4),x=horiz?pos:lane+1,y=horiz?lane+1:pos,w=horiz?3:2,h=horiz?2:3;
@@ -88,6 +92,7 @@ function buildWorld(){
   const GT=8,ground=tex(MW*GT,MH*GT,(g)=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tile[y*MW+x],X=x*GT,Y=y*GT;
       if(t===ROAD){fr(g,X,Y,GT,GT,'#34343a');if(Math.random()<.2)fr(g,X+RI(0,6),Y+RI(0,6),1,1,'#3e3e44');}
       else if(t===GRASS){fr(g,X,Y,GT,GT,'#3e5a32');fr(g,X+RI(0,6),Y+RI(0,6),1,2,'#4e6e3c');}
+      else if(t===DIRT){fr(g,X,Y,GT,GT,'#5a4c3c');if(Math.random()<.4)fr(g,X+RI(0,6),Y+RI(0,6),2,1,'#4a3e30');}
       else{fr(g,X,Y,GT,GT,'#7a746e');fr(g,X,Y+GT-1,GT,1,'#6a645e');fr(g,X+GT-1,Y,1,GT,'#6a645e');if((x+y)%2)fr(g,X+1,Y+1,GT-2,GT-2,'#807a72');}}
     for(let k=0;k<MW/BLOCK;k++){const c=(k*BLOCK+RW/2)*GT;g.fillStyle='#b89830';for(let p=0;p<MW*GT;p+=12){g.fillRect(p,c-1,6,1);g.fillRect(c-1,p,1,6);}
       g.fillStyle='#c8c8c0';for(let q=0;q<MH/BLOCK;q++){const o=q*BLOCK*GT;for(let s=1;s<RW*GT;s+=3){g.fillRect(k*BLOCK*GT+s,o+RW*GT+1,2,5);g.fillRect(o+RW*GT+1,k*BLOCK*GT+s,5,2);}}}
@@ -97,7 +102,7 @@ function buildWorld(){
   // 楼房
   bldMeshes=[];
   const palettes=[['#a89888',.2],['#8a9298',.15],['#b0a08a',.25],['#9a8478',.1]];
-  for(const [a,b,c,d] of builds){const w=c-a,dep=d-b,h=RI(3,7),pal=PICK(palettes),gable=Math.random()<.35&&w<=8;
+  for(const [a,b,c,d] of builds){const w=c-a,dep=d-b,land=Math.random()<.07,h=land?RI(5,6):PICK([2,2,3,3,4]),pal=PICK(palettes),gable=!land&&Math.random()<.7&&w<=8;
     for(let y=b;y<d;y++)for(let x=a;x<c;x++){tile[y*MW+x]=BLD;solid[y*MW+x]=1;}
     const wt=Math.random()<.3?brickTex(PICK(['#8a4a3a','#7a5040'])):wallTex(pal[0],pal[1]);
     const mk=(rx,ry)=>{const t=wt.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t,transparent:true});};
@@ -116,6 +121,9 @@ function buildWorld(){
   // 矮石墙
   const swM=new THREE.MeshLambertMaterial({map:stoneTex()});
   for(const [x,y] of walls){solid[y*MW+x]=1;const m=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,1),swM);m.position.set(x+.5,.6,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);}
+  // 货柜
+  for(const [x,y,w,h] of conts){for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)solid[yy*MW+xx]=1;const col=PICK(['#8a3a2a','#2a5a8a','#3a6a3a','#a8782a']),ct=tex(16,16,(g)=>{fr(g,0,0,16,16,col);for(let i=1;i<16;i+=3)fr(g,i,0,1,16,'rgba(0,0,0,.3)');fr(g,0,0,16,1,'rgba(255,255,255,.2)');},true);ct.repeat.set(Math.max(w,h),1.5);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w-.1,1.6,h-.1),new THREE.MeshLambertMaterial({map:ct}));m.position.set(x+w/2,.8,y+h/2);m.castShadow=m.receiveShadow=true;world.add(m);}
   // 树
   const trunkM=new THREE.MeshLambertMaterial({color:'#5a3a20'}),leafM=[new THREE.MeshLambertMaterial({color:'#2e5a2a',flatShading:true}),new THREE.MeshLambertMaterial({color:'#3e7034',flatShading:true})];
   for(const [x,y] of trees){solid[y*MW+x]=1;const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.2,5),trunkM);t.position.set(x+.5,.6,y+.5);t.castShadow=true;world.add(t);
