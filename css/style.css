@@ -1711,7 +1711,7 @@ html body .oathrow .oic { border-radius: 50%; }
 }
 #tpanel .fst canvas, #tpanel .cxbig canvas { image-rendering: pixelated; }
 /* Mobile acceptance: retain panel art while keeping controls reachable. */
-@media (max-width: 760px), (pointer: coarse) and (max-height: 500px) {
+@media (max-width: 760px) {   /* 12/03 手机横屏不再套窄屏布局（交给等比缩放） */
   #prep .pnew { height:100vh; height:100dvh; max-height:100dvh; overflow-y:auto; }
   #prep .pnR { padding:12px 14px 90px; overflow:visible; min-width:0; }
   #prep .pnPick { flex-direction:column; align-items:stretch; gap:6px; }
@@ -2582,25 +2582,13 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #rotateTip .rtWx{color:#7cf09a}
 .tenter span { white-space: nowrap; }
 /* 触屏横屏保留虚拟视口；暂停面板为内容保留实际高度。 */
-@media (pointer: coarse) and (orientation: landscape) {
-  #pause .cbox { height: calc(100dvh - 32px) !important; display: flex !important; flex-direction: column; overflow: hidden !important; }
-  #pause .cbody { flex: 1 1 0 !important; min-height: 0; }
-  #pause .chead, #pause .ctabs, #pause .cfoot { flex-shrink: 0; }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-  #pause .cbox { zoom: 1 !important; width: calc(100vw - 32px) !important; max-width: none !important; height: calc(100dvh - 24px) !important; max-height: calc(100dvh - 24px) !important; box-sizing: border-box; }
-  #pause .cbody { flex: 1 1 auto !important; }
-  #pause .lo { min-height: 0; }
-  #pause .cbody p, #pause .cbody small, #pause .cbody .dim { font-size: 23px !important; line-height: 1.25; }
-}
 
 /* 12/03 剧情回看退出按钮；手机横屏右上角按钮和图鉴等面板字放大 */
 .storyReplayX{position:fixed;left:12px;top:12px;z-index:200;font:16px FCPix,WenKai,monospace;padding:6px 14px;color:#f4e2b8;background:#000b;border:2px solid #c89a52;cursor:pointer}
 .story-entry[disabled]{opacity:.45;cursor:default}
 @media (pointer: coarse) {
-  .ttop .btn.mini { font-size: 27px !important; padding: 3px 14px !important; }
+  .ttop .btn.mini { font-size: 22px !important; padding: 2px 12px !important; }
   .ttop { gap: 14px !important; }
-  #tpanel .panel { font-size: 115%; }
 }
 /* 图鉴术语沿用分组标题；长说明按可用宽度自然换行。 */
 #tpBody .term-list > .cxh { grid-column: 1 / -1; margin: 12px 0 4px; }

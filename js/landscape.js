@@ -21,17 +21,22 @@
   /* 12/03 界面按 1280×720 设计尺寸等比缩小：手机横屏打开菜单类界面（标题/存档/选人/备战/商店/转职/结算…）时，
      把网页视口设成「至少 1280 宽、至少 720 高」的虚拟尺寸，浏览器整体缩小显示 → 排版和电脑一样，不换行不裁切，只是变小。
      纯战斗画面切回设备视口（轮盘、按钮保持手指大小）。电脑不受影响。 */
-  const meta = document.querySelector('meta[name=viewport]'), BASE = meta.getAttribute('content');
-  let mode = 'device', rw = innerWidth, rh = innerHeight;
   const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, #careerReveal, #slotM.on, #chestReels, #endlessCards, .endlessReplace, .heroBoardOverlay, .ov.on';
+  /* 12/03 手机横屏：每个打开的面板先取消高度限制量出自然尺寸，放不下就对这个面板单独 zoom 缩小（排版不变）；放得下不动 */
+  const PANELS = '#tpanel > .panel, #pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #title .tbox, #careerPicker';
   function apply() {
-    if (!touch) return;
-    if (mode === 'device') { rw = innerWidth; rh = innerHeight; }
-    const land = rw > rh, want = land && !!document.querySelector(MENU) && rh < 720;
-    if (want) { const W = Math.max(1280, Math.ceil(720 * rw / rh)), sc = (rw / W).toFixed(4); document.documentElement.style.setProperty('--landText', Math.max(18, Math.ceil(9 / Number(sc))) + 'px'); const c = `width=${W},initial-scale=${sc},minimum-scale=${sc},maximum-scale=${sc},user-scalable=no,viewport-fit=cover`; if (meta.getAttribute('content') !== c) { meta.setAttribute('content', c); mode = 'virtual'; } }
-    else if (mode !== 'device') { meta.setAttribute('content', BASE); mode = 'device'; }
+    if (!touch || /[?&]novv/.test(location.search)) return;
+    const W = innerWidth - 8, H = innerHeight - 8, land = W > H;
+    for (const el of document.querySelectorAll(PANELS)) {
+      if (!land) { el.style.zoom = ''; el.style.maxHeight = ''; continue; }
+      if (!el.getClientRects().length) continue;
+      if (el.matches('#pause > .panel, #prep .pnew')) { const z = Math.min(1, (H + 8) / 700, (W + 8) / 1240), ss = (k, v) => v ? el.style.setProperty(k, v, 'important') : el.style.removeProperty(k), on = z < .99; ss('zoom', on ? z.toFixed(4) : ''); ss('height', on ? Math.min(660, Math.floor((H - 8) / z)) + 'px' : ''); ss('max-height', on ? 'none' : ''); ss('width', on ? Math.min(1000, Math.floor((W - 8) / z)) + 'px' : ''); continue; }   /* 内部有滚动区的大面板：按 700 高设计尺寸整体缩小 */
+      el.style.zoom = ''; el.style.maxHeight = 'none';
+      const sh = el.scrollHeight, sw = el.scrollWidth, z = Math.min(1, H / sh, W / sw);
+      if (z < .99) { el.style.zoom = z.toFixed(4); el.style.maxHeight = 'none'; } else { el.style.maxHeight = ''; }
+    }
   }
   let ft = 0; const kick = () => { cancelAnimationFrame(ft); ft = requestAnimationFrame(apply); };
-  addEventListener('orientationchange', () => { meta.setAttribute('content', BASE); mode = 'device'; setTimeout(kick, 300); });
+  addEventListener('orientationchange', () => setTimeout(kick, 300)); addEventListener('resize', kick);
   new MutationObserver(kick).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); kick();
 })();
