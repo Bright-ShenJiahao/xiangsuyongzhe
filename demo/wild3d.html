@@ -76,7 +76,7 @@ const STY=!/[?&]old/.test(location.search);let EDGE=STY;
 // 分阶光照：4 阶渐变图
 const GRAD=(()=>{const d=new Uint8Array([60,120,190,255]);const t=new THREE.DataTexture(d,4,1,THREE.RedFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;return t;})();
 const LAM=o=>STY?new THREE.MeshToonMaterial({...o,gradientMap:GRAD}):new THREE.MeshLambertMaterial(o);
-const scene=new THREE.Scene();scene.background=new THREE.Color('#3a3226');scene.fog=new THREE.Fog('#4a4030',60,120);
+const scene=new THREE.Scene();scene.background=new THREE.Color(STY?'#1e2238':'#3a3226');scene.fog=new THREE.Fog(STY?'#2a2e4a':'#4a4030',60,120);
 const camera=new THREE.PerspectiveCamera(40,1,1,200);
 function fit(){renderer.setSize(Math.ceil(innerWidth/PXS),Math.ceil(innerHeight/PXS),false);edgeSize(Math.ceil(innerWidth/PXS),Math.ceil(innerHeight/PXS));camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camK=camera.aspect<1.4?Math.pow(1.4/camera.aspect,.75):1;}
 /* 像素描边：仿 three.js RenderPixelatedPass，用法线和深度在棱角处加亮边、轮廓加暗边；人物贴片和透明特效不参与 */
@@ -89,7 +89,7 @@ const edgeMat=new THREE.ShaderMaterial({uniforms:{tD:{value:null},tDep:{value:nu
  float dEdge(float d){float f=0.;f+=clamp(gd(1,0)-d,0.,1.);f+=clamp(gd(-1,0)-d,0.,1.);f+=clamp(gd(0,1)-d,0.,1.);f+=clamp(gd(0,-1)-d,0.,1.);return floor(smoothstep(.25,.5,f)*2.)/2.;}
  float nb(int x,int y,float d,vec3 n){float dd=gd(x,y)-d;vec3 m=gn(x,y);float nd=dot(n-m,vec3(1.,1.,1.));float ni=clamp(smoothstep(-.01,.01,nd),0.,1.);float di=clamp(sign(dd*.25+.0025),0.,1.);return (1.-dot(n,m))*di*ni;}
  float nEdge(float d,vec3 n){float f=nb(0,-1,d,n)+nb(0,1,d,n)+nb(-1,0,d,n)+nb(1,0,d,n);return step(.1,f);}
- void main(){vec4 c=texture2D(tD,vUv);float d=gd(0,0);vec3 n=gn(0,0);float de=d<150.?dEdge(d):0.;float ne=length(n)>.5?nEdge(d,n):0.;float k=de>0.?(1.-dS*de):(1.+nS*ne);gl_FragColor=vec4(c.rgb*k,1.);
+ void main(){vec4 c=texture2D(tD,vUv);float d=gd(0,0);vec3 n=gn(0,0);float de=d<150.?dEdge(d):0.;float ne=length(n)>.5?nEdge(d,n):0.;float k=de>0.?(1.-dS*de):(1.+nS*ne);vec3 col=c.rgb*k;float lum=dot(col,vec3(.3,.59,.11));col=mix(col*vec3(.86,.92,1.14),col*vec3(1.05,1.,.92),smoothstep(.04,.35,lum));vec2 vq=vUv-.5;col*=1.-dot(vq,vq)*.55;gl_FragColor=vec4(col,1.);
  #include <colorspace_fragment>
  }`,depthTest:false,depthWrite:false});
 const edgeQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),edgeMat),edgeScene=new THREE.Scene(),edgeCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);edgeScene.add(edgeQuad);
@@ -197,12 +197,13 @@ const hitWall=(x,z,r)=>solidAt(x-r,z-r)||solidAt(x+r,z-r)||solidAt(x-r,z+r)||sol
 function moveBody(o,dx,dz){if(!hitWall(o.x+dx,o.z,o.r))o.x+=dx;if(!hitWall(o.x,o.z+dz,o.r))o.z+=dz;}
 
 /* ============ 灯光：傍晚斜阳 + 营地篝火 + 法球微光 ============ */
-scene.add(new THREE.HemisphereLight('#b8b0a0','#3a3020',1.1));
-const sun=new THREE.DirectionalLight('#ffcf90',2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:90});scene.add(sun,sun.target);
-const FIREL=[0,1].map(()=>{const l=new THREE.PointLight('#ff8a30',12,12,1.4);scene.add(l);return l;});
+scene.add(STY?new THREE.HemisphereLight('#90a8d8','#34405a',1.7):new THREE.HemisphereLight('#b8b0a0','#3a3020',1.1));
+const sun=new THREE.DirectionalLight(STY?'#ffa060':'#ffcf90',STY?2.4:2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:90});scene.add(sun,sun.target);
+const FIREL=[0,1,2].map(()=>{const l=new THREE.PointLight('#ff7a20',12,STY?17:12,1.4);scene.add(l);return l;});
 const castL=new THREE.PointLight('#80b8ff',0,7,1.5);scene.add(castL);
 let fireSprites=[];
-function makeFires(){for(const s of fireSprites)scene.remove(s);fireSprites=fires.map(([x,z])=>{const fs=[0,1,2].map(i=>tex(12,16,(g)=>{const hh=8+i;for(let y=0;y<hh;y++){const w=Math.max(1,(hh-y)/hh*6+R(-1,1));fr(g,6-w/2,14-y,w,1,y<3?'#ff6020':y<6?'#ffa030':'#ffe080');}}));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fs[0],transparent:true}));s.center.set(.5,0);s.scale.set(.9,1.2,1);s.position.set(x,.05,z);s.userData.fs=fs;scene.add(s);return s;});}
+function makeFires(){for(const s of fireSprites)scene.remove(s);fireSprites=fires.map(([x,z])=>{const fs=[0,1,2].map(i=>tex(12,16,(g)=>{const hh=8+i;for(let y=0;y<hh;y++){const w=Math.max(1,(hh-y)/hh*6+R(-1,1));fr(g,6-w/2,14-y,w,1,y<3?'#ff6020':y<6?'#ffa030':'#ffe080');}}));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fs[0],transparent:true}));s.center.set(.5,0);s.scale.set(.9,1.2,1);s.position.set(x,.05,z);s.userData.fs=fs;scene.add(s);if(STY){const h=new THREE.Sprite(new THREE.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ff8030',opacity:.55}));h.scale.set(5,5,1);h.position.set(x,.8,z);s.add(h);h.position.set(0,.6,0);h.scale.set(5/.9,5/1.2,1);}return s;});}
+const HALO=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);const t=new THREE.CanvasTexture(c);return t;})();
 
 /* ============ 敌人：四种哥布林 ============ */
 const ZT={goblin:{hp:40,sp:1.9,r:.32,dmg:10,k:1},gob_kid:{hp:22,sp:3.6,r:.26,dmg:6,k:.9},gob_blade:{hp:90,sp:2.1,r:.34,dmg:14,k:1.05},gob_boar:{hp:240,sp:1.6,r:.6,dmg:24,k:1.15}};
@@ -344,7 +345,7 @@ function draw(dt){
   look.set(P.x+Math.cos(P.aim)*1.5,0,P.z+Math.sin(P.aim)*1.2);const sh=S.shake;S.shake*=.85;
   camera.position.lerp(tmpV.copy(look).addScaledVector(camOff,camK).add(new THREE.Vector3(R(-sh,sh),R(-sh,sh),0)),Math.min(1,dt*6));camera.lookAt(camera.position.x,0,camera.position.z-camOff.z*camK);
   sun.position.set(P.x-30,11,P.z-14);sun.target.position.set(P.x,0,P.z);
-  const near=fires.map((p,i)=>[i,(p[0]-P.x)**2+(p[1]-P.z)**2]).sort((a,b)=>a[1]-b[1]);FIREL.forEach((l,k)=>{const n=near[k];if(n){l.position.set(fires[n[0]][0],1.2,fires[n[0]][1]);l.intensity=11+Math.sin(S.t*17+k)*2+Math.sin(S.t*7.3)*2;}else l.intensity=0;});
+  const near=fires.map((p,i)=>[i,(p[0]-P.x)**2+(p[1]-P.z)**2]).sort((a,b)=>a[1]-b[1]);FIREL.forEach((l,k)=>{const n=near[k];if(n){l.position.set(fires[n[0]][0],1.2,fires[n[0]][1]);l.intensity=(STY?20:11)+Math.sin(S.t*17+k)*2+Math.sin(S.t*7.3)*2;}else l.intensity=0;});
   fireSprites.forEach(s=>s.material.map=s.userData.fs[(S.t*10|0)%3]);castL.intensity*=.8;if(P.ch>.2&&running){light(P.x+Math.cos(P.aim)*.6,P.z+Math.sin(P.aim)*.6,SP[P.sp].c,P.ch>=CHG?18+Math.sin(S.t*30)*6:P.ch/CHG*14);}
   $('hp').firstChild.style.width=Math.max(0,P.hp)/P.mhp*100+'%';$('hp').lastChild.textContent=`${Math.max(0,P.hp|0)}/${P.mhp}`;$('mp').firstChild.style.width=P.mp/P.mmp*100+'%';$('mp').lastChild.textContent=`${P.mp|0}/${P.mmp}`;{const left=Math.max(0,S.T-S.t);$('time').textContent=S.rage?'狂暴！':`${left/60|0}:${(left%60|0).toString().padStart(2,'0')}`;}$('info').textContent=`击倒 ${P.kills}　第 ${S.wave} 波`;$('bag').innerHTML=`背包魔晶 ${P.bag}<br>药水 ${P.pot}（Q）`;$('bPt').textContent='药水'+P.pot;
   {const dx=EX.x-P.x,dz=EX.z-P.z,d=Math.hypot(dx,dz),a=$('arw');if(d<6)a.style.display='none';else{a.style.display='block';const rr=Math.min(innerWidth,innerHeight)*.28;a.style.transform=`translate(${Math.cos(Math.atan2(dz,dx))*rr}px,${Math.sin(Math.atan2(dz,dx))*rr}px) rotate(${Math.atan2(dz,dx)}rad)`;}
@@ -357,6 +358,6 @@ $('go').onclick=()=>{if(!HERO)return;showCamp();};
 $('go').textContent='载入中…';
 loadArt().then(()=>{$('go').textContent='进入营地';reset();camera.position.set(P.x,30,P.z+15);});
 requestAnimationFrame(loop);
-window.__w={get S(){return S},get P(){return P},get Z(){return Z},get M(){return META}};
+window.__w={get S(){return S},get P(){return P},get Z(){return Z},get M(){return META},get C(){return camps}};
 </script>
 </body></html>
