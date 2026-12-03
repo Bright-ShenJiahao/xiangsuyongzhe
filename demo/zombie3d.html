@@ -45,7 +45,7 @@ const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),PICK=a=>a[Ma
 const TOUCH=matchMedia('(pointer: coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 
 /* ============ 渲染器：先在低分辨率画，再放大成像素颗粒 ============ */
-const PXS=TOUCH?2.4:3;let camK=1;
+const PXS=2;let camK=1;
 const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#141820');scene.fog=new THREE.Fog('#141820',55,110);
@@ -151,6 +151,15 @@ const LAMPS=[0,1,2,3].map(()=>{const l=new THREE.PointLight('#ffc070',9,10,1.6);
 const fire=new THREE.PointLight('#ff8a30',14,12,1.4);scene.add(fire);
 const muzzle=new THREE.PointLight('#ffe090',0,8,1.5);scene.add(muzzle);
 
+/* ============ 12/03 正式美术：主角林野、三把枪、弹药箱、急救包、枪口火光（demo/zart） ============ */
+const TL=new THREE.TextureLoader();
+function img(n){const t=TL.load('zart/'+n+'.png');t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;return t;}
+const HA={idle:[0,1,2,3].map(i=>img('hero_idle'+i)),run:[0,1,2,3,4,5].map(i=>img('hero_run'+i)),roll:[0,1,2,3].map(i=>img('hero_roll'+i)),hurt:[img('hero_hurt0')],die:[0,1,2].map(i=>img('hero_die'+i))};
+const GUNTEX=[0,1,2].map(i=>img('gun'+i));
+// 朝左时枪要上下翻转（不然枪托朝天），用画布做一份翻转版
+const GUNTEXL=[0,1,2].map(i=>{const t=new THREE.CanvasTexture(document.createElement('canvas'));t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;
+  const im=new Image();im.onload=()=>{const c=t.image;c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.translate(0,im.height);g.scale(1,-1);g.drawImage(im,0,0);t.needsUpdate=true;};im.src='zart/gun'+i+'.png';return t;});
+const UPX=1.8/48;   // 1 像素 = 多少世界单位（待机帧 48 像素高 = 1.5）
 /* ============ 像素小人（2D 贴片，永远正对镜头） ============ */
 function humanFrames(skin,shirt,pants,hair,hat,gun){const out=[];for(let f=0;f<2;f++)out.push(tex(16,20,(g)=>{
   const s=f?1:-1;fr(g,5,16,2,4+(s>0?0:-1),pants);fr(g,9,16,2,4+(s>0?-1:0),pants);fr(g,4,10,8,7,shirt);fr(g,4,16,8,1,'rgba(0,0,0,.25)');
@@ -165,7 +174,9 @@ const flashMat=new THREE.SpriteMaterial({color:'#fff'});
 const shadowGeo=new THREE.CircleGeometry(.4,10);shadowGeo.rotateX(-Math.PI/2);const shadowMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35,depthWrite:false});
 function makeActor(frames,h){const mats=frames.map(t=>new THREE.SpriteMaterial({map:t,transparent:true}));const s=new THREE.Sprite(mats[0]);s.center.set(.5,0);s.scale.set(h*.8,h,1);
   const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(h*.6);const grp={s,sh,mats};scene.add(s,sh);return grp;}
-function dropActor(a){scene.remove(a.s,a.sh);}
+function dropActor(a){scene.remove(a.s,a.sh);if(a.gun)scene.remove(a.gun);}
+function makeHero(){const m=new THREE.SpriteMaterial({map:HA.idle[0],transparent:true}),s=new THREE.Sprite(m);s.center.set(.5,0);const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(1.1);
+  const gm=new THREE.SpriteMaterial({map:GUNTEX[1],transparent:true}),gun=new THREE.Sprite(gm);gun.center.set(.25,.5);scene.add(s,sh,gun);return {s,sh,gun,mats:[m]};}
 
 /* ============ 武器 / 丧尸 ============ */
 const GUNS=[
@@ -182,7 +193,7 @@ function reset(){
   for(const z of Z)dropActor(z.a);for(const b of B)scene.remove(b.m);for(const f of FX)scene.remove(f.m);for(const d of DROPS)scene.remove(d.m);
   Z=[];B=[];FX=[];DROPS=[];buildWorld();
   if(P)dropActor(P.a);
-  P={x:2*BLOCK+RW+6,z:2*BLOCK+RW+6,r:.3,hp:100,mhp:100,aim:0,gun:1,ammo:GUNS.map(g=>g.mag),res:GUNS.map(g=>g.reserve),cd:0,rl:0,inv:0,walk:0,kills:0,dt:0,dcd:0,dvx:0,dvz:0,a:makeActor(SPR.player,1.5)};
+  P={x:2*BLOCK+RW+6,z:2*BLOCK+RW+6,r:.3,hp:100,mhp:100,aim:0,gun:1,ammo:GUNS.map(g=>g.mag),res:GUNS.map(g=>g.reserve),cd:0,rl:0,inv:0,walk:0,kills:0,dt:0,dcd:0,dvx:0,dvz:0,hurtT:0,a:makeHero()};
   scatterAmmo();
   fire.position.set(P.x+2,1.2,P.z+2);fireSprite.position.set(P.x+2,0,P.z+2);
   S={t:0,spawnT:0,wave:1,shake:0,msgT:0};
@@ -220,7 +231,7 @@ function assist(dir){let best=null,bs=1e9;for(const z of Z){const dx=z.x-P.x,dz=
 function fireGun(){const G=GUNS[P.gun];if(P.ammo[P.gun]<=0){reload();return;}P.ammo[P.gun]--;P.cd=1/G.rate;const base=assist(P.aim);
   for(let i=0;i<G.pellets;i++){const a=base+R(-G.spread,G.spread)*(G.pellets>1?1:.6),sp=G.speed*R(.92,1.05),m=new THREE.Mesh(bulletGeo,bulletMat);m.rotation.y=-a;
     const b={x:P.x+Math.cos(base)*.6,z:P.z+Math.sin(base)*.6,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,life:.55,dmg:G.dmg,pierce:P.gun===1?1:0,m};m.position.set(b.x,.9,b.z);scene.add(m);B.push(b);}
-  muzzle.position.set(P.x+Math.cos(base)*.8,1,P.z+Math.sin(base)*.8);muzzle.intensity=P.gun===2?40:22;S.shake=Math.max(S.shake,P.gun===2?.25:.1);if(P.ammo[P.gun]===0)reload();}
+  muzzle.position.set(P.x+Math.cos(base)*.8,1,P.z+Math.sin(base)*.8);flashS.visible=true;flashS.userData.t=.06;flashS.material.map=FLASH[Math.random()*2|0];flashS.material.rotation=Math.atan2(-Math.sin(base)*.62,Math.cos(base));flashS.position.set(P.x+Math.cos(base)*(.3+GUNTEX[P.gun].image.width*UPX*.45),.95,P.z+Math.sin(base)*.5+.05);muzzle.intensity=P.gun===2?40:22;S.shake=Math.max(S.shake,P.gun===2?.25:.1);if(P.ammo[P.gun]===0)reload();}
 function blood(x,z,n,sp){for(let i=0;i<n;i++){const m=new THREE.Mesh(bloodGeo,bloodMat);m.position.set(x,.9,z);scene.add(m);FX.push({m,vx:R(-sp,sp),vy:R(1,4),vz:R(-sp,sp),t:.5});}}
 function stain(x,z){const g=groundCtx,k=8;g.fillStyle='rgba(110,20,20,.6)';for(let i=0;i<5;i++)g.fillRect((x+R(-.4,.4))*k|0,(z+R(-.3,.3))*k|0,RI(1,2),1);groundTex.needsUpdate=true;}
 
@@ -248,14 +259,14 @@ function update(dt){
     const dx=P.x-z.x,dz=P.z-z.z,d=Math.hypot(dx,dz)||1;let vx=dx/d*z.sp,vz=dz/d*z.sp;
     if(hitWall(z.x+vx*.3,z.z+vz*.3,z.r)){if(Math.abs(dx)>Math.abs(dz)){vx*=.3;vz=(Math.sign(vz)||1)*z.sp;}else{vz*=.3;vx=(Math.sign(vx)||1)*z.sp;}}
     moveBody(z,(vx+z.kb[0])*dt,(vz+z.kb[1])*dt);z.kb[0]*=.85;z.kb[1]*=.85;
-    if(d<z.r+P.r+.2&&z.atk<=0){z.atk=.8;if(P.inv<=0){P.hp-=ZT[z.k].dmg;P.inv=.35;S.shake=.3;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,200);if(P.hp<=0)return over();}}}
+    if(d<z.r+P.r+.2&&z.atk<=0){z.atk=.8;if(P.inv<=0){P.hp-=ZT[z.k].dmg;P.inv=.35;P.hurtT=.25;S.shake=.3;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,200);if(P.hp<=0)return over();}}}
   for(let i=0;i<Z.length;i++){const a=Z[i];for(let j=i+1;j<Z.length;j++){const b=Z[j],dx=b.x-a.x,dz=b.z-a.z,rr=a.r+b.r;if(Math.abs(dx)>rr||Math.abs(dz)>rr)continue;const d=Math.hypot(dx,dz)||.01;if(d<rr){const p=(rr-d)/2/d;moveBody(a,-dx*p,-dz*p);moveBody(b,dx*p,dz*p);}}}
   for(const b of B){for(let s=0;s<3&&b.life>0;s++){b.x+=b.vx*dt/3;b.z+=b.vz*dt/3;if(solidAt(b.x,b.z)){b.life=0;break;}
       for(const z of Z){if(z.hp<=0||b.hs?.has(z))continue;if(Math.abs(z.x-b.x)<z.r+.15&&Math.abs(z.z-b.z)<z.r+.15){z.hp-=b.dmg;z.hit=.08;const sp=Math.hypot(b.vx,b.vz),k=z.k==='brute'?1.5:5;z.kb[0]+=b.vx/sp*k;z.kb[1]+=b.vz/sp*k;blood(z.x,z.z,2,1.5);
         if(z.hp<=0)kill(z);if(b.pierce>0){b.pierce--;(b.hs||(b.hs=new Set)).add(z);}else b.life=0;break;}}}
     b.life-=dt;b.m.position.set(b.x,.9,b.z);if(b.life<=0)scene.remove(b.m);}
   B=B.filter(b=>b.life>0);for(const z of Z)if(z.hp<=0)dropActor(z.a);Z=Z.filter(z=>z.hp>0);
-  for(const d of DROPS){d.t-=dt;d.m.position.y=.4+Math.sin(S.t*4)*.08;d.m.rotation.y+=dt*2;if(Math.hypot(d.x-P.x,d.z-P.z)<.8){d.t=0;if(d.k==='med'){P.hp=Math.min(P.mhp,P.hp+30);say('+30 生命');}else{GUNS.forEach((G,i)=>{if(G.reserve!==Infinity)P.res[i]+=G.mag;});say('捡到弹药');}}if(d.t<=0)scene.remove(d.m);}
+  for(const d of DROPS){d.t-=dt;d.m.position.y=.05+Math.abs(Math.sin(S.t*3))*.12;if(Math.hypot(d.x-P.x,d.z-P.z)<.8){d.t=0;if(d.k==='med'){P.hp=Math.min(P.mhp,P.hp+30);say('+30 生命');}else{GUNS.forEach((G,i)=>{if(G.reserve!==Infinity)P.res[i]+=G.mag;});say('捡到弹药');}}if(d.t<=0)scene.remove(d.m);}
   DROPS=DROPS.filter(d=>d.t>0);
   for(const f of FX){f.t-=dt;f.vy-=12*dt;f.m.position.x+=f.vx*dt;f.m.position.y=Math.max(.05,f.m.position.y+f.vy*dt);f.m.position.z+=f.vz*dt;if(f.t<=0)scene.remove(f.m);}FX=FX.filter(f=>f.t>0);
 }
@@ -263,14 +274,29 @@ function kill(z){P.kills++;stain(z.x,z.z);blood(z.x,z.z,8,3);const r=Math.random
   if(r<(z.k==='brute'?.6:.1))drop('ammo',z);else if(r<(z.k==='brute'?.9:.125))drop('med',z);}
 /* 12/03 街上散落弹药箱：开局 30 个，捡完之后每 20 秒在远处补 1 个 */
 function scatterAmmo(n=30){for(let i=0,t=0;i<n&&t<400;t++){const x=RI(3,MW-4)+.5,z=RI(3,MH-4)+.5;if(hitWall(x,z,.5)||Math.hypot(x-P.x,z-P.z)<6)continue;drop('ammo',{x,z},Infinity);i++;}}
-function drop(k,z,life=20){const m=new THREE.Mesh(new THREE.BoxGeometry(.45,.3,.35),new THREE.MeshLambertMaterial({color:k==='med'?'#eee':'#8a7a2a',emissive:k==='med'?'#602020':'#806010'}));m.position.set(z.x,.4,z.z);scene.add(m);DROPS.push({k,x:z.x,z:z.z,t:life,m});}
+const FLASH=[img('flash0'),img('flash1')],flashS=new THREE.Sprite(new THREE.SpriteMaterial({map:FLASH[0],transparent:true,depthTest:false}));flashS.center.set(.1,.5);flashS.scale.set(.7,.35,1);flashS.visible=false;scene.add(flashS);
+const DROPTEX={ammo:img('ammo'),med:img('med')};
+function drop(k,z,life=20){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:DROPTEX[k],transparent:true}));m.center.set(.5,0);m.scale.set(k==='ammo'?.75:.65,k==='ammo'?.6:.55,1);m.position.set(z.x,0,z.z);scene.add(m);DROPS.push({k,x:z.x,z:z.z,t:life,m});}
 function over(){running=false;const ov=$('ov');ov.classList.remove('hide');ov.querySelector('h1').textContent='你倒下了';
   ov.querySelector('p').innerHTML=`坚持了 ${S.t/60|0}:${(S.t%60|0).toString().padStart(2,'0')}　击倒 ${P.kills} 只丧尸　撑到第 ${S.wave} 波`;ov.querySelector('button').textContent='再来一局';}
 
 const camOff=new THREE.Vector3(0,26,16)   /* 12/03 镜头拉远拉高，看到的范围更大 */,look=new THREE.Vector3();
 function draw(dt){
   // 角色贴片
-  const face=Math.cos(P.aim)<0?-1:1;P.a.s.material=P.a.mats[(P.walk|0)%2];P.a.s.position.set(P.x,0,P.z);P.a.s.scale.x=Math.abs(P.a.s.scale.x)*face;P.a.sh.position.set(P.x,.02,P.z);P.a.s.material.opacity=P.dt>0?.6:P.inv>0&&(S.t*20|0)%2?.3:1;P.a.s.scale.y=P.dt>0?1.05:1.5;
+  const face=Math.cos(P.aim)<0?-1:1;if(P.hurtT>0)P.hurtT-=dt;P.anT=(P.anT||0)+dt;
+  let fr,an;const moving=Math.hypot(mvx,mvz)>.1;
+  if(P.hp<=0){P.dieT=(P.dieT||0)+dt;fr=HA.die[Math.min(2,P.dieT*5|0)];an='die';}
+  else if(P.dt>0){fr=HA.roll[Math.min(3,(.22-P.dt)/.22*4|0)];an='roll';}
+  else if(P.hurtT>0){fr=HA.hurt[0];an='hurt';}
+  else if(moving){fr=HA.run[(P.walk*1.2|0)%6];an='run';}else{fr=HA.idle[(P.anT*5|0)%4];an='idle';}
+  const hm=P.a.s.material;if(hm.map!==fr){hm.map=fr;hm.needsUpdate=true;}
+  if(fr.image){P.a.s.scale.set(fr.image.width*UPX*face*(an==='roll'?Math.sign(P.dvx||1)*face:1),fr.image.height*UPX,1);}
+  P.a.s.position.set(P.x,0,P.z);P.a.sh.position.set(P.x,.02,P.z);hm.opacity=P.inv>0&&P.dt<=0&&(S.t*20|0)%2?.35:1;
+  // 枪：贴在胸口，跟着瞄准方向转（屏幕里的角度要算上镜头倾斜）
+  const gun=P.a.gun,showGun=an==='idle'||an==='run'||an==='hurt';gun.visible=showGun;
+  if(showGun){const gt=(face<0?GUNTEXL:GUNTEX)[P.gun];if(gun.material.map!==gt){gun.material.map=gt;gun.material.needsUpdate=true;}
+    const sa=Math.atan2(-Math.sin(P.aim)*.62,Math.cos(P.aim));gun.material.rotation=sa;const gi=GUNTEX[P.gun].image;if(gi)gun.scale.set(gi.width*UPX*.6,gi.height*UPX*.6,1);
+    gun.position.set(P.x+Math.cos(P.aim)*.1,1.02,P.z+Math.sin(P.aim)*.1+.05);}
   for(const z of Z){const a=z.a;a.s.material=a.mats[(z.ph|0)%2];a.s.position.set(z.x,0,z.z);a.s.scale.x=Math.abs(a.s.scale.x)*(P.x>z.x?1:-1);a.sh.position.set(z.x,.02,z.z);a.s.material.color.set(z.hit>0?'#ff8080':'#ffffff');}
   // 镜头：跟着主角，往瞄准方向探一点
   look.set(P.x+Math.cos(P.aim)*1.5,0,P.z+Math.sin(P.aim)*1.2);const sh=S.shake;S.shake*=.85;
@@ -278,7 +304,7 @@ function draw(dt){
   moon.position.set(P.x-12,25,P.z+8);moon.target.position.set(P.x,0,P.z);
   // 最近的 4 盏路灯点亮
   lampSpots.sort((a,b)=>(a.x-P.x)**2+(a.z-P.z)**2-((b.x-P.x)**2+(b.z-P.z)**2));LAMPS.forEach((l,i)=>{const s=lampSpots[i];if(s){l.position.copy(s);l.intensity=9;}else l.intensity=0;});
-  fire.intensity=12+Math.sin(S.t*17)*2+Math.sin(S.t*7.3)*2;fireSprite.material.map=fireSprite.userData.fs[(S.t*10|0)%3];muzzle.intensity*=.6;
+  fire.intensity=12+Math.sin(S.t*17)*2+Math.sin(S.t*7.3)*2;fireSprite.material.map=fireSprite.userData.fs[(S.t*10|0)%3];muzzle.intensity*=.6;if(flashS.visible&&(flashS.userData.t-=dt)<=0)flashS.visible=false;
   // 挡住主角的楼变半透明
   for(const b of bldMeshes){const hide=P.x>b.a-.5&&P.x<b.c+.5&&P.z<b.b+.3&&P.z>b.b-b.h*.8;const o=hide?.35:1;for(const p of b.parts){const ms=Array.isArray(p.material)?p.material:[p.material];for(const mt of ms)mt.opacity+= (o-mt.opacity)*.25;}}
   // HUD
@@ -287,7 +313,7 @@ function draw(dt){
   for(const [k,s] of [['L',stickL],['R',stickR]]){const el=stkEl[k];if(!s){el.style.display='none';continue;}el.style.display='block';el.style.left=s.ox+'px';el.style.top=s.oy+'px';const dx=s.x-s.ox,dy=s.y-s.oy,d=Math.hypot(dx,dy),q=Math.min(1,28/(d||1));el.firstChild.style.transform=`translate(${dx*q}px,${dy*q}px)`;}
   renderer.render(scene,camera);
 }
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(running)update(dt);if(P)draw(dt);requestAnimationFrame(loop);}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(running)update(dt);if(P&&scene)draw(dt);requestAnimationFrame(loop);}
 $('go').onclick=()=>{reset();$('ov').classList.add('hide');running=true;say('坚持下去');};
 reset();camera.position.set(P.x,20,P.z+15);requestAnimationFrame(loop);
 window.__z3={get S(){return S},get P(){return P},get Z(){return Z}};
