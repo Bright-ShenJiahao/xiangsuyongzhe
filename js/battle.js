@@ -1978,8 +1978,7 @@
   function respawnProps() {
     if (!G || !G.props) return;
     const baseKinds = [...new Set(G.props.map(p => p.k).filter(k => k !== 'tower' && (PROP_HP[k] || 99) < 50))];
-    if (!baseKinds.length && !isBarracks()) return;   /* 12/04 地图本来没放道具（如祭坛）就不补刷，免得凭空冒出旗帜、武器架 */
-    const kinds = isBarracks()?['barrel','crate']:baseKinds;
+    const kinds = ['barrel', 'crate'];   /* 12/04 每波只补刷木桶和箱子；旗帜、武器架等只在开站时摆放，打碎不再刷 */
     const n = 2 + (Math.random() * 3 | 0);
     for (let i = 0; i < n; i++) {
       const pos = randPropPos(); if (!pos) continue;

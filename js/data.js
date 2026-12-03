@@ -238,13 +238,13 @@ window.DATA = {
       { G: 4, S: 2, T: 3, batches: 3, interval: 3 },
       { G: 4, S: 2, T: 2, batches: 2, interval: 4, ex: [['mini', 'gob_captain']] }
     ] },
-    { hp: 1.06, name: '焦土前哨', waves: [
+    { hp: 1.90, name: '焦土前哨', waves: [
       { G: 7, K: 3, S: 3, batches: 3, interval: 3 },
       { G: 5, K: 2, S: 2, B: 4, batches: 3, interval: 3, ex: [['elite', 'gob_bomb']] },
       { G: 5, K: 2, S: 2, T: 3, A: 2, batches: 3, interval: 3 },
       { G: 5, K: 2, S: 2, B: 3, A: 2, batches: 2, interval: 4, ex: [['elite', 'gob_shield']] }
     ] },
-    { hp: 1.15, name: '林中兵营', waves: [
+    { hp: 2.75, name: '林中兵营', waves: [
       { G: 7, K: 3, S: 1, D: 3, A: 2, batches: 3, interval: 3 },
       { G: 10, K: 4, S: 1, V: 1, batches: 3, interval: 3, ex: [['elite', 'gob_drum']] },
       { G: 5, K: 2, D: 3, V: 1, B: 3, T: 3, C: 1, batches: 3, interval: 3 },
@@ -256,7 +256,7 @@ window.DATA = {
       { G: 4, K: 2, W: 4, R: 3, A: 3, T: 3, batches: 3, interval: 3 },
       { G: 4, K: 2, W: 10, A: 3, batches: 2, interval: 4, ex: [['elite', 'gob_wolf'], ['elite', 'gob_wolf']] }
     ] },
-    { hp: 1.40, name: '村口广场', waves: [
+    { hp: 2.30, name: '村口广场', waves: [
       { G: 9, K: 4, O: 2, U: 3, A: 2, batches: 3, interval: 3 },
       { G: 8, K: 4, U: 3, B: 4, T: 2, batches: 3, interval: 3, ex: [['elite', 'gob_rock']] },
       { G: 7, K: 3, P: 3, U: 2, V: 2, A: 2, T: 2, batches: 3, interval: 3 },
@@ -268,19 +268,19 @@ window.DATA = {
       { G: 7, K: 3, H: 6, R: 3, U: 2, A: 1, batches: 3, interval: 3 },
       { G: 9, K: 5, H: 5, D: 2, M: 2, batches: 2, interval: 4, ex: [['boss', 'gob_king']] }
     ] },
-    { hp: 1.75, name: '圣树祭坛', waves: [
+    { hp: 3.25, name: '圣树祭坛', waves: [
       { G: 6, K: 3, N: 3, D: 3, H: 5, A: 2, batches: 3, interval: 3 },
       { G: 8, K: 4, N: 2, V: 2, B: 4, A: 3, batches: 3, interval: 3, ex: [['elite', 'gob_necro']] },
       { G: 7, K: 3, Q: 2, U: 2, M: 3, P: 2, T: 3, batches: 3, interval: 3 },
       { G: 11, K: 5, N: 2, U: 2, H: 3, A: 2, batches: 2, interval: 4, ex: [['elite', 'gob_troll']] }
     ] },
-    { hp: 1.95, name: '皇宫外围', waves: [
+    { hp: 3.80, name: '皇宫外围', waves: [
       { G: 8, K: 4, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 3 },
       { G: 9, K: 5, E: 3, V: 2, B: 4, A: 2, batches: 3, interval: 3, ex: [['elite', 'gob_mage']] },
       { G: 9, K: 5, J: 2, O: 2, M: 3, U: 2, R: 3, batches: 3, interval: 3 },
       { G: 12, K: 6, E: 2, A: 2, M: 2, batches: 2, interval: 4, ex: [['mini', 'gob_giant'], ['mini', 'gob_hero']] }
     ] },
-    { hp: 2.10, name: '皇宫大殿', boss: true, waves: [
+    { hp: 4.40, name: '皇宫大殿', boss: true, waves: [
       { G: 7, K: 4, E: 4, D: 4, A: 2, M: 2, batches: 3, interval: 3 },
       { G: 7, K: 3, N: 2, H: 6, R: 3, A: 2, batches: 3, interval: 3, ex: [['elite', 'gob_shaman']] },
       { G: 7, S: 11, batches: 2, interval: 4, breather: true },
