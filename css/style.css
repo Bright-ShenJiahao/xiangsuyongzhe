@@ -2730,3 +2730,8 @@ html, body { height: 100dvh; }
 #slotScr.phSlot .gbPad { justify-content: center; padding-top: 10px; }
 #slotScr.phSlot .gbPad .gbA { width: 100%; height: 44px; border: 0; border-radius: 6px; background: #b8322c; color: #fff; font: 18px FPixel, monospace; letter-spacing: .1em; box-shadow: inset -3px -3px 0 #7a1a16, 0 4px 0 #4a120e; cursor: pointer; margin: 0; transform: none; }
 #slotScr.phSlot .gbPad .gbA:active { transform: translateY(3px); box-shadow: inset -3px -3px 0 #7a1a16; }
+#prep, #prep * { scrollbar-width: none !important; }
+#prep .pnScroll { overflow-x: hidden !important; }
+#prep .pnPick { min-width: 0; overflow: visible !important; padding-right: 6px; box-sizing: border-box; }
+#prep .pnSel { flex: 1 1 0; padding: 4px; box-sizing: border-box; }
+#prep .pnSel button { max-width: 60px; }
