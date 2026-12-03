@@ -2789,3 +2789,7 @@ body.palaceHub #bRoll { display: none !important; }
 #slotScr.phSlot .slotForm { max-height: calc(var(--vh, 100dvh) - 44px) !important; margin-top: 34px !important; padding-bottom: 8px !important; }
 #slotScr.phSlot .slotForm > label { padding-top: 4px !important; padding-bottom: 4px !important; }
 #slotScr.phSlot .gbPad { flex: none; padding-top: 6px !important; }
+/* 12/03 存档框不再用 --vh 锁高（iOS 主屏 APP 里 innerHeight 偏小，会被裁成一条），改为铺满遮罩层 */
+#slotScr.phSlot { padding: 0 !important; }
+#slotScr.phSlot .slotBox, #slotScr .slotBox { height: 100% !important; max-height: 100% !important; margin-top: 0 !important; }
+#slotScr.phSlot .slotForm { max-height: none !important; min-height: 0; overflow: hidden; }
