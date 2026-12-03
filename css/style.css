@@ -2793,3 +2793,7 @@ body.palaceHub #bRoll { display: none !important; }
 #slotScr.phSlot { padding: 0 !important; }
 #slotScr.phSlot .slotBox, #slotScr .slotBox { height: 100% !important; max-height: 100% !important; margin-top: 0 !important; }
 #slotScr.phSlot .slotForm { max-height: none !important; min-height: 0; overflow: hidden; }
+/* 12/03 手机存档：只显示一台掌机（名字、口令、开始游戏） */
+#slotScr.phSlot .slotRow, #slotScr.phSlot .slotBox > h2, #slotScr.phSlot .gbTop { display: none !important; }
+#slotScr.phSlot .slotBox { display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+#slotScr.phSlot .slotForm { width: min(62vw, 520px) !important; margin: 0 auto !important; }
