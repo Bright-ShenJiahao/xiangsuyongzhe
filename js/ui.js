@@ -150,7 +150,7 @@
         const heading = document.createElement('h3'); heading.className = 'cxh'; heading.textContent = group; g.appendChild(heading);
         for (const [name, desc, category] of DATA.terms || []) {
           if (category !== group) continue;
-          tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; e.innerHTML = `<div class="ic tt">词</div><div><b>${name}</b><small>${group}</small><p>${desc}</p></div>`; g.appendChild(e);
+          tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; const ti = (DATA.terms || []).findIndex(x => x[0] === name); e.innerHTML = `<div class="ic tt">${ti >= 0 && ti < 29 ? `<img src="art/ui2/term/${ti}.png" alt="" style="width:100%;height:100%;object-fit:contain">` : '词'}</div><div><b>${name}</b><small>${group}</small><p>${desc}</p></div>`; g.appendChild(e);
         }
       }
     }
