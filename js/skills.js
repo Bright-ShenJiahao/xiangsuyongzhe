@@ -896,7 +896,7 @@ window.SKILLS = (A) => {
     for (const f of followers) if (f.snow) { const h = H(); ctx.strokeStyle = 'rgba(200,230,255,.35)'; ctx.lineWidth = u; ctx.beginPath(); ctx.ellipse(X(h.x), Y(h.y), f.snow * u, f.snow * u / YS, 0, 0, 7); ctx.stroke(); }
     const pix = (x, y, c, q = 1) => { ctx.fillStyle = c; ctx.fillRect(x, y, q * u, q * u); };
     for (const g of ghosts) { const a = Math.max(0, 1 - g.t / g.T) * .55; ctx.globalAlpha = a; SPR.drawHero(ctx, g.spun ? 'atk' : 'idle', g.spun ? 1 : 0, X(g.x), Y(g.y), g.f < 0, u, { w: 'sword', c: g.hero || 'm', white: .8 }); ctx.globalAlpha = 1; }
-    for (const s of swords) window.PIXEL_SKILL_FX?.sword(ctx,X(s.x),Y(s.y)-14*u,s.ph+Math.PI/2,u,24,false,'guard',A.now());
+    for (const s of swords) window.PIXEL_SKILL_FX?.sword(ctx,X(s.x),Y(s.y)-14*u,s.ph-Math.PI/2,u,24,false,'guard',A.now());
     const windup=H().cs;
     if(windup?.ph==='wu'){
       const wp=Math.min(1,windup.t/Math.max(.001,windup.dur)),wx=X(H().x),wy=Y(H().y);
