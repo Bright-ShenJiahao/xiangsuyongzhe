@@ -112,8 +112,11 @@
     if(k==='story'){   /* 12/02 剧情回看：序章（开头）、第一章开场、第一章结局 */
       g.classList.add('story-list');const H='h='+(store.get('hero')||'m')+'&w='+(store.get('weapon')||'sword');
       const ST=[['序章 · 掉进游戏机','demo/intro.html?game&hub&first&'+H,'introDone'],[DATA.storyChapters[0].name+' · 开场',DATA.storyChapters[0].src+'?'+H,'chapterDone'],[DATA.storyChapters[0].name+' · 结局','demo/chapter.html?end=1&'+H,'chapterDone']];
-      for(const [nm,src,msg] of ST){const row=document.createElement('button');row.className='btn story-entry';row.textContent=nm+' · 回看';row.onclick=()=>{overlay('tpanel',false);const f=document.createElement('iframe');f.className='storyReplay';f.title=nm;document.body.appendChild(f);f.src=src+'&v='+Date.now();f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
-        const on=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin||e.data!==msg)return;removeEventListener('message',on);f.remove();refocus();overlay('tpanel',true);};addEventListener('message',on);};g.appendChild(row);}body.replaceChildren(g);return;
+      const seen=[store.get('introSeen')==='1',store.get('introSeen')==='1',(+store.get('wins')||0)>0];   /* 12/03 没经历过的剧情锁住 */
+      ST.forEach(([nm,src,msg],si)=>{const row=document.createElement('button');row.className='btn story-entry';if(!seen[si]){row.disabled=true;row.textContent=nm+' · 未解锁';g.appendChild(row);return;}row.textContent=nm+' · 回看';row.onclick=()=>{overlay('tpanel',false);const f=document.createElement('iframe');f.className='storyReplay';f.title=nm;document.body.appendChild(f);f.src=src+'&v='+Date.now();f.onload=()=>{try{f.contentWindow.focus();}catch(e){}};
+        const x=document.createElement('button');x.className='storyReplayX';x.textContent='✕ 退出回看';document.body.appendChild(x);   /* 12/03 回看加退出按钮，卡住也能出来 */
+        const close=()=>{removeEventListener('message',on);f.remove();x.remove();refocus();overlay('tpanel',true);};x.onclick=close;
+        const on=e=>{if(e.source!==f.contentWindow||e.origin!==location.origin||(e.data!==msg&&e.data!=='chapterSkip'))return;close();};addEventListener('message',on);};g.appendChild(row);});body.replaceChildren(g);return;
     }
     const ph = () => { const e = document.createElement('span'); e.className = 'cxph'; e.textContent = '待绘'; return e; };   // 11/27 图鉴补齐：没有正式美术的先空位
     const own = src => { const im = new Image(); im.className = 'pi'; im.alt = ''; im.src = src; im.onerror = () => im.replaceWith(ph()); return im; };
