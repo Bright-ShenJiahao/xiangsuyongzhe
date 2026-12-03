@@ -78,7 +78,7 @@
     const clip = document.createElement('div'); clip.className = 'slotClip'; const body = b.querySelector('.cbody').cloneNode(true); copyCv(b, body); body.classList.add('ins'); body.style.width = '46%'; clip.appendChild(body); cw.appendChild(clip);
     slotVersion++;b.style.visibility = 'hidden'; const inserted=slotIns = { n, has, b }; void body.offsetWidth; setTimeout(() => body.classList.add('in'), 20);
     setTimeout(() => { if(slotIns!==inserted||!$('slotScr').classList.contains('on'))return;cw.classList.add('on', 'bump'); try { SFX.play('pick'); } catch (e) {} setTimeout(() => cw.classList.remove('bump'), 160);
-      const e = $('sErr'), named = !!$('sName').value.trim(); e.className = 'slotErr ok'; e.textContent = named ? `已插入存档 ${n}` : `已插入存档 ${n}，请输入${has ? '这个存档的' : '勇者的'}名字`; $('sOk').hidden = false; $('sHint').hidden = true; (named ? $('sOk') : $('sName')).focus(); }, 520); }   // 11/24 插入后不自动进：点「开始游戏」/ Enter / 电源确认
+      const e = $('sErr'), named = !!$('sName').value.trim(); e.className = 'slotErr ok'; e.textContent = named ? `已插入存档 ${n}` : `已插入存档 ${n}，请输入${has ? '这个存档的' : '勇者的'}名字`; $('sOk').hidden = false; $('sHint').hidden = true; (named ? $('sOk') : $('sName')).focus(); try { $('sOk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (er) {} }, 520); }   /* 12/03 保底：按钮仍在屏幕外时滚过去 */   // 11/24 插入后不自动进：点「开始游戏」/ Enter / 电源确认
   let goBusy = 0;
   async function slotGo() { if (!slotIns || goBusy) return; const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { goBusy=0; $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
     if (!name) return err('先输入勇者的名字');

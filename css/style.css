@@ -2464,3 +2464,8 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #streakEdge .st-big { font-size: 46px; }
 @keyframes streakMid { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1.25); } 24% { transform: translateX(-50%) scale(1); } 80% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(.95); } }
 @media (orientation: portrait), (max-width: 760px) { #streakEdge { top: 34% !important; } #streakEdge .st-big { font-size: 34px; } }
+/* 12/03 选择存档：矮屏幕（笔记本 720 高等）整体缩小，「开始游戏」按钮和提示不再掉到屏幕外 */
+@media (max-height: 880px) and (orientation: landscape) { .slotBox { zoom: .86; } }
+@media (max-height: 780px) and (orientation: landscape) { .slotBox { zoom: .76; } }
+@media (max-height: 680px) and (orientation: landscape) { .slotBox { zoom: .66; } }
+@media (max-height: 580px) and (orientation: landscape) { .slotBox { zoom: .56; } }
