@@ -236,7 +236,7 @@ window.DATA = {
       { G: 6, K: 1, S: 3, batches: 3, interval: 3 },
       { G: 6, K: 1, S: 3, batches: 3, interval: 3, ex: [['elite', 'gob_archer']] },
       { G: 4, S: 2, T: 3, batches: 3, interval: 3 },
-      { G: 4, S: 2, T: 2, batches: 2, interval: 4, ex: [['mini', 'gob_blade']] }
+      { G: 4, S: 2, T: 2, batches: 2, interval: 4, ex: [['mini', 'gob_captain']] }
     ] },
     { hp: 1.06, name: '焦土前哨', waves: [
       { G: 7, K: 3, S: 3, batches: 3, interval: 3 },
@@ -330,6 +330,7 @@ window.DATA = {
     // 精英 / 小头目 / 首领另有控制抗性（硬控时间减半 / 免疫）。
     // reach = 走到多近开始抬手；arc / r = 劈砍扇面角度和半径；cool = 招后间隔；dtype = 伤害类型（物理 / 魔法）
     goblin: { name: '哥布林', pdef: 5, mdef: 0, hp: 6, spd: 45, reach: 48, arc: 60, r: 48, dmg: 6, wind: .43, cool: 1.35, dtype: 'phys' },
+    gob_captain: { name: '刀疤队长', pdef: 15, mdef: 5, hp: 9, spd: 55, reach: 64, arc: 110, r: 61, dmg: 8, wind: .52, cool: 1.65, dtype: 'phys', spr: 'gob_captain' },   /* 12/03 第 1 站专属小头目（原借用刀手） */
     gob_blade: { name: '哥布林刀手', pdef: 15, mdef: 5, hp: 9, spd: 55, reach: 64, arc: 110, r: 61, dmg: 8, wind: .52, cool: 1.65, dtype: 'phys' },
     gob_archer: { name: '哥布林弓手', pdef: 0, mdef: 10, hp: 5, spd: 38, reach: 220, keep: [115, 155], dmg: 5, wind: .7, cool: 1.9, arrow: 105, ranged: true, dtype: 'phys' },
     // 11/22 哥布林全家（异世界幸存者的图）。nw = 走路帧数；k = 体型系数（别比王大）；res = 体质：iron 铁甲（物理减半）/ spirit 灵体（物理减半、法术 +25%）/ magic 魔抗（法术减半）
@@ -792,7 +793,7 @@ DATA.bossNames = {
   gob_giant: ['宫门守卫', '布隆德'], gob_troll: ['祭坛屠夫', '莫格罗'], gob_hero: ['禁卫百夫长', '卡瑞克'], gob_necro: ['唤骨祭司', '维克萨'],
   gob_shaman: ['浊泉巫婆', '默拉'], gob_drum: ['战鼓督军', '托姆巴尔'], gob_archer: ['林梢冷箭', '斯里克'], gob_bomb: ['爆破手', '法兹尔'],
   gob_wolf: ['猎场头领', '瓦尔格'], gob_boar: ['冲撞队长', '博格达'], gob_rock: ['泥岩巨像', '格兰尼克'], wolf_free: ['银背头狼', '芬里斯'],
-  gob_blade: ['碎刃', '斯卡格'], gob_shield: ['铁壁', '霍尔德'], gob_mage: ['焦焰术士', '泽格'], gob_thrower: ['碎石手', '戈恩'], gob_ghost: ['林中怨灵', '欧瑞斯'],
+  gob_captain: ['刀疤队长', '斯卡格'], gob_blade: ['碎刃', '斯卡格'], gob_shield: ['铁壁', '霍尔德'], gob_mage: ['焦焰术士', '泽格'], gob_thrower: ['碎石手', '戈恩'], gob_ghost: ['林中怨灵', '欧瑞斯'],
 };
 DATA.stationLines = {
   1: { h: '这像素画风……我真掉进游戏里了？', e: '我回来了……这里已不再属于精灵。', p: '勇者，先活下来！我帮你引出力量！' },
@@ -992,6 +993,7 @@ DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b
  gob_tamer:{enter:'我的狼饿了三天了——上！',half:'没用的畜生！……那我亲自来！',skill:'全体——咬住他！',die:'狼……都散了……'},
  gob_burner:{enter:'这个村子还没烧干净呢！',half:'哈哈哈！再烧旺一点！',skill:'火盆，炸吧！',die:'啊……火……熄了……'},
  gob_riftpriest:{enter:'仪式不容打断，外来者！',half:'精灵的亡魂……都是我的祭品！',skill:'裂缝，开！',die:'仪式……还没……完成……'},
+ gob_captain:{enter:'这片林子，归哥布林了！小的们，跟我上！',half:'这道疤……就是这么来的！',skill:'看我的回旋斩！',die:'大哥……我先走一步……'},
  gob_blade:{enter:'这片林子，归哥布林了！',half:'刀……还没钝呢！',skill:'看我的回旋斩！',die:'大哥……我先走一步……'}
  });
 })();

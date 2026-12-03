@@ -3,8 +3,8 @@
 // 单位：demo 里的数是「屏幕像素（U=2）」，这里乘 C = K/2 换成世界坐标
 window.ESKILL = function (A) {
   const { K, YS } = A, C = K / 2, PI = Math.PI, R = (a, b) => a + Math.random() * (b - a);
-  const MAP = { goblin: 'boom', gob_blade: 'hook', gob_kid: 'grab', gob_archer: 'fire', gob_shield: 'wall', gob_bomb: 'mine', gob_ghost: 'blink', gob_mage: 'curse', gob_drum: 'quake', gob_necro: 'bones', gob_troll: 'crack', gob_rock: 'roll', gob_thrower: 'rock5', gob_shaman: 'homing',gob_wolf:'doublecharge',gob_boar:'doublecharge',wolf_free:'wolfhowl' };
-  const BOSS = {gob_blade:['fan'],gob_beacon:['firearrows'],gob_tamer:['whip','wolfcharge'],gob_tamer2:['whip','wolfcharge'],gob_burner:['flamethrower','braziersea'],gob_riftpriest:['riftorbs','soullock'],
+  const MAP = { goblin: 'boom', gob_captain: 'hook', gob_blade: 'hook', gob_kid: 'grab', gob_archer: 'fire', gob_shield: 'wall', gob_bomb: 'mine', gob_ghost: 'blink', gob_mage: 'curse', gob_drum: 'quake', gob_necro: 'bones', gob_troll: 'crack', gob_rock: 'roll', gob_thrower: 'rock5', gob_shaman: 'homing',gob_wolf:'doublecharge',gob_boar:'doublecharge',wolf_free:'wolfhowl' };
+  const BOSS = {gob_captain:['fan'],gob_blade:['fan'],gob_beacon:['firearrows'],gob_tamer:['whip','wolfcharge'],gob_tamer2:['whip','wolfcharge'],gob_burner:['flamethrower','braziersea'],gob_riftpriest:['riftorbs','soullock'],
     gob_chief: ['quake', 'charge', 'horn'],
     gob_paladin: ['charge', 'shield', 'horn', 'holy'],
     gob_king: ['fan', 'quake', 'kingCall'],
