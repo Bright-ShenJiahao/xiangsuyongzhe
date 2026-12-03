@@ -2475,3 +2475,5 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @media (max-height: 780px) and (orientation: landscape) { .slotBox { zoom: .76; } }
 @media (max-height: 680px) and (orientation: landscape) { .slotBox { zoom: .66; } }
 @media (max-height: 580px) and (orientation: landscape) { .slotBox { zoom: .56; } }
+/* 12/03 触屏：底部分批操作提示和露米娜传音重复、还压住轮盘和技能栏 → 触屏不显示 */
+@media (pointer: coarse) { #tip { display: none !important; } }
