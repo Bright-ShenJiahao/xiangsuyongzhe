@@ -88,7 +88,12 @@
   function selectCart(b, n, has) { if (slotIns && slotIns.n === n) return; slotVersion++; slotIns = { n, has, b }; document.querySelectorAll('#slotRow .cart').forEach(x => x.classList.toggle('sel', x === b)); try { SFX.play('pick'); } catch (e) {}
     const f = $('slotForm'); f.classList.remove('gbOn'); void f.offsetWidth; f.classList.add('gbOn'); const I = SLOT.info(n); $('gbTop').textContent = '▶ 存档' + n + (has ? ' · ' + I.name.replace(/[<>&]/g, '') : ' · 新的勇者');
     const e = $('sErr'); e.className = 'slotErr ok'; e.textContent = has ? '输入这个存档的名字' : '给勇者起个名字'; $('sOk').hidden = true; $('sHint').hidden = true; }
-  async function slotGo() { if (!slotIns || goBusy) return; const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { goBusy=0; $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
+  async function slotGo() { if (!slotIns || goBusy) return;
+    if ($('slotScr').classList.contains('phSlot')) {   /* 12/03 手机：按名字找存档；找不到就开新存档（优先空位，满了覆盖进度最少的） */
+      const nm0 = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), rawN = k => localStorage.getItem('xsyz-s' + k + '-name');
+      let k = [1, 2, 3].find(i => rawN(i) === nm0); if (!k) { k = [1, 2, 3].find(i => !SLOT.info(i).run && !rawN(i)); if (!k) k = [1, 2, 3].sort((a, b) => SLOT.info(a).best - SLOT.info(b).best)[0]; if (nm0) SLOT.wipe(k); }
+      slotIns = { n: k, has: !!rawN(k), b: slotIns.b }; }
+    const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { goBusy=0; $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
     if (!name) return err('先输入勇者的名字');
     const version=slotVersion;goBusy=1;
     const h = await pinHash(name, pin);
