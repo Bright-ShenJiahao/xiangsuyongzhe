@@ -2645,9 +2645,8 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 /* 12/03 横屏矮屏：标题页标题固定，进度条/进入游戏缩小；存档页一屏放下（卡带一排，主机左+输入框右） */
 @media (orientation: landscape) and (max-height: 600px) {
   #title .tbox .sub, #title .tbox .en { display: none !important; }
-  #title .tbox { justify-content: center !important; padding-top: 34px !important; }
-  #title .tload { width: min(34vw, 300px) !important; height: 12px !important; margin-top: 10px !important; }
-  #title .tload span { font-size: 11px !important; line-height: 12px !important; }
+  #title .tbox { justify-content: flex-start !important; padding-top: 25vh !important; padding-bottom: 0 !important; }   /* 顶部对齐：载入前后标题不跳 */
+  #title .tload { zoom: .5; margin-top: 6px !important; }
   #title .tenter { font-size: 16px !important; gap: 10px !important; margin: 10px auto 0 !important; padding: 4px !important; }
   #title .tenter s { width: 44px !important; }
   .slotBox { display: grid !important; grid-template-columns: auto auto; grid-template-areas: "t t" "r r" "c f"; justify-content: center; align-items: center; column-gap: 18px !important; row-gap: 4px !important; max-height: 98vh; overflow: hidden !important; padding: 4px !important; }
