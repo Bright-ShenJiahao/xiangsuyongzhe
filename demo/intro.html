@@ -176,7 +176,7 @@ const GAME = /[?&]game/.test(location.search), FIRST = /[?&]first/.test(location
 const done = () => { if (GAME) parent.postMessage('introDone', '*'); };
 if (GAME) { $('play').classList.add('g'); $('first').style.display = 'none'; $('play').style.display = 'none'; $('fst').checked = FIRST; addEventListener('load', () => setTimeout(QS.has('tw') ? (() => { reset(); tower(++RUN); }) : QS.has('visit') ? visitStart : QS.has('tower') ? towerBack : play, 300)); } // 长按跳过：只在故事书插图部分有效；第一次玩不显示；塔顶像素部分不能跳
 let canSkip = false, hold = 0, holdT0 = 0; const HOLD = 1000;
-let skipStage = ''; function setSkip(on, st = 'story') { skipStage = on ? st : ''; canSkip = on;   /* 12/03 第一次也能长按跳过 */ $('skip').style.display = canSkip ? 'flex' : 'none'; hold = 0; $('skc').style.strokeDashoffset = 50.3; }
+let skipStage = ''; function setSkip(on, st = 'story') { if (/[?&]noskip/.test(location.search)) on = false;   /* 12/03 新游戏第一次：开场动画和高塔召唤必须看完；图鉴回看仍可跳 */ skipStage = on ? st : ''; canSkip = on;   /* 12/03 第一次也能长按跳过 */ $('skip').style.display = canSkip ? 'flex' : 'none'; hold = 0; $('skc').style.strokeDashoffset = 50.3; }
 function holdTick() { if (!hold) return; const k = Math.min(1, (performance.now() - holdT0) / HOLD); $('skc').style.strokeDashoffset = 50.3 * (1 - k); if (k >= 1) { hold = 0; doSkip(); } else requestAnimationFrame(holdTick); }
 function holdOn() { if (!canSkip || hold) return; hold = 1; holdT0 = performance.now(); requestAnimationFrame(holdTick); }
 function holdOff() { hold = 0; $('skc').style.strokeDashoffset = 50.3; }
