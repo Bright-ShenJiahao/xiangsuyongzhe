@@ -857,7 +857,7 @@
   }
   function hintsDraw(){const h=G.guide;if(!h?.show||!h.active)return;let txt=LUMINA_HINTS[h.active.id];if(h.active.id==='start'&&(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches))txt=txt.replace('方向键','摇杆').replace('空格','翻滚按钮');luminaCall(txt,h.active.t,3.5);}
   function luminaCall(txt, t, duration = 3) {   /* 传音框复用头像、姓名及淡入淡出，长句按屏宽换行。 */
-    const a = Math.min(1, t / .25, (duration - t) / .3); if (a <= 0) return; const cw = ctx.canvas.width, U = Math.max(u * .9, Math.min(cw, ctx.canvas.height) / 360), fs = Math.round(7 * U);   /* 12/03 按屏幕定字号，不随地图缩放变小 */
+    const a = Math.min(1, t / .25, (duration - t) / .3); if (a <= 0) return; const cw = ctx.canvas.width, U = Math.max(u * .9, Math.min(cw, ctx.canvas.height) / 360), fs = Math.round(9 * U);   /* 12/03 按屏幕定字号，不随地图缩放变小 */
     ctx.save(); ctx.font = `${fs}px WenKai, Pix, serif`; const av = 30 * U, pad = 5 * U, limit = Math.max(fs * 4, Math.min(cw * (innerHeight > innerWidth ? .5 : .7), cw - av - pad * 5)), lines = []; let line = ''; for (const ch of txt) { if (line && ctx.measureText(line + ch).width > limit) { lines.push(line); line = ''; } line += ch; } if (line) lines.push(line); const tw = Math.max(...lines.map(l => ctx.measureText(l).width)), bw = av + tw + pad * 3, bh = Math.max(av + pad * 2, 10 * U + lines.length * fs * 1.4 + pad * 2), bx = Math.round(innerHeight > innerWidth ? 6 * U : (cw - bw) / 2), by = Math.round((innerHeight > innerWidth ? ctx.canvas.height * .2 : Math.min(70 * U, ctx.canvas.height * .12)) + (1 - a) * -8 * U);   /* 12/03 手机竖屏：传音框放到顶部 HUD 下面，不压 HUD */
     ctx.globalAlpha = a; ctx.fillStyle = 'rgba(24,16,30,.68)'; ctx.fillRect(bx, by, bw, bh);   /* 12/03 底色更透，少挡画面 */ ctx.strokeStyle = '#c8a8ff'; ctx.lineWidth = Math.max(1, U); ctx.strokeRect(bx + .5, by + .5, bw - 1, bh - 1); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.strokeRect(bx + 2 * U, by + 2 * U, bw - 4 * U, bh - 4 * U);
     const ax = bx + pad, ay = by + pad; ctx.fillStyle = '#3a2a4a'; ctx.fillRect(ax, ay, av, av); ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, av, av); ctx.clip(); SPR.drawHero(ctx, 'idle', 0, ax + av / 2, ay + av * 1.45, false, U * 1.1, { w: 'staff', c: 'p' }); ctx.restore();
@@ -1078,7 +1078,7 @@
   }
   // 头顶对话气泡：每 5 秒说一句（打字机效果，停 3 秒），几句轮流
   function say(x, y, lines, seed) { const t = G.t + (seed || 0), cyc = 5, k = t % cyc; if (k > 3.2) return; const L = lines[Math.floor(t / cyc) % lines.length], n = Math.min(L.length, Math.floor(k * 14) + 1), tx = L.slice(0, n);
-    const fs = Math.round(6.5 * u); ctx.font = `${fs}px WenKai, Pix, serif`; const w = ctx.measureText(L).width + 10 * u, bx = x - w / 2, by = y - fs - 8 * u;
+    const fs = Math.round(8.5 * u); ctx.font = `${fs}px WenKai, Pix, serif`; const w = ctx.measureText(L).width + 10 * u, bx = x - w / 2, by = y - fs - 8 * u;
     ctx.fillStyle = 'rgba(250,244,230,.96)'; ctx.fillRect(bx, by, w, fs + 6 * u); ctx.fillRect(x - 2 * u, by + fs + 6 * u, 4 * u, 3 * u); ctx.strokeStyle = '#3a2814'; ctx.lineWidth = u; ctx.strokeRect(bx, by, w, fs + 6 * u);
     ctx.fillStyle = '#3a2814'; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(tx, bx + 5 * u, by + 3 * u); ctx.textAlign = 'center'; }
   function fieldDraw() {

@@ -2781,3 +2781,5 @@ html, body { height: 100dvh; }
   #prep .pnL img { height: 128% !important; top: -4% !important; left: 62% !important; }
   #prep .pnR { position: relative; z-index: 1; }
 }
+/* 12/03 商店详情框：去掉花纹 UI 框，改成纯像素框 */
+#camp.fshop .fsDet { border: 0 !important; border-image: none !important; background: #241910 !important; box-shadow: 0 0 0 3px #3a2410, 0 0 0 6px #c89a52, 0 0 0 9px #3a2410, inset 0 0 0 3px #4a3218 !important; margin: 9px !important; }
