@@ -116,11 +116,15 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous'
 const getJSON=src=>fetch(src).then(r=>r.json()).catch(()=>null);
 function crop(img,x,y,w,h){const t=tex(w,h,g=>g.drawImage(img,x,y,w,h,0,0,w,h));return t;}
 const U=1.75/42;   // 1 像素 = 多少世界单位（小凛待机约 42 像素高 ≈ 1.75）
-let HERO=null,GOB={},FXA={},TXI={},TXD={};
+let HERO=null,RIN=null,GOB={},FXA={},TXI={},TXD={};
 function imgTex(n,rep){const im=TXI[n];if(!im)return null;const t=new THREE.Texture(im);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}
 async function loadArt(){
   const [ai,aj]=await Promise.all([loadImg('../art/heroFNew/atlas.png'),getJSON('../art/heroFNew/atlas.json')]);
   HERO={};for(const k of ['idle','run','roll','hurt','dead','point'])HERO[k]=(aj.f['hero:staff.'+k]||[]).map(([x,y,w,h,ax,ay])=>({t:crop(ai,x,y,w,h),w,h,ax,ay}));
+  // 小凛三方向（正面/背面/侧面）；正面的施法、蓄力、翻滚、受伤、倒地暂借侧面帧
+  const [ri,rj]=await Promise.all([loadImg('../art/wild3d/rin/atlas.png'),getJSON('../art/wild3d/rin/atlas.json')]);
+  if(ri&&rj){const u=1.75/rj.front.idle[0][3];RIN={};for(const d of ['front','back','side']){RIN[d]={};for(const a of Object.keys(rj[d]))RIN[d][a]=rj[d][a].map(([x,y,w,h,ax,ay])=>({t:crop(ri,x,y,w,h),w,h,ax,ay,u}));}
+    for(const a of ['cast','charge','roll','hurt','dead'])RIN.front[a]=RIN.side[a];}
   const [gf,ga]=await Promise.all([getJSON('../art/goblin/frames.json'),getJSON('../art/goblin/_atlas/atlas.json')]);
   for(const k of ['goblin','gob_kid','gob_blade','gob_boar']){const im=await loadImg(`../art/goblin/_atlas/${k}.png`);GOB[k]={};
     for(const n of Object.keys(ga[k])){const [x,y,w,h]=ga[k][n],[ax,ay]=gf[k][n];GOB[k][n]={t:crop(im,x,y,w,h),w,h,ax,ay};}}
@@ -131,7 +135,7 @@ async function loadArt(){
 }
 // THREE.Sprite 的着色器取缩放长度，负缩放不会镜像，所以翻转改用镜像贴图
 function flipTex(f){if(!f.tf){const t=f.t.clone();t.wrapS=THREE.RepeatWrapping;t.repeat.x=-1;t.offset.x=1;t.needsUpdate=true;f.tf=t;}return f.tf;}
-function setFrame(a,f,flip){const m=a.s.material,t=flip?flipTex(f):f.t;if(m.map!==t){m.map=t;m.needsUpdate=true;}a.s.center.set(flip?1-f.ax/f.w:f.ax/f.w,1-f.ay/f.h);a.s.scale.set(f.w*U*a.k,f.h*U*a.k,1);}
+function setFrame(a,f,flip){const m=a.s.material,t=flip?flipTex(f):f.t;if(m.map!==t){m.map=t;m.needsUpdate=true;}a.s.center.set(flip?1-f.ax/f.w:f.ax/f.w,1-f.ay/f.h);a.s.scale.set(f.w*(f.u||U)*a.k,f.h*(f.u||U)*a.k,1);}
 const shadowGeo=new THREE.CircleGeometry(.4,10);shadowGeo.rotateX(-Math.PI/2);const shadowMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35,depthWrite:false});
 function actor(k=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.1}));const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(k*1.2);scene.add(s,sh);return {s,sh,k};}
 function dropActor(a){scene.remove(a.s,a.sh);a.s.material.dispose();}
@@ -346,11 +350,16 @@ const camOff=new THREE.Vector3(0,30,15),look=new THREE.Vector3();
 function draw(dt){
   if(!HERO)return renderFrame();
   // 小凛
-  const face=Math.cos(P.aim)<0;let f;
+  let f,flip;
+  if(RIN){const fa=P.dt>0?Math.atan2(P.dvz,P.dvx):P.aim,sn=Math.sin(fa),D=sn>.55?'front':sn<-.55?'back':'side',A=RIN[D];flip=(D==='side'||(D==='front'&&!(P.hp>0&&P.dt<=0&&P.hurtT<=0&&P.ch<=.2&&P.castT<=0)))&&Math.cos(fa)<0;
+    if(P.hp<=0)f=A.dead[0];else if(P.dt>0)f=A.roll[Math.min(A.roll.length-1,(.26-P.dt)/.26*A.roll.length|0)];
+    else if(P.hurtT>0)f=A.hurt[0];else if(P.ch>.2)f=A.charge[(P.anT*6|0)%2];else if(P.castT>0)f=A.cast[P.castT>.11?0:1];
+    else if(Math.hypot(mvx,mvz)>.1)f=A.run[(P.walk*1.1|0)%4];else f=A.idle[(P.anT*3|0)%2];}
+  else{const face=Math.cos(P.aim)<0;
   if(P.hp<=0)f=HERO.dead[0];else if(P.dt>0)f=HERO.roll[Math.min(HERO.roll.length-1,(.26-P.dt)/.26*HERO.roll.length|0)];
   else if(P.hurtT>0)f=HERO.hurt[0];else if(P.castT>0)f=HERO.point[P.castT>.11?0:1]||HERO.point[0];
-  else if(Math.hypot(mvx,mvz)>.1)f=HERO.run[(P.walk*1.1|0)%HERO.run.length];else f=HERO.idle[(P.anT*3|0)%HERO.idle.length];
-  setFrame(P.a,f,P.dt>0?P.dvx<0:face);P.a.s.position.set(P.x,0,P.z);P.a.sh.position.set(P.x,.02,P.z);P.a.s.material.opacity=P.inv>0&&P.dt<=0&&P.hp>0&&(S.t*20|0)%2?.35:1;
+  else if(Math.hypot(mvx,mvz)>.1)f=HERO.run[(P.walk*1.1|0)%HERO.run.length];else f=HERO.idle[(P.anT*3|0)%HERO.idle.length];flip=P.dt>0?P.dvx<0:face;}
+  setFrame(P.a,f,flip);P.a.s.position.set(P.x,0,P.z);P.a.sh.position.set(P.x,.02,P.z);P.a.s.material.opacity=P.inv>0&&P.dt<=0&&P.hp>0&&(S.t*20|0)%2?.35:1;
   // 哥布林
   for(const z of Z){const G=GOB[z.k];let n;if(z.hp<=0)n=z.dieT<.25?'fall':'down';else if(z.hit>0)n='hurt';else if(z.atkT>0)n=z.atkT>.18?'windup':'strike';else{const wn=Object.keys(G).filter(k=>/^walk\d$/.test(k)).length;n='walk'+((z.ph|0)%wn);}
     setFrame(z.a,G[n]||G.idle0,P.x<z.x);z.a.s.position.set(z.x,0,z.z);z.a.sh.position.set(z.x,.02,z.z);z.a.s.material.color.set(z.hit>0?'#ff9090':z.frzT>0?'#90c8ff':z.slowT>0?'#c8e4ff':'#ffffff');z.a.s.material.opacity=z.hp<=0?Math.max(0,1-(z.dieT-.6)/.6):1;}
