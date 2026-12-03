@@ -1258,6 +1258,12 @@ body.tvbg { background: #000; }
 #slotM .stip { font-size: 12px; opacity: .6; margin-top: 8px; }
 @media (max-width: 600px) { #slotM .reel { width: 78px; height: 92px; } #slotM .reel img { width: 44px; height: 44px; } }
 #bRoll.full { box-shadow: 0 0 10px 3px rgba(255,220,120,.85); }   /* 11/24 翻滚满格发光 */
+#bRoll.press { transform: scale(.88); filter: brightness(1.35); }
+@media (pointer: coarse) {
+  #bRoll { display: block !important; width: 76px !important; height: 76px !important; border-radius: 50% !important; right: calc(20px + env(safe-area-inset-right)) !important; bottom: calc(22px + env(safe-area-inset-bottom)) !important; font-size: 16px !important; touch-action: none; transition: transform .08s, filter .08s; }
+  #bRoll small { display: none !important; }
+  .sbar { left: 50% !important; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+}
 
 .pnTit { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }   /* 11/24 称号 */
 .pnTit button[disabled] { opacity: .45; }

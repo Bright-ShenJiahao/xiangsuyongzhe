@@ -750,7 +750,7 @@
     const rp = Math.round(h.roll * 60) / 60; if (HC.rollP !== rp) { HC.rollP = rp; $('rollCd').style.setProperty('--p', rp); }
     const rn = h.rollN == null ? 1 : h.rollN, full = rn >= (h.rollN0 || 1); set('rollT', 'text', rn < 1 && h.rollT > .05 ? h.rollT.toFixed(1) : ''); { const N0 = h.rollN0 || 1, ps = N0 > 1 ? '●'.repeat(Math.max(0, rn)) + '○'.repeat(Math.max(0, N0 - rn)) : ''; if (HC.rollPips !== ps) { HC.rollPips = ps; $('rollPips').textContent = ps; } } set('bRoll', 'cls', 'btn round' + (rn < 1 ? ' cd' : '') + (full ? ' full' : ''));   // 11/24 翻滚格数；满格发光
     set('banner', 'text', h.banner || ''); set('banner', 'show', !!h.banner);
-    { const tp = $('tip'), steps = touch ? ['<em>拖动</em> 走位', '<em>右下角按钮</em> 翻滚躲攻击', '技能会<em>自动出手</em>'] : ['<em>WASD</em> 移动', '按 <em>空格</em> 翻滚躲攻击', '按 <em>P</em> 暂停'];   // 12/03 操作提示分批出现：每条约 2.7 秒，淡入淡出
+    { const tp = $('tip'), steps = touch ? ['<em>左下轮盘</em> 移动', '<em>右下按钮</em> 翻滚躲攻击', '技能会<em>自动出手</em>'] : ['<em>WASD</em> 移动', '按 <em>空格</em> 翻滚躲攻击', '按 <em>P</em> 暂停'];   // 12/03 操作提示分批出现：每条约 2.7 秒，淡入淡出
       const el = 8.2 - tipT, i = Math.min(steps.length - 1, Math.floor(el / 2.73)), lt = el - i * 2.73, html = steps[i];
       if (tp.dataset.h !== html) { tp.dataset.h = html; tp.innerHTML = html; } const op = tipT > 0 ? Math.min(1, lt / .3, (2.73 - lt) / .3) : 0; tp.style.opacity = Math.max(0, op).toFixed(2); tp.style.visibility = op > 0 ? 'visible' : 'hidden'; }
   }
@@ -802,7 +802,9 @@
   function pxNum(str, fg, ol) { str = String(str); let o = '', f = '', d = ''; const W = str.length * 7 + 2;
     [...str].forEach((ch, j) => { const g = PXG[ch]; if (!g) return; for (let i = 0; i < 35; i++) if (g[i] === '1') { const x = j * 7 + i % 5 + 1, y = (i / 5 | 0) + 1; o += `<rect x="${x - 1}" y="${y - 1}" width="4" height="3"/>`; d += `<rect x="${x}" y="${y + 1}" width="4" height="2"/>`; f += `<rect x="${x}" y="${y}" width="2" height="1"/>`; } });
     return `<svg class="pxn" viewBox="0 0 ${W} 10" style="width:${W / 10}em" shape-rendering="crispEdges">${ol === 0 ? '' : `<g fill="${ol || '#1e1008'}">${d}${o}</g>`}<g fill="${fg}">${f}</g></svg>`; }  let toastT = 0; function toast(s) { const e = $('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 1800); }
-  $('bRoll').addEventListener('pointerdown', e => { e.stopPropagation(); BATTLE.roll(); });
+  { const rb = $('bRoll');
+    rb.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); rb.classList.add('press'); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {} BATTLE.roll(); clearTimeout(rb._pt); rb._pt = setTimeout(() => rb.classList.remove('press'), 140); });
+    const rel = () => rb.classList.remove('press'); rb.addEventListener('pointerup', rel); rb.addEventListener('pointercancel', rel); }
   /* 世界地图与章节难度设置（皇宫时空门与通关金色大门共用） */
   function readHeat() {
     let raw = {};

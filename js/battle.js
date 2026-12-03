@@ -233,15 +233,36 @@
   const banner = (t, T) => { G.banner = { t, T, left: T }; };
 
   // ---------- 输入 ----------
+  const isCoarse = () => matchMedia('(pointer: coarse)').matches;
+  const JOY_R = 60, JOY_KNOB = 25;
+  function joyDefault() {
+    const portrait = innerHeight > innerWidth;
+    return [portrait ? 76 : 86, portrait ? innerHeight - 134 : innerHeight - 84];
+  }
   function bindInput() {
     addEventListener('keydown', e => { if(e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;keys[e.code] = 1; if (!G || G.over) return; if (e.code === 'KeyE' && G.fe?.careerGlyph && CAMP?.careerReady?.() && SKUL(G.fe.careerGlyph,28)) { CAMP.openCareer?.(); e.preventDefault(); } if (e.code === 'Space') { roll(); e.preventDefault(); } if (!e.repeat&&(e.code === 'KeyP' || e.code === 'Escape')) UI.togglePause(); });
     addEventListener('keyup', e => { keys[e.code] = 0; });
-    cv.addEventListener('pointerdown', e => { if (!running()) return;if(e.pointerType==='mouse'){if(PREFS.get().control!=='mouse')return;if(e.button===2){e.preventDefault();const held=joy.on;joy.on=true;joy.mouse=true;joy.x=e.clientX;joy.y=e.clientY;roll();joy.on=held;return;}if(e.button!==0)return;joy.mouse=true;}else joy.mouse=false; const cg=G.fe?.careerGlyph,rect=cv.getBoundingClientRect(); if(cg&&CAMP?.careerReady?.()&&SKUL(cg,34)&&Math.hypot(e.clientX-(rect.left+X(cg.x)*rect.width/W),e.clientY-(rect.top+Y(cg.y)*rect.height/H))<32*u){CAMP.openCareer?.();return;} joy.on = true; joy.id = e.pointerId; joy.sx = joy.x = e.clientX; joy.sy = joy.y = e.clientY; });
+    cv.addEventListener('pointerdown', e => {
+      if (!running()) return;
+      if (e.pointerType === 'mouse') {
+        if (PREFS.get().control !== 'mouse') return;
+        if (e.button === 2) { e.preventDefault(); const held = joy.on; joy.on = true; joy.mouse = true; joy.x = e.clientX; joy.y = e.clientY; roll(); joy.on = held; return; }
+        if (e.button !== 0) return;
+        joy.mouse = true;
+      } else {
+        if (joy.on && !joy.mouse) return; /* 多指保护：已有左手触点时不抢占 */
+        if (isCoarse() && e.clientX > innerWidth * .55) return; /* 触屏仅左半屏触发浮动轮盘 */
+        joy.mouse = false;
+      }
+      const cg = G.fe?.careerGlyph, rect = cv.getBoundingClientRect();
+      if (cg && CAMP?.careerReady?.() && SKUL(cg, 34) && Math.hypot(e.clientX - (rect.left + X(cg.x) * rect.width / W), e.clientY - (rect.top + Y(cg.y) * rect.height / H)) < 32 * u) { CAMP.openCareer?.(); return; }
+      joy.on = true; joy.id = e.pointerId; joy.sx = joy.x = e.clientX; joy.sy = joy.y = e.clientY;
+    });
     addEventListener('pointermove', e => { if (joy.on && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
     cv.addEventListener('contextmenu',e=>{if(PREFS.get().control==='mouse')e.preventDefault();});
-    const up = e => { if(e.pointerId===joy.id){if(joy.mouse&&e.type==='pointerup'&&(e.buttons&1))return;joy.on=false;} }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    const up = e => { if (e.pointerId === joy.id) { if (joy.mouse && e.type === 'pointerup' && (e.buttons & 1)) return; joy.on = false; joy.id = null; } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
     addEventListener('resize',()=>{for(const k in keys)keys[k]=0;joy.on=false;joy.id=null;});
-    addEventListener('blur', () => { if (running()) UI.softPause(); for (const k in keys) keys[k] = 0; joy.on = false; });
+    addEventListener('blur', () => { if (running()) UI.softPause(); for (const k in keys) keys[k] = 0; joy.on = false; joy.id = null; });
   }
   const running = () => G && !G.over && !G.paused;
   let SIMIN = null;   // 11/26 无头测试：外部直接给移动方向（?sim，见 js/sim.js）
@@ -249,7 +270,14 @@
     if (G && G.lock) return [0, 0];
     if (SIMIN) return SIMIN;
     let dx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), dy = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0);
-    if (joy.on) { const rect=cv.getBoundingClientRect(),sx=joy.mouse?rect.left+X(hero.x)*rect.width/W:joy.sx,sy=joy.mouse?rect.top+Y(hero.y)*rect.height/H:joy.sy,jx = joy.x - sx, jy = joy.y - sy, d = Math.hypot(jx, jy); if (d > 6) { const k = Math.min(1, d / (joy.mouse?120:40)); dx = jx / d * k; dy = jy / d * k; } }
+    if (joy.on) {
+      const rect = cv.getBoundingClientRect(), sx = joy.mouse ? rect.left + X(hero.x) * rect.width / W : joy.sx, sy = joy.mouse ? rect.top + Y(hero.y) * rect.height / H : joy.sy;
+      const jx = joy.x - sx, jy = joy.y - sy, d = Math.hypot(jx, jy);
+      if (d > 6) {
+        const k = joy.mouse ? Math.min(1, d / 120) : (d >= JOY_R * .3 ? 1 : d / (JOY_R * .3)); /* 触屏超过 30% 半径即满速 */
+        dx = jx / d * k; dy = jy / d * k;
+      }
+    }
     return [dx, dy];
   }
   function roll() {
@@ -1774,7 +1802,32 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     atmos();
     if (G.drop) dropFx();
-    if (joy.on&&!joy.mouse) { const dpr = W / innerWidth; ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.arc(joy.sx * dpr, joy.sy * dpr, 40 * dpr, 0, 7); ctx.fill(); const rect=cv.getBoundingClientRect(),sx=joy.mouse?rect.left+X(hero.x)*rect.width/W:joy.sx,sy=joy.mouse?rect.top+Y(hero.y)*rect.height/H:joy.sy,jx = joy.x - sx, jy = joy.y - sy, d = Math.hypot(jx, jy), k = Math.min(1, 40 / (d || 1)); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc((joy.sx + jx * k) * dpr, (joy.sy + jy * k) * dpr, 18 * dpr, 0, 7); ctx.fill(); }
+    /* 12/03 触屏左手像素移动轮盘（仅 pointer:coarse 生效，松手回左下角 50% 透明） */
+    if (isCoarse() && !G.over) {
+      const dpr = W / innerWidth, active = joy.on && !joy.mouse;
+      const [dx0, dy0] = joyDefault();
+      const bx = (active ? joy.sx : dx0) * dpr, by = (active ? joy.sy : dy0) * dpr;
+      const rB = JOY_R * dpr, rK = JOY_KNOB * dpr, px = Math.max(2, Math.round(2 * dpr));
+      let kx = bx, ky = by;
+      if (active) {
+        const jx = (joy.x - joy.sx) * dpr, jy = (joy.y - joy.sy) * dpr, d = Math.hypot(jx, jy);
+        const maxOff = rB - rK * .45;
+        if (d > 0) { const s0 = Math.min(1, maxOff / d); kx = bx + jx * s0; ky = by + jy * s0; }
+      }
+      const pixCircle = (cx, cy, rad, fill, stroke, hi) => {
+        ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(rd(cx), rd(cy), rd(rad), 0, PI * 2); ctx.fill();
+        if (stroke) { ctx.strokeStyle = '#2a160a'; ctx.lineWidth = px * 2; ctx.beginPath(); ctx.arc(rd(cx), rd(cy), rd(rad), 0, PI * 2); ctx.stroke();
+          ctx.strokeStyle = stroke; ctx.lineWidth = px; ctx.beginPath(); ctx.arc(rd(cx), rd(cy), rd(rad - px), 0, PI * 2); ctx.stroke(); }
+        if (hi) { ctx.fillStyle = hi; ctx.fillRect(rd(cx - rad * .35), rd(cy - rad * .55), rd(rad * .7), px); }
+      };
+      ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = active ? .92 : .5;
+      pixCircle(bx, by, rB, 'rgba(20,12,8,.62)', '#d8a84a');
+      /* 4 个方向像素小刻度 */
+      ctx.fillStyle = 'rgba(255,224,138,.55)';
+      for (const [ox, oy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) ctx.fillRect(rd(bx + ox * (rB - 7 * dpr) - px / 2), rd(by + oy * (rB - 7 * dpr) - px / 2), px, px);
+      pixCircle(kx, ky, rK, '#e8b044', '#ffe28a', '#fff6c8');
+      ctx.restore();
+    }
     ENDLESS_RUN?.env.overlay(ctx,X,Y,u);hintsDraw();
     UI.hud({ wx: MAP.wx, fe: !!G.fe, combo: G.combo || 0, comboT: G.comboT || 0, roll: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd) / (hero.rollMax || 1.5), rollT: hero.rollN >= 1 ? 0 : Math.max(0, hero.rollCd), rollN: hero.rollN, rollN0: hero.rollN0, lvUp: G.lvUpT > 0, hp: hero.hp, maxHp: hero.maxHp, lv: G.lv, xp: G.xp, need: G.lv >= DATA.econ.maxLv ? 0 : need(), kills: G.kills, st: G.st, sts: DATA.stations.length, wi: G.wi, left: G.W && !G.W.boss ? Math.max(0, G.T - G.wt) : null, bossWave: !!(G.W && G.W.boss), coins: RUN.coins, gunCombo: hero.jobCombo || 0, gunComboMax: JOBS.hasFinal(RUN,'gun|gun') ? 20 : OB('mark_gun')?15:10, slots: RUN.slots, open: RUN.open, next: nextSlot(), xiu: RUN.xiu, bossOut: G.bossOut, boss: G.boss && !G.boss.dead ? G.boss.hp / G.boss.maxHp : null, bosses: foes.filter(z => !z.dead && (z.T.boss || z.tier === 'mini')).sort((a, b) => (b.T.boss ? 1 : 0) - (a.T.boss ? 1 : 0)).map(z => { if (!z.bid) z.bid = ++BID; const nm = (DATA.bossNames || {})[z.type]; return { id: z.bid, t: nm ? nm[0] : (z.T.boss ? '首领' : '头目'), n: nm ? nm[1] : z.T.name, p: Math.max(0, z.hp / z.maxHp), b: !!z.T.boss }; }), banner: G.banner ? G.banner.t : '' });
   }
