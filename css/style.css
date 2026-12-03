@@ -2663,3 +2663,14 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 html, body { height: 100dvh; }
 #smallTip { display: none; position: fixed; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; background: rgba(10,8,4,.82); border: 1px solid #a57a34; color: #ffe9a8; font-size: 11px; padding: 2px 8px; white-space: nowrap; pointer-events: auto; }
 #smallTip.on { display: block; } #smallTip b { margin-left: 8px; cursor: pointer; color: #c9a24a; }
+/* 12/03 横屏存档页 v2：左上三存档、左下游戏机、右侧整列输入 */
+@media (orientation: landscape) and (max-height: 600px) {
+  .slotBox { width: 96vw !important; grid-template-columns: 58fr 40fr !important; grid-template-rows: auto auto 1fr !important; grid-template-areas: "t f" "r f" "c f" !important; column-gap: 2vw !important; height: 96dvh; }
+  .slotRow { zoom: .82 !important; justify-content: space-around !important; width: 100%; }
+  .conWrap { width: min(24vw, 220px) !important; justify-self: center; align-self: center; }
+  .slotForm { align-self: stretch; width: 100% !important; justify-content: center; gap: 12px !important; padding: 14px 16px !important; margin-top: 30px; }
+  .slotForm label { grid-template-columns: 1fr !important; gap: 4px !important; font-size: 15px !important; }
+  .slotForm input { font-size: 16px !important; padding: 7px 8px !important; }
+  .slotForm .sbtn { font-size: 16px !important; padding: 8px !important; width: 100%; }
+  .slotHint, .slotErr { font-size: 12px !important; }
+}
