@@ -38,16 +38,20 @@ body.touch .tb{display:flex}
 手机：左半屏拖动移动，右半屏拖向哪边就往哪边开火，「闪身」按钮翻滚<br>街上散落着弹药箱，走过去就能捡<br>
 瞄个大概方向就行，靠近的丧尸会自动修正命中</p>
 <button id="go">开始</button></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 <script type="module">
-import * as THREE from './lib/three.module.min.js';
+import * as THREE from 'three';
+import {GLTFLoader} from './lib/addons/loaders/GLTFLoader.js';
+import * as SkU from './lib/addons/utils/SkeletonUtils.js';
+const HD=new URLSearchParams(location.search).has('hd');   /* 12/03 ?hd = 正常清晰渲染；不带 = 像素化 */
 const $=id=>document.getElementById(id);
 const R=(a,b)=>a+Math.random()*(b-a),RI=(a,b)=>Math.floor(R(a,b+1)),PICK=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const TOUCH=matchMedia('(pointer: coarse)').matches;if(TOUCH)document.body.classList.add('touch');
 
 /* ============ 渲染器：先在低分辨率画，再放大成像素颗粒 ============ */
-const PXS=2;let camK=1;
-const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const PXS=HD?1:2;let camK=1;
+const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:HD,powerPreference:'high-performance'});
+renderer.setPixelRatio(HD?Math.min(2,devicePixelRatio):1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#3a3226');scene.fog=new THREE.Fog('#4a3e30',60,120);   /* 12/03 傍晚 */
 const camera=new THREE.PerspectiveCamera(40,1,1,200);
 function fit(){renderer.setSize(Math.ceil(innerWidth/PXS),Math.ceil(innerHeight/PXS),false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camK=camera.aspect<1.4?Math.pow(1.4/camera.aspect,.75):1;}
@@ -137,9 +141,9 @@ function buildWorld(){
   for(const [x,y,pine] of trees){if(tile[y*MW+x]===BLD)continue;solid[y*MW+x]=1;if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(x+.5,.4,y+.5);t.castShadow=true;world.add(t);const hh=R(2.2,3.2);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.1-k*.28,hh*.45,7),PICK(pineM));c.position.set(x+.5,.8+k*hh*.24+hh*.2,y+.5);c.castShadow=true;world.add(c);}continue;}const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.2,5),trunkM);t.position.set(x+.5,.6,y+.5);t.castShadow=true;world.add(t);
     const l=new THREE.Mesh(new THREE.IcosahedronGeometry(R(.9,1.2),0),PICK(leafM));l.position.set(x+.5,1.8,y+.5);l.castShadow=true;world.add(l);}
   // 废车
-  for(const [x,y,w,h] of cars){const col=PICK(['#8a3030','#30508a','#c0a040','#506a50','#777']),burnt=Math.random()<.35,bm=new THREE.MeshLambertMaterial({color:burnt?'#2a2624':col});
-    const body=new THREE.Mesh(new THREE.BoxGeometry(w-.2,.7,h-.2),bm);body.position.set(x+w/2,.45,y+h/2);body.castShadow=body.receiveShadow=true;world.add(body);
-    const cab=new THREE.Mesh(new THREE.BoxGeometry(w>h?w*.5:w-.4,.5,w>h?h-.4:h*.5),new THREE.MeshLambertMaterial({color:burnt?'#1a1614':'#6a8aa0'}));cab.position.set(x+w/2,1.05,y+h/2);cab.castShadow=true;world.add(cab);}
+  for(const [x,y,w,h] of cars){const n=PICK(['Vehicle_Pickup','Vehicle_Sports','Vehicle_Truck']),g=M[n],o=g.scene.clone(),burnt=Math.random()<.35;   /* 12/03 Quaternius 车模型 */
+    const L=Math.max(w,h)-.1,Wd=Math.min(w,h)-.1,k=Math.min(L/g.sz.z,Wd/g.sz.x);o.scale.setScalar(k);o.rotation.y=(w>h?Math.PI/2:0)+(Math.random()<.5?Math.PI:0)+R(-.15,.15);
+    o.position.set(x+w/2,-g.y0*k,y+h/2);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;if(burnt){m.material=m.material.clone();m.material.color.multiplyScalar(.28);}}});world.add(o);}
   // 路灯（只给最近的几盏真光源，其余只画灯头）
   lampSpots=[];const poleM=new THREE.MeshLambertMaterial({color:'#3a3a44'}),headM=new THREE.MeshBasicMaterial({color:'#ffe0a0'});
   for(const [x,y] of lamps){const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,3,4),poleM);p.position.set(x+.5,1.5,y+.5);world.add(p);const hd=new THREE.Mesh(new THREE.BoxGeometry(.4,.15,.25),headM);hd.position.set(x+.9,3,y+.5);world.add(hd);lampSpots.push(new THREE.Vector3(x+.9,2.8,y+.5));}
@@ -179,11 +183,24 @@ const SPR={player:humanFrames('#e8b890','#3a6a8a','#2a2a38','#3a2418','#2a3a5a',
   cop:humanFrames('#6a8070','#2a3a6a','#1a1a2a','#2a2a24','#1a2a5a'),brute:humanFrames('#5a7a5a','#3a3a3a','#2a2420','#1a1a18')};
 const flashMat=new THREE.SpriteMaterial({color:'#fff'});
 const shadowGeo=new THREE.CircleGeometry(.4,10);shadowGeo.rotateX(-Math.PI/2);const shadowMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35,depthWrite:false});
-function makeActor(frames,h){const mats=frames.map(t=>new THREE.SpriteMaterial({map:t,transparent:true}));const s=new THREE.Sprite(mats[0]);s.center.set(.5,0);s.scale.set(h*.8,h,1);
-  const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(h*.6);const grp={s,sh,mats};scene.add(s,sh);return grp;}
-function dropActor(a){scene.remove(a.s,a.sh);if(a.gun)scene.remove(a.gun);}
-function makeHero(){const m=new THREE.SpriteMaterial({map:HA.idle[0],transparent:true}),s=new THREE.Sprite(m);s.center.set(.5,0);const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(1.1);
-  const gm=new THREE.SpriteMaterial({map:GUNTEX[1],transparent:true}),gun=new THREE.Sprite(gm);gun.center.set(.25,.5);scene.add(s,sh,gun);return {s,sh,gun,mats:[m]};}
+/* ============ 12/03 3D 模型（Quaternius Zombie Apocalypse Kit，CC0，demo/z3d） ============ */
+const GL=new GLTFLoader(),M={};
+const MODELS=['hero','Zombie_Basic','Zombie_Arm','Zombie_Chubby','Zombie_Ribcage','Pistol','Rifle','Shotgun','Vehicle_Pickup','Vehicle_Sports','Vehicle_Truck'];
+function prep(n,g){const o=SkU.clone(g.scene);const c=g.animations.find(a=>a.name==='Idle');if(c){const mx=new THREE.AnimationMixer(o);mx.clipAction(c).play();mx.update(0);}o.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(o,true);g.h=b.max.y-b.min.y;g.y0=b.min.y;g.sz=b.getSize(new THREE.Vector3());M[n]=g;}
+const ZM={walk:['Zombie_Basic',2.4],run:['Zombie_Ribcage',2.2],cop:['Zombie_Chubby',2.5,new THREE.Color(.55,.65,1.05)],brute:['Zombie_Arm',3.7]};
+const HERO_H=2.6;
+function makeModel(n,h,tint){const g=M[n],o=SkU.clone(g.scene),k=h/g.h;o.scale.setScalar(k);const mats=[];
+  o.traverse(x=>{if(x.isMesh){x.castShadow=true;x.frustumCulled=false;x.material=x.material.clone();if(tint)x.material.color.multiply(tint);mats.push(x.material);}});
+  const mx=new THREE.AnimationMixer(o),acts={};for(const c of g.animations)acts[c.name]=mx.clipAction(c);scene.add(o);return {o,mx,acts,mats,cur:null,curN:''};}
+function play(a,name,once,fade=.15){if(!a.acts[name])return;if(a.curN===name)return;const ac=a.acts[name];ac.reset();ac.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);ac.clampWhenFinished=!!once;ac.fadeIn(fade).play();if(a.cur)a.cur.fadeOut(fade);a.cur=ac;a.curN=name;}
+function flash(a,on){for(const m of a.mats)m.emissive.setRGB(on?.7:0,on?.1:0,on?.1:0);}
+function dropActor(a){scene.remove(a.o);}
+function makeActor(k){const [n,h,t]=ZM[k];const a=makeModel(n,h*R(.94,1.06),t);play(a,'Walk');a.mx.update(R(0,2));return a;}
+function makeHero(){const a=makeModel('hero',HERO_H);let hand=null;
+  a.o.traverse(x=>{if(x.name==='Knife'||x.name==='WoodenBat_Saw'){x.visible=false;if(!hand)hand=x;}});
+  a.guns=['Pistol','Rifle','Shotgun'].map(n=>{const gg=M[n].scene.clone();gg.position.copy(hand.position);gg.quaternion.copy(hand.quaternion);gg.traverse(m=>{if(m.isMesh)m.castShadow=true;});hand.parent.add(gg);return gg;});
+  play(a,'Idle_Gun');return a;}
 
 /* ============ 武器 / 丧尸 ============ */
 const GUNS=[
@@ -194,10 +211,10 @@ const ZT={walk:{hp:40,sp:1.8,r:.3,dmg:10,h:1.5},run:{hp:24,sp:3.9,r:.28,dmg:7,h:
 const bulletGeo=new THREE.BoxGeometry(.5,.06,.06),bulletMat=new THREE.MeshBasicMaterial({color:'#ffe080'});
 const bloodGeo=new THREE.BoxGeometry(.1,.1,.1),bloodMat=new THREE.MeshBasicMaterial({color:'#a01818'}),dustMat=new THREE.MeshBasicMaterial({color:'#8a8070'});
 
-let S,P,Z=[],B=[],FX=[],DROPS=[],running=false,keys={},mouse={x:0,y:0,down:false},stickL=null,stickR=null;
+let DEAD=[],S,P,Z=[],B=[],FX=[],DROPS=[],running=false,keys={},mouse={x:0,y:0,down:false},stickL=null,stickR=null;
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.9),tmpV=new THREE.Vector3(),ndc=new THREE.Vector2();
 function reset(){
-  for(const z of Z)dropActor(z.a);for(const b of B)scene.remove(b.m);for(const f of FX)scene.remove(f.m);for(const d of DROPS)scene.remove(d.m);
+  for(const z of Z)dropActor(z.a);for(const d of DEAD)dropActor(d.a);DEAD=[];for(const b of B)scene.remove(b.m);for(const f of FX)scene.remove(f.m);for(const d of DROPS)scene.remove(d.m);
   Z=[];B=[];FX=[];DROPS=[];buildWorld();
   if(P)dropActor(P.a);
   P={x:2*BLOCK+RW+6,z:2*BLOCK+RW+6,r:.3,hp:100,mhp:100,aim:0,gun:1,ammo:GUNS.map(g=>g.mag),res:GUNS.map(g=>g.reserve),cd:0,rl:0,inv:0,walk:0,kills:0,dt:0,dcd:0,dvx:0,dvz:0,hurtT:0,a:makeHero()};
@@ -211,7 +228,7 @@ function say(t){const m=$('msg');m.textContent=t;m.style.opacity=1;S.msgT=1.3;}
 function spawnZombie(){for(let tries=0;tries<20;tries++){const a=R(0,6.283),d=R(24,32),x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;
   if(x<2||z<2||x>MW-2||z>MH-2||hitWall(x,z,.6))continue;const m=S.t/60,r=Math.random();
   const k=m>1.5&&r<.06+m*.01?'brute':m>.5&&r<.3?'run':m>2&&r<.45?'cop':'walk',t=ZT[k],hm=1+m*.12;
-  Z.push({k,x,z,r:t.r,hp:t.hp*hm,mhp:t.hp*hm,sp:t.sp*R(.85,1.15),ph:R(0,7),hit:0,kb:[0,0],atk:0,a:makeActor(SPR[k],t.h)});return;}}
+  Z.push({k,x,z,r:t.r,hp:t.hp*hm,mhp:t.hp*hm,sp:t.sp*R(.85,1.15),ph:R(0,7),hit:0,kb:[0,0],atk:0,a:makeActor(k)});return;}}
 
 /* ============ 输入 ============ */
 addEventListener('keydown',e=>{keys[e.code]=1;if(!running)return;if(e.code==='Space'){e.preventDefault();dash();}if(e.code==='KeyR')reload();if(e.code.startsWith('Digit')){const n=+e.code.slice(5)-1;if(GUNS[n])swap(n);}});
@@ -238,7 +255,7 @@ function assist(dir){let best=null,bs=1e9;for(const z of Z){const dx=z.x-P.x,dz=
 function fireGun(){const G=GUNS[P.gun];if(P.ammo[P.gun]<=0){reload();return;}P.ammo[P.gun]--;P.cd=1/G.rate;const base=assist(P.aim);
   for(let i=0;i<G.pellets;i++){const a=base+R(-G.spread,G.spread)*(G.pellets>1?1:.6),sp=G.speed*R(.92,1.05),m=new THREE.Mesh(bulletGeo,bulletMat);m.rotation.y=-a;
     const b={x:P.x+Math.cos(base)*.6,z:P.z+Math.sin(base)*.6,vx:Math.cos(a)*sp,vz:Math.sin(a)*sp,life:.55,dmg:G.dmg,pierce:P.gun===1?1:0,m};m.position.set(b.x,.9,b.z);scene.add(m);B.push(b);}
-  muzzle.position.set(P.x+Math.cos(base)*.8,1,P.z+Math.sin(base)*.8);flashS.visible=true;flashS.userData.t=.06;flashS.material.map=FLASH[Math.random()*2|0];flashS.material.rotation=Math.atan2(-Math.sin(base)*.62,Math.cos(base));flashS.position.set(P.x+Math.cos(base)*(.3+GUNTEX[P.gun].image.width*UPX*.45),.95,P.z+Math.sin(base)*.5+.05);muzzle.intensity=P.gun===2?40:22;S.shake=Math.max(S.shake,P.gun===2?.25:.1);if(P.ammo[P.gun]===0)reload();}
+  muzzle.position.set(P.x+Math.cos(base)*.8,1,P.z+Math.sin(base)*.8);flashS.visible=true;flashS.userData.t=.06;flashS.material.map=FLASH[Math.random()*2|0];flashS.material.rotation=Math.atan2(-Math.sin(base)*.62,Math.cos(base));flashS.position.set(P.x+Math.cos(base)*1.15,1.15,P.z+Math.sin(base)*1.15);muzzle.intensity=P.gun===2?40:22;S.shake=Math.max(S.shake,P.gun===2?.25:.1);if(P.ammo[P.gun]===0)reload();}
 function blood(x,z,n,sp){for(let i=0;i<n;i++){const m=new THREE.Mesh(bloodGeo,bloodMat);m.position.set(x,.9,z);scene.add(m);FX.push({m,vx:R(-sp,sp),vy:R(1,4),vz:R(-sp,sp),t:.5});}}
 function stain(x,z){const g=groundCtx,k=8;g.fillStyle='rgba(110,20,20,.6)';for(let i=0;i<5;i++)g.fillRect((x+R(-.4,.4))*k|0,(z+R(-.3,.3))*k|0,RI(1,2),1);groundTex.needsUpdate=true;}
 
@@ -266,13 +283,13 @@ function update(dt){
     const dx=P.x-z.x,dz=P.z-z.z,d=Math.hypot(dx,dz)||1;let vx=dx/d*z.sp,vz=dz/d*z.sp;
     if(hitWall(z.x+vx*.3,z.z+vz*.3,z.r)){if(Math.abs(dx)>Math.abs(dz)){vx*=.3;vz=(Math.sign(vz)||1)*z.sp;}else{vz*=.3;vx=(Math.sign(vx)||1)*z.sp;}}
     moveBody(z,(vx+z.kb[0])*dt,(vz+z.kb[1])*dt);z.kb[0]*=.85;z.kb[1]*=.85;
-    if(d<z.r+P.r+.2&&z.atk<=0){z.atk=.8;if(P.inv<=0){P.hp-=ZT[z.k].dmg;P.inv=.35;P.hurtT=.25;S.shake=.3;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,200);if(P.hp<=0)return over();}}}
+    if(d<z.r+P.r+.2&&z.atk<=0){z.atk=.8;z.swing=.5;if(P.inv<=0){P.hp-=ZT[z.k].dmg;P.inv=.35;P.hurtT=.25;S.shake=.3;$('hurt').style.opacity=1;setTimeout(()=>$('hurt').style.opacity=0,200);if(P.hp<=0)return over();}}}
   for(let i=0;i<Z.length;i++){const a=Z[i];for(let j=i+1;j<Z.length;j++){const b=Z[j],dx=b.x-a.x,dz=b.z-a.z,rr=a.r+b.r;if(Math.abs(dx)>rr||Math.abs(dz)>rr)continue;const d=Math.hypot(dx,dz)||.01;if(d<rr){const p=(rr-d)/2/d;moveBody(a,-dx*p,-dz*p);moveBody(b,dx*p,dz*p);}}}
   for(const b of B){for(let s=0;s<3&&b.life>0;s++){b.x+=b.vx*dt/3;b.z+=b.vz*dt/3;if(solidAt(b.x,b.z)){b.life=0;break;}
       for(const z of Z){if(z.hp<=0||b.hs?.has(z))continue;if(Math.abs(z.x-b.x)<z.r+.15&&Math.abs(z.z-b.z)<z.r+.15){z.hp-=b.dmg;z.hit=.08;const sp=Math.hypot(b.vx,b.vz),k=z.k==='brute'?1.5:5;z.kb[0]+=b.vx/sp*k;z.kb[1]+=b.vz/sp*k;blood(z.x,z.z,2,1.5);
         if(z.hp<=0)kill(z);if(b.pierce>0){b.pierce--;(b.hs||(b.hs=new Set)).add(z);}else b.life=0;break;}}}
     b.life-=dt;b.m.position.set(b.x,.9,b.z);if(b.life<=0)scene.remove(b.m);}
-  B=B.filter(b=>b.life>0);for(const z of Z)if(z.hp<=0)dropActor(z.a);Z=Z.filter(z=>z.hp>0);
+  B=B.filter(b=>b.life>0);for(const z of Z)if(z.hp<=0){play(z.a,'Death',true,.08);flash(z.a,0);DEAD.push({a:z.a,t:2.2});}Z=Z.filter(z=>z.hp>0);
   for(const d of DROPS){d.t-=dt;d.m.position.y=.05+Math.abs(Math.sin(S.t*3))*.12;if(Math.hypot(d.x-P.x,d.z-P.z)<.8){d.t=0;if(d.k==='med'){P.hp=Math.min(P.mhp,P.hp+30);say('+30 生命');}else{GUNS.forEach((G,i)=>{if(G.reserve!==Infinity)P.res[i]+=G.mag;});say('捡到弹药');}}if(d.t<=0)scene.remove(d.m);}
   DROPS=DROPS.filter(d=>d.t>0);
   for(const f of FX){f.t-=dt;f.vy-=12*dt;f.m.position.x+=f.vx*dt;f.m.position.y=Math.max(.05,f.m.position.y+f.vy*dt);f.m.position.z+=f.vz*dt;if(f.t<=0)scene.remove(f.m);}FX=FX.filter(f=>f.t>0);
@@ -289,22 +306,15 @@ function over(){running=false;const ov=$('ov');ov.classList.remove('hide');ov.qu
 
 const camOff=new THREE.Vector3(0,30,15)   /* 12/03 镜头拉远拉高，看到的范围更大 */,look=new THREE.Vector3();
 function draw(dt){
-  // 角色贴片
-  const face=Math.cos(P.aim)<0?-1:1;if(P.hurtT>0)P.hurtT-=dt;P.anT=(P.anT||0)+dt;
-  let fr,an;const moving=Math.hypot(mvx,mvz)>.1;
-  if(P.hp<=0){P.dieT=(P.dieT||0)+dt;fr=HA.die[Math.min(2,P.dieT*5|0)];an='die';}
-  else if(P.dt>0){fr=HA.roll[Math.min(3,(.22-P.dt)/.22*4|0)];an='roll';}
-  else if(P.hurtT>0){fr=HA.hurt[0];an='hurt';}
-  else if(moving){fr=HA.run[(P.walk*1.2|0)%6];an='run';}else{fr=HA.idle[(P.anT*5|0)%4];an='idle';}
-  const hm=P.a.s.material;if(hm.map!==fr){hm.map=fr;hm.needsUpdate=true;}
-  if(fr.image){P.a.s.scale.set(fr.image.width*UPX*face*(an==='roll'?Math.sign(P.dvx||1)*face:1),fr.image.height*UPX,1);}
-  P.a.s.position.set(P.x,0,P.z);P.a.sh.position.set(P.x,.02,P.z);hm.opacity=P.inv>0&&P.dt<=0&&(S.t*20|0)%2?.35:1;
-  // 枪：贴在胸口，跟着瞄准方向转（屏幕里的角度要算上镜头倾斜）
-  const gun=P.a.gun,showGun=an==='idle'||an==='run'||an==='hurt';gun.visible=showGun;
-  if(showGun){const gt=(face<0?GUNTEXL:GUNTEX)[P.gun];if(gun.material.map!==gt){gun.material.map=gt;gun.material.needsUpdate=true;}
-    const sa=Math.atan2(-Math.sin(P.aim)*.62,Math.cos(P.aim));gun.material.rotation=sa;const gi=GUNTEX[P.gun].image;if(gi)gun.scale.set(gi.width*UPX*.6,gi.height*UPX*.6,1);
-    gun.position.set(P.x+Math.cos(P.aim)*.1,1.02,P.z+Math.sin(P.aim)*.1+.05);}
-  for(const z of Z){const a=z.a;a.s.material=a.mats[(z.ph|0)%2];a.s.position.set(z.x,0,z.z);a.s.scale.x=Math.abs(a.s.scale.x)*(P.x>z.x?1:-1);a.sh.position.set(z.x,.02,z.z);a.s.material.color.set(z.hit>0?'#ff8080':'#ffffff');}
+  // 12/03 主角 3D 模型：身体朝瞄准方向，闪身时转一圈
+  if(P.hurtT>0)P.hurtT-=dt;const moving=Math.hypot(mvx,mvz)>.1,A=P.a;
+  if(P.hp<=0)play(A,'Death',true,.1);else if(P.dt>0)play(A,'Duck',false,.05);else if(P.hurtT>0)play(A,'HitReact',true,.05);else play(A,moving?'Run_Gun':'Idle_Gun');
+  A.guns.forEach((g,i)=>g.visible=i===P.gun&&P.hp>0);
+  const spin=P.dt>0?(1-P.dt/.22)*Math.PI*2:0;A.o.rotation.y=Math.PI/2-P.aim+spin;A.o.position.set(P.x,-M.hero.y0*HERO_H/M.hero.h,P.z);
+  A.mx.update(dt*(moving&&P.dt<=0?1.1:1));flash(A,P.inv>0&&P.dt<=0&&(S.t*20|0)%2);
+  for(const z of Z){const a=z.a;if(z.swing>0){z.swing-=dt;play(a,a.acts.Punch?'Punch':'Run',true,.08);}else play(a,z.k==='run'?(a.acts.Run_Arms?'Run_Arms':'Run'):z.k==='brute'?'Walk':'Walk');
+    const k=a.o.scale.x;a.o.position.set(z.x,-M[ZM[z.k][0]].y0*k,z.z);a.o.rotation.y=Math.atan2(P.x-z.x,P.z-z.z);a.mx.update(dt*(z.k==='walk'||z.k==='cop'?z.sp/1.6:z.k==='brute'?.8:1));flash(a,z.hit>0);}
+  for(const d of DEAD){d.t-=dt;d.a.mx.update(dt);if(d.t<.6)d.a.o.position.y-=dt*.8;if(d.t<=0)dropActor(d.a);}DEAD=DEAD.filter(d=>d.t>0);
   // 镜头：跟着主角，往瞄准方向探一点
   look.set(P.x+Math.cos(P.aim)*1.5,0,P.z+Math.sin(P.aim)*1.2);const sh=S.shake;S.shake*=.85;
   camera.position.lerp(tmpV.copy(look).addScaledVector(camOff,camK).add(new THREE.Vector3(R(-sh,sh),R(-sh,sh),0)),Math.min(1,dt*6));camera.lookAt(camera.position.x,0,camera.position.z-camOff.z*camK);
@@ -322,6 +332,7 @@ function draw(dt){
 }
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(running)update(dt);if(P&&scene)draw(dt);requestAnimationFrame(loop);}
 $('go').onclick=()=>{reset();$('ov').classList.add('hide');running=true;say('坚持下去');};
+await Promise.all(MODELS.map(n=>new Promise((ok,no)=>GL.load('z3d/'+n+'.glb',g=>{prep(n,g);ok();},undefined,no))));
 reset();camera.position.set(P.x,20,P.z+15);requestAnimationFrame(loop);
 window.__z3={get S(){return S},get P(){return P},get Z(){return Z}};
 </script>

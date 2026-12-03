@@ -1,0 +1,2 @@
+Zombie Apocalypse Kit by Quaternius (March 2024) — CC0 1.0 Public Domain. https://quaternius.com
+hero.glb = Characters_Matt_SingleWeapon recolored (skin/hair/jacket) for 林野.

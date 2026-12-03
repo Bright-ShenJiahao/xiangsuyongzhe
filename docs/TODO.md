@@ -948,3 +948,11 @@
 - linkTerms按名称长度降序匹配，跳过含斜杠或空白的名称，只处理正文文本节点，避免改动HTML属性和嵌套链接。
 - 核对kai.woff2已覆盖全部新增术语文字；重建fpixel.woff2并将缓存版本升为v11。像素源字体不含数学减号U+2212，术语正文用已覆盖该符号的文楷显示。
 - 基本检查：data.js/ui.js语法通过；电脑1280×720、手机390×844下术语页均有29条及四组标题，页面无脚本异常。手机布局检查仅在本地临时隐藏转屏遮罩，项目原有竖屏转屏提示保留。截图留本地，不入库。
+
+## 12/03 丧尸 3D 版接入 Quaternius 模型（demo/zombie3d.html）
+- 模型放 demo/z3d（Zombie Apocalypse Kit，CC0，转成 glb）；GLTFLoader/SkeletonUtils 放 demo/lib/addons，three 用 importmap。
+- 主角：Matt 单武器版改色（浅黄肤色、黑发、外卖黄外套）= hero.glb；手上换成手枪/步枪/霰弹枪模型（挂在原武器位置）。动画 Idle_Gun/Run_Gun/HitReact/Death，闪身用 Duck+原地转一圈。
+- 丧尸：普通=Basic，快跑=Ribcage，警察=Chubby 染蓝，巨型=Arm 放大；走/跑/扑咬/死亡动画，死后倒地沉下去。
+- 废车换成皮卡/跑车/货车模型（烧毁的压暗）。人物整体放大（主角 2.6）。
+- ?hd = 正常清晰渲染，不带 = 像素化。
+- 还差：外卖箱/护目镜、络腮胡和疤、警帽；手机性能待看（丧尸多时）。
