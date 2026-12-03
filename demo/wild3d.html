@@ -73,7 +73,9 @@ async function loadArt(){
   for(const n of ['arcane_orb','arcane_burst']){const im=await loadImg(`../art/fx/player/staff/${n}.png`);FXA[n]=[0,1,2,3].map(i=>crop(im,i*64,0,64,64));}
   const hv=await loadImg('../art/ui2/hp_vial.png');if(hv)FXA.vial=crop(hv,0,0,hv.width,hv.height);
 }
-function setFrame(a,f,flip){const m=a.s.material;if(m.map!==f.t){m.map=f.t;m.needsUpdate=true;}a.s.center.set(f.ax/f.w,1-f.ay/f.h);a.s.scale.set(f.w*U*a.k*(flip?-1:1),f.h*U*a.k,1);}
+// THREE.Sprite 的着色器取缩放长度，负缩放不会镜像，所以翻转改用镜像贴图
+function flipTex(f){if(!f.tf){const t=f.t.clone();t.wrapS=THREE.RepeatWrapping;t.repeat.x=-1;t.offset.x=1;t.needsUpdate=true;f.tf=t;}return f.tf;}
+function setFrame(a,f,flip){const m=a.s.material,t=flip?flipTex(f):f.t;if(m.map!==t){m.map=t;m.needsUpdate=true;}a.s.center.set(flip?1-f.ax/f.w:f.ax/f.w,1-f.ay/f.h);a.s.scale.set(f.w*U*a.k,f.h*U*a.k,1);}
 const shadowGeo=new THREE.CircleGeometry(.4,10);shadowGeo.rotateX(-Math.PI/2);const shadowMat=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:.35,depthWrite:false});
 function actor(k=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,alphaTest:.1}));const sh=new THREE.Mesh(shadowGeo,shadowMat);sh.scale.setScalar(k*1.2);scene.add(s,sh);return {s,sh,k};}
 function dropActor(a){scene.remove(a.s,a.sh);a.s.material.dispose();}
