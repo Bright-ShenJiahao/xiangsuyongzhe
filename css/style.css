@@ -2735,3 +2735,33 @@ html, body { height: 100dvh; }
 #prep .pnPick { min-width: 0; overflow: visible !important; padding-right: 6px; box-sizing: border-box; }
 #prep .pnSel { flex: 1 1 0; padding: 4px; box-sizing: border-box; }
 #prep .pnSel button { max-width: 60px; }
+/* 12/03 手机横屏选人页：一屏放下，无滚动条；头像左右滑；兵器一排只有选中的显示名字 */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #prep .pnew { width: 100vw !important; height: var(--vh, 100dvh) !important; max-height: none !important; grid-template-columns: 28% 1fr !important; grid-template-rows: 1fr !important; overflow: hidden !important; zoom: 1 !important; }
+  #prep .pnL img { height: 100% !important; top: 0 !important; }
+  #prep .pnR { display: grid !important; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; grid-template-areas: "s s" "st ft"; gap: 4px 10px !important; padding: 6px calc(10px + env(safe-area-inset-right)) 8px 8px !important; overflow: hidden !important; min-height: 0; }
+  #prep .pnScroll { grid-area: s; display: flex; flex-direction: column; gap: 5px; overflow: hidden !important; min-height: 0; }
+  #prep .pnPick > span { display: none; }
+  #prep .pnPick, #prep .pnSel { width: 100%; }
+  #prep .pnSel { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; gap: 6px !important; padding: 3px 4px !important; touch-action: pan-x; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  #prep .pnSel button { flex: 0 0 46px !important; width: 46px !important; height: 46px !important; max-width: none !important; }
+  #prep .pnSel button span { font-size: 9px !important; }
+  #prep #hInfo { padding: 4px 8px !important; font-size: 11px; }
+  #prep #hInfo h5 { font-size: 15px !important; margin: 0 !important; }
+  #prep #hInfo .pnName span { font-size: 11px; }
+  #prep #hInfo .hquote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+  #prep .pnSec h4 { display: none; }
+  #prep .pnWep { gap: 4px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
+  #prep .pnWep button { flex: 1 1 0; width: auto !important; min-width: 0; gap: 1px !important; }
+  #prep .pnWep button > :first-child { width: 38px !important; height: 38px !important; padding: 4px !important; }
+  #prep .pnWep button span { font-size: 11px !important; padding: 0 6px !important; visibility: hidden; }
+  #prep .pnWep button.on span { visibility: visible; }
+  #prep .weaponAttrHint { display: none; }
+  #prep #wDesc { margin: 0; font-size: 11px; }
+  #prep .pnSec.st { grid-area: st; margin: 0; }
+  #prep .pnSec.st .stage { height: 76px !important; width: 170px; }
+  #prep .pnFoot { grid-area: ft; align-self: end; margin: 0 !important; padding: 0 !important; gap: 8px; }
+  #prep .pnFoot .btn { min-width: 86px !important; font-size: 14px !important; padding: 6px 10px !important; }
+}
+/* 手机存档：屏幕底部提示文字不被挡 */
+#slotScr.phSlot .slotForm > .slotErr { flex: none; line-height: 1.6; min-height: 1.8em; padding-top: 4px; }

@@ -30,7 +30,8 @@
     for (const el of document.querySelectorAll(PANELS)) {
       if (!land) { el.style.zoom = ''; el.style.maxHeight = ''; continue; }
       if (!el.getClientRects().length) continue;
-      if (el.matches('#pause > .panel, #prep .pnew')) { const z = Math.min(1, (H + 8) / 700, (W + 8) / 1240), ss = (k, v) => v ? el.style.setProperty(k, v, 'important') : el.style.removeProperty(k), on = z < .99; ss('zoom', on ? z.toFixed(4) : ''); ss('height', on ? Math.min(660, Math.floor((H - 8) / z)) + 'px' : ''); ss('max-height', on ? 'none' : ''); ss('width', on ? Math.min(1000, Math.floor((W - 8) / z)) + 'px' : ''); continue; }   /* 内部有滚动区的大面板：按 700 高设计尺寸整体缩小 */
+      if (el.matches('#prep .pnew')) { el.style.zoom = ''; continue; }   /* 12/03 选人页手机横屏改用专门布局 */
+      if (el.matches('#pause > .panel')) { const z = Math.min(1, (H + 8) / 700, (W + 8) / 1240), ss = (k, v) => v ? el.style.setProperty(k, v, 'important') : el.style.removeProperty(k), on = z < .99; ss('zoom', on ? z.toFixed(4) : ''); ss('height', on ? Math.min(660, Math.floor((H - 8) / z)) + 'px' : ''); ss('max-height', on ? 'none' : ''); ss('width', on ? Math.min(1000, Math.floor((W - 8) / z)) + 'px' : ''); continue; }   /* 内部有滚动区的大面板：按 700 高设计尺寸整体缩小 */
       el.style.zoom = ''; el.style.maxHeight = 'none';
       const sh = el.scrollHeight, sw = el.scrollWidth, z = Math.min(1, H / sh, W / sw);
       if (z < .99) { el.style.zoom = z.toFixed(4); el.style.maxHeight = 'none'; } else { el.style.maxHeight = ''; }
