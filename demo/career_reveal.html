@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>局内转职样张</title>
+<style>
+@font-face{font-family:FCPix;src:url(../fonts/fusion-pixel-12.woff2) format('woff2')}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:FCPix,monospace;color:#f4e2b8;image-rendering:pixelated}
+#bg{position:fixed;inset:0;background:url(../art/map/hunt_s4.webp) center/cover}
+#dim{position:fixed;inset:0;background:radial-gradient(circle at 50% 58%,transparent 0 70px,#000d 200px);opacity:0;transition:opacity .4s}
+.bar{position:fixed;left:10px;top:10px;z-index:20;display:flex;gap:6px;flex-wrap:wrap}
+.bar button{font:13px FCPix;padding:6px 10px;border:6px solid transparent;border-image:url(../art/ui2/px/btn.png) 14 fill stretch;color:#f4e2b8;background:none;cursor:pointer}
+/* 勇者 */
+#hero{position:fixed;left:50%;top:58%;width:75px;height:105px;margin:-105px 0 0 -37px;background:url(../art/figure/v/0.png) center/contain no-repeat;z-index:5}
+#hero.flash{animation:hf .5s}
+@keyframes hf{30%{filter:brightness(4) saturate(0)}}
+#hero.aura{filter:drop-shadow(0 0 6px var(--c)) drop-shadow(0 0 12px var(--c))}
+/* 法阵 */
+#rune{position:fixed;left:50%;top:58%;width:190px;height:190px;margin:-95px 0 0 -95px;transform:scaleY(.42) rotate(0);border:4px dashed var(--c);border-radius:50%;box-shadow:0 0 18px var(--c),inset 0 0 18px var(--c);opacity:0;z-index:4}
+#rune.on{opacity:1;animation:rr 2.4s linear infinite}
+@keyframes rr{to{transform:scaleY(.42) rotate(360deg)}}
+#pillar{position:fixed;left:50%;bottom:42%;width:70px;height:0;margin-left:-35px;background:linear-gradient(to top,var(--c),transparent);opacity:.55;z-index:3;transition:height .5s}
+#pillar.on{height:60vh}
+/* 纹章 */
+.emb{position:fixed;left:50%;top:58%;width:84px;height:84px;margin:-42px 0 0 -42px;z-index:7;opacity:0}
+.emb.rise{animation:er 1.1s ease-out forwards}
+@keyframes er{0%{opacity:0;transform:translateY(20px) scale(.3) rotateY(0)}60%{opacity:1;transform:translateY(-150px) scale(1.1) rotateY(540deg)}100%{opacity:1;transform:translateY(-130px) scale(1) rotateY(720deg)}}
+.emb.drop{animation:ed .35s ease-in forwards}
+@keyframes ed{from{opacity:1;transform:translateY(-130px)}to{opacity:0;transform:translateY(-40px) scale(.4)}}
+.emb.fl{animation:efl .7s ease-in forwards}.emb.fr{animation:efr .7s ease-in forwards}
+@keyframes efl{0%{opacity:1;transform:translate(-45vw,-130px) rotate(-30deg)}100%{opacity:1;transform:translate(0,-130px)}}
+@keyframes efr{0%{opacity:1;transform:translate(45vw,-130px) rotate(30deg)}100%{opacity:1;transform:translate(0,-130px)}}
+/* 粒子 */
+.p{position:fixed;width:6px;height:6px;background:var(--c);z-index:6;left:50%;top:52%}
+/* 大字 */
+#title{position:fixed;left:0;right:0;top:12%;text-align:center;z-index:9;opacity:0}
+#title.on{animation:tt .5s ease-out forwards}
+@keyframes tt{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:scale(1)}}
+#title small{display:block;font-size:16px;letter-spacing:.5em;color:var(--c);text-shadow:2px 2px 0 #000}
+#title b{display:block;font-size:52px;letter-spacing:.15em;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,0 0 18px var(--c)}
+#title.gold b{color:#ffe27a}
+#title span{display:inline-block;margin-top:8px;font-size:15px;background:#000a;padding:4px 12px;border-left:3px solid var(--c)}
+#skip{position:fixed;bottom:16px;left:0;right:0;text-align:center;font-size:12px;color:#c8a878;z-index:9;opacity:0}
+/* 选择卡 */
+#pick{position:fixed;inset:0;z-index:15;background:#000b;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#pick.on{display:flex}
+#pick h2{margin:0;color:#fcd800;font-size:24px;letter-spacing:.3em;text-shadow:2px 2px 0 #3a1a06}
+.cards{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.card{width:220px;padding:14px 12px;text-align:center;border:12px solid transparent;border-image:url(../art/ui2/px/panel.png) 16 fill stretch;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-6px)}
+.card img{width:72px;height:72px;object-fit:contain}
+.card .k{font-size:11px;color:#c8a878}.card b{display:block;font-size:22px;color:#fff;margin:4px 0}
+.card .books{font-size:12px;color:#ffd890;margin-bottom:6px}.card .e{font-size:12px;line-height:1.5;text-align:left;background:#0006;padding:6px;border-left:3px solid #7cf09a}
+.card.final{border-image:url(../art/ui2/px/btn_gold.png) 14 fill stretch;color:#3a2408}
+.card.final b{color:#5a2a00}.card.final .k,.card.final .books{color:#6a4010}.card.final .e{background:#fff6;border-color:#c88a20;color:#3a2408}
+.cancel{font:14px FCPix;padding:6px 18px;border:6px solid transparent;border-image:url(../art/ui2/px/btn.png) 14 fill stretch;color:#f4e2b8;background:none;cursor:pointer}
+@media (orientation:portrait),(max-width:760px){.card{width:86vw;display:grid;grid-template-columns:64px 1fr;text-align:left;gap:0 10px}.card img{grid-row:span 3;width:60px;height:60px}.card .e{grid-column:span 2;margin-top:6px}#title b{font-size:38px}}
+</style></head><body>
+<div id="bg"></div><div id="dim"></div><div id="pillar"></div><div id="rune"></div><div id="hero"></div>
+<img class="emb" id="e1" alt=""><img class="emb" id="e2" alt="">
+<div id="title"><small id="tk"></small><b id="tn"></b><span id="te"></span></div>
+<div id="skip">点击任意处跳过</div>
+<div class="bar"><button onclick="showPick()">① 选择窗</button><button onclick="play('one')">② 一转演出</button><button onclick="play('final')">③ 最终职业演出</button></div>
+<div id="pick"><h2>转 职</h2><div class="cards">
+ <div class="card" onclick="pick.classList.remove('on');play('one')"><img src="../art/jobs/staff.png" alt=""><div class="k">一转 · 法杖系</div><b>元素法师</b><div class="books">炎爆术 + 暴风雪</div><div class="e">火冰雷强化本系状态；奥术轮流附带已有元素</div></div>
+ <div class="card final" onclick="pick.classList.remove('on');play('final')"><img src="../art/jobs/sword-staff.png" alt=""><div class="k">最终职业 · 剑 × 法杖</div><b>魔导剑士</b><div class="books">疾风剑士 + 元素法师</div><div class="e">引爆破绽附带最近法术元素并扩散到周围 2 只</div></div>
+</div><button class="cancel" onclick="pick.classList.remove('on')">取 消</button></div>
+<script>
+const $=id=>document.getElementById(id),R=document.documentElement;let T=[];
+const J={one:{c:'#ff8af2',k:'一 转',n:'元素法师',e:'火冰雷强化本系状态；奥术轮流附带已有元素',img:'../art/jobs/staff.png'},
+ final:{c:'#ffd36a',k:'最 终 职 业',n:'魔导剑士',e:'引爆破绽附带最近法术元素并扩散到周围 2 只',img:'../art/jobs/sword-staff.png',a:'../art/jobs/sword.png',b:'../art/jobs/staff.png'}};
+function showPick(){reset();$('pick').classList.add('on')}
+function reset(){$('pick').classList.remove('on');T.forEach(clearTimeout);T=[];document.querySelectorAll('.p').forEach(p=>p.remove());['dim','pillar','rune','hero','e1','e2','title','skip'].forEach(i=>{$(i).className=$(i).id=='e1'||$(i).id=='e2'?'emb':'';});$('dim').style.opacity=0;$('skip').style.opacity=0;}
+const at=(ms,f)=>T.push(setTimeout(f,ms));
+function burst(n){for(let i=0;i<n;i++){const p=document.createElement('div');p.className='p';document.body.appendChild(p);const a=Math.random()*6.28,d=60+Math.random()*140;p.animate([{transform:'translate(-3px,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.6-40}px)`,opacity:0}],{duration:700+Math.random()*400,easing:'ease-out',fill:'forwards'});at(1200,()=>p.remove());}}
+function play(k){reset();const j=J[k];R.style.setProperty('--c',j.c);
+ $('dim').style.opacity=1;$('skip').style.opacity=1;
+ at(250,()=>{$('rune').className='on';$('pillar').className='on'});
+ if(k==='final'){$('e1').src=j.a;$('e2').src=j.b;at(500,()=>{$('e1').className='emb fl';$('e2').className='emb fr'});at(1200,()=>{$('e1').className='emb';$('e2').className='emb';$('e1').src=j.img;$('e1').className='emb rise';burst(50)});}
+ else{$('e1').src=j.img;at(500,()=>$('e1').className='emb rise');}
+ const t0=k==='final'?2300:1600;
+ at(t0,()=>{$('e1').className='emb drop'});
+ at(t0+300,()=>{$('hero').className='flash';burst(k==='final'?70:40)});
+ at(t0+450,()=>{$('tk').textContent=j.k;$('tn').textContent=j.n;$('te').textContent=j.e;$('title').className=k==='final'?'on gold':'on'});
+ at(t0+2200,()=>{$('dim').style.opacity=0;$('rune').className='';$('pillar').className='';$('hero').className='aura';$('skip').style.opacity=0});
+ at(t0+3200,()=>{$('title').className=''});
+}
+addEventListener('click',e=>{if(e.target.closest('.bar,#pick'))return;if(T.length&&$('dim').style.opacity==1){reset();$('hero').className='aura'}});
+</script>
+</body></html>
