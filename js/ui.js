@@ -82,9 +82,9 @@
   let goBusy = 0;
   /* 12/03 手机存档：卡带点选 + 右侧像素掌机（绿屏开机、十字键、A 开始 / B 取消） */
   function mkGB() { const f = $('slotForm'); if (f.querySelector('.gbPad')) return; const top = document.createElement('div'); top.className = 'gbTop'; top.id = 'gbTop'; f.prepend(top);
-    const pad = document.createElement('div'); pad.className = 'gbPad'; pad.innerHTML = '<i class="gbDpad"></i><span class="gbAB"><button class="gbB" type="button">B</button><button class="gbA" type="button">A</button></span>'; f.appendChild(pad);
+    const pad = document.createElement('div'); pad.className = 'gbPad'; pad.innerHTML = '<button class="gbA" type="button">开始游戏 ▶</button>'; f.appendChild(pad);
     pad.querySelector('.gbA').onclick = () => { if (slotIns) slotGo(); else { $('sErr').className = 'slotErr ok'; $('sErr').textContent = '先点一个存档'; } };
-    pad.querySelector('.gbB').onclick = () => slotPick(); }
+  }
   function selectCart(b, n, has) { if (slotIns && slotIns.n === n) return; slotVersion++; slotIns = { n, has, b }; document.querySelectorAll('#slotRow .cart').forEach(x => x.classList.toggle('sel', x === b)); try { SFX.play('pick'); } catch (e) {}
     const f = $('slotForm'); f.classList.remove('gbOn'); void f.offsetWidth; f.classList.add('gbOn'); const I = SLOT.info(n); $('gbTop').textContent = '▶ 存档' + n + (has ? ' · ' + I.name.replace(/[<>&]/g, '') : ' · 新的勇者');
     const e = $('sErr'); e.className = 'slotErr ok'; e.textContent = has ? '输入这个存档的名字' : '给勇者起个名字'; $('sOk').hidden = true; $('sHint').hidden = true; }

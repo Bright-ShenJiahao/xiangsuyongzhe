@@ -2726,3 +2726,7 @@ html, body { height: 100dvh; }
 #slotScr.phSlot .cart .lab b, #slotScr.phSlot .cart .lab span:not(.no) { display: none !important; }
 #slotScr.phSlot .cart .lab canvas.av { width: 22px !important; height: 22px !important; }
 #slotScr.phSlot .cart .lab .no { font-size: 9px !important; }
+#slotScr.phSlot .gbTop { flex: none; line-height: 1.6 !important; padding-bottom: 6px !important; position: relative; z-index: 1; overflow: visible; }
+#slotScr.phSlot .gbPad { justify-content: center; padding-top: 10px; }
+#slotScr.phSlot .gbPad .gbA { width: 100%; height: 44px; border: 0; border-radius: 6px; background: #b8322c; color: #fff; font: 18px FPixel, monospace; letter-spacing: .1em; box-shadow: inset -3px -3px 0 #7a1a16, 0 4px 0 #4a120e; cursor: pointer; margin: 0; transform: none; }
+#slotScr.phSlot .gbPad .gbA:active { transform: translateY(3px); box-shadow: inset -3px -3px 0 #7a1a16; }
