@@ -23,12 +23,12 @@
      纯战斗画面切回设备视口（轮盘、按钮保持手指大小）。电脑不受影响。 */
   const meta = document.querySelector('meta[name=viewport]'), BASE = meta.getAttribute('content');
   let mode = 'device', rw = innerWidth, rh = innerHeight;
-  const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, .ov.on';
+  const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, #careerReveal, #slotM.on, #chestReels, #endlessCards, .endlessReplace, .heroBoardOverlay, .ov.on';
   function apply() {
     if (!touch) return;
     if (mode === 'device') { rw = innerWidth; rh = innerHeight; }
     const land = rw > rh, want = land && !!document.querySelector(MENU) && rh < 720;
-    if (want) { const W = Math.max(1280, Math.ceil(720 * rw / rh)), sc = (rw / W).toFixed(4); const c = `width=${W},initial-scale=${sc},minimum-scale=${sc},maximum-scale=${sc},user-scalable=no,viewport-fit=cover`; if (meta.getAttribute('content') !== c) { meta.setAttribute('content', c); mode = 'virtual'; } }
+    if (want) { const W = Math.max(1280, Math.ceil(720 * rw / rh)), sc = (rw / W).toFixed(4); document.documentElement.style.setProperty('--landText', Math.max(18, Math.ceil(9 / Number(sc))) + 'px'); const c = `width=${W},initial-scale=${sc},minimum-scale=${sc},maximum-scale=${sc},user-scalable=no,viewport-fit=cover`; if (meta.getAttribute('content') !== c) { meta.setAttribute('content', c); mode = 'virtual'; } }
     else if (mode !== 'device') { meta.setAttribute('content', BASE); mode = 'device'; }
   }
   let ft = 0; const kick = () => { cancelAnimationFrame(ft); ft = requestAnimationFrame(apply); };

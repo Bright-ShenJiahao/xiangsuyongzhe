@@ -729,7 +729,7 @@
   function routeSummary() {
     const box = $('routeSummary'), g = BATTLE.g(), hero = BATTLE.hero();
     const doors = (g?.fe?.doors || []).filter(d => !d.delayUntil || g.t >= d.delayUntil);
-    box.hidden = !doors.length || innerWidth >= innerHeight;
+    box.hidden = !doors.length || (innerWidth >= innerHeight && !matchMedia('(pointer:coarse)').matches);
     if (box.hidden) return;
     const short = { fight: '常规波次', blood: '伤+25% 掉落×2', swarm: '怪+40% 经验+30%', mist: '视野↓ 经验+35%', hold: '守护60秒', dodge: '存活30秒', rift: '精英45秒' };
     let near = -1, distance = 110 * 2.55;

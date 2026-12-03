@@ -401,3 +401,99 @@
 .kst > span b { font-size: 15px !important; line-height: 1 !important; margin: 0 2px; }
 .cxbStats { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
 .cxbStats > span { display: inline-flex; align-items: center; height: 26px; line-height: 1; }
+/* 触屏虚拟横屏没有桌面zoom，不能沿用72vh的补偿高度。 */
+@media (pointer: coarse) and (orientation: landscape) {
+  html body #pause .cbox { zoom: 1 !important; height: calc(100vh - 24px) !important; max-height: calc(100vh - 24px) !important; width: calc(100vw - 32px) !important; max-width: none !important; }
+  html body #pause .cbox > #pBody { flex: 1 1 0 !important; min-height: 0; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  html body #pause .lor .bag { grid-template-columns: repeat(8, minmax(0,1fr)) !important; }
+  html body #pause .lor .bag > .slot { height: 76px !important; min-height: 0 !important; aspect-ratio: auto !important; }
+  html body #pause .cfoot .btn, html body #pause .ctabs button, html body #pause .cbody h4 { font-size: 24px !important; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #pause .cbox { gap: 6px !important; padding-top: 12px !important; padding-bottom: 10px !important; }
+}
+
+/* 虚拟视口缩放后正文至少约9个设备像素，桌面不应用。 */
+@media (pointer: coarse) and (orientation: landscape) {
+  html body #camp.fshop .cbox { width:calc(100vw - 40px)!important;max-width:none!important;zoom:1!important; }
+  html body #camp.fshop .fs2 {grid-template-columns:minmax(0,1fr) minmax(440px,32vw);}
+  html body #camp.fshop :is(.fdDesc,.fdBookHint,.fdBan,.fdCat,.fsNm,.fsPr,.fdBtn,.fsFoot button) {font-size:var(--landText,23px)!important;line-height:1.25!important;}
+  html body #camp.fshop .fdBan .btn {font-size:var(--landText,23px)!important;height:auto!important;}
+  html body #camp.fshop .fsDet {height:480px!important;}
+  html body :is(.cpK,.cpBooks,.cpE,.cpCancel,#careerReveal .crTitle span,#careerReveal .crSkip) {font-size:var(--landText,23px)!important;line-height:1.3;}
+  html body .cpCard {width:340px;}
+  html body #chestReels {position:fixed;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:650px;max-width:90vw;box-sizing:border-box;}
+  html body #chestReels :is(button,small,.reelTitle) {font-size:var(--landText,23px)!important;}
+  html body .ecDescription {font-size:var(--landText,23px)!important;line-height:1.25!important;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  html body .endlessCards .endlessGrid {width:94vw;max-width:none;justify-content:center;}
+  html body .endlessCards .pixelCard {width:min(330px,26vw);max-width:none;}
+  html body .endlessCards .endlessGrid[data-dense="true"] .pixelCard {width:min(300px,17vw);}
+  html body .endlessCards .pixelCard :is(.ecName,.ecDescription,.ecNumber),html body .endlessCards :is(.ecHint,.ecReroll) {font-size:var(--landText,23px)!important;}
+  html body :is(.heroBoardTabs button,.heroBoardStatus,.heroBoardNote,.heroBoardRow) {font-size:var(--landText,23px)!important;}
+  html body #pause .attr2 :is(.stat-row,.stats,.stats div,.stats span,.stats b) {font-size:var(--landText,23px)!important;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #tpanel .box.wide {zoom:1!important;width:calc(100vw - 40px)!important;height:calc(100vh - 32px)!important;max-height:none!important;}
+ html body #tpX {width:48px;height:48px;font-size:30px!important;z-index:3;}
+ html body .pxset {max-width:none!important;width:100%!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;}
+ html body .pxset :is(.pxrow>label,.btn.mini,.pxval,.control-note,.pxgrp h3) {font-size:var(--landText,23px)!important;line-height:1.25!important;}
+ html body .pxset .btn.mini {height:44px!important;}
+ html body .pxset .pxrow {flex-wrap:wrap;}
+ html body #pause .attr2 .arow .ad :is(i,.per) {font-size:var(--landText,23px)!important;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #levelup .box {zoom:1!important;width:min(1100px,92vw)!important;max-width:none!important;}
+ html body #levelup .up {padding:24px!important;min-height:130px;}
+ html body #levelup .up :is(b,span) {font-size:var(--landText,23px)!important;line-height:1.4;}
+ html body #result .box.rNew.fc {zoom:1!important;width:calc(100vw - 48px)!important;max-width:none!important;}
+ html body #result :is(#rMsg,.rGrid small,.rBox,.rGot,.rFoot button,.rBar,.rTot,.rRank) {font-size:var(--landText,23px)!important;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #camp.fshop .fsGrid {grid-auto-rows:190px!important;}
+ html body #camp.fshop .fsCell {height:190px!important;min-height:0!important;aspect-ratio:auto!important;box-sizing:border-box;}
+ html body #camp.fshop .fsIc {min-height:0!important;max-height:105px!important;}
+ html body #camp.fshop .fsIc :is(img,canvas) {max-height:100px!important;object-fit:contain;}
+ html body #camp.fshop .fsFoot {margin:8px 0!important;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body .endlessCards > .endlessPanel {width:96vw;max-width:none;padding-left:10px;padding-right:10px;}
+ html body .endlessCards .endlessGrid {width:100%;}
+ html body .endlessCards .endlessGrid .pixelCard {flex:0 1 300px;width:300px;max-width:300px;}
+ html body .endlessCards .endlessGrid[data-dense="true"] .pixelCard {flex-basis:17vw;width:17vw;max-width:280px;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ #routeSummary:not([hidden]) {display:grid;grid-template-columns:repeat(var(--routes,3),minmax(0,1fr));position:fixed;top:6px;left:190px;right:62px;gap:5px;z-index:27;pointer-events:none;}
+ #routeSummary .routeBrief {background:#140e09df;border:1px solid #92713d;padding:4px;min-width:0;color:#f1deb6;text-align:center;}
+ #routeSummary .routeBrief :is(b,small) {display:block;font-size:11px;line-height:1.25;white-space:normal;}
+ #routeSummary .routeBrief.on {border-color:#ffe19a;background:#765623ef;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #chestReels .chestSlots button :is(span,b,small) {font-size:var(--landText,23px)!important;line-height:1.3;}
+ html body #chestReels .chestSlots button {min-height:110px;}
+ html body #chestReels .chestSlots img {width:64px;height:64px;object-fit:contain;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #result .box.rNew.fc {height:calc(100vh - 32px)!important;min-height:0!important;max-height:none!important;box-sizing:border-box;gap:6px;}
+ html body #result :is(.rHead,.rGrid,.rFoot,.heroResultBoard) {flex-shrink:0;}
+ html body #result .rCols {flex:1 1 0;min-height:0;overflow:auto;}
+ html body #result .rFoot {position:relative;margin-top:0!important;}
+ html body #result .rFoot button {min-height:40px;}
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+ html body #tpBody .codex {grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;}
+ html body #tpanel :is(.cxtabs button,.cxtop button,.fig b,.fig small,.fig .dim,.cxside,.cxside p,.cxside b) {font-size:var(--landText,23px)!important;line-height:1.35!important;}
+ html body #tpanel .cxside {width:360px;min-width:280px;overflow:auto;}
+}

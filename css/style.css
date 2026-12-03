@@ -2587,3 +2587,9 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   #pause .cbody { flex: 1 1 0 !important; min-height: 0; }
   #pause .chead, #pause .ctabs, #pause .cfoot { flex-shrink: 0; }
 }
+@media (pointer: coarse) and (orientation: landscape) {
+  #pause .cbox { zoom: 1 !important; width: calc(100vw - 32px) !important; max-width: none !important; height: calc(100dvh - 24px) !important; max-height: calc(100dvh - 24px) !important; box-sizing: border-box; }
+  #pause .cbody { flex: 1 1 auto !important; }
+  #pause .lo { min-height: 0; }
+  #pause .cbody p, #pause .cbody small, #pause .cbody .dim { font-size: 23px !important; line-height: 1.25; }
+}
