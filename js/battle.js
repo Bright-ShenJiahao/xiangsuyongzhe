@@ -274,7 +274,7 @@
     cv.addEventListener('contextmenu',e=>{if(PREFS.get().control==='mouse')e.preventDefault();});
     const up = e => { if (e.pointerId === joy.id) { if (joy.mouse && e.type === 'pointerup' && (e.buttons & 1)) return; joy.on = false; joy.id = null; } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
     addEventListener('resize',()=>{for(const k in keys)keys[k]=0;joy.on=false;joy.id=null;});
-    addEventListener('blur', () => { if (running()) UI.softPause(); for (const k in keys) keys[k] = 0; joy.on = false; joy.id = null; });
+    addEventListener('blur', () => { setTimeout(() => { if (running() && !document.hasFocus()) UI.softPause(); }, 120);   /* 12/03 焦点只是移进剧情 iframe/切回来时不算离开，不自动暂停 */ for (const k in keys) keys[k] = 0; joy.on = false; joy.id = null; });
   }
   const running = () => G && !G.over && !G.paused;
   let SIMIN = null;   // 11/26 无头测试：外部直接给移动方向（?sim，见 js/sim.js）
