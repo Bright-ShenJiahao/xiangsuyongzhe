@@ -116,7 +116,7 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous'
 const getJSON=src=>fetch(src).then(r=>r.json()).catch(()=>null);
 function crop(img,x,y,w,h){const t=tex(w,h,g=>g.drawImage(img,x,y,w,h,0,0,w,h));return t;}
 const U=1.75/42;   // 1 像素 = 多少世界单位（小凛待机约 42 像素高 ≈ 1.75）
-let HERO=null,RIN=null,GOB={},FXA={},TXI={},TXD={};
+let HERO=null,RIN=null,PROP=null,GOB={},FXA={},TXI={},TXD={};
 function imgTex(n,rep){const im=TXI[n];if(!im)return null;const t=new THREE.Texture(im);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}
 async function loadArt(){
   const [ai,aj]=await Promise.all([loadImg('../art/heroFNew/atlas.png'),getJSON('../art/heroFNew/atlas.json')]);
@@ -131,6 +131,7 @@ async function loadArt(){
   for(const n of ['arcane_orb','arcane_burst','ice_shard','frost_nova','ice_break','thunder_bolt','chain_lightning','electric_field']){const im=await loadImg(`../art/fx/player/staff/${n}.png`);FXA[n]=[0,1,2,3].map(i=>crop(im,i*64,0,64,64));}
   TXI={};await Promise.all(['grass','dirt','gravel','moss','stone','wood','hide','bark','leaf_round','leaf_pine','leaf_bush'].map(async n=>{const im=await loadImg(`../art/wild3d/tex/${n}.png`);if(im)TXI[n]=im;}));
   for(const n of ['grass','dirt','gravel','moss']){const im=TXI[n];if(!im)continue;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);TXD[n]={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data};}
+  {const [pi,pj]=await Promise.all([loadImg('../art/wild3d/props.png'),getJSON('../art/wild3d/props.json')]);if(pi&&pj){PROP={};for(const k in pj)PROP[k]=pj[k].map(([x,y,w,h])=>({t:crop(pi,x,y,w,h),w,h}));for(const t of PROP.water){t.t.wrapS=t.t.wrapT=THREE.RepeatWrapping;t.t.needsUpdate=true;}}}
   const hv=await loadImg('../art/ui2/hp_vial.png');if(hv)FXA.vial=crop(hv,0,0,hv.width,hv.height);
 }
 // THREE.Sprite 的着色器取缩放长度，负缩放不会镜像，所以翻转改用镜像贴图
@@ -142,16 +143,16 @@ function dropActor(a){scene.remove(a.s,a.sh);a.s.material.dispose();}
 
 /* ============ 荒野地图：96×96 格 ============ */
 const MW=96,MH=96,GRASS=0,DIRT=1,WATER=2,ROCKY=3,MOSS=4,GT=16;
-let tile,solid,world,groundTex,groundCtx;const camps=[],fires=[],ruins=[];
+let WMASK,OCC=[],FIREA=[],WATERM=null,PORTAL=null;let tile,solid,world,groundTex,groundCtx;const camps=[],fires=[],ruins=[];
 function buildWorld(){
-  if(world)scene.remove(world);world=new THREE.Group();scene.add(world);camps.length=0;fires.length=0;ruins.length=0;
+  if(world)scene.remove(world);world=new THREE.Group();scene.add(world);camps.length=0;fires.length=0;ruins.length=0;OCC.length=0;
   tile=new Uint8Array(MW*MH);solid=new Uint8Array(MW*MH);
   const set=(x,y,v)=>{if(x>=0&&y>=0&&x<MW&&y<MH)tile[y*MW+x]=v;};
   // 泥土小路：几条随机蜿蜒的路
   for(let p=0;p<5;p++){let x=RI(5,MW-5),y=RI(5,MH-5),a=R(0,6.28);for(let i=0;i<120;i++){a+=R(-.35,.35);x+=Math.cos(a);y+=Math.sin(a);if(x<2||y<2||x>MW-3||y>MH-3)break;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)set(Math.round(x)+dx,Math.round(y)+dy,DIRT);}}
   // 池塘
   for(let p=0;p<4;p++){const cx=RI(12,MW-12),cy=RI(12,MH-12),r=R(2.5,4.5);if(Math.hypot(cx-MW/2,cy-MH/2)<12)continue;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){const d=Math.hypot(x-cx,(y-cy)*1.2);if(d<r){set(x,y,WATER);solid[y*MW+x]=1;}else if(d<r+1.2&&tile[y*MW+x]===GRASS)set(x,y,ROCKY);}}
-  const trees=[],rocks=[],pillars=[],walls=[];
+  const trees=[],rocks=[],pillars=[],walls=[],arches=[];
   // 树丛
   for(let c=0;c<16;c++){const cx=RI(4,MW-5),cy=RI(4,MH-5);if(Math.hypot(cx-MW/2,cy-MH/2)<10)continue;for(let i=0;i<RI(6,14);i++){const x=cx+RI(-5,5),y=cy+RI(-5,5);if(x>1&&y>1&&x<MW-2&&y<MH-2&&tile[y*MW+x]===GRASS&&!solid[y*MW+x]){trees.push([x,y,Math.random()<.55]);solid[y*MW+x]=1;}}for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++)if(x>0&&y>0&&x<MW&&y<MH&&tile[y*MW+x]===GRASS&&Math.hypot(x-cx,y-cy)<R(4,6.5))tile[y*MW+x]=MOSS;}
   for(let i=0;i<60;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(tile[y*MW+x]!==WATER&&!solid[y*MW+x]&&Math.hypot(x-MW/2,y-MH/2)>6){trees.push([x,y,Math.random()<.5]);solid[y*MW+x]=1;}}
@@ -159,11 +160,11 @@ function buildWorld(){
   for(let i=0;i<45;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(!solid[y*MW+x]&&tile[y*MW+x]!==WATER&&Math.hypot(x-MW/2,y-MH/2)>5){rocks.push([x,y,R(.5,1.1)]);solid[y*MW+x]=1;}}
   // 精灵遗迹：一圈断石柱 + 残墙
   for(let r=0;r<3;r++){const cx=RI(14,MW-14),cy=RI(14,MH-14);if(Math.hypot(cx-MW/2,cy-MH/2)<14)continue;ruins.push([cx,cy]);for(let k=0;k<8;k++){if(Math.random()<.25)continue;const a=k/8*6.283,x=Math.round(cx+Math.cos(a)*5),y=Math.round(cy+Math.sin(a)*5);if(!solid[y*MW+x]){pillars.push([x,y,R(1.2,3.2)]);solid[y*MW+x]=1;}}
-    for(let k=-3;k<=3;k++){const x=cx+k,y=cy+7;if(Math.abs(k)!==1&&!solid[y*MW+x]){walls.push([x,y,R(.6,1.4)]);solid[y*MW+x]=1;}}for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(!solid[y*MW+x])set(x,y,ROCKY);}
+    for(let k=-3;k<=3;k++){const x=cx+k,y=cy+7;if(Math.abs(k)>1&&!solid[y*MW+x]){walls.push([x,y,R(.6,1.4)]);solid[y*MW+x]=1;}}arches.push([cx,cy+7]);solid[(cy+7)*MW+cx-1]=solid[(cy+7)*MW+cx+1]=1;for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(!solid[y*MW+x])set(x,y,ROCKY);}
   // 哥布林营地：兽皮帐篷 + 瞭望塔 + 篝火
   for(let c=0;c<4;c++){const cx=RI(12,MW-12),cy=RI(12,MH-12);if(Math.hypot(cx-MW/2,cy-MH/2)<18){c--;continue;}camps.push([cx,cy]);for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++)if(!solid[y*MW+x]&&tile[y*MW+x]!==WATER)set(x,y,DIRT);fires.push([cx+.5,cy+.5]);}
   // 地面贴图：一格 8 像素
-  const TN=['grass','dirt',null,'gravel','moss'];
+  const TN=['grass','dirt',null,'gravel','moss'];WMASK=new Uint8Array(MW*GT*MH*GT);
   groundTex=tex(MW*GT,MH*GT,(g,W,H)=>{
     if(!TXD.grass){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)fr(g,x*GT,y*GT,GT,GT,['#4a6234','#6a5440','#2e5a7a','#7a766a','#2e4a2a'][tile[y*MW+x]]);return;}
     const id=g.createImageData(W,H),o=id.data,hs=(x,y)=>{const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v);};
@@ -171,6 +172,7 @@ function buildWorld(){
       // 交界处按像素抖动，避免方格硬边
       const jx=(hs(px>>1,py>>1)-.5)*GT*.7,jy=(hs(py>>1,px>>1)-.5)*GT*.7;let tx=((px+jx)/GT)|0,ty=((py+jy)/GT)|0;tx=Math.max(0,Math.min(MW-1,tx));ty=Math.max(0,Math.min(MH-1,ty));
       const t=tile[ty*MW+tx],i=(py*W+px)*4;
+      if(t===WATER&&PROP){WMASK[py*W+px]=1;}
       if(t===WATER){const w=hs(px>>2,py>>3)<.08;o[i]=w?60:34;o[i+1]=w?110:72;o[i+2]=w?150:110;o[i+3]=255;continue;}
       const T=TXD[TN[t]]||TXD.grass,k=((py%T.h)*T.w+(px%T.w))*4;o[i]=T.d[k];o[i+1]=T.d[k+1];o[i+2]=T.d[k+2];o[i+3]=255;}
     g.putImageData(id,0,0);});
@@ -178,35 +180,62 @@ function buildWorld(){
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),LAM({map:groundTex}));gm.rotation.x=-Math.PI/2;gm.position.set(MW/2,0,MH/2);gm.receiveShadow=true;world.add(gm);
   // 树
   const barkT=imgTex('bark',true),trunkM=LAM(barkT?{map:barkT}:{color:'#5a3a20'}),shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-  const leafSpr=(n,x,y,z,w,tint)=>{const im=TXI[n];if(!im)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imgTex(n),alphaTest:.5,color:tint}));sp.center.set(.5,0);sp.scale.set(w,w*im.height/im.width,1);sp.position.set(x,y,z);world.add(sp);};
+  const leafSpr=(n,x,y,z,w,tint)=>{const im=TXI[n];if(!im)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imgTex(n),alphaTest:.1,transparent:true,color:tint}));sp.center.set(.5,0);const hh=w*im.height/im.width;sp.scale.set(w,hh,1);sp.position.set(x,y,z);world.add(sp);if(y+hh>1.5)OCC.push({s:sp,x,z,w,h:y+hh,o:1});};
   for(const [x,y,pine] of trees){const X=x+.5,Z=y+.5,tn=PICK(['#b8c4d0','#a8b8c8','#c0ccd4']);
     if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(X,.4,Z);t.castShadow=true;world.add(t);const hh=R(2.4,3.6);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-k*.3,hh*.45,7),shM);c.position.set(X,.8+k*hh*.24+hh*.2,Z);c.castShadow=true;world.add(c);}leafSpr('leaf_pine',X,.5,Z,hh*.95,tn);continue;}
     const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.3,5),trunkM);t.position.set(X,.65,Z);t.castShadow=true;world.add(t);const rr=R(1,1.35),l=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,0),shM);l.position.set(X,1.95,Z);l.castShadow=true;world.add(l);leafSpr('leaf_round',X,1.0,Z,rr*2.4,tn);}
   // 灌木（装饰，不挡路）
   for(let i=0;i<70;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(!solid[y*MW+x]&&(tile[y*MW+x]===GRASS||tile[y*MW+x]===MOSS))leafSpr('leaf_bush',x+R(.2,.8),0,y+R(.2,.8),R(.9,1.3),'#b0bccc');}
-  // 岩石、石柱、残墙
+  // 岩石、石柱、残墙、营地：有像素素材就用贴片，原几何体只投影子
   const rockM=LAM({color:'#7a786e',flatShading:true}),stM=LAM({map:imgTex('stone',true)||stoneTex()}),mossM=LAM({color:'#5a7a44'});
-  for(const [x,y,s] of rocks){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockM);m.position.set(x+.5,s*.45,y+.5);m.rotation.set(R(0,3),R(0,3),R(0,3));m.scale.y=.7;m.castShadow=m.receiveShadow=true;world.add(m);}
-  for(const [x,y,h] of pillars){const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.45,h,6),stM);m.position.set(x+.5,h/2,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);const cap=new THREE.Mesh(new THREE.BoxGeometry(1,.22,1),stM);cap.position.set(x+.5,h+.1,y+.5);cap.rotation.z=R(-.25,.25);cap.castShadow=true;world.add(cap);if(Math.random()<.5){const mo=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.5),mossM);mo.position.set(x+.5,h+.25,y+.5);world.add(mo);}}
-  for(const [x,y,h] of walls){const m=new THREE.Mesh(new THREE.BoxGeometry(1,h,.8),stM);m.position.set(x+.5,h/2,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);}
-  // 营地
   const hideM=LAM({map:imgTex('hide',true)||hideTex(),flatShading:true}),woodM=LAM({map:imgTex('wood',true)||woodTex()}),flagM=LAM({color:'#8a2020',side:THREE.DoubleSide});
+  FIREA.length=0;const shM2=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const caster=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,shM2);m.position.set(x,y,z);m.castShadow=true;world.add(m);return m;};
+  const SP2=PROP?(n,x,z,h,o={})=>{const fr=PROP[n][o.i||0],w=h*fr.w/fr.h;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fr.t,alphaTest:.1,transparent:true,color:o.tint||'#c4ccd8'}));sp.center.set(.5,0);sp.scale.set(w,h,1);sp.position.set(x,o.y||0,z);world.add(sp);if(h>=1.5&&!o.noOcc)OCC.push({s:sp,x,z,w,h,o:1});return sp;}:null;
+  for(const [x,y,s] of rocks){const X=x+.5,Z=y+.5;if(SP2){const n=s>.95?'rock_big':s>.75?'rock_mid':Math.random()<.5?'spike':'rock_mid';SP2(n,X,Z,{rock_big:1.7,rock_mid:1.1,spike:1.8}[n]);caster(new THREE.DodecahedronGeometry(s*.8,0),X,s*.4,Z);continue;}
+    const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockM);m.position.set(X,s*.45,Z);m.rotation.set(R(0,3),R(0,3),R(0,3));m.scale.y=.7;m.castShadow=m.receiveShadow=true;world.add(m);}
+  for(const [x,y,h] of pillars){const X=x+.5,Z=y+.5;if(SP2){const n=h>2.6?'pillar':h>1.8?'pillar_broken':'pillar_fallen',hh={pillar:4,pillar_broken:2.8,pillar_fallen:1.2}[n];SP2(n,X,Z,hh);caster(new THREE.CylinderGeometry(.4,.45,hh,6),X,hh/2,Z);continue;}
+    const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.45,h,6),stM);m.position.set(X,h/2,Z);m.castShadow=m.receiveShadow=true;world.add(m);const cap=new THREE.Mesh(new THREE.BoxGeometry(1,.22,1),stM);cap.position.set(X,h+.1,Z);cap.rotation.z=R(-.25,.25);cap.castShadow=true;world.add(cap);}
+  if(SP2){for(let i=0;i<walls.length;i+=2){const [x,y]=walls[i];SP2('wall',x+(walls[i+1]&&walls[i+1][1]===y?1:.5),y+.5,1.4);caster(new THREE.BoxGeometry(1.6,1.3,.6),x+1,.65,y+.5);}
+    for(const [x,y] of arches){SP2('arch',x+.5,y+.5,4.2);caster(new THREE.BoxGeometry(.7,4,.6),x-.5,2,y+.5);caster(new THREE.BoxGeometry(.7,4,.6),x+1.5,2,y+.5);}
+    for(const [cx,cy] of ruins){const n=PICK(['statue','stele','well']),x=cx,y=cy-3;if(!solid[y*MW+x]){solid[y*MW+x]=1;SP2(n,x+.5,y+.5,{statue:3.2,stele:2.3,well:3}[n]);caster(new THREE.BoxGeometry(1,2.4,1),x+.5,1.2,y+.5);}}}
+  else for(const [x,y,h] of walls){const m=new THREE.Mesh(new THREE.BoxGeometry(1,h,.8),stM);m.position.set(x+.5,h/2,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);}
+  // 营地
+  const freeT=(x,y)=>x>1&&y>1&&x<MW-2&&y<MH-2&&!solid[y*MW+x]&&tile[y*MW+x]!==WATER;
   for(const [cx,cy] of camps){
-    for(let i=0;i<RI(2,3);i++){const a=R(0,6.28),x=Math.round(cx+Math.cos(a)*3),y=Math.round(cy+Math.sin(a)*3);if(solid[y*MW+x])continue;solid[y*MW+x]=1;const t=new THREE.Mesh(new THREE.ConeGeometry(1.2,1.9,6),hideM);t.position.set(x+.5,.95,y+.5);t.castShadow=t.receiveShadow=true;world.add(t);}
-    const tx=cx-3,ty=cy-3;if(!solid[ty*MW+tx]){solid[ty*MW+tx]=1;for(const [dx,dz] of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),woodM);l.position.set(tx+.5+dx,1.5,ty+.5+dz);l.castShadow=true;world.add(l);}
-      const pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.15,1.3),woodM);pl.position.set(tx+.5,3,ty+.5);pl.castShadow=true;world.add(pl);const f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.4),flagM);f.position.set(tx+.9,3.7,ty+.5);world.add(f);const p=new THREE.Mesh(new THREE.BoxGeometry(.05,1,.05),woodM);p.position.set(tx+.6,3.5,ty+.5);world.add(p);}
-    const ring=new THREE.Mesh(new THREE.TorusGeometry(.45,.12,4,8),rockM);ring.rotation.x=-Math.PI/2;ring.position.set(cx+.5,.08,cy+.5);world.add(ring);solid[cy*MW+cx]=1;
+    for(let i=0;i<RI(2,3);i++){const a=R(0,6.28),x=Math.round(cx+Math.cos(a)*3),y=Math.round(cy+Math.sin(a)*3);if(solid[y*MW+x])continue;solid[y*MW+x]=1;
+      if(SP2){const big=i===0;SP2(big?'tent_big':'tent',x+.5,y+.5,big?3.6:2.8);caster(new THREE.ConeGeometry(1.2,2.4,6),x+.5,1.2,y+.5);continue;}
+      const t=new THREE.Mesh(new THREE.ConeGeometry(1.2,1.9,6),hideM);t.position.set(x+.5,.95,y+.5);t.castShadow=t.receiveShadow=true;world.add(t);}
+    const tx=cx-3,ty=cy-3;if(!solid[ty*MW+tx]){solid[ty*MW+tx]=1;
+      if(SP2){SP2('tower',tx+.5,ty+.5,6);caster(new THREE.BoxGeometry(1.2,6,1.2),tx+.5,3,ty+.5);}
+      else{for(const [dx,dz] of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),woodM);l.position.set(tx+.5+dx,1.5,ty+.5+dz);l.castShadow=true;world.add(l);}
+      const pl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.15,1.3),woodM);pl.position.set(tx+.5,3,ty+.5);pl.castShadow=true;world.add(pl);const f=new THREE.Mesh(new THREE.PlaneGeometry(.6,.4),flagM);f.position.set(tx+.9,3.7,ty+.5);world.add(f);}}
+    if(SP2){
+      const fy=cy+5;for(let k=-2;k<=1;k+=3){const fx=cx+k;if(freeT(fx,fy)&&freeT(fx+1,fy)){solid[fy*MW+fx]=solid[fy*MW+fx+1]=1;SP2('fence',fx+1,fy+.5,1.5);caster(new THREE.BoxGeometry(2,1.4,.3),fx+1,.7,fy+.5);}}
+      for(const [n,h,sol] of [['totem',2.8,1],['rack',1.8,1],['crates',1.6,1],['bones',.6,0]]){for(let t=0;t<8;t++){const a=R(0,6.28),x=Math.round(cx+Math.cos(a)*R(2,4.5)),y=Math.round(cy+Math.sin(a)*R(2,4.5));if(!freeT(x,y))continue;if(sol)solid[y*MW+x]=1;SP2(n,x+.5,y+.5,h);if(sol)caster(new THREE.BoxGeometry(.9,h*.9,.9),x+.5,h*.45,y+.5);break;}}
+      FIREA.push(SP2('fire',cx+.5,cy+.5,1.3,{noOcc:1,tint:'#ffffff'}));}
+    else{const ring=new THREE.Mesh(new THREE.TorusGeometry(.45,.12,4,8),rockM);ring.rotation.x=-Math.PI/2;ring.position.set(cx+.5,.08,cy+.5);world.add(ring);}
+    solid[cy*MW+cx]=1;
   }
+  // 水面动画 + 水边装饰
+  WATERM=null;if(PROP){const W=MW*GT,H=MH*GT,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),id=g.createImageData(W,H);for(let i=0;i<W*H;i++){const v=WMASK[i]?255:0;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=v;id.data[i*4+3]=255;}g.putImageData(id,0,0);
+    const am=new THREE.CanvasTexture(c);am.magFilter=am.minFilter=THREE.NearestFilter;am.generateMipmaps=false;
+    for(const t of PROP.water)t.t.repeat.set(MW/4,MH/4);
+    WATERM=new THREE.MeshLambertMaterial({map:PROP.water[0].t,alphaMap:am,transparent:true,depthWrite:false});const wm=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),WATERM);wm.rotation.x=-Math.PI/2;wm.position.set(MW/2,.02,MH/2);wm.receiveShadow=true;world.add(wm);
+    for(let y=2;y<MH-2;y++)for(let x=2;x<MW-2;x++){const t=tile[y*MW+x];
+      if(t===ROCKY&&!solid[y*MW+x]&&Math.random()<.18)SP2(PICK(['reeds','reeds','wrock']),x+R(.2,.8),y+R(.2,.8),R(.8,1.2),{noOcc:1});
+      else if(t===WATER&&Math.random()<.07)SP2('lily',x+.5,y+.5,.55,{noOcc:1});
+      else if(t===MOSS&&!solid[y*MW+x]&&Math.random()<.025)SP2('mush',x+R(.2,.8),y+R(.2,.8),.55,{noOcc:1});}}
   // 宝箱：营地 2–3 个，遗迹中心 1 个大的
   CH.length=0;const chM=LAM({map:imgTex('wood',true)||woodTex()}),goldM=LAM({color:'#e0b040'});
-  const addChest=(x,y,big)=>{if(solid[y*MW+x]||tile[y*MW+x]===WATER)return;const g=new THREE.Group(),k=big?1.3:1;const b=new THREE.Mesh(new THREE.BoxGeometry(.8*k,.5*k,.55*k),chM);b.position.y=.25*k;const lid=new THREE.Mesh(new THREE.BoxGeometry(.84*k,.18*k,.6*k),big?goldM:chM);lid.position.y=.56*k;const band=new THREE.Mesh(new THREE.BoxGeometry(.12*k,.52*k,.58*k),goldM);band.position.y=.26*k;for(const m of [b,lid,band]){m.castShadow=true;g.add(m);}g.position.set(x+.5,0,y+.5);world.add(g);CH.push({x:x+.5,z:y+.5,big,g,lid,p:0,open:false});};
+  const addChest=(x,y,big)=>{if(solid[y*MW+x]||tile[y*MW+x]===WATER)return;if(PROP){const k=big?1.25:.9,fr=PROP.chest[0];const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fr.t,alphaTest:.1,color:big?'#ffe8a8':'#d0d4dc'}));sp.center.set(.5,0);sp.scale.set(k*fr.w/fr.h,k,1);sp.position.set(x+.5,0,y+.5);world.add(sp);const cs=new THREE.Mesh(new THREE.BoxGeometry(.8*k,.6*k,.5*k),new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));cs.position.set(x+.5,.3*k,y+.5);cs.castShadow=true;world.add(cs);CH.push({x:x+.5,z:y+.5,big,spr:sp,k,p:0,open:false});return;}const g=new THREE.Group(),k=big?1.3:1;const b=new THREE.Mesh(new THREE.BoxGeometry(.8*k,.5*k,.55*k),chM);b.position.y=.25*k;const lid=new THREE.Mesh(new THREE.BoxGeometry(.84*k,.18*k,.6*k),big?goldM:chM);lid.position.y=.56*k;const band=new THREE.Mesh(new THREE.BoxGeometry(.12*k,.52*k,.58*k),goldM);band.position.y=.26*k;for(const m of [b,lid,band]){m.castShadow=true;g.add(m);}g.position.set(x+.5,0,y+.5);world.add(g);CH.push({x:x+.5,z:y+.5,big,g,lid,p:0,open:false});};
   for(const [cx,cy] of camps)for(let i=0;i<RI(2,3);i++){const a=R(0,6.28);addChest(Math.round(cx+Math.cos(a)*1.8),Math.round(cy+Math.sin(a)*1.8),false);}
   for(const [cx,cy] of ruins)addChest(cx,cy,true);
   for(let i=0;i<6;i++){const x=RI(6,MW-7),y=RI(6,MH-7);if(Math.hypot(x-MW/2,y-MH/2)>12)addChest(x,y,false);}
   // 撤离点：离出生点较远的一处空地，蓝色光柱
   for(let t=0;t<200;t++){const x=RI(8,MW-9),y=RI(8,MH-9);if(Math.hypot(x-MW/2,y-MH/2)<30)continue;let ok=true;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(solid[(y+dy)*MW+x+dx]||tile[(y+dy)*MW+x+dx]===WATER)ok=false;if(!ok)continue;EX.x=x+.5;EX.z=y+.5;break;}
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,14,16,1,true),new THREE.MeshBasicMaterial({color:'#50c0ff',transparent:true,opacity:.28,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(EX.x,7,EX.z);world.add(beam);
-  const ringM=new THREE.Mesh(new THREE.RingGeometry(1.5,1.8,24),new THREE.MeshBasicMaterial({color:'#80d8ff',transparent:true,opacity:.8,side:THREE.DoubleSide}));ringM.rotation.x=-Math.PI/2;ringM.position.set(EX.x,.04,EX.z);world.add(ringM);EX.beam=beam;
+  const ringM=new THREE.Mesh(new THREE.RingGeometry(1.5,1.8,24),new THREE.MeshBasicMaterial({color:'#80d8ff',transparent:true,opacity:.8,side:THREE.DoubleSide}));ringM.rotation.x=-Math.PI/2;ringM.position.set(EX.x,.04,EX.z);EX.beam=beam;PORTAL=null;if(PROP){PORTAL=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({map:PROP.portal[0].t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));PORTAL.rotation.x=-Math.PI/2;PORTAL.position.set(EX.x,.05,EX.z);world.add(PORTAL);}else world.add(ringM);
   for(let i=0;i<MW;i++){solid[i]=solid[(MH-1)*MW+i]=solid[i*MW]=solid[i*MW+MW-1]=1;}
 }
 const solidAt=(x,z)=>{const i=x|0,j=z|0;return i<0||j<0||i>=MW||j>=MH||solid[j*MW+i]===1;};
@@ -219,7 +248,7 @@ const sun=new THREE.DirectionalLight(STY?'#ffa060':'#ffcf90',STY?2.4:2.6);sun.ca
 const FIREL=[0,1,2].map(()=>{const l=new THREE.PointLight('#ff7a20',12,STY?17:12,1.4);scene.add(l);return l;});
 const castL=new THREE.PointLight('#80b8ff',0,7,1.5);scene.add(castL);
 let fireSprites=[];
-function makeFires(){for(const s of fireSprites)scene.remove(s);fireSprites=fires.map(([x,z])=>{const fs=[0,1,2].map(i=>tex(12,16,(g)=>{const hh=8+i;for(let y=0;y<hh;y++){const w=Math.max(1,(hh-y)/hh*6+R(-1,1));fr(g,6-w/2,14-y,w,1,y<3?'#ff6020':y<6?'#ffa030':'#ffe080');}}));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fs[0],transparent:true}));s.center.set(.5,0);s.scale.set(.9,1.2,1);s.position.set(x,.05,z);s.userData.fs=fs;scene.add(s);if(STY){const h=new THREE.Sprite(new THREE.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ff8030',opacity:.55}));h.scale.set(5,5,1);h.position.set(x,.8,z);s.add(h);h.position.set(0,.6,0);h.scale.set(5/.9,5/1.2,1);}return s;});}
+function makeFires(){for(const s of fireSprites)scene.remove(s);fireSprites=fires.map(([x,z])=>{if(PROP){const s=new THREE.Object3D();s.position.set(x,0,z);scene.add(s);s.userData.fs=null;if(STY){const h=new THREE.Sprite(new THREE.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ff8030',opacity:.55}));h.scale.set(5,5,1);h.position.set(0,.9,0);s.add(h);}return s;}const fs=[0,1,2].map(i=>tex(12,16,(g)=>{const hh=8+i;for(let y=0;y<hh;y++){const w=Math.max(1,(hh-y)/hh*6+R(-1,1));fr(g,6-w/2,14-y,w,1,y<3?'#ff6020':y<6?'#ffa030':'#ffe080');}}));const s=new THREE.Sprite(new THREE.SpriteMaterial({map:fs[0],transparent:true}));s.center.set(.5,0);s.scale.set(.9,1.2,1);s.position.set(x,.05,z);s.userData.fs=fs;scene.add(s);if(STY){const h=new THREE.Sprite(new THREE.SpriteMaterial({map:HALO,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ff8030',opacity:.55}));h.scale.set(5,5,1);h.position.set(x,.8,z);s.add(h);h.position.set(0,.6,0);h.scale.set(5/.9,5/1.2,1);}return s;});}
 const HALO=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);const t=new THREE.CanvasTexture(c);return t;})();
 
 /* ============ 敌人：四种哥布林 ============ */
@@ -335,7 +364,7 @@ function update(dt){
     b.hist.unshift([b.x,b.z]);if(b.hist.length>12)b.hist.pop();b.tr.forEach((q,i)=>{const h=b.hist[Math.min(b.hist.length-1,(i+1)*2)];q.position.set(h[0],1,h[1]);q.material.map=b.s.material.map;});}
   B=B.filter(b=>b.life>0);
   for(const z of Z)if(z.hp<=0&&z.dieT>1.2)dropActor(z.a);Z=Z.filter(z=>z.hp>0||z.dieT<=1.2);
-  for(const c of CH){if(c.open)continue;if(Math.hypot(c.x-P.x,c.z-P.z)<1.3){c.p+=dt;if(c.p>=.8){c.open=true;c.lid.rotation.x=-1.1;c.lid.position.z=-.2;const g=c.big?RI(30,50):RI(8,16);P.bag+=g;say(`+${g} 魔晶`);if(Math.random()<(c.big?.8:.25)){P.pot++;say(`+${g} 魔晶　+1 药水`);}for(let i=0;i<(c.big?8:3);i++)spawn();}}else c.p=Math.max(0,c.p-dt);}
+  for(const c of CH){if(c.open)continue;if(Math.hypot(c.x-P.x,c.z-P.z)<1.3){c.p+=dt;if(c.p>=.8){c.open=true;if(c.spr){const fr=PROP.chest_open[0],h=c.k*fr.h/PROP.chest[0].h;c.spr.material.map=fr.t;c.spr.scale.set(h*fr.w/fr.h,h,1);}else{c.lid.rotation.x=-1.1;c.lid.position.z=-.2;}const g=c.big?RI(30,50):RI(8,16);P.bag+=g;say(`+${g} 魔晶`);if(Math.random()<(c.big?.8:.25)){P.pot++;say(`+${g} 魔晶　+1 药水`);}for(let i=0;i<(c.big?8:3);i++)spawn();}}else c.p=Math.max(0,c.p-dt);}
   if(Math.hypot(EX.x-P.x,EX.z-P.z)<1.6&&P.hp>0){P.ex+=dt;if(P.ex>=6)return extract();}else P.ex=0;
   EX.beam.material.opacity=.22+Math.sin(S.t*4)*.08;
   if(S.t>=S.T&&!S.rage){S.rage=1;say('天黑了，哥布林狂暴！快撤离！');}if(S.rage){S.spawnT+=dt*4;}
@@ -346,6 +375,11 @@ function result(h,t){const ov=$('ov');ov.classList.remove('hide');ov.querySelect
 function over(){running=false;P.hp=0;setTimeout(()=>result('小凛倒下了',`背包里的 ${P.bag} 魔晶全部遗失……<br>击倒 ${P.kills} 只哥布林`),900);}
 function extract(){running=false;META.gem+=P.bag;saveMeta();result('撤离成功！',`带回 ${P.bag} 魔晶（仓库共 ${META.gem}）<br>用时 ${S.t/60|0}:${(S.t%60|0).toString().padStart(2,'0')}　击倒 ${P.kills} 只哥布林`);}
 
+// 遮挡：小凛走到高物体后面时，物体变半透明，同时显示小凛的淡蓝剪影
+let GHOST=null;
+function occlude(dt){let hid=false;for(const o of OCC){const behind=o.z>P.z&&o.z-P.z<o.h*.55+.5&&Math.abs(o.x-P.x)<o.w*.42;const tg=behind?.35:1;if(behind)hid=true;o.o+=(tg-o.o)*Math.min(1,dt*10);o.s.material.opacity=o.o;}
+  if(!GHOST){GHOST=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false,color:'#8cc8ff',opacity:.4}));GHOST.renderOrder=999;scene.add(GHOST);}
+  GHOST.visible=hid&&P.hp>0;if(GHOST.visible){const m=P.a.s.material;GHOST.material.map=m.map;GHOST.center.copy(P.a.s.center);GHOST.scale.copy(P.a.s.scale);GHOST.position.copy(P.a.s.position);}}
 const camOff=new THREE.Vector3(0,30,15),look=new THREE.Vector3();
 function draw(dt){
   if(!HERO)return renderFrame();
@@ -368,7 +402,9 @@ function draw(dt){
   camera.position.lerp(tmpV.copy(look).addScaledVector(camOff,camK).add(new THREE.Vector3(R(-sh,sh),R(-sh,sh),0)),Math.min(1,dt*6));camera.lookAt(camera.position.x,0,camera.position.z-camOff.z*camK);
   sun.position.set(P.x-30,11,P.z-14);sun.target.position.set(P.x,0,P.z);
   const near=fires.map((p,i)=>[i,(p[0]-P.x)**2+(p[1]-P.z)**2]).sort((a,b)=>a[1]-b[1]);FIREL.forEach((l,k)=>{const n=near[k];if(n){l.position.set(fires[n[0]][0],1.2,fires[n[0]][1]);l.intensity=(STY?20:11)+Math.sin(S.t*17+k)*2+Math.sin(S.t*7.3)*2;}else l.intensity=0;});
-  fireSprites.forEach(s=>s.material.map=s.userData.fs[(S.t*10|0)%3]);castL.intensity*=.8;if(P.ch>.2&&running){light(P.x+Math.cos(P.aim)*.6,P.z+Math.sin(P.aim)*.6,SP[P.sp].c,P.ch>=CHG?18+Math.sin(S.t*30)*6:P.ch/CHG*14);}
+  fireSprites.forEach(s=>{if(s.userData.fs)s.material.map=s.userData.fs[(S.t*10|0)%3];});
+  if(PROP){const fi=(S.t*8|0)%4;for(const f of FIREA)f.material.map=PROP.fire[fi].t;if(WATERM){const wi=(S.t*3|0)%4;WATERM.map=PROP.water[wi].t;}if(PORTAL)PORTAL.material.map=PROP.portal[(S.t*6|0)%4].t;}
+  occlude(dt);castL.intensity*=.8;if(P.ch>.2&&running){light(P.x+Math.cos(P.aim)*.6,P.z+Math.sin(P.aim)*.6,SP[P.sp].c,P.ch>=CHG?18+Math.sin(S.t*30)*6:P.ch/CHG*14);}
   $('hp').firstChild.style.width=Math.max(0,P.hp)/P.mhp*100+'%';$('hp').lastChild.textContent=`${Math.max(0,P.hp|0)}/${P.mhp}`;$('mp').firstChild.style.width=P.mp/P.mmp*100+'%';$('mp').lastChild.textContent=`${P.mp|0}/${P.mmp}`;{const left=Math.max(0,S.T-S.t);$('time').textContent=S.rage?'狂暴！':`${left/60|0}:${(left%60|0).toString().padStart(2,'0')}`;}$('info').textContent=`击倒 ${P.kills}　第 ${S.wave} 波`;$('bag').innerHTML=`背包魔晶 ${P.bag}<br>药水 ${P.pot}（Q）`;$('bPt').textContent='药水'+P.pot;
   {const dx=EX.x-P.x,dz=EX.z-P.z,d=Math.hypot(dx,dz),a=$('arw');if(d<6)a.style.display='none';else{a.style.display='block';const rr=Math.min(innerWidth,innerHeight)*.28;a.style.transform=`translate(${Math.cos(Math.atan2(dz,dx))*rr}px,${Math.sin(Math.atan2(dz,dx))*rr}px) rotate(${Math.atan2(dz,dx)}rad)`;}
    const bar=$('bar');let pr=P.ex/6;for(const c of CH)if(!c.open&&c.p>0)pr=Math.max(pr,c.p/.8);const sp=SP[P.sp];$('chg').textContent=P.ch>.2?(P.ch>=CHG?`${sp.n}·${sp.d2}　松开施放！`:`吟唱中… ${sp.n}·${sp.d2}`):'';if(P.ch>.2&&P.ch<CHG)pr=Math.max(pr,P.ch/CHG);bar.style.display=pr>0?'block':'none';bar.firstChild.style.width=pr*100+'%';}
