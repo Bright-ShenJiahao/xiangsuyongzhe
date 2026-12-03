@@ -2811,3 +2811,9 @@ body.touch, body.touch #game, body.touch canvas { touch-action: none; }
 #slotScr.phSlot .slotForm input { font-size: 16px !important; padding: 4px 8px !important; height: 30px; box-sizing: border-box; }
 #slotScr.phSlot .slotForm > .slotErr { font-size: 11px !important; min-height: 1.4em !important; padding: 2px 10px 4px !important; }
 #slotScr.phSlot .gbPad .gbA { height: 36px !important; font-size: 16px !important; }
+/* 12/04 手机：右上角暂停键改成 ≡ 菜单样式（和地上提示一致） */
+body.touch #bPause { background: #2a2018 !important; border: 2px solid #c89a52 !important; color: #ffe8a0 !important; font-size: 0 !important; position: relative; }
+body.touch #bPause::before { content: '≡'; font: bold 26px/1 FPixel, monospace; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* B站 App：顶部让出 B站按钮栏 */
+html.bili #hud .top { padding-top: calc(56px + env(safe-area-inset-top)) !important; }
+html.bili .boss { top: calc(100px + env(safe-area-inset-top)) !important; }

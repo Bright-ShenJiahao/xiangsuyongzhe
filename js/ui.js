@@ -1152,7 +1152,7 @@
     requestAnimationFrame(loop);
   }
   const isTouch = () => matchMedia('(hover: none)').matches;
-  const pTip = () => isTouch() ? '点右上角 ⏸ 看看' : '按 P 看看', pKey = () => isTouch() ? '点右上角 ⏸ 整理' : '按下 P 整理';
+  const pTip = () => isTouch() ? '点右上角 ≡ 看看' : '按 P 看看', pKey = () => isTouch() ? '点右上角 ≡ 整理' : '按下 P 整理';
   const newDot = v => { const b = $('bPause'); if (b) b.classList.toggle('dot', v !== false); };
 
   // 11/24 宝箱老虎机：picks = 最后停下的东西（每个一列）；pool = 滚动时闪过的东西。点一下跳过

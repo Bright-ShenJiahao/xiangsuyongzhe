@@ -73,3 +73,6 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
   let lastT = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastT < 320 && !e.target.closest?.('input,textarea,label,button,.slotForm')) e.preventDefault(); lastT = n; }, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();
+
+/* 12/04 B站 App 里右上角有 B站自己的按钮（游戏手柄/分享/关闭）、左上角有关注头像：整个 HUD 往下让出一条 */
+if (/(^|\.)bilibili\.com$/i.test(location.hostname)) document.documentElement.classList.add('bili');

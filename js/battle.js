@@ -781,7 +781,7 @@
     card.style.cssText='position:fixed;z-index:140;left:50%;top:42%;transform:translate(-50%,-50%);width:min(420px,88vw);box-sizing:border-box;padding:14px 16px;text-align:center;color:#fff2c7;background:linear-gradient(135deg,#21172aee,#44321dee);border:2px solid #e8bd65;box-shadow:0 6px 28px #0009;font:14px Pix,monospace;cursor:pointer';
     const img=document.createElement('img');img.src=info.crest;img.alt='';img.style.cssText='width:52px;height:52px;image-rendering:pixelated;object-fit:contain;display:block;margin:0 auto 7px';
     const title=document.createElement('b');title.textContent='✦ 可以转职了！✦';const desc=document.createElement('div');desc.textContent=info.label;desc.style.cssText='margin:8px 0;color:#ffe08a';
-    const tip=document.createElement('small');tip.textContent=phone?'点右上角暂停，点「转职」':'按 P 打开备战页，点「转职」';
+    const tip=document.createElement('small');tip.textContent=phone?'点右上角 ≡，点「转职」':'按 P 打开备战页，点「转职」';
     card.append(img,title,desc,tip);img.onerror=()=>img.remove();card.onclick=()=>card.remove();document.body.appendChild(card);setTimeout(()=>card.remove(),3000);
   }
   const ENTER = { 1: '到处都是哥布林……这森林被它们占了。', 2: '这片焦土，以前是一道防线吧。', 3: '它们在这里练兵……是正规军。', 4: '好多狼……小屋门上刻着字：「我们去圣树下了。」' };
@@ -1425,7 +1425,7 @@
   const BKI = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' };
   function slotOf(o) { if (o.kind === 'book') { const S = DATA.skills[o.id]; return { src: 'art/ui2/' + BKI[S.sys] + '.png', name: S.name, rare: S.tier >= 3 }; } const it = DATA.startItems.find(i => i.id === o.id) || {}; return { src: 'art/ui2/' + o.id + '.png', name: it.name || '宝物', em: it.icon, rare: (it.price || 0) >= 44 }; }
   function slotPool() { const P = []; for (const id in DATA.skills) P.push(slotOf({ kind: 'book', id })); for (const it of ITEMS()) P.push(slotOf({ kind: 'item', id: it.id })); return P; }
-  function inventoryHint() { if (!G || localStorage.getItem('xsyz-inventoryHint') === '1') return; localStorage.setItem('xsyz-inventoryHint', '1'); UI.feed('点右上角 Ⅱ → 技能/背包 查看', 't'); UI.newDot(); }
+  function inventoryHint() { if (!G || localStorage.getItem('xsyz-inventoryHint') === '1') return; localStorage.setItem('xsyz-inventoryHint', '1'); UI.feed((matchMedia('(pointer:coarse)').matches?'点右上角 ≡ → 技能/背包 查看':'按 P → 技能/背包 查看'), 't'); UI.newDot(); }
   function gotFeed(o) { const k = o.kind === 'book' ? '一本技能书' : o.kind === 'item' ? '一件宝物' : ''; if (k) { try { const rc = cv.getBoundingClientRect(), q = rc.width / cv.width, ic = o.kind === 'book' ? 'art/drop/book_' + (({ '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '掌机': 'gun', '圣典': 'tome', '镰刀': 'scythe', '通用': 'sword' })[(DATA.skills[o.id] || {}).sys] || 'sword') + '.png' : 'art/drop/chest.png'; if (o.x != null) UI.FX.fly(ic, rc.left + X(o.x) * q, rc.top + Y(o.y) * q); } catch (e) {} UI.feed(`获得${k}`); UI.newDot(); } }
   function toastMsg(t) { UI.toast && UI.toast(t); }
   function bossIn() { if (G.bossOut) return; G.bossOut = true; const bt = G.W.boss || MAP.boss || 'gob_emperor'; G.boss = spawn(bt); G.boss.cd = 2.2; const nm = (DATA.bossNames || {})[bt]; banner(`${nm ? nm[0] + '·' + nm[1] : G.boss.T.name} 出现了！`, 2.4); G.shake = .3; }
