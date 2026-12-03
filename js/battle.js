@@ -2121,7 +2121,7 @@
     if (MAP.zone) { const q = MAPW / 1672; MECH.setMap(MAP.zone, q, G.st); hero.x = MAP.zone.start[0] * q; hero.y = MAP.zone.start[1] * q; hero.lx = hero.ly = null; hero.rootT = 0; cam.snap = true; }
     else { MECH.off(); if (chg) { const g = MAP.ground; hero.x = MAPW / 2; hero.y = (g.y0 + g.y1) / 2; hero.lx = hero.ly = null; } }
     initProps();
-    G.palace=MAP.palace?{used:false,hold:0,shake:0,dust:0,smoke:0,openAt:null}:null;
+    G.palace=MAP.palace?{used:false,hold:0,shake:0,dust:0,smoke:0,openAt:null}:null;document.body.classList.toggle('palaceHub',!!MAP.palace);
     if(MAP.palace)for(const name of ['s8_fountain_dry','s8_door_half','s8_door_open'])palaceImage(name);
   }
   function init(canvas) { MECH = MECHF({ hero: () => hero, foes: () => foes, G: () => G, fx: () => fx, parts: () => parts, K, kill: z => kill(z),

@@ -2783,5 +2783,5 @@ html, body { height: 100dvh; }
 }
 /* 12/03 商店详情框：去掉花纹 UI 框，改成纯像素框 */
 #camp.fshop .fsDet { border: 0 !important; border-image: none !important; background: #241910 !important; box-shadow: 0 0 0 3px #3a2410, 0 0 0 6px #c89a52, 0 0 0 9px #3a2410, inset 0 0 0 3px #4a3218 !important; margin: 9px !important; }
-/* 12/03 手机不要翻滚键 */
-body.touch #bRoll { display: none !important; }
+/* 12/03 皇宫/高塔只要走路摇杆，不要翻滚键；战斗保留 */
+body.palaceHub #bRoll { display: none !important; }
