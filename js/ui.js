@@ -136,7 +136,7 @@
     const ph = () => { const e = document.createElement('span'); e.className = 'cxph'; e.textContent = '待绘'; return e; };   // 11/27 图鉴补齐：没有正式美术的先空位
     const own = src => { const im = new Image(); im.className = 'pi'; im.alt = ''; im.src = src; im.onerror = () => im.replaceWith(ph()); return im; };
     const OWN_OATH = ['xianfeng','sanji','jingshou','fanji','tulong','jifeng','lianzhan','pozhu','youlong','canying','qingyu','zhendi','anying'];
-    if (k === 'ev') { const EVF = { rift_mer: 'mer0', fairy: 'fairy0', knight: 'knight0', gamble: 'gamble', rift: 'rift0', kid: 'gkid0', altar: 'altar0', arcade: 'arcade0', feather: 'feather0' };   // 12/1 奇遇：遇到过就点亮，没遇到显示剪影
+    if (k === 'ev') { const EVF = { rift_mer: 'mer0', fairy: 'fairy0', knight: 'knight0', gamble: 'gamble', rift: 'rift0', kid: 'gkid0', altar: 'altar0', arcade: 'arcade0', feather: 'feather0', repair: 'v2_repair', forge: 'v2_forge', notes: 'v2_tree', horn: 'v2_horn', glitch: 'v2_errchest', gacha: 'v2_gacha', saveghost: 'v2_ghost', wolf: 'v2_wolfpup', deserter: 'v2_deserter', cheat: 'v2_cheat', room: 'v2_room', grave: 'v2_grave', author: 'v2_author0' };   // 12/1 奇遇：遇到过就点亮，没遇到显示剪影
       for (const E of DATA.events) { const has = SEEN.has('ev:' + E.id) || SEEN.all(), im = new Image(); im.src = 'art/ev/' + (EVF[E.id] || E.id) + '.png'; im.style.cssText = 'width:100%;height:100%;object-fit:contain;image-rendering:pixelated' + (has ? '' : ';filter:brightness(0);opacity:.45');
         card(has, im, has ? E.name : '？？？', has ? '奇遇' : '还没遇到', has ? (E.lines || [''])[0] : '在站与站之间的路上，也许会碰到。'); } }
     if (k === 'place') for (let n=1;n<=9;n++) {
