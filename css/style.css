@@ -2631,3 +2631,14 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   #tpanel #tpTitle { width: auto !important; right: auto !important; text-align: left !important; padding: 0 !important; letter-spacing: .1em; }
   #tpanel .cxtop { margin-left: 64px !important; }
 }
+/* 12/03 主界面右上按钮不超过标题宽度；技能书筛选统一一行；手机横屏人物卡再缩小 */
+#title .ttop { gap: .6vw !important; }
+#title .ttop .btn.mini, #title .ttop .btn { font-size: clamp(11px, 1.45vw, 20px) !important; padding: .15vw .9vw !important; line-height: 1.4 !important; }
+.cxbWrap .cxfbar, .cxfbar { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.cxfbar .btn.mini { flex: none; font-size: 13px !important; padding: 2px 8px !important; min-height: 0 !important; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .cxfbar .btn.mini { font-size: 11px !important; padding: 1px 5px !important; }
+  #tpanel .codex .fig .fst, #tpanel .codex .fig.big .fst { height: 62px !important; }
+  #tpanel .codex .fig .fst canvas { height: 56px !important; max-width: 100% !important; }
+  #tpanel .codex .fig { padding: 2px !important; }
+}
