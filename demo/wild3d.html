@@ -116,7 +116,8 @@ const loadImg=src=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous'
 const getJSON=src=>fetch(src).then(r=>r.json()).catch(()=>null);
 function crop(img,x,y,w,h){const t=tex(w,h,g=>g.drawImage(img,x,y,w,h,0,0,w,h));return t;}
 const U=1.75/42;   // 1 像素 = 多少世界单位（小凛待机约 42 像素高 ≈ 1.75）
-let HERO=null,GOB={},FXA={};
+let HERO=null,GOB={},FXA={},TXI={},TXD={};
+function imgTex(n,rep){const im=TXI[n];if(!im)return null;const t=new THREE.Texture(im);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.needsUpdate=true;return t;}
 async function loadArt(){
   const [ai,aj]=await Promise.all([loadImg('../art/heroFNew/atlas.png'),getJSON('../art/heroFNew/atlas.json')]);
   HERO={};for(const k of ['idle','run','roll','hurt','dead','point'])HERO[k]=(aj.f['hero:staff.'+k]||[]).map(([x,y,w,h,ax,ay])=>({t:crop(ai,x,y,w,h),w,h,ax,ay}));
@@ -124,6 +125,8 @@ async function loadArt(){
   for(const k of ['goblin','gob_kid','gob_blade','gob_boar']){const im=await loadImg(`../art/goblin/_atlas/${k}.png`);GOB[k]={};
     for(const n of Object.keys(ga[k])){const [x,y,w,h]=ga[k][n],[ax,ay]=gf[k][n];GOB[k][n]={t:crop(im,x,y,w,h),w,h,ax,ay};}}
   for(const n of ['arcane_orb','arcane_burst','ice_shard','frost_nova','ice_break','thunder_bolt','chain_lightning','electric_field']){const im=await loadImg(`../art/fx/player/staff/${n}.png`);FXA[n]=[0,1,2,3].map(i=>crop(im,i*64,0,64,64));}
+  TXI={};await Promise.all(['grass','dirt','gravel','moss','stone','wood','hide','bark','leaf_round','leaf_pine','leaf_bush'].map(async n=>{const im=await loadImg(`../art/wild3d/tex/${n}.png`);if(im)TXI[n]=im;}));
+  for(const n of ['grass','dirt','gravel','moss']){const im=TXI[n];if(!im)continue;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);TXD[n]={w:im.width,h:im.height,d:g.getImageData(0,0,im.width,im.height).data};}
   const hv=await loadImg('../art/ui2/hp_vial.png');if(hv)FXA.vial=crop(hv,0,0,hv.width,hv.height);
 }
 // THREE.Sprite 的着色器取缩放长度，负缩放不会镜像，所以翻转改用镜像贴图
@@ -134,7 +137,7 @@ function actor(k=1){const s=new THREE.Sprite(new THREE.SpriteMaterial({transpare
 function dropActor(a){scene.remove(a.s,a.sh);a.s.material.dispose();}
 
 /* ============ 荒野地图：96×96 格 ============ */
-const MW=96,MH=96,GRASS=0,DIRT=1,WATER=2,ROCKY=3;
+const MW=96,MH=96,GRASS=0,DIRT=1,WATER=2,ROCKY=3,MOSS=4,GT=16;
 let tile,solid,world,groundTex,groundCtx;const camps=[],fires=[],ruins=[];
 function buildWorld(){
   if(world)scene.remove(world);world=new THREE.Group();scene.add(world);camps.length=0;fires.length=0;ruins.length=0;
@@ -146,7 +149,7 @@ function buildWorld(){
   for(let p=0;p<4;p++){const cx=RI(12,MW-12),cy=RI(12,MH-12),r=R(2.5,4.5);if(Math.hypot(cx-MW/2,cy-MH/2)<12)continue;for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++){const d=Math.hypot(x-cx,(y-cy)*1.2);if(d<r){set(x,y,WATER);solid[y*MW+x]=1;}else if(d<r+1.2&&tile[y*MW+x]===GRASS)set(x,y,ROCKY);}}
   const trees=[],rocks=[],pillars=[],walls=[];
   // 树丛
-  for(let c=0;c<16;c++){const cx=RI(4,MW-5),cy=RI(4,MH-5);if(Math.hypot(cx-MW/2,cy-MH/2)<10)continue;for(let i=0;i<RI(6,14);i++){const x=cx+RI(-5,5),y=cy+RI(-5,5);if(x>1&&y>1&&x<MW-2&&y<MH-2&&tile[y*MW+x]===GRASS&&!solid[y*MW+x]){trees.push([x,y,Math.random()<.55]);solid[y*MW+x]=1;}}}
+  for(let c=0;c<16;c++){const cx=RI(4,MW-5),cy=RI(4,MH-5);if(Math.hypot(cx-MW/2,cy-MH/2)<10)continue;for(let i=0;i<RI(6,14);i++){const x=cx+RI(-5,5),y=cy+RI(-5,5);if(x>1&&y>1&&x<MW-2&&y<MH-2&&tile[y*MW+x]===GRASS&&!solid[y*MW+x]){trees.push([x,y,Math.random()<.55]);solid[y*MW+x]=1;}}for(let y=cy-6;y<=cy+6;y++)for(let x=cx-6;x<=cx+6;x++)if(x>0&&y>0&&x<MW&&y<MH&&tile[y*MW+x]===GRASS&&Math.hypot(x-cx,y-cy)<R(4,6.5))tile[y*MW+x]=MOSS;}
   for(let i=0;i<60;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(tile[y*MW+x]!==WATER&&!solid[y*MW+x]&&Math.hypot(x-MW/2,y-MH/2)>6){trees.push([x,y,Math.random()<.5]);solid[y*MW+x]=1;}}
   // 岩石
   for(let i=0;i<45;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(!solid[y*MW+x]&&tile[y*MW+x]!==WATER&&Math.hypot(x-MW/2,y-MH/2)>5){rocks.push([x,y,R(.5,1.1)]);solid[y*MW+x]=1;}}
@@ -156,24 +159,34 @@ function buildWorld(){
   // 哥布林营地：兽皮帐篷 + 瞭望塔 + 篝火
   for(let c=0;c<4;c++){const cx=RI(12,MW-12),cy=RI(12,MH-12);if(Math.hypot(cx-MW/2,cy-MH/2)<18){c--;continue;}camps.push([cx,cy]);for(let y=cy-4;y<=cy+4;y++)for(let x=cx-4;x<=cx+4;x++)if(!solid[y*MW+x]&&tile[y*MW+x]!==WATER)set(x,y,DIRT);fires.push([cx+.5,cy+.5]);}
   // 地面贴图：一格 8 像素
-  const GT=8;groundTex=tex(MW*GT,MH*GT,(g)=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tile[y*MW+x],X=x*GT,Y=y*GT;
-      if(t===GRASS){fr(g,X,Y,GT,GT,PICK(['#4a6234','#4e6838','#466030','#4c6636']));for(let k=0;k<2;k++)fr(g,X+RI(0,6),Y+RI(0,6),1,2,'#5e7a40');if(Math.random()<.05)fr(g,X+RI(1,6),Y+RI(1,6),1,1,PICK(['#e8c040','#d86030','#f0e0d0','#c080e0']));}
-      else if(t===DIRT){fr(g,X,Y,GT,GT,PICK(['#6a5440','#665038','#705a44']));if(Math.random()<.3)fr(g,X+RI(0,6),Y+RI(0,6),2,1,'#56442e');}
-      else if(t===ROCKY){fr(g,X,Y,GT,GT,'#7a766a');fr(g,X+RI(0,5),Y+RI(0,5),3,2,'#8a867a');fr(g,X,Y+GT-1,GT,1,'#5e5a50');}
-      else{fr(g,X,Y,GT,GT,'#2e5a7a');if(Math.random()<.2)fr(g,X+RI(0,5),Y+RI(1,6),3,1,'#4a7a9a');}}});
+  const TN=['grass','dirt',null,'gravel','moss'];
+  groundTex=tex(MW*GT,MH*GT,(g,W,H)=>{
+    if(!TXD.grass){for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)fr(g,x*GT,y*GT,GT,GT,['#4a6234','#6a5440','#2e5a7a','#7a766a','#2e4a2a'][tile[y*MW+x]]);return;}
+    const id=g.createImageData(W,H),o=id.data,hs=(x,y)=>{const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v);};
+    for(let py=0;py<H;py++)for(let px=0;px<W;px++){
+      // 交界处按像素抖动，避免方格硬边
+      const jx=(hs(px>>1,py>>1)-.5)*GT*.7,jy=(hs(py>>1,px>>1)-.5)*GT*.7;let tx=((px+jx)/GT)|0,ty=((py+jy)/GT)|0;tx=Math.max(0,Math.min(MW-1,tx));ty=Math.max(0,Math.min(MH-1,ty));
+      const t=tile[ty*MW+tx],i=(py*W+px)*4;
+      if(t===WATER){const w=hs(px>>2,py>>3)<.08;o[i]=w?60:34;o[i+1]=w?110:72;o[i+2]=w?150:110;o[i+3]=255;continue;}
+      const T=TXD[TN[t]]||TXD.grass,k=((py%T.h)*T.w+(px%T.w))*4;o[i]=T.d[k];o[i+1]=T.d[k+1];o[i+2]=T.d[k+2];o[i+3]=255;}
+    g.putImageData(id,0,0);});
   groundCtx=groundTex.image.getContext('2d');
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),LAM({map:groundTex}));gm.rotation.x=-Math.PI/2;gm.position.set(MW/2,0,MH/2);gm.receiveShadow=true;world.add(gm);
   // 树
-  const trunkM=LAM({color:'#5a3a20'}),leafM=[LAM({color:'#2e5a2a',flatShading:true}),LAM({color:'#3e7034',flatShading:true})],pineM=[LAM({color:'#2a4a2e',flatShading:true}),LAM({color:'#345a34',flatShading:true})];
-  for(const [x,y,pine] of trees){if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(x+.5,.4,y+.5);t.castShadow=true;world.add(t);const hh=R(2.4,3.6);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-k*.3,hh*.45,7),PICK(pineM));c.position.set(x+.5,.8+k*hh*.24+hh*.2,y+.5);c.castShadow=true;world.add(c);}continue;}
-    const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.3,5),trunkM);t.position.set(x+.5,.65,y+.5);t.castShadow=true;world.add(t);const l=new THREE.Mesh(new THREE.IcosahedronGeometry(R(1,1.35),0),PICK(leafM));l.position.set(x+.5,1.95,y+.5);l.castShadow=true;world.add(l);}
+  const barkT=imgTex('bark',true),trunkM=LAM(barkT?{map:barkT}:{color:'#5a3a20'}),shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  const leafSpr=(n,x,y,z,w,tint)=>{const im=TXI[n];if(!im)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imgTex(n),alphaTest:.5,color:tint}));sp.center.set(.5,0);sp.scale.set(w,w*im.height/im.width,1);sp.position.set(x,y,z);world.add(sp);};
+  for(const [x,y,pine] of trees){const X=x+.5,Z=y+.5,tn=PICK(['#b8c4d0','#a8b8c8','#c0ccd4']);
+    if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(X,.4,Z);t.castShadow=true;world.add(t);const hh=R(2.4,3.6);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-k*.3,hh*.45,7),shM);c.position.set(X,.8+k*hh*.24+hh*.2,Z);c.castShadow=true;world.add(c);}leafSpr('leaf_pine',X,.5,Z,hh*.95,tn);continue;}
+    const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.3,5),trunkM);t.position.set(X,.65,Z);t.castShadow=true;world.add(t);const rr=R(1,1.35),l=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,0),shM);l.position.set(X,1.95,Z);l.castShadow=true;world.add(l);leafSpr('leaf_round',X,1.0,Z,rr*2.4,tn);}
+  // 灌木（装饰，不挡路）
+  for(let i=0;i<70;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(!solid[y*MW+x]&&(tile[y*MW+x]===GRASS||tile[y*MW+x]===MOSS))leafSpr('leaf_bush',x+R(.2,.8),0,y+R(.2,.8),R(.9,1.3),'#b0bccc');}
   // 岩石、石柱、残墙
-  const rockM=LAM({color:'#7a786e',flatShading:true}),stM=LAM({map:stoneTex()}),mossM=LAM({color:'#5a7a44'});
+  const rockM=LAM({color:'#7a786e',flatShading:true}),stM=LAM({map:imgTex('stone',true)||stoneTex()}),mossM=LAM({color:'#5a7a44'});
   for(const [x,y,s] of rocks){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockM);m.position.set(x+.5,s*.45,y+.5);m.rotation.set(R(0,3),R(0,3),R(0,3));m.scale.y=.7;m.castShadow=m.receiveShadow=true;world.add(m);}
   for(const [x,y,h] of pillars){const m=new THREE.Mesh(new THREE.CylinderGeometry(.38,.45,h,6),stM);m.position.set(x+.5,h/2,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);const cap=new THREE.Mesh(new THREE.BoxGeometry(1,.22,1),stM);cap.position.set(x+.5,h+.1,y+.5);cap.rotation.z=R(-.25,.25);cap.castShadow=true;world.add(cap);if(Math.random()<.5){const mo=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.5),mossM);mo.position.set(x+.5,h+.25,y+.5);world.add(mo);}}
   for(const [x,y,h] of walls){const m=new THREE.Mesh(new THREE.BoxGeometry(1,h,.8),stM);m.position.set(x+.5,h/2,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);}
   // 营地
-  const hideM=LAM({map:hideTex(),flatShading:true}),woodM=LAM({map:woodTex()}),flagM=LAM({color:'#8a2020',side:THREE.DoubleSide});
+  const hideM=LAM({map:imgTex('hide',true)||hideTex(),flatShading:true}),woodM=LAM({map:imgTex('wood',true)||woodTex()}),flagM=LAM({color:'#8a2020',side:THREE.DoubleSide});
   for(const [cx,cy] of camps){
     for(let i=0;i<RI(2,3);i++){const a=R(0,6.28),x=Math.round(cx+Math.cos(a)*3),y=Math.round(cy+Math.sin(a)*3);if(solid[y*MW+x])continue;solid[y*MW+x]=1;const t=new THREE.Mesh(new THREE.ConeGeometry(1.2,1.9,6),hideM);t.position.set(x+.5,.95,y+.5);t.castShadow=t.receiveShadow=true;world.add(t);}
     const tx=cx-3,ty=cy-3;if(!solid[ty*MW+tx]){solid[ty*MW+tx]=1;for(const [dx,dz] of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),woodM);l.position.set(tx+.5+dx,1.5,ty+.5+dz);l.castShadow=true;world.add(l);}
@@ -181,7 +194,7 @@ function buildWorld(){
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.45,.12,4,8),rockM);ring.rotation.x=-Math.PI/2;ring.position.set(cx+.5,.08,cy+.5);world.add(ring);solid[cy*MW+cx]=1;
   }
   // 宝箱：营地 2–3 个，遗迹中心 1 个大的
-  CH.length=0;const chM=LAM({map:woodTex()}),goldM=LAM({color:'#e0b040'});
+  CH.length=0;const chM=LAM({map:imgTex('wood',true)||woodTex()}),goldM=LAM({color:'#e0b040'});
   const addChest=(x,y,big)=>{if(solid[y*MW+x]||tile[y*MW+x]===WATER)return;const g=new THREE.Group(),k=big?1.3:1;const b=new THREE.Mesh(new THREE.BoxGeometry(.8*k,.5*k,.55*k),chM);b.position.y=.25*k;const lid=new THREE.Mesh(new THREE.BoxGeometry(.84*k,.18*k,.6*k),big?goldM:chM);lid.position.y=.56*k;const band=new THREE.Mesh(new THREE.BoxGeometry(.12*k,.52*k,.58*k),goldM);band.position.y=.26*k;for(const m of [b,lid,band]){m.castShadow=true;g.add(m);}g.position.set(x+.5,0,y+.5);world.add(g);CH.push({x:x+.5,z:y+.5,big,g,lid,p:0,open:false});};
   for(const [cx,cy] of camps)for(let i=0;i<RI(2,3);i++){const a=R(0,6.28);addChest(Math.round(cx+Math.cos(a)*1.8),Math.round(cy+Math.sin(a)*1.8),false);}
   for(const [cx,cy] of ruins)addChest(cx,cy,true);
@@ -286,7 +299,7 @@ function cast(big){const sp=SP[P.sp],cost=big?sp.big:sp.cost;if(P.mp<cost){if(bi
     else shoot(a,{mesh:rock(.95),speed:8,life:1.8,spin:1,pierce:99,onHit:(e,b)=>hurt(e,60,b.x,b.z,12),boom:(x,z)=>{fxSpr('arcane_burst',x,.6,z,7,.35,'#c08850');area(x,z,2.4,40,10);S.shake=Math.max(S.shake,.15);}});}}
 const earthM=LAM({color:'#8a6a48',flatShading:true});
 function release(){if(P.ch<0)return;const big=P.ch>=CHG;P.ch=-1;if(P.hp>0&&P.dt<=0)cast(big);}
-function kill(z){P.kills++;z.dieT=0;const g=groundCtx,k=8;g.fillStyle='rgba(60,90,30,.6)';for(let i=0;i<5;i++)g.fillRect((z.x+R(-.4,.4))*k|0,(z.z+R(-.3,.3))*k|0,RI(1,2),1);groundTex.needsUpdate=true;
+function kill(z){P.kills++;z.dieT=0;const g=groundCtx,k=GT;g.fillStyle='rgba(60,90,30,.6)';for(let i=0;i<5;i++)g.fillRect((z.x+R(-.4,.4))*k|0,(z.z+R(-.3,.3))*k|0,RI(1,2),1);groundTex.needsUpdate=true;
   if(Math.random()<(z.k==='gob_boar'?.7:.07)){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:FXA.vial,transparent:true}));s.center.set(.5,0);s.scale.set(.55,.55*(FXA.vial?.image.height/FXA.vial?.image.width||1.4),1);s.position.set(z.x,0,z.z);scene.add(s);DROPS.push({x:z.x,z:z.z,t:20,s});}}
 
 /* ============ 主循环 ============ */
