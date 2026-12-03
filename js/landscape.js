@@ -53,7 +53,7 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
   const upd = () => {
     const H = innerHeight, W = innerWidth, full = Math.min(screen.width, screen.height), tb = document.querySelector('#title .tbox');
     if (tb) tb.style.zoom = W > H ? Math.min(1, H / 440).toFixed(3) : '';
-    tip.classList.toggle('on', !closed && !standalone && !document.fullscreenElement && W > H && H < full * .85);
+    tip.classList.toggle('on', !closed && !standalone && !document.fullscreenElement && W > H && (H < full * .85 || /[?&]tip/.test(location.search)));
   };
   addEventListener('resize', upd); document.addEventListener('fullscreenchange', upd); setTimeout(upd, 300); upd();
 })();
