@@ -2765,3 +2765,12 @@ html, body { height: 100dvh; }
 }
 /* 手机存档：屏幕底部提示文字不被挡 */
 #slotScr.phSlot .slotForm > .slotErr { flex: none; line-height: 1.6; min-height: 1.8em; padding-top: 4px; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #prep .skI, #prep [class*="skI "] { padding: 4px 8px !important; gap: 8px !important; min-height: 0 !important; }
+  #prep .skIc > * { width: 34px !important; height: 34px !important; }
+  #prep .skIt b { font-size: 14px !important; } #prep .skIt em { font-size: 9px !important; padding: 0 5px !important; }
+  #prep .skIb p { font-size: 11px !important; margin: 1px 0 0 !important; }
+  #prep #hInfo .hperk { font-size: 12px !important; margin: 1px 0 !important; }
+  #prep .pnSel button span { font-size: 8px !important; line-height: 1; white-space: nowrap; }
+  #prep .pnSel button canvas { height: 26px !important; }
+}
