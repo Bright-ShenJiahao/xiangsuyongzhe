@@ -2720,3 +2720,9 @@ html, body { height: 100dvh; }
 #slotScr.phSlot .slotForm > label { font-size: 17px !important; padding: 8px 14px !important; }
 #slotScr.phSlot .slotForm input { font-size: 18px !important; padding: 9px 10px !important; }
 #slotScr.phSlot .gbTop { font-size: 15px !important; }
+/* 12/03 载入条小人区固定高度：换小人图时不再把进度条上下推 */
+.pxl .pxlRun { height: 40px !important; }
+/* 12/03 手机存档行：卡带小，只留小人，画在标签框里 */
+#slotScr.phSlot .cart .lab b, #slotScr.phSlot .cart .lab span:not(.no) { display: none !important; }
+#slotScr.phSlot .cart .lab canvas.av { width: 22px !important; height: 22px !important; }
+#slotScr.phSlot .cart .lab .no { font-size: 9px !important; }
