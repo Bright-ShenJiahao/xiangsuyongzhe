@@ -57,7 +57,7 @@ function genMap(){
     const split=RI(0,3),hx=x0+1+RI(6,w-8),hy=y0+1+RI(6,w-8);
     const rects=split===0?[[x0+1,y0+1,x0+w-1,y0+w-1]]:split===1?[[x0+1,y0+1,hx-1,y0+w-1],[hx+1,y0+1,x0+w-1,y0+w-1]]:split===2?[[x0+1,y0+1,x0+w-1,hy-1],[x0+1,hy+1,x0+w-1,y0+w-1]]:[[x0+1,y0+1,hx-1,hy-1],[hx+1,y0+1,x0+w-1,hy-1],[x0+1,hy+1,hx-1,y0+w-1],[hx+1,hy+1,x0+w-1,y0+w-1]];
     for(const [a,b,c,d] of rects){const col=PICK(['#6b5a52','#5a6070','#706452','#5c6a5a','#7a5c50','#605868']);
-      for(let y=b;y<d;y++)for(let x=a;x<c;x++)set(x,y,BLD);props.push({k:'roof',a,b,c,d,col});BLDS.push({a,b,c,d,col,h:RI(3,6)*T,wall:PICK(['#b0a090','#9a8a7a','#a8a0a8','#8a9aa0','#b89a80']),shop:Math.random()<.5?PICK(['便利店','药房','面馆','五金','诊所','书店','咖啡','当铺']):null,seed:Math.random()});}
+      for(let y=b;y<d;y++)for(let x=a;x<c;x++)set(x,y,BLD);props.push({k:'roof',a,b,c,d,col});BLDS.push({a,b,c,d,col,h:RI(4,7)*T,wall:PICK(['#b0a090','#9a8a7a','#a8a0a8','#8a9aa0','#b89a80']),shop:Math.random()<.5?PICK(['便利店','药房','面馆','五金','诊所','书店','咖啡','当铺']):null,seed:Math.random()});}
     if(Math.random()<.6)props.push({k:'tree',x:x0,y:y0+RI(2,w-3),side:1});
     if(Math.random()<.5)props.push({k:'lamp',x:x0+RI(2,w-3),y:y0});
   }
@@ -245,13 +245,16 @@ function drawHuman(x,y,face,walk,skin,shirt,pants,hair,extra){
 }
 
 /* 12/03 2.5D 楼房：碰撞只算楼的地基（墙脚），楼顶往上画出高度；按墙脚的 y 和人一起排序，人走到楼后面会被挡住 */
-function drawBld(bd,alpha){const X=Math.round(bd.a*T-cam.x),W=(bd.c-bd.a)*T,base=Math.round(bd.d*T-cam.y),h=bd.h,top=Math.round(bd.b*T-cam.y)-h,rh=(bd.d-bd.b)*T;
+const bldRoof=bd=>Math.max(T,Math.round((bd.d-bd.b)*T*.5));
+function drawBld(bd,alpha){const X=Math.round(bd.a*T-cam.x),W=(bd.c-bd.a)*T,base=Math.round(bd.d*T-cam.y),h=bd.h,rh=bldRoof(bd),top=base-h-rh;   /* 12/03 屋顶压扁成占地深度的一半，墙画高 */
   if(X>VW||X+W<0||base<0||top>VH)return;g.save();g.globalAlpha=alpha;
   // 楼顶
   px(X-1,top-1,W+2,rh+2,'#1a1614');px(X,top,W,rh,bd.col);px(X,top,W,3,'rgba(255,255,255,.12)');px(X,top+rh-3,W,3,'rgba(0,0,0,.25)');
   let r=bd.seed;const rnd=()=>{r=(r*9301+49297)%233280/233280;return r;};
   for(let i=0;i<1+(W*rh/4000|0);i++){const ax=X+4+rnd()*Math.max(1,W-22),ay=top+4+rnd()*Math.max(1,rh-20);px(ax,ay,13,10,'rgba(0,0,0,.25)');px(ax,ay,12,8,'#9a9a9a');px(ax+2,ay+2,8,3,'#6a6a6a');}
   if(rnd()<.5){const ax=X+W-20,ay=top+6;px(ax,ay,12,12,'#7a6a5a');px(ax+1,ay+1,10,3,'#9a8a7a');}
+  // 右侧墙（斜着看到的一条暗边）
+  px(X+W,top+3,5,rh+h-3,'rgba(0,0,0,.45)');px(X+W,top+3,5,rh,'rgba(40,36,34,.9)');
   // 正面墙
   const wy=top+rh;px(X,wy,W,h,bd.wall);px(X,wy,W,2,'rgba(0,0,0,.35)');px(X,wy+h-2,W,2,'rgba(0,0,0,.3)');px(X,wy,2,h,'rgba(255,255,255,.08)');px(X+W-2,wy,2,h,'rgba(0,0,0,.2)');
   const floors=Math.max(1,h/T|0);
@@ -283,11 +286,11 @@ function render(){
   g.drawImage(mapC,Math.round(cam.x),Math.round(cam.y),VW,VH,0,0,VW,VH);
   for(const d of DROPS){const x=d.x-cam.x,y=d.y-cam.y+Math.sin(S.t*4)*1;if(d.k==='med'){px(x-4,y-4,9,7,'#eee');px(x-1,y-3,3,5,'#d02020');px(x-3,y-1,7,1,'#d02020');}else{px(x-5,y-3,10,6,'#6a5a2a');px(x-5,y-3,10,2,'#8a7a3a');px(x-2,y-1,4,1,'#ffd060');}}
   const ents=Z.map(z=>({y:z.y,f:()=>drawZombie(z)}));ents.push({y:P.y,f:drawPlayer});
-  for(const bd of BLDS){const base=bd.d*T;if(base<cam.y-10||bd.b*T-bd.h>cam.y+VH+10||bd.c*T<cam.x||bd.a*T>cam.x+VW)continue;
-    const hide=P.x>bd.a*T-4&&P.x<bd.c*T+4&&P.y<base&&P.y>bd.b*T-bd.h-4;ents.push({y:base-.5,f:()=>drawBld(bd,hide?.4:1),bd});}
+  for(const bd of BLDS){const base=bd.d*T;if(base<cam.y-10||base-bd.h-bldRoof(bd)>cam.y+VH+10||bd.c*T<cam.x||bd.a*T>cam.x+VW)continue;
+    const hide=P.x>bd.a*T-4&&P.x<bd.c*T+4&&P.y<base&&P.y>base-bd.h-bldRoof(bd)-4;ents.push({y:base-.5,f:()=>drawBld(bd,hide?.4:1),bd});}
   ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.f();
   /* 被楼挡住的丧尸：画一个红色小记号，避免被看不见的丧尸偷袭 */
-  for(const z of Z){for(const bd of BLDS){if(z.x>bd.a*T&&z.x<bd.c*T&&z.y<bd.d*T&&z.y>bd.b*T-bd.h){px(z.x-cam.x-2,z.y-cam.y-10,4,4,'#300');px(z.x-cam.x-1,z.y-cam.y-9,2,2,'#ff4040');break;}}}
+  for(const z of Z){for(const bd of BLDS){if(z.x>bd.a*T&&z.x<bd.c*T&&z.y<bd.d*T&&z.y>bd.d*T-bd.h-bldRoof(bd)){px(z.x-cam.x-2,z.y-cam.y-10,4,4,'#300');px(z.x-cam.x-1,z.y-cam.y-9,2,2,'#ff4040');break;}}}
   for(const b of B){g.strokeStyle=b.col;g.lineWidth=1;g.beginPath();g.moveTo(b.x-cam.x,b.y-cam.y);g.lineTo(b.x-cam.x-b.vx*.018,b.y-cam.y-b.vy*.018);g.stroke();}
   for(const f of FX){const x=f.x-cam.x,y=f.y-cam.y;
     if(f.k==='flash'){g.save();g.translate(x,y);g.rotate(f.a);px(0,-2,5,4,'#fff6c0');px(4,-1,3,2,'#ffb040');g.restore();}
