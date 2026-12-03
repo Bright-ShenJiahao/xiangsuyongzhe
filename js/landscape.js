@@ -23,7 +23,7 @@
      纯战斗画面切回设备视口（轮盘、按钮保持手指大小）。电脑不受影响。 */
   const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, #careerReveal, #slotM.on, #chestReels, #endlessCards, .endlessReplace, .heroBoardOverlay, .ov.on';
   /* 12/03 手机横屏：每个打开的面板先取消高度限制量出自然尺寸，放不下就对这个面板单独 zoom 缩小（排版不变）；放得下不动 */
-  const PANELS = '#tpanel > .panel, #pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #title .tbox, #careerPicker';
+  const PANELS = '#pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #title .tbox, #careerPicker';
   function apply() {
     if (!touch || /[?&]novv/.test(location.search)) return;
     const W = innerWidth - 8, H = innerHeight - 8, land = W > H;

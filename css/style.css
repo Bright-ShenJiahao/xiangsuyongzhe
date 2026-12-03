@@ -2597,3 +2597,24 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @media (orientation: portrait), (max-width: 760px) {
   #tpBody .term-list { grid-template-columns: minmax(0, 1fr); }
 }
+/* 12/03 图鉴：手机横屏紧凑布局（标题+页签一行、关闭键贴右上角、小卡多列、右栏 30%） */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #tpanel > .panel.wide { width: 97vw !important; max-width: none !important; height: 95vh !important; max-height: 95vh !important; padding: 8px 12px !important; position: relative; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }
+  #tpanel #tpX { position: absolute !important; top: 0 !important; right: 0 !important; width: 28px !important; height: 28px !important; margin: 0 !important; z-index: 3; }
+  #tpanel #tpTitle { position: absolute; left: 14px; top: 8px; margin: 0 !important; font-size: 17px !important; height: auto !important; line-height: 24px; }
+  #tpanel .cxtop { margin: 0 34px 0 58px !important; flex-wrap: wrap !important; gap: 3px !important; }
+  #tpanel .cxtabs { flex-wrap: wrap !important; gap: 3px !important; margin: 0 !important; }
+  #tpanel .cxtop button, #tpanel .cxtabs button { font-size: 12px !important; padding: 1px 7px !important; min-height: 0 !important; height: 22px !important; line-height: 18px !important; }
+  #tpanel .cxrow { flex: 1 1 0 !important; min-height: 0 !important; gap: 8px !important; margin: 0 !important; }
+  #tpanel #tpBody { flex: 1 1 0 !important; min-width: 0; overflow-y: auto !important; }
+  #tpanel .cxside { flex: 0 0 30% !important; width: 30% !important; overflow-y: auto; font-size: 12px; }
+  #tpanel .cxside .cxbig { height: 90px !important; }
+  #tpanel .codex { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)) !important; gap: 5px !important; }
+  #tpanel .codex .cxh { grid-column: 1 / -1; padding: 2px !important; font-size: 11px !important; height: auto !important; }
+  #tpanel .codex > * { min-width: 0; }
+  #tpanel .codex .fig { width: auto !important; height: auto !important; padding: 3px !important; }
+  #tpanel .codex .fig .fst { height: 52px !important; width: 100% !important; }
+  #tpanel .codex .fig.big .fst { height: 64px !important; }
+  #tpanel .codex b { font-size: 11px !important; }
+  #tpanel .codex small { font-size: 10px !important; line-height: 1.2; }
+}
