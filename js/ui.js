@@ -100,7 +100,21 @@
   const FIG = {}; let FIGP = null; const loadFig = onP => FIGP || (FIGP = fetch('art/figure/meta.json').then(r => r.json()).then(M => { const all = []; for (const k in M) FIG[k] = M[k].map(([ax], i) => { const im = new Image(); all.push(new Promise(ok => { im.onload = im.onerror = ok; })); im.src = `art/figure/${k}/${i}.png`; return { c: im, f: { ax } }; });
     let n = 0; all.forEach(p => p.then(() => onP && onP(++n / all.length))); return Promise.all(all); }).catch(() => {}));
 
-  function linkTerms(s) { if (!s || !DATA.terms) return s || ''; let out = String(s); for (const [k] of DATA.terms) out = out.replace(new RegExp(k, 'g'), `<u class="termLink" data-term="${k}">${k}</u>`); return out; }
+  function linkTerms(s) {
+    if (!s || !DATA.terms) return s || '';
+    const names = DATA.terms.map(([name]) => name).filter(name => name && !/[\/\s]/.test(name)).sort((a, b) => b.length - a.length);
+    if (!names.length) return String(s);
+    const pattern = new RegExp(names.map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    const tpl = document.createElement('template'); tpl.innerHTML = String(s);
+    const walk = document.createTreeWalker(tpl.content, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) if (!walk.currentNode.parentElement?.closest('.termLink,script,style,textarea')) nodes.push(walk.currentNode);
+    for (const node of nodes) {
+      const text = node.textContent, fragment = document.createDocumentFragment(); let pos = 0;
+      for (const match of text.matchAll(pattern)) { fragment.append(text.slice(pos, match.index)); const u = document.createElement('u'); u.className = 'termLink'; u.dataset.term = match[0]; u.textContent = match[0]; fragment.append(u); pos = match.index + match[0].length; }
+      if (pos) { fragment.append(text.slice(pos)); node.replaceWith(fragment); }
+    }
+    return tpl.innerHTML;
+  }
   document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('.termLink'); if (!t) return; e.stopPropagation(); const hit = (DATA.terms || []).find(x => x[0] === t.dataset.term); if (hit) toast(`${hit[0]}：${hit[1]}`); });
   function codexTop(row, bar, cur) { const P0 = row.parentNode; P0.querySelectorAll('.cxtop').forEach(x => x.remove()); const top = document.createElement('div'); top.className = 'cxtop';
     for (const [k, n] of [['char', '角色手办'], ['book', '技能书'], ['job', '职业'], ['item', '宝物'], ['oath', '印记'], ['term', '术语'], ['title', '称号'], ['find', '发现'], ['ev', '奇遇'], ['place', '地点'], ['story', '剧情']]) { const b = document.createElement('button'); b.textContent = n; b.className = k === cur ? 'on' : '';
@@ -131,7 +145,14 @@
       if(!has) g.lastChild.querySelector('.ic').textContent='？';
     }
     if (k === 'term') {
-      for (const [name, desc] of DATA.terms || []) { tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; e.innerHTML = `<div class="ic tt">词</div><div><b>${name}</b><small>战斗术语</small><p>${desc}</p></div>`; g.appendChild(e); }
+      g.classList.add('term-list');
+      for (const group of ['状态', '标记', '体质', '系统']) {
+        const heading = document.createElement('h3'); heading.className = 'cxh'; heading.textContent = group; g.appendChild(heading);
+        for (const [name, desc, category] of DATA.terms || []) {
+          if (category !== group) continue;
+          tot++; got++; const e = document.createElement('div'); e.className = 'cxi'; e.innerHTML = `<div class="ic tt">词</div><div><b>${name}</b><small>${group}</small><p>${desc}</p></div>`; g.appendChild(e);
+        }
+      }
     }
     if (k === 'book') {
       document.querySelectorAll('.cxbSheetMask').forEach(x => x.remove());
