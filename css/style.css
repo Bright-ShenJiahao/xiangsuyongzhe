@@ -2774,3 +2774,10 @@ html, body { height: 100dvh; }
   #prep .pnSel button span { font-size: 8px !important; line-height: 1; white-space: nowrap; }
   #prep .pnSel button canvas { height: 26px !important; }
 }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  #prep .pnHead, #prep #hInfo { height: auto !important; min-height: 0 !important; flex: none !important; }
+  #prep .pnScroll { justify-content: flex-start; }
+  #prep .pnL { overflow: visible !important; z-index: 0; }
+  #prep .pnL img { height: 128% !important; top: -4% !important; left: 62% !important; }
+  #prep .pnR { position: relative; z-index: 1; }
+}
