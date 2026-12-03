@@ -31,9 +31,8 @@ S14 = ['idle0','idle1'] + [f'walk{i}' for i in range(6)] + ['windup','strike','r
 CAP = ['idle0','idle1'] + [f'walk{i}' for i in range(6)] + ['windup','strike','charge','dash','tired','recover','hurt','fall','down']
 PAL = ['idle0','idle1'] + [f'walk{i}' for i in range(4)] + ['windup','strike','recover','charge','howl','judge','aegis','hurt','fall','down']
 J0 = json.load(open('art/goblin/frames.json'))
-def H(k):
-  if k == 'gob_captain': return 62   # 比刀手大一圈
-  r = J0[k].get('_r', 1) or 1; return Image.open(f'art/goblin/{k}/idle0.png').height / r
+HT = {'gob_captain': 62, 'gob_riftpriest': 64, 'gob_burner': 66, 'gob_beacon': 64, 'gob_tamer': 84, 'gob_tamer2': 56, 'gob_emperor': 130, 'gob_emperor2': 150, 'gob_paladin': 92, 'gob_giant': 125}   # 游戏里的屏幕高度（待机帧）
+def H(k): return HT[k]
 # id, 总块数, [(动画集, 帧名)], 手办高
 JOBS = [('gob_captain', 18, [('gob_captain', CAP)], 112), ('gob_riftpriest', 15, [('gob_riftpriest', S14)], 112), ('gob_burner', 15, [('gob_burner', S14)], 112),
         ('gob_beacon', 15, [('gob_beacon', S14)], 112), ('gob_tamer', 29, [('gob_tamer', S14), ('gob_tamer2', S14)], 118),
