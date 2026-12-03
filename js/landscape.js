@@ -43,3 +43,17 @@
 
 /* 12/03 地址栏收起/展开、全屏切换后补发 resize，画面重新铺满，避免上下黑边 */
 window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event('resize')));
+
+/* 12/03 浏览器工具栏占掉屏幕时：标题页按可见高度固定缩放（不随内容变化，不跳）；提示玩家添加到主屏幕 */
+(() => {
+  const touch = matchMedia('(pointer:coarse)').matches, standalone = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  if (!touch) return;
+  const tip = document.createElement('div'); tip.id = 'smallTip'; tip.textContent = '画面被浏览器缩小了 · 添加到手机主屏幕，以 APP 方式打开可全屏'; document.body.appendChild(tip);
+  const x = document.createElement('b'); x.textContent = '✕'; tip.appendChild(x); let closed = false; x.onclick = e => { e.stopPropagation(); closed = true; tip.classList.remove('on'); };
+  const upd = () => {
+    const H = innerHeight, W = innerWidth, full = Math.min(screen.width, screen.height), tb = document.querySelector('#title .tbox');
+    if (tb) tb.style.zoom = W > H ? Math.min(1, H / 440).toFixed(3) : '';
+    tip.classList.toggle('on', !closed && !standalone && !document.fullscreenElement && W > H && H < full * .85);
+  };
+  addEventListener('resize', upd); document.addEventListener('fullscreenchange', upd); setTimeout(upd, 300); upd();
+})();

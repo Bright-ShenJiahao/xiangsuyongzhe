@@ -2646,7 +2646,7 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @media (orientation: landscape) and (max-height: 600px) {
   #title .tbox .sub, #title .tbox .en { display: none !important; }
   #title .tbox { justify-content: flex-start !important; padding-top: 25vh !important; padding-bottom: 0 !important; }   /* 顶部对齐：载入前后标题不跳 */
-  #title .tload { zoom: .5; margin-top: 6px !important; }
+  #title .tload { zoom: .65; margin-top: 6px !important; }
   #title .tenter { font-size: 16px !important; gap: 10px !important; margin: 10px auto 0 !important; padding: 4px !important; }
   #title .tenter s { width: 44px !important; }
   .slotBox { display: grid !important; grid-template-columns: auto auto; grid-template-areas: "t t" "r r" "c f"; justify-content: center; align-items: center; column-gap: 18px !important; row-gap: 4px !important; max-height: 98vh; overflow: hidden !important; padding: 4px !important; }
@@ -2661,3 +2661,5 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 }
 /* 12/03 高度跟随真实可视区，地址栏收起后不留黑边 */
 html, body { height: 100dvh; }
+#smallTip { display: none; position: fixed; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; background: rgba(10,8,4,.82); border: 1px solid #a57a34; color: #ffe9a8; font-size: 11px; padding: 2px 8px; white-space: nowrap; pointer-events: auto; }
+#smallTip.on { display: block; } #smallTip b { margin-left: 8px; cursor: pointer; color: #c9a24a; }
