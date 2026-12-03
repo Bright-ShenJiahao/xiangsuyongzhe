@@ -931,3 +931,6 @@
 
 ## 12/03 局内转职画面（已接入）
 - js/camp.js chooseCareer 改职业卡（纹章/职业名/两本书/效果，最终职业金边星标）；careerAnimation 改全屏演出（压暗聚光、法阵光柱、纹章升起落下、勇者闪白粒子、大字+效果，最终职业两纹章飞入合成；点击跳过）。演出时隐藏备战页，结束恢复。样张 demo/career_reveal.html。
+
+## 12/03 手机必须横屏 + 全屏
+- js/landscape.js：触屏竖屏时盖转屏提示并暂停；第一次点击请求全屏+锁横屏（安卓/电脑，iPhone 不支持锁）；微信/QQ 内置浏览器提示用浏览器打开；iPhone 提示添加到主屏幕。manifest 改 fullscreen + landscape。

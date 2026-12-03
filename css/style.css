@@ -2565,3 +2565,14 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #careerReveal .crTitle span{display:inline-block;margin-top:8px;font-size:15px;color:#f4e2b8;background:#000a;padding:4px 12px;border-left:3px solid var(--c);max-width:90vw}
 #careerReveal .crSkip{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:12px;color:#c8a878}
 @media (orientation:portrait),(max-width:760px){#careerReveal .crTitle b{font-size:36px}#careerReveal .crTitle span{font-size:13px}}
+
+/* 12/03 手机必须横屏：竖屏时转屏提示 */
+#rotateTip{display:none;position:fixed;inset:0;z-index:9999;background:#07101b;color:#f4e2b8;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:FCPix,WenKai,monospace}
+#rotateTip.on{display:flex}
+#rotateTip b{font-size:22px;color:#fcd800;letter-spacing:.15em}
+#rotateTip small{font-size:13px;color:#c8a878;max-width:300px;line-height:1.6}
+#rotateTip .rtWx{display:none}#rotateTip.wx .rtWx{display:block;color:#7cf09a}
+#rotateTip .rtA2hs:empty{display:none}
+#rotateTip .rtPhone{width:54px;height:90px;border:5px solid #fcd800;border-radius:8px;position:relative;animation:rtTurn 2s ease-in-out infinite}
+#rotateTip .rtPhone::after{content:'';position:absolute;left:50%;bottom:4px;width:10px;height:4px;margin-left:-5px;background:#fcd800}
+@keyframes rtTurn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
