@@ -2800,3 +2800,5 @@ body.palaceHub #bRoll { display: none !important; }
 /* 12/03 手机：左下提示移到左上（HUD 下方），不盖住摇杆托盘 */
 body.touch #feed { bottom: auto !important; top: calc(64px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); max-width: 40vw; }
 body.touch #feed div { font-size: 12px; padding: 2px 8px; }
+#introF { touch-action: none; overscroll-behavior: none; }
+html, body { overscroll-behavior: none; }
