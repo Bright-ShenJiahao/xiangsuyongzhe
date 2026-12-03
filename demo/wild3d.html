@@ -179,18 +179,24 @@ function buildWorld(){
   groundCtx=groundTex.image.getContext('2d');
   const gm=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),LAM({map:groundTex}));gm.rotation.x=-Math.PI/2;gm.position.set(MW/2,0,MH/2);gm.receiveShadow=true;world.add(gm);
   // 树
+  const caster=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}));m.position.set(x,y,z);m.castShadow=true;world.add(m);return m;};
   const barkT=imgTex('bark',true),trunkM=LAM(barkT?{map:barkT}:{color:'#5a3a20'}),shM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   const leafSpr=(n,x,y,z,w,tint)=>{const im=TXI[n];if(!im)return;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:imgTex(n),alphaTest:.1,transparent:true,color:tint}));sp.center.set(.5,0);const hh=w*im.height/im.width;sp.scale.set(w,hh,1);sp.position.set(x,y,z);world.add(sp);if(y+hh>1.5)OCC.push({s:sp,x,z,w,h:y+hh,o:1});};
+  // 整棵树贴片（树干+树冠一张图），原 3D 几何体只投影子
+  const treeSpr=(n,X,Z,h,tint)=>{const fr=PROP[n][0],w=h*fr.w/fr.h;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fr.t,alphaTest:.1,transparent:true,color:tint}));sp.center.set(.5,0);sp.scale.set(w,h,1);sp.position.set(X,0,Z);world.add(sp);if(h>1.5)OCC.push({s:sp,x:X,z:Z,w,h,o:1});};
   for(const [x,y,pine] of trees){const X=x+.5,Z=y+.5,tn=PICK(['#b8c4d0','#a8b8c8','#c0ccd4']);
+    if(PROP){let n,h;if(pine){n=Math.random()<.6?'pine_t':'pine_s';h=n==='pine_t'?R(4.6,5.6):R(3.4,4);}else{const r=Math.random();n=r<.08?'tree_autumn':r<.45?'tree_l':r<.8?'tree_m':'tree_s';h={tree_l:R(4.4,5.2),tree_m:R(3.6,4.2),tree_s:R(2.4,2.9),tree_autumn:R(4,4.6)}[n];}
+      treeSpr(n,X,Z,h,tn);caster(new THREE.CylinderGeometry(.15,.2,h*.35,5),X,h*.17,Z);caster(pine?new THREE.ConeGeometry(h*.25,h*.7,7):new THREE.IcosahedronGeometry(h*.24,0),X,pine?h*.55:h*.62,Z);continue;}
     if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(X,.4,Z);t.castShadow=true;world.add(t);const hh=R(2.4,3.6);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.15-k*.3,hh*.45,7),shM);c.position.set(X,.8+k*hh*.24+hh*.2,Z);c.castShadow=true;world.add(c);}leafSpr('leaf_pine',X,.5,Z,hh*.95,tn);continue;}
     const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.3,5),trunkM);t.position.set(X,.65,Z);t.castShadow=true;world.add(t);const rr=R(1,1.35),l=new THREE.Mesh(new THREE.IcosahedronGeometry(rr,0),shM);l.position.set(X,1.95,Z);l.castShadow=true;world.add(l);leafSpr('leaf_round',X,1.0,Z,rr*2.4,tn);}
-  // 灌木（装饰，不挡路）
-  for(let i=0;i<70;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(!solid[y*MW+x]&&(tile[y*MW+x]===GRASS||tile[y*MW+x]===MOSS))leafSpr('leaf_bush',x+R(.2,.8),0,y+R(.2,.8),R(.9,1.3),'#b0bccc');}
+  // 灌木、树桩、倒木（装饰，不挡路）；遗迹旁的枯树
+  for(let i=0;i<90;i++){const x=RI(2,MW-3),y=RI(2,MH-3);if(solid[y*MW+x]||!(tile[y*MW+x]===GRASS||tile[y*MW+x]===MOSS))continue;const X=x+R(.2,.8),Z=y+R(.2,.8);
+    if(!PROP){leafSpr('leaf_bush',X,0,Z,R(.9,1.3),'#b0bccc');continue;}const r=Math.random(),n=r<.7?'bush':r<.85?'stump':'log';treeSpr(n,X,Z,{bush:R(.8,1.1),stump:.7,log:.75}[n],'#b0bccc');}
+  if(PROP)for(const [cx,cy] of ruins)for(let k=0;k<2;k++){const x=cx+RI(-7,7),y=cy+RI(-7,7);if(x>1&&y>1&&x<MW-2&&y<MH-2&&!solid[y*MW+x]&&tile[y*MW+x]!==WATER){solid[y*MW+x]=1;treeSpr('tree_dead',x+.5,y+.5,R(3.6,4.4),'#b8c0cc');caster(new THREE.CylinderGeometry(.2,.3,3,5),x+.5,1.5,y+.5);}}
   // 岩石、石柱、残墙、营地：有像素素材就用贴片，原几何体只投影子
   const rockM=LAM({color:'#7a786e',flatShading:true}),stM=LAM({map:imgTex('stone',true)||stoneTex()}),mossM=LAM({color:'#5a7a44'});
   const hideM=LAM({map:imgTex('hide',true)||hideTex(),flatShading:true}),woodM=LAM({map:imgTex('wood',true)||woodTex()}),flagM=LAM({color:'#8a2020',side:THREE.DoubleSide});
   FIREA.length=0;const shM2=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
-  const caster=(geo,x,y,z)=>{const m=new THREE.Mesh(geo,shM2);m.position.set(x,y,z);m.castShadow=true;world.add(m);return m;};
   const SP2=PROP?(n,x,z,h,o={})=>{const fr=PROP[n][o.i||0],w=h*fr.w/fr.h;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:fr.t,alphaTest:.1,transparent:true,color:o.tint||'#c4ccd8'}));sp.center.set(.5,0);sp.scale.set(w,h,1);sp.position.set(x,o.y||0,z);world.add(sp);if(h>=1.5&&!o.noOcc)OCC.push({s:sp,x,z,w,h,o:1});return sp;}:null;
   for(const [x,y,s] of rocks){const X=x+.5,Z=y+.5;if(SP2){const n=s>.95?'rock_big':s>.75?'rock_mid':Math.random()<.5?'spike':'rock_mid';SP2(n,X,Z,{rock_big:1.7,rock_mid:1.1,spike:1.8}[n]);caster(new THREE.DodecahedronGeometry(s*.8,0),X,s*.4,Z);continue;}
     const m=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rockM);m.position.set(X,s*.45,Z);m.rotation.set(R(0,3),R(0,3),R(0,3));m.scale.y=.7;m.castShadow=m.receiveShadow=true;world.add(m);}
