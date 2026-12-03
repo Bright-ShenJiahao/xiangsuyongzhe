@@ -1129,7 +1129,7 @@
       { const col = `rgb(${Math.min(255, r0 + 40)},${Math.min(255, g0 + 40)},${Math.min(255, b0 + 40)})`; (G.topL ||= []).push(() => {
         ctx.textAlign = 'center';
         const portrait = H > W;
-        const baseY = portrait ? (Y(d.y) + 4 * u) : (cy - rh * 1.12 - (sub ? 10 : 2) * u);
+        const baseY = cy - rh * 1.12 - (sub ? 10 : 2) * u;
         label(big, x, baseY, col, portrait ? 7.5 : 8.5);
         if (sub) {
           const parts2 = (portrait && sub.includes('｜')) ? sub.split('｜') : [sub];
@@ -1425,7 +1425,8 @@
   const BKI = { '剑': 'bk_sword', '枪': 'bk_spear', '弓': 'bk_bow', '法杖': 'bk_wand', '圣典':'bk_tome', '镰刀':'bk_scythe', '掌机': 'bk_gun', '通用': 'bk_sword' };
   function slotOf(o) { if (o.kind === 'book') { const S = DATA.skills[o.id]; return { src: 'art/ui2/' + BKI[S.sys] + '.png', name: S.name, rare: S.tier >= 3 }; } const it = DATA.startItems.find(i => i.id === o.id) || {}; return { src: 'art/ui2/' + o.id + '.png', name: it.name || '宝物', em: it.icon, rare: (it.price || 0) >= 44 }; }
   function slotPool() { const P = []; for (const id in DATA.skills) P.push(slotOf({ kind: 'book', id })); for (const it of ITEMS()) P.push(slotOf({ kind: 'item', id: it.id })); return P; }
-  function gotFeed(o) { const k = o.kind === 'book' ? '一本技能书' : o.kind === 'item' ? '一件宝物' : ''; if (k) { try { const rc = cv.getBoundingClientRect(), q = rc.width / cv.width, ic = o.kind === 'book' ? 'art/drop/book_' + (({ '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '掌机': 'gun', '圣典': 'tome', '镰刀': 'scythe', '通用': 'sword' })[(DATA.skills[o.id] || {}).sys] || 'sword') + '.png' : 'art/drop/chest.png'; if (o.x != null) UI.FX.fly(ic, rc.left + X(o.x) * q, rc.top + Y(o.y) * q); } catch (e) {} UI.feed(`获得${k}，${UI.pTip()}`); UI.newDot(); } }
+  function inventoryHint() { if (!G || localStorage.getItem('xsyz-inventoryHint') === '1') return; localStorage.setItem('xsyz-inventoryHint', '1'); UI.feed('点右上角 Ⅱ → 技能/背包 查看', 't'); UI.newDot(); }
+  function gotFeed(o) { const k = o.kind === 'book' ? '一本技能书' : o.kind === 'item' ? '一件宝物' : ''; if (k) { try { const rc = cv.getBoundingClientRect(), q = rc.width / cv.width, ic = o.kind === 'book' ? 'art/drop/book_' + (({ '剑': 'sword', '枪': 'spear', '弓': 'bow', '法杖': 'staff', '掌机': 'gun', '圣典': 'tome', '镰刀': 'scythe', '通用': 'sword' })[(DATA.skills[o.id] || {}).sys] || 'sword') + '.png' : 'art/drop/chest.png'; if (o.x != null) UI.FX.fly(ic, rc.left + X(o.x) * q, rc.top + Y(o.y) * q); } catch (e) {} UI.feed(`获得${k}`); UI.newDot(); } }
   function toastMsg(t) { UI.toast && UI.toast(t); }
   function bossIn() { if (G.bossOut) return; G.bossOut = true; const bt = G.W.boss || MAP.boss || 'gob_emperor'; G.boss = spawn(bt); G.boss.cd = 2.2; const nm = (DATA.bossNames || {})[bt]; banner(`${nm ? nm[0] + '·' + nm[1] : G.boss.T.name} 出现了！`, 2.4); G.shake = .3; }
 
@@ -2147,7 +2148,7 @@
       return { hp: h.hp / h.maxHp, x: h.x / MAPW, y: h.y / MAPH, rollN: h.rollN, rollN0: h.rollN0, roll: h.roll > 0 ? 1 : 0, foes: al, n: foes.filter(z => !z.dead).length, st: G.st, wi: G.wi, t: G.t, kills: G.kills, lv: G.lv, over: G.over, fe: !!G.fe, dead: !!h.dead }; },
     pol: {}, setPol(p) { SIM.pol = p; }
   };
-  window.BATTLE = { hint, resetHints, sim: SIM, healHero: n => healHero(n),
+  window.BATTLE = { hint, resetHints, inventoryHint, sim: SIM, healHero: n => healHero(n),
     init, start, frame, fit, roll, saveRun,
     careerChanged() {if(RUN.careerCount)titleFlag('career');if(RUN.finalCareer)titleFlag('finalcareer');if(JOBS.skills(RUN).some(s=>JOBS.level(s)>=7))titleFlag('masterbook');liveTitles(); hero.cs = null; hero.sequence = null; SK.chEnd(); careerColorSync(); recompute(); saveRun(); },
     saveCareer() { saveRun(); },

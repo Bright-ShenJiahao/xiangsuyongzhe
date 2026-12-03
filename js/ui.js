@@ -726,7 +726,24 @@
     }
     return { ghost, hit, coin, combo, fly, shatter, settleFly, streak };
   })();
+  function routeSummary() {
+    const box = $('routeSummary'), g = BATTLE.g(), hero = BATTLE.hero();
+    const doors = (g?.fe?.doors || []).filter(d => !d.delayUntil || g.t >= d.delayUntil);
+    box.hidden = !doors.length || innerWidth >= innerHeight;
+    if (box.hidden) return;
+    const short = { fight: '常规波次', blood: '伤+25% 掉落×2', swarm: '怪+40% 经验+30%', mist: '视野↓ 经验+35%', hold: '守护60秒', dodge: '存活30秒', rift: '精英45秒' };
+    let near = -1, distance = 110 * 2.55;
+    doors.forEach((d, i) => { const n = Math.hypot(d.x - hero.x, (d.y - hero.y) * 1.35); if (n < distance) { near = i; distance = n; } });
+    const key = JSON.stringify(doors.map(d => [d.c.lbl || d.c.name, d.c.k, d.c.tag])) + ':' + near;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key; box.style.setProperty('--routes', doors.length); box.replaceChildren();
+    doors.forEach((d, i) => { const c = d.c, item = document.createElement('div'), name = document.createElement('b'), effect = document.createElement('small');
+      item.className = 'routeBrief' + (i === near ? ' on' : ''); item.setAttribute('role', 'listitem'); item.setAttribute('aria-current', i === near ? 'true' : 'false');
+      name.textContent = c.lbl || c.name?.split(' · ')[0] || '前往'; const text = short[c.k] || c.tag || c.sub || '前往'; effect.textContent = doors.length > 3 ? text.replace('经验', 'XP') : text; item.append(name, effect); box.appendChild(item);
+    });
+  }
   function hud(h) {
+    routeSummary();
     { const pc = h.hp / h.maxHp * 100; set('hpBar', 'w', pc.toFixed(1) + '%'); FX.ghost(pc); } { const k = Math.ceil(h.hp) + '/' + h.maxHp; if (HC.hp !== k) { HC.hp = k; set('hpTxt', 'html', UI.pxNum(Math.ceil(h.hp), '#fff4e0') + '<i class="sl"></i>' + UI.pxNum(h.maxHp, '#e8c8b0')); } } $('hpBar').parentNode.classList.toggle('low', h.hp / h.maxHp < .3);
     set('lvTxt', 'text', ''); if (HC.lvb !== h.lv) { if (HC.lvb != null && h.lv > HC.lvb) { const r = $('xpRow'), b = $('lvBox'); for (const e of [r, b]) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); } } HC.lvb = h.lv; $('lvBox').innerHTML = '<i>LV</i>' + pxNum(h.lv, '#ffe08a'); } { const w = h.need ? (h.xp / h.need * 100).toFixed(1) + '%' : '100%'; set('xpBar', 'w', w); set('xpBar2', 'w', w); }
     document.body.classList.toggle('fe', !!h.fe);

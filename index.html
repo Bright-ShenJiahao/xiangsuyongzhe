@@ -36,9 +36,11 @@
   <div class="pnew">
     <div class="pnL"><img id="pPort" alt="" hidden><canvas id="heroCv"></canvas></div>
     <div class="pnR">
+      <div class="pnScroll">
       <div class="pnPick"><span>选择勇者</span><div class="pnSel csel" id="cSel"></div></div>
       <div class="pnHead"><div id="hInfo"></div></div>
       <div class="pnSec"><h4>起手兵器</h4><div class="pnWep" id="wSel"></div><p class="weaponAttrHint" id="weaponAttrHint"></p><p class="wdesc" id="wDesc"></p></div>
+      </div>
       <div class="pnSec st"><h4>战斗演示</h4><div class="stage"><canvas id="demoCv"></canvas></div></div>
       <div class="pnFoot"><button class="btn" id="pBack">返回</button><button class="btn gold" id="pGo">出发！</button></div>
     </div>
@@ -48,6 +50,7 @@
 
 <!-- 战斗界面 -->
 <div id="hud" class="scr">
+  <div id="routeSummary" role="list" aria-label="路线摘要" hidden></div>
   <div class="top">
     <div class="hp"><i id="hpGhost"></i><i id="hpBar"></i><span id="hpTxt"></span><em class="hrt"><svg viewBox="0 0 13 12" shape-rendering="crispEdges" width="26" height="24"><path fill="#1a0806" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/><path fill="#e83a2a" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/><path fill="#ff9a7a" d="M2 2h2v1H3v2H2z"/></svg></em><div id="lvBox"></div><div id="xpRow"><i id="xpBar2"></i></div></div>
     <div class="lv"><b id="lvTxt"></b><div class="xp"><i id="xpBar"></i></div></div>

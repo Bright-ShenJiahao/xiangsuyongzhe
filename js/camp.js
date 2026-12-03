@@ -26,7 +26,7 @@
   }
   function iconEl(t) { const s = document.createElement('span'); s.className = 'ic' + (t.tier ? ' tr t' + t.tier : ''); if (t.icon) s.appendChild(t.icon); else s.textContent = t.emoji; return s; }
   // 学会一本书：已经有这一招就升一级，否则放进背包
-  function learn(o,quiet){const ok=learnCore(o,quiet);if(ok&&!isPalace()&&o.kind==='book')B().hint?.('book');if(ok&&!isPalace()&&o.kind==='oath'&&!DATA.oaths[o.id]?.mv)B().hint?.('oath');return ok;}
+  function learn(o,quiet){const ok=learnCore(o,quiet);if(ok&&!isPalace()&&['book','item'].includes(o.kind))B().inventoryHint?.();if(ok&&!isPalace()&&o.kind==='oath'&&!DATA.oaths[o.id]?.mv)B().hint?.('oath');return ok;}
   function learnCore(o, quiet) { if (o && ['book', 'item', 'oath'].includes(o.kind)) { const r0 = R(); (r0.got = r0.got || []).push({ kind: o.kind, id: o.id }); } try { if (o && o.id) SEEN.add({ book: 's:', item: 'i:', oath: 'o:' }[o.kind] + o.id); } catch (e) {}
     const r = R(); const toast = quiet ? () => {} : toast0;
     if (o.kind === 'book') {
@@ -507,7 +507,7 @@
     if (o.kind === 'pot') return { icon: img('art/ui2/hp_vial.png'), name: '回血药水', desc: '立刻回复 35% 生命。<br><small class="off">满血时买不了</small>' };
     if (o.kind === 'cry') return { icon: img('art/meta/crystal.png'), name: `水晶 ×${o.n}`, desc: '局外货币，带回宫殿用。<br><small class="off">死了也不会丢</small>' };
     if (o.kind === 'slot') return { icon: UI.pi('slotplus'), name: `开第 ${r.open + 1} 格`, desc: '技能栏多开一格。' };
-    const t = thing(o); if (o.kind === 'book') return { icon: t.icon, name: t.name, desc: `${t.sub}<br>${t.brief || t.desc}`, tier: t.tier };   /* 12/03 技能书只显示「系别·阶级 + 一句话简介」 */
+    const t = thing(o); if (o.kind === 'book') { const attr = DATA.attrs.find(a => a.id === SK[o.id].type)?.name || '对应属性'; return { icon: t.icon, name: t.name, desc: `${t.sub}<br>${t.brief || t.desc}<span class="fdBookHint">购买后自动放入空技能格（没空格则进背包）· 受${attr}加成</span>`, tier: t.tier }; }   /* 技能书展示系别、简介、入栏去向和自身加成属性。 */
     return { icon: t.icon, name: t.name, desc: t.desc, tier: t.tier };
   }
   function fsState(o) {   // 返回 null = 可买；否则是灰掉的文字
@@ -537,7 +537,7 @@
       if (o.kind === 'book') { r.bans ||= []; if (r.banLeft == null) r.banLeft = 3 + MLm('banup');
         const bx = document.createElement('div'); bx.className = 'fdBan';
         if (o.banned) { bx.innerHTML = '已刻印：本局掉落和商店都不再出现这本书<br>'; const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = '解除刻印'; b.onclick = () => { o.banned = false; r.bans = r.bans.filter(x => x !== o.id); toast('已解除刻印（铜钱不退）'); render(); }; bx.appendChild(b); }
-        else if (!st) { bx.innerHTML = `刻印：5 铜钱，本局不再出现这本书（剩 ${r.banLeft} 次）<br>`; const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = '刻印'; b.disabled = r.banLeft <= 0; b.onclick = () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已刻印：本局掉落与商店排除'); render(); }; bx.appendChild(b); }
+        else if (!st) { bx.innerHTML = `刻印：本局不再出现这本书<br><small>5 铜钱 · 剩 ${r.banLeft} 次</small><br>`; const b = document.createElement('button'); b.className = 'btn mini'; b.textContent = '刻印'; b.disabled = r.banLeft <= 0; b.onclick = () => { if (r.coins < 5) return toast('铜钱不够'); r.coins -= 5; r.banLeft--; if (!r.bans.includes(o.id)) r.bans.push(o.id); o.banned = true; toast('已刻印：本局掉落与商店排除'); render(); }; bx.appendChild(b); }
         det.appendChild(bx); }
       const ft = document.createElement('div'); ft.className = 'fdBuy'; ft.innerHTML = `<span class="fdPr"><i class="pc"></i>${o.sale ? `<s>${bp}</s> ` : ''}${pr}${o.sale ? '<em>6折</em>' : ''}</span>`;
       const b = document.createElement('button'); b.className = 'btn gold fdBtn'; const poor = r.coins < pr;
