@@ -509,7 +509,7 @@
     { const h = DATA.heroes.find(x => x.id === P.hero), c0 = DATA.calc(build()), W0 = DATA.weapons[P.weapon];   // 11/22 角色卡（铃兰式：人物 + 属性 + 兵器槽）
       $('pPort').src = `art/portrait/${P.hero}.webp`;
       const PL = (ic, n, v) => `<div><span>${piH(ic, 1)}${n}</span><b>${v}</b></div>`, dmgA = W0.type === 'agi' ? 'agi' : W0.type === 'int' ? 'int' : 'str';
-      $('hInfo').innerHTML = `<div class="pnName"><h5>${h.name}${h.title && h.title !== h.name ? ' · ' + h.title : ''}</h5><span>${h.desc}</span></div><div class="hperk">◆ ${h.pn ? h.pn + ' · ' : '特长 · '}${h.perk}</div>${h.quote ? `<div class="hquote">「${h.quote}」</div>` : ''}
+      $('hInfo').innerHTML = `<div class="pnName"><h5>${h.name}</h5><span>${h.desc}</span></div><div class="hperk">◆ ${h.pn ? h.pn + ' · ' : '特长 · '}${h.perk}</div>${h.quote ? `<div class="hquote">「${h.quote}」</div>` : ''}
         <div class="pills">${PL('hp', '生命', c0.hp)}${PL(dmgA, W0.name + '伤害', pct(c0.dmg - 1))}${PL('guard', '物防 / 魔防', c0.pdef + ' / ' + c0.mdef)}${PL('move', '移速', pct(c0.move - 1))}${PL('crit', '暴击率', Math.round(c0.critP * 100) + '% / ' + Math.round(c0.critM * 100) + '%')}${PL('move', '闪避', Math.round(c0.eva * 100) + '%')}${PL('xp', '经验', pct(c0.xp - 1))}</div>`; }
     // 起手兵器
     const ws = $('wSel'); ws.innerHTML = '';
