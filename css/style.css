@@ -2660,7 +2660,7 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   .slotHint, .slotErr { font-size: 11px !important; }
 }
 /* 12/03 高度跟随真实可视区，地址栏收起后不留黑边 */
-html, body { height: 100dvh; }
+html, body { height: 100%; } body { position: fixed; inset: 0; overflow: hidden; }   /* 12/03 根节点钉死在可视区，iOS 不再上下错位留黑边 */
 #smallTip { display: none; position: fixed; left: 50%; bottom: calc(4px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 200; background: rgba(10,8,4,.82); border: 1px solid #a57a34; color: #ffe9a8; font-size: 11px; padding: 2px 8px; white-space: nowrap; pointer-events: auto; }
 #smallTip.on { display: block; } #smallTip b { margin-left: 8px; cursor: pointer; color: #c9a24a; }
 /* 12/03 横屏存档页 v2：左上三存档、左下游戏机、右侧整列输入 */
@@ -2785,3 +2785,7 @@ html, body { height: 100dvh; }
 #camp.fshop .fsDet { border: 0 !important; border-image: none !important; background: #241910 !important; box-shadow: 0 0 0 3px #3a2410, 0 0 0 6px #c89a52, 0 0 0 9px #3a2410, inset 0 0 0 3px #4a3218 !important; margin: 9px !important; }
 /* 12/03 皇宫/高塔只要走路摇杆，不要翻滚键；战斗保留 */
 body.palaceHub #bRoll { display: none !important; }
+/* 12/03 手机存档：开始游戏按钮始终在屏内 */
+#slotScr.phSlot .slotForm { max-height: calc(var(--vh, 100dvh) - 44px) !important; margin-top: 34px !important; padding-bottom: 8px !important; }
+#slotScr.phSlot .slotForm > label { padding-top: 4px !important; padding-bottom: 4px !important; }
+#slotScr.phSlot .gbPad { flex: none; padding-top: 6px !important; }

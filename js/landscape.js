@@ -64,5 +64,5 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
   const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
   const set = () => { if (!typing()) document.documentElement.style.setProperty('--vh', innerHeight + 'px'); };
   addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300)); document.addEventListener('focusout', () => setTimeout(set, 400)); set();
-  document.addEventListener('focusin', e => { if (typing()) setTimeout(() => { try { scrollTo(0, 0); document.scrollingElement.scrollTop = 0; } catch (er) {} }, 300); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) { try { scrollTo(0, 0); } catch (er) {} } }, 300));   /* 12/03 打字时不再强行滚动（会和 iOS 抢着滚、上下晃），收起键盘后再归位 */
 })();
