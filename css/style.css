@@ -2705,3 +2705,5 @@ html, body { height: 100dvh; }
 #slotScr.phSlot .gbAB button { width: 42px; height: 42px; border-radius: 50%; border: 0; background: #b8322c; color: #fff; font: 15px FPixel, monospace; box-shadow: inset -3px -3px 0 #7a1a16, 0 3px 0 #4a120e; cursor: pointer; }
 #slotScr.phSlot .gbAB .gbA { margin-top: -14px; }
 #slotScr.phSlot .gbAB button:active { transform: translateY(3px); box-shadow: inset -3px -3px 0 #7a1a16; }
+#slotScr.phSlot .slotForm > .slotHint { display: none !important; }
+#slotScr.phSlot .slotForm > .slotErr { border-bottom: 4px solid #333 !important; padding-bottom: 8px; }
