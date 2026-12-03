@@ -10,20 +10,20 @@
   const upd = () => { const on = portrait(); tip.classList.toggle('on', on); document.body.classList.toggle('needRotate', on); if (on) { try { if (window.BATTLE?.active?.() && !BATTLE.paused) UI.softPause?.(); } catch (e) {} } };
   addEventListener('resize', upd); addEventListener('orientationchange', () => setTimeout(upd, 200)); upd();
   async function goFull() {
-    if (!touch || standalone) return;
+    if (!touch || standalone || /[?&]nofs/.test(location.search)) return;
     const el = document.documentElement;
     try { if (!document.fullscreenElement && el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
     try { await screen.orientation?.lock?.('landscape'); } catch (e) {}
     setTimeout(upd, 300);
   }
   addEventListener('pointerup', goFull, { once: true, capture: true });
-  addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) addEventListener('pointerup', goFull, { once: true, capture: true }); });
+  addEventListener('fullscreenchange', () => { [50, 300, 800].forEach(t => setTimeout(() => dispatchEvent(new Event('resize')), t)); if (!document.fullscreenElement) addEventListener('pointerup', goFull, { once: true, capture: true }); });
   /* 12/03 界面按 1280×720 设计尺寸等比缩小：手机横屏打开菜单类界面（标题/存档/选人/备战/商店/转职/结算…）时，
      把网页视口设成「至少 1280 宽、至少 720 高」的虚拟尺寸，浏览器整体缩小显示 → 排版和电脑一样，不换行不裁切，只是变小。
      纯战斗画面切回设备视口（轮盘、按钮保持手指大小）。电脑不受影响。 */
   const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, #careerReveal, #slotM.on, #chestReels, #endlessCards, .endlessReplace, .heroBoardOverlay, .ov.on';
   /* 12/03 手机横屏：每个打开的面板先取消高度限制量出自然尺寸，放不下就对这个面板单独 zoom 缩小（排版不变）；放得下不动 */
-  const PANELS = '#pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #title .tbox, #careerPicker';
+  const PANELS = '#pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #careerPicker';
   function apply() {
     if (!touch || /[?&]novv/.test(location.search)) return;
     const W = innerWidth - 8, H = innerHeight - 8, land = W > H;
@@ -40,3 +40,6 @@
   addEventListener('orientationchange', () => setTimeout(kick, 300)); addEventListener('resize', kick);
   new MutationObserver(kick).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); kick();
 })();
+
+/* 12/03 地址栏收起/展开、全屏切换后补发 resize，画面重新铺满，避免上下黑边 */
+window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event('resize')));

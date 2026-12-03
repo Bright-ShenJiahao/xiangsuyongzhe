@@ -2659,3 +2659,5 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
   .slotForm input { font-size: 14px !important; padding: 3px 6px !important; }
   .slotHint, .slotErr { font-size: 11px !important; }
 }
+/* 12/03 高度跟随真实可视区，地址栏收起后不留黑边 */
+html, body { height: 100dvh; }
