@@ -58,7 +58,7 @@
     for (let n = 1; n <= SLOT.N; n++) { const has = SLOT.has(n), I = SLOT.info(n), b = document.createElement('button'); b.className = 'cart'; b.dataset.n = n;
       const T = has && DATA.titles.find(t => t.id === I.title), best = I.best >= 99 ? '通关' : I.best ? '第' + I.best + '站' : '—';
       b.innerHTML = `<div class="cbody"><img src="art/ui2/save/${has ? 'cart_gold' : 'cart'}.png" alt="" draggable="false"><div class="lab">${has ? `<canvas class="av" data-h="${I.hero}" data-w="${I.weapon}"></canvas><b>${I.name.replace(/[<>&]/g, '')}</b><span>${T ? '「' + T.name + '」' : '无称号'}</span>` : '<span class="no">空存档</span>'}</div>${has && I.run ? '<i class="rled"></i>' : ''}</div><span class="tag">存档${n}${has ? '　' + I.name.replace(/[<>&]/g, '') : ''}${has ? `　💎${I.cry}　最远${best}` : ''}</span>${has && I.run ? `<span class="tag run">▶ 第${I.runSt}站 · 剩${I.runLife}命</span>` : ''}${has ? '<span class="del">删除</span>' : ''}`;
-      if (has) b.querySelector('.del').onclick = e => { e.stopPropagation(); if (confirm(`确定要删除存档 ${n}「${I.name}」吗？\n水晶、强化、称号都会清空，删除后不能恢复。`)) { SLOT.wipe(n); slotPick(); } };
+      if (has) b.querySelector('.del').onclick = e => { e.stopPropagation(); confirmBox(`删除存档 ${n}「${I.name}」？`, '水晶、强化、称号都会清空，删除后不能恢复。', '确认删除', true, () => { SLOT.wipe(n); slotPick(); }); };   /* 12/04 B站等内嵌页面里浏览器自带 confirm 被禁用，改用游戏内确认框 */
       b.onclick = () => { if (b.dragged) { b.dragged = 0; return; } if (touch) return selectCart(b, n, has); insertCart(b, n, has); };   /* 12/03 手机：点卡带直接选中，不插卡 */
       // 拖进游戏机
       b.onpointerdown = e => { if (touch || e.target.classList.contains('del')) return; const r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let gh = null;
