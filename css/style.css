@@ -2581,3 +2581,9 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #rotateTip .rtGobs img{position:absolute;height:72px;image-rendering:pixelated}
 #rotateTip .rtWx{color:#7cf09a}
 .tenter span { white-space: nowrap; }
+/* 触屏横屏保留虚拟视口；暂停面板为内容保留实际高度。 */
+@media (pointer: coarse) and (orientation: landscape) {
+  #pause .cbox { height: calc(100dvh - 32px) !important; display: flex !important; flex-direction: column; overflow: hidden !important; }
+  #pause .cbody { flex: 1 1 0 !important; min-height: 0; }
+  #pause .chead, #pause .ctabs, #pause .cfoot { flex-shrink: 0; }
+}
