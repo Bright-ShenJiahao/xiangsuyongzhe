@@ -59,14 +59,14 @@
       const T = has && DATA.titles.find(t => t.id === I.title), best = I.best >= 99 ? '通关' : I.best ? '第' + I.best + '站' : '—';
       b.innerHTML = `<div class="cbody"><img src="art/ui2/save/${has ? 'cart_gold' : 'cart'}.png" alt="" draggable="false"><div class="lab">${has ? `<canvas class="av" data-h="${I.hero}" data-w="${I.weapon}"></canvas><b>${I.name.replace(/[<>&]/g, '')}</b><span>${T ? '「' + T.name + '」' : '无称号'}</span>` : '<span class="no">空存档</span>'}</div>${has && I.run ? '<i class="rled"></i>' : ''}</div><span class="tag">存档${n}${has ? `　💎${I.cry}　最远${best}` : ''}</span>${has && I.run ? `<span class="tag run">▶ 第${I.runSt}站 · 剩${I.runLife}命</span>` : ''}${has ? '<span class="del">删除</span>' : ''}`;
       if (has) b.querySelector('.del').onclick = e => { e.stopPropagation(); if (confirm(`删除存档 ${n}「${I.name}」？水晶、强化、称号都会清空，不能恢复。`)) { SLOT.wipe(n); slotPick(); } };
-      b.onclick = () => { if (b.dragged) { b.dragged = 0; return; } insertCart(b, n, has); };
+      b.onclick = () => { if (b.dragged) { b.dragged = 0; return; } if (touch) return selectCart(b, n, has); insertCart(b, n, has); };   /* 12/03 手机：点卡带直接选中，不插卡 */
       // 拖进游戏机
-      b.onpointerdown = e => { if (e.target.classList.contains('del')) return; const r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let gh = null;
+      b.onpointerdown = e => { if (touch || e.target.classList.contains('del')) return; const r = b.getBoundingClientRect(), sx = e.clientX, sy = e.clientY; let gh = null;
         const mv = ev => { const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!gh && Math.hypot(dx, dy) < 10) return; if (!gh) { gh = b.querySelector('.cbody').cloneNode(true); copyCv(b, gh); gh.className = 'cbody dragGhost'; const ri = b.querySelector('.cbody img').getBoundingClientRect(); Object.assign(gh.style, { left: ri.left + 'px', top: ri.top + 'px', width: ri.width + 'px', height: ri.height + 'px', overflow: 'hidden' }); gh.querySelector('img').style.cssText = 'width:100%;height:100%;display:block'; document.body.appendChild(gh); b.style.opacity = .35; } gh.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.max(-8, Math.min(8, dx / 20))}deg)`; };
         const up = ev => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up);removeEventListener('pointercancel',up); if (!gh) return; b.dragged = 1; gh.remove(); b.style.opacity = ''; const c = $('sCon').getBoundingClientRect(); if (ev.type!=='pointercancel'&&ev.clientX > c.left && ev.clientX < c.right && ev.clientY > c.top - 60 && ev.clientY < c.bottom) insertCart(b, n, has); };
         addEventListener('pointermove', mv); addEventListener('pointerup', up);addEventListener('pointercancel',up); };
       row.appendChild(b); }
-    overlay('slotScr', true);fitSlotInput(); if(!touch)setTimeout(() => $('sName').focus(), 80);
+    $('slotForm').classList.remove('gbOn');$('slotScr').classList.toggle('phSlot', !!touch);if(touch)mkGB();overlay('slotScr', true);fitSlotInput(); if(!touch)setTimeout(() => $('sName').focus(), 80);
     for (const c of row.querySelectorAll('canvas.av')) { const d = Math.min(3, devicePixelRatio || 1), S = Math.round(c.getBoundingClientRect().width * d) || 64; c.width = c.height = S; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
       try { const t = document.createElement('canvas'); t.width = t.height = 160; const tg = t.getContext('2d'); tg.imageSmoothingEnabled = false; SPR.drawHero(tg, 'idle', 0, 80, 150, false, 1, { w: c.dataset.w, c: c.dataset.h });   // 12/1 先画到大画布，按实际大小缩进卡带标签，不再被切掉
         const D = tg.getImageData(0, 0, 160, 160).data; let x0 = 160, y0 = 160, x1 = 0, y1 = 0; for (let y = 0; y < 160; y++) for (let x = 0; x < 160; x++) if (D[(y * 160 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -80,6 +80,14 @@
     setTimeout(() => { if(slotIns!==inserted||!$('slotScr').classList.contains('on'))return;cw.classList.add('on', 'bump'); try { SFX.play('pick'); } catch (e) {} setTimeout(() => cw.classList.remove('bump'), 160);
       const e = $('sErr'), named = !!$('sName').value.trim(); e.className = 'slotErr ok'; e.textContent = named ? `已插入存档 ${n}` : `已插入存档 ${n}，请输入${has ? '这个存档的' : '勇者的'}名字`; $('sOk').hidden = false; $('sHint').hidden = true; (named ? $('sOk') : $('sName')).focus(); try { $('sOk').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (er) {} }, 520); }   /* 12/03 保底：按钮仍在屏幕外时滚过去 */   // 11/24 插入后不自动进：点「开始游戏」/ Enter / 电源确认
   let goBusy = 0;
+  /* 12/03 手机存档：卡带点选 + 右侧像素掌机（绿屏开机、十字键、A 开始 / B 取消） */
+  function mkGB() { const f = $('slotForm'); if (f.querySelector('.gbPad')) return; const top = document.createElement('div'); top.className = 'gbTop'; top.id = 'gbTop'; f.prepend(top);
+    const pad = document.createElement('div'); pad.className = 'gbPad'; pad.innerHTML = '<i class="gbDpad"></i><span class="gbAB"><button class="gbB" type="button">B</button><button class="gbA" type="button">A</button></span>'; f.appendChild(pad);
+    pad.querySelector('.gbA').onclick = () => { if (slotIns) slotGo(); else { $('sErr').className = 'slotErr ok'; $('sErr').textContent = '先点一个存档'; } };
+    pad.querySelector('.gbB').onclick = () => slotPick(); }
+  function selectCart(b, n, has) { if (slotIns && slotIns.n === n) return; slotVersion++; slotIns = { n, has, b }; document.querySelectorAll('#slotRow .cart').forEach(x => x.classList.toggle('sel', x === b)); try { SFX.play('pick'); } catch (e) {}
+    const f = $('slotForm'); f.classList.remove('gbOn'); void f.offsetWidth; f.classList.add('gbOn'); const I = SLOT.info(n); $('gbTop').textContent = '▶ 存档' + n + (has ? ' · ' + I.name.replace(/[<>&]/g, '') : ' · 新的勇者');
+    const e = $('sErr'); e.className = 'slotErr ok'; e.textContent = has ? '输入这个存档的名字' : '给勇者起个名字'; $('sOk').hidden = true; $('sHint').hidden = true; }
   async function slotGo() { if (!slotIns || goBusy) return; const { n, has } = slotIns, name = $('sName').value.trim().replace(/[<>&"'`\\]/g, ''), pin = $('sPin').value.trim(), err = t => { goBusy=0; $('sErr').className = 'slotErr'; $('sErr').textContent = t; $('sName').focus(); };
     if (!name) return err('先输入勇者的名字');
     const version=slotVersion;goBusy=1;
