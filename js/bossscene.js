@@ -2,13 +2,15 @@
 window.BOSS_SCENE=function(A){
   const {G,MAP,K,YS,q}=A,id=({2:'gob_beacon',4:'gob_tamer',5:'gob_burner',7:'gob_riftpriest'})[G.st];
   if(!id)return null;
-  const origin=({2:[1095,95],4:[220,262],5:[1370,200],7:[826,245]})[G.st];
+  const origin=({2:[1095,95],4:[220,262],5:[1370,200],7:[1450,252]})[G.st];   /* 12/04 第 7 站：站在右侧够不着的树干上观战 */
+  const WATCH=G.st===7, TALK=['呵呵……再挣扎一会儿吧。','裂隙在歌唱……你听见了吗？','那些亡魂，是我的。','到祭坛中央来，勇者。'];
   const landing=({2:[1095,385],4:[350,360],5:[1250,390],7:[826,420]})[G.st];
-  const state={phase:'watch',time:0,next:5,peek:0,fire:0,z:null,lock:null,spirits:(MAP.spirits||[]).map(([x,y])=>({...A.walk(x*q,y*q),hold:0,free:false}))};
+  const state={phase:WATCH?'watch':'fight',talk:0,time:0,next:5,peek:0,fire:0,z:null,lock:null,spirits:(MAP.spirits||[]).map(([x,y])=>({...A.walk(x*q,y*q),hold:0,free:false}))};
   if(G.st===2){const c=G.cl.find(c=>Math.abs(c.x-1095*q)<q);if(c)c.dead=1;}
   const point=(p)=>A.walk(p[0]*q,p[1]*q),near=(p,r)=>Math.hypot(p.x-A.hero().x,(p.y-A.hero().y)*YS)<r*K;
   const sound=n=>{try{A.sound(n);}catch(e){}},impact=(n,p,r)=>A.esk()?.impact(n,p.x,p.y,{r});
-  function enter(o){if(o.type!==id||o.tier!=='mini'||state.phase!=='watch')return null;state.phase='jump';state.time=0;state.fall=G.st===7||(G.st===2&&G.tw[1]?.brk);const p=point(landing);state.land=p;if(G.st===2&&!state.fall)state.warningFire=true;if(G.st===4)for(const c of G.cages)if(!c.open){c.open=1;c.t=0;A.spawn('wolf_free',A.walk(c.x,c.y+28*q),'elite');}return p;}
+  function enter(o){if(o.type!==id||o.tier!=='mini')return null;if(!WATCH){if(G.st===4)for(const c of G.cages)if(!c.open){c.open=1;c.t=0;A.spawn('wolf_free',A.walk(c.x,c.y+28*q),'elite');}return null;}   /* 12/04 第 2/4/5 站不再观战，直接正常出场 */
+if(state.phase!=='watch')return null;state.phase='jump';state.time=0;state.fall=false;const p=point(landing);state.land=p;if(G.st===2&&!state.fall)state.warningFire=true;if(G.st===4)for(const c of G.cages)if(!c.open){c.open=1;c.t=0;A.spawn('wolf_free',A.walk(c.x,c.y+28*q),'elite');}return p;}
   function feature(z,k){if(z.type!==id)return;
     if(k==='half'){
       if(G.st===2){impact('horn_wave',z,100);sound('excl');for(const tower of G.tw)if(!tower.brk)for(let i=0;i<2;i++)A.spawn('gob_archer',A.walk(tower.x+(i?24:-24)*q,tower.y+140*q));}
@@ -20,7 +22,7 @@ window.BOSS_SCENE=function(A){
   }
   function tick(dt){state.time+=dt;state.peek=Math.max(0,state.peek-dt);const z=state.z=A.foes().find(z=>z.type===id&&!z.dead)||null;
     if(state.phase==='jump'&&z){state.phase='fight';impact('rock_hit',z,38);if(state.fall)impact('quake_ring',z,60);sound('pon');}
-    if(state.phase==='watch'&&!G.fe){state.next-=dt;if(state.next<=0){state.next=6+Math.random()*3;state.peek=2;
+    if(state.phase==='watch'&&!G.fe){state.next-=dt;if(state.next<=0){state.next=6+Math.random()*3;state.peek=2.6;state.talk=(state.talk+1)%TALK.length;if(G.st===7)impact('summon',{x:origin[0]*q,y:origin[1]*q},26);
       if(G.st===2&&!G.tw[1]?.brk){const src={type:id,T:DATA.enemies[id],x:origin[0]*q,y:origin[1]*q};A.esk()?.emit({k:'firearrow',x:src.x,y:src.y,a:Math.atan2((A.hero().y-src.y)*YS,A.hero().x-src.x),v:180*K/2,t:0,r:8,d:DATA.enemies[id].dmg*.6,life:1.5,o:src});}
       if(G.st===4){SFX.beep(1800,180,.09,'sawtooth',.05);SFX.mobHurt('wolf_free');impact('horn_wave',{x:origin[0]*q,y:origin[1]*q},45);}
       if(G.st===5){state.brazierBoost=true;for(const p of G.props.filter(p=>p.k==='brazier'))impact('fire_hit',p,28);}
@@ -38,8 +40,8 @@ window.BOSS_SCENE=function(A){
   function ring(ctx,x,y,r,u,col){for(let i=0;i<48;i++)if(i%4<2){const a=i*Math.PI/24;ctx.fillStyle=col;ctx.fillRect(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.6),Math.max(1,Math.round(2*u)),Math.max(1,Math.round(2*u)));}}
   function draw(ctx,X,Y,u,t){ctx.save();const watching=state.phase==='watch',jump=state.phase==='jump';
     if(watching||jump){const p=jump?Math.min(1,state.time/1.5):0,l=state.land||{x:origin[0]*q,y:origin[1]*q},x=origin[0]*q+(l.x-origin[0]*q)*p,y=origin[1]*q+(l.y-origin[1]*q)*p-(jump&&!state.fall?Math.sin(p*Math.PI)*80*q:0);
-      if(G.st===7){ctx.fillStyle='#665070';for(let i=0;i<5;i++)ctx.fillRect(Math.round(X(x)+(i-2)*10*u),Math.round(Y(y)+i%2*3*u),12*u,5*u);}
-      if(G.st!==4&&(G.st!==5||state.peek>0)||jump)SPR.draw(ctx,id,jump?'strike':'idle'+Math.floor(t*2)%2,0,X(x),Y(y),A.hero().x<x,u,{k:DATA.tiers.mini.size});
+            if(G.st!==4&&(G.st!==5||state.peek>0)||jump)SPR.draw(ctx,id,jump?'strike':state.peek>1.6?'windup':state.peek>1.2?'strike':'idle'+Math.floor(t*2)%2,0,X(x),Y(y),A.hero().x<x,u,{k:DATA.tiers.mini.size});
+      if(WATCH&&watching&&state.peek>0){const L=TALK[state.talk],fs=Math.round(8.5*u);ctx.font=fs+'px WenKai, Pix, serif';const w=ctx.measureText(L).width+12*u,bx=Math.round(Math.min(X(x)-w/2,ctx.canvas.width-w-6)),by=Math.round(Y(y)-92*u);ctx.fillStyle='rgba(20,12,28,.88)';ctx.fillRect(bx,by,w,fs+10*u);ctx.fillStyle='#c79cff';ctx.fillRect(bx,by+fs+10*u-2*u,w,2*u);ctx.fillStyle='#f3e8ff';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(L,bx+6*u,by+5*u);}
       if(jump)ring(ctx,X(l.x),Y(l.y),45*u,u,'#ff4d40');
     }
     if(state.warningFire){const tw=G.tw[1];if(tw&&!tw.brk)for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#ffb840':'#ef6026';ctx.fillRect(Math.round(X(tw.x)+(i-2)*5*u),Math.round(Y(95*q)-(10+Math.sin(t*9+i)*5)*u),4*u,12*u);}}
