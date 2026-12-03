@@ -2580,3 +2580,4 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 #rotateTip .rtGobs{position:absolute;left:0;right:0;bottom:0;height:40%;pointer-events:none;overflow:hidden}
 #rotateTip .rtGobs img{position:absolute;height:72px;image-rendering:pixelated}
 #rotateTip .rtWx{color:#7cf09a}
+.tenter span { white-space: nowrap; }
