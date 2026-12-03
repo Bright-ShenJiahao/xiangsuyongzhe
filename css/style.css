@@ -2707,3 +2707,16 @@ html, body { height: 100dvh; }
 #slotScr.phSlot .gbAB button:active { transform: translateY(3px); box-shadow: inset -3px -3px 0 #7a1a16; }
 #slotScr.phSlot .slotForm > .slotHint { display: none !important; }
 #slotScr.phSlot .slotForm > .slotErr { border-bottom: 4px solid #333 !important; padding-bottom: 8px; }
+/* 12/03 手机存档 v3：左窄列三行存档（删除在右上角），右侧掌机占大部分 */
+#slotScr.phSlot .slotBox { grid-template-columns: 36fr 62fr !important; grid-template-rows: auto 1fr !important; grid-template-areas: "t f" "r f" !important; }
+#slotScr.phSlot .slotRow { zoom: 1 !important; flex-direction: column !important; gap: 6px !important; width: 100%; margin: 0; }
+#slotScr.phSlot .cart { position: relative; display: grid !important; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; width: 100%; padding: 4px 28px 4px 4px; box-sizing: border-box; background: rgba(20,14,8,.7); border: 2px solid #6b4a2b; border-radius: 4px; text-align: left; }
+#slotScr.phSlot .cart .cbody { grid-row: 1 / 3; width: 64px !important; }
+#slotScr.phSlot .cart .cbody .lab { font-size: 9px; }
+#slotScr.phSlot .cart .tag { font-size: 12px !important; margin: 0 !important; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#slotScr.phSlot .cart.sel { transform: none; border-color: #ffd77a; box-shadow: 0 0 8px #ffd77a; filter: none; }
+#slotScr.phSlot .cart .del { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; font-size: 0 !important; background: #5a1a14; border: 1px solid #c86a50; border-radius: 3px; text-decoration: none; }
+#slotScr.phSlot .cart .del::after { content: '✕'; font-size: 13px; color: #ffb8a0; line-height: 20px; display: block; text-align: center; }
+#slotScr.phSlot .slotForm > label { font-size: 17px !important; padding: 8px 14px !important; }
+#slotScr.phSlot .slotForm input { font-size: 18px !important; padding: 9px 10px !important; }
+#slotScr.phSlot .gbTop { font-size: 15px !important; }
