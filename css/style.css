@@ -2600,5 +2600,5 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @media (pointer: coarse) {
   .ttop .btn.mini { font-size: 27px !important; padding: 3px 14px !important; }
   .ttop { gap: 14px !important; }
-  #tpanel .panel { zoom: 1.3; max-height: calc(92vh / 1.3) !important; }
+  #tpanel .panel { font-size: 115%; }
 }
