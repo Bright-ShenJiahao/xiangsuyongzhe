@@ -23,7 +23,7 @@
      纯战斗画面切回设备视口（轮盘、按钮保持手指大小）。电脑不受影响。 */
   const MENU = '#title.on, #prep.on, #slotScr.on, #levelup.on, #pause.on, #camp.on, #route.on, #confirm.on, #vict.on, #result.on, #tpanel.on, #wmap.on, #careerPicker, #careerReveal, #slotM.on, #chestReels, #endlessCards, .endlessReplace, .heroBoardOverlay, .ov.on';
   /* 12/03 手机横屏：每个打开的面板先取消高度限制量出自然尺寸，放不下就对这个面板单独 zoom 缩小（排版不变）；放得下不动 */
-  const PANELS = '#pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #slotScr > .slotBox, #prep .pnew, #careerPicker';
+  const PANELS = '#pause > .panel, #camp > .panel, #levelup > .panel, #route > .panel, #confirm > .panel, #result > .panel, #vict > .vbox, #prep .pnew, #careerPicker';
   function apply() {
     if (!touch || /[?&]novv/.test(location.search)) return;
     const W = innerWidth - 8, H = innerHeight - 8, land = W > H;
@@ -56,4 +56,12 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
     tip.classList.toggle('on', !closed && !standalone && !document.fullscreenElement && W > H && (H < full * .85 || /[?&]tip/.test(location.search)));
   };
   addEventListener('resize', upd); document.addEventListener('fullscreenchange', upd); setTimeout(upd, 300); upd();
+})();
+
+/* 12/03 键盘弹出不重排：记住没键盘时的可见高度 --vh；输入框聚焦期间不更新 */
+(() => {
+  const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+  const set = () => { if (!typing()) document.documentElement.style.setProperty('--vh', innerHeight + 'px'); };
+  addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300)); document.addEventListener('focusout', () => setTimeout(set, 400)); set();
+  document.addEventListener('focusin', e => { if (typing()) setTimeout(() => { try { scrollTo(0, 0); document.scrollingElement.scrollTop = 0; } catch (er) {} }, 300); });
 })();

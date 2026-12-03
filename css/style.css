@@ -2674,3 +2674,9 @@ html, body { height: 100dvh; }
   .slotForm .sbtn { font-size: 16px !important; padding: 8px !important; width: 100%; }
   .slotHint, .slotErr { font-size: 12px !important; }
 }
+/* 12/03 存档页：高度锁在没键盘时的可见高度，键盘弹出不重排；避开刘海；顶部不被裁 */
+@media (orientation: landscape) and (max-height: 600px), (orientation: landscape) and (pointer: coarse) {
+  #slotScr { align-items: flex-start !important; justify-content: center !important; overflow: hidden !important; }
+  #slotScr .slotBox { height: calc(var(--vh, 100dvh) - 8px) !important; max-height: none !important; margin-top: 4px; zoom: 1 !important; overflow: hidden !important; padding-left: calc(6px + env(safe-area-inset-left)) !important; padding-right: calc(6px + env(safe-area-inset-right)) !important; box-sizing: border-box; }
+  #slotScr .slotForm { margin-top: 30px !important; max-height: calc(var(--vh, 100dvh) - 50px); }
+}
