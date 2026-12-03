@@ -2803,3 +2803,11 @@ body.touch #feed div { font-size: 12px; padding: 2px 8px; }
 #introF { touch-action: none; overscroll-behavior: none; }
 html, body { overscroll-behavior: none; }
 body.touch, body.touch #game, body.touch canvas { touch-action: none; }
+/* 12/04 手机掌机缩小：整台在屏内，开始游戏不被切 */
+#slotScr.phSlot { position: fixed !important; inset: 0 !important; height: auto !important; }
+#slotScr.phSlot .slotBox { justify-content: center !important; padding: 8px !important; }
+#slotScr.phSlot .slotForm { width: min(52vw, 440px) !important; margin: 0 auto !important; padding: 8px 10px 10px !important; max-height: 92% !important; }
+#slotScr.phSlot .slotForm > label { font-size: 13px !important; padding: 3px 10px !important; gap: 2px !important; }
+#slotScr.phSlot .slotForm input { font-size: 16px !important; padding: 4px 8px !important; height: 30px; box-sizing: border-box; }
+#slotScr.phSlot .slotForm > .slotErr { font-size: 11px !important; min-height: 1.4em !important; padding: 2px 10px 4px !important; }
+#slotScr.phSlot .gbPad .gbA { height: 36px !important; font-size: 16px !important; }

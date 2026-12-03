@@ -70,6 +70,6 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
 /* 12/04 iOS Safari 无视 user-scalable=no：拦掉双指/双击缩放，避免画面被放大、只看到一角 */
 (() => {
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
-  let lastT = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastT < 320 && !e.target.closest?.('input,textarea')) e.preventDefault(); lastT = n; }, { passive: false });
+  let lastT = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastT < 320 && !e.target.closest?.('input,textarea,label,button,.slotForm')) e.preventDefault(); lastT = n; }, { passive: false });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();
