@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>转职殿堂（样板）</title>
+<style>
+@font-face{font-family:FCPix;src:url(../fonts/fusion-pixel-12.woff2) format('woff2')}
+@font-face{font-family:WenKai;src:url(../art/font/kai.woff2?v=20) format('woff2')}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#120c08;color:#f4e2b8;font-family:FCPix,WenKai,monospace;image-rendering:pixelated;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 30%,#3a2614 0,#120c08 70%)}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 18px;gap:10px}
+.top{display:flex;align-items:center;gap:14px}
+h1{margin:0;font-size:26px;color:#fcd800;letter-spacing:.2em;text-shadow:3px 3px 0 #3a1a06}
+.sub{font-size:13px;color:#c8a878}
+.close{margin-left:auto;width:36px;height:36px;border:8px solid transparent;border-image:url(../art/ui2/px/btn_red.png) 14 fill stretch;color:#fff;font:16px FCPix;cursor:pointer;background:none}
+.main{flex:1;display:grid;grid-template-columns:220px 1fr 300px;gap:12px;min-height:0}
+.panel{border:14px solid transparent;border-image:url(../art/ui2/px/panel.png) 16 fill stretch;padding:4px 8px;min-height:0;overflow:auto}
+.panel h3{margin:0 0 8px;font-size:15px;color:#fcd800;border-bottom:2px dashed #8a6a38;padding-bottom:4px;letter-spacing:.1em}
+.fam{display:flex;align-items:center;gap:10px;padding:6px;margin-bottom:4px;cursor:pointer;border:2px solid transparent}
+.fam img{width:44px;height:44px;object-fit:contain}
+.fam b{display:block;font-size:15px}.fam small{font-size:11px;color:#c8a878}
+.fam.on{border-color:#fcd800;background:#fcd80018}
+.fam.lock{opacity:.45;filter:grayscale(1)}
+.tree{display:flex;flex-direction:column;align-items:center}
+.one{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0 10px}
+.one img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 10px #fcd80088)}
+.one b{font-size:20px;color:#fcd800}.one span{font-size:12px;color:#c8a878;max-width:420px;text-align:center}
+.line{width:4px;height:16px;background:#8a6a38}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.job{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;border:8px solid transparent;border-image:url(../art/ui2/px/slot.png) 10 fill stretch;position:relative}
+.job img{width:56px;height:56px;object-fit:contain}
+.job b{font-size:13px}.job small{font-size:10px;color:#c8a878}
+.job.got{border-image:url(../art/ui2/px/slot_on.png) 10 fill stretch}
+.job.got::after{content:'已获得';position:absolute;top:-6px;right:-4px;font-size:10px;background:#3f8a52;color:#fff;padding:0 4px}
+.job.can::after{content:'可转职';position:absolute;top:-6px;right:-4px;font-size:10px;background:#b8862a;color:#fff;padding:0 4px;animation:blink 1s steps(2) infinite}
+.job.lock img{filter:brightness(0) opacity(.55)}.job.lock b{color:#7a6448}
+.job.sel{outline:3px solid #fcd800;outline-offset:2px}
+@keyframes blink{50%{opacity:.4}}
+.det{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.det .big{width:140px;height:140px;object-fit:contain;margin-top:6px}
+.det .nm{font-size:24px;color:#fcd800;letter-spacing:.1em}
+.det .tag{font-size:12px;color:#c8a878}
+.det .eff{font-size:14px;line-height:1.6;background:#0006;padding:8px 10px;border-left:3px solid #fcd800;text-align:left;width:100%}
+.req{width:100%;text-align:left;font-size:12px}.req div{padding:2px 0}.ok{color:#7cf09a}.no{color:#ff8a6a}
+.go{margin-top:auto;width:100%;height:48px;border:10px solid transparent;border-image:url(../art/ui2/px/btn_gold.png) 14 fill stretch;font:18px FCPix;color:#3a2408;cursor:pointer;background:none;letter-spacing:.2em}
+.go:disabled{border-image:url(../art/ui2/px/btn_off.png) 14 fill stretch;color:#8a7a60;cursor:default}
+#fx{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000c;z-index:9}
+#fx.on{display:flex}#fx img{width:200px;height:200px;object-fit:contain;animation:pop 1.2s ease-out}
+#fx b{font-size:34px;color:#fcd800;margin-top:10px;letter-spacing:.3em;animation:rise 1.2s ease-out}
+#fx i{font-style:normal;font-size:14px;color:#c8a878;margin-top:6px}
+#fx .rays{position:absolute;width:420px;height:420px;background:repeating-conic-gradient(#fcd80033 0 8deg,transparent 8deg 20deg);border-radius:50%;animation:spin 6s linear infinite}
+@keyframes pop{0%{transform:scale(.2);filter:brightness(4)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes rise{0%{opacity:0;transform:translateY(20px)}100%{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (orientation:portrait),(max-width:760px){
+ html,body{overflow:auto;height:auto}.wrap{position:static;min-height:100%}.main{display:flex;flex-direction:column;flex:none;min-height:auto}.panel{overflow:visible;flex:none;min-height:auto}.go{margin-top:8px}
+ .famlist{display:flex;overflow-x:auto;gap:4px}.fam{flex-direction:column;min-width:64px;gap:2px;text-align:center}.fam small{display:none}.fam img{width:36px;height:36px}.fam b{font-size:12px}
+ .grid{grid-template-columns:repeat(3,1fr)}.one img{width:72px;height:72px}
+ .det .big{width:90px;height:90px}.det{flex-direction:column}
+ h1{font-size:20px}
+}
+</style></head><body>
+<div class="wrap">
+ <div class="top"><h1>转职殿堂</h1><span class="sub">一系练到满熟练度即可一转；两系都一转后，可合成最终职业</span><button class="close" onclick="history.back()">✕</button></div>
+ <div class="main">
+  <div class="panel"><h3>武器系</h3><div class="famlist" id="fams"></div></div>
+  <div class="panel tree" id="tree"></div>
+  <div class="panel det" id="det"></div>
+ </div>
+</div>
+<div id="fx" onclick="this.classList.remove('on')"><div class="rays"></div><img id="fxImg" alt=""><b id="fxNm"></b><i>点击继续</i></div>
+<script>
+const W={sword:'剑',spear:'枪',bow:'弓',staff:'法杖',gun:'掌机',common:'百艺',tome:'圣典',scythe:'大镰刀'};
+const ORDER=['sword','spear','bow','staff','gun','common','tome','scythe'];
+/* 样板：假装玩家的进度 */
+const ONE=new Set(['sword','staff','bow']), GOT=new Set(['sword|staff']);
+let careers={},finals={},cur='sword',sel=null;
+const key=(a,b)=>[a,b].sort((x,y)=>ORDER.indexOf(x)-ORDER.indexOf(y)).join('|');
+const icon=k=>`../art/jobs/${k.replace('|','-')}.png`;
+fetch('../js/jobs.js').then(r=>r.text()).then(t=>{
+ const grab=n=>{const i=t.indexOf(n);let d=0,j=t.indexOf('{',i);const s=j;for(;j<t.length;j++){if(t[j]=='{')d++;else if(t[j]=='}'&&--d==0)break}return Function('return '+t.slice(s,j+1))()};
+ careers=grab('const careers');finals=grab('const finals');Object.assign(finals,grab('Object.assign(finals,'));render();});
+function render(){
+ fams.innerHTML=ORDER.map(w=>`<div class="fam ${w==cur?'on':''} ${ONE.has(w)?'':'lock'}" onclick="cur='${w}';sel=null;render()"><img src="${icon(w)}" alt=""><div><b>${W[w]}</b><small>${ONE.has(w)?careers[w][0]:'未一转'}</small></div></div>`).join('');
+ const c=careers[cur];
+ let h=`<div class="one"><img src="${icon(cur)}" alt=""><b>${c[0]}</b><span>一转 · ${c[1]}</span></div><div class="line"></div><h3>最终职业（${W[cur]} + 任一系）</h3><div class="grid">`;
+ for(const o of ORDER){const k=key(cur,o),f=finals[k];if(!f)continue;const st=GOT.has(k)?'got':(ONE.has(cur)&&ONE.has(o)?'can':'lock');
+  h+=`<div class="job ${st} ${sel==k?'sel':''}" onclick="sel='${k}';render()"><img src="${icon(k)}" alt=""><b>${st=='lock'?'？？？':f[0]}</b><small>${W[cur]} + ${W[o]}</small></div>`;}
+ tree.innerHTML=h+'</div>';
+ const k=sel||cur, isF=!!sel, f=isF?finals[k]:c, [a,b]=isF?k.split('|'):[cur];
+ const st=isF?(GOT.has(k)?'got':(ONE.has(a)&&ONE.has(b)?'can':'lock')):(ONE.has(cur)?'got':'lock');
+ const req=isF?[[ONE.has(a),`${W[a]}系 一转（${careers[a][0]}）`],[ONE.has(b),`${W[b]}系 一转（${careers[b][0]}）`],[true,'局内：两系技能书都练到满熟练']]:[[ONE.has(cur),`${W[cur]}系技能书练到满熟练`]];
+ det.innerHTML=`<h3 style="width:100%">${isF?'最终职业':'一转职业'}</h3><img class="big" src="${icon(k)}" alt="" style="${st=='lock'?'filter:brightness(0) opacity(.5)':''}"><div class="nm">${st=='lock'&&isF?'？？？':f[0]}</div><div class="tag">${isF?W[a]+' + '+W[b]:W[cur]+'系'}</div><div class="eff">${f[1]}</div><div class="req"><b>条件</b>${req.map(([ok,t])=>`<div class="${ok?'ok':'no'}">${ok?'✔':'✘'} ${t}</div>`).join('')}</div><button class="go" ${st=='can'?'':'disabled'} onclick="up('${k}')">${st=='got'?'已获得':st=='can'?'转 职':'未满足条件'}</button>`;
+}
+function up(k){GOT.add(k);fxImg.src=icon(k);fxNm.textContent=finals[k][0];fx.classList.add('on');render();}
+</script>
+</body></html>
