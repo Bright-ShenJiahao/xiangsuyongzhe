@@ -290,11 +290,18 @@
         b.onclick = e => { e.stopPropagation(); if (!arm) { arm = 1; b.textContent = '再点一次：永久丢弃'; b.classList.add('gold'); setTimeout(() => { if (b.isConnected) { arm = 0; b.textContent = '丢弃'; b.classList.remove('gold'); } }, 3000); return; } info.remove(); A[cs.i] = null; sel = null; B().recompute(); toast(`丢弃了 ${t.name}`); loadout(box); }; btns.appendChild(b); }
     }
   }
+  function careerCard(item){   /* 12/03 转职选择卡：深色卡 + 武器系色细描边；最终职业金边加星标 */
+    const r=R(),fin=item.kind==='final',fa=fin?[item.a.job.families[0],item.b.job.families[0]]:[JOBS.family(SK[item.a.id])],key=fin?JOBS.key(fa):fa[0],info=fin?JOBS.finals[key]:JOBS.careers[key];
+    const WN={sword:'剑',spear:'枪',bow:'弓',staff:'法杖',gun:'掌机',common:'百艺',tome:'圣典',scythe:'大镰刀'},books=fin?`${JOBS.name(item.a)} + ${JOBS.name(item.b)}`:`${SK[item.a.id].name} + ${SK[item.b.id].name}`;
+    return {fin,key,fa,name:info?.[0]||'',eff:info?.[1]||'',kind:fin?`最终职业 · ${fa.map(f=>WN[f]).join(' × ')}`:`一转 · ${WN[fa[0]]}系`,books,color:fin?'#ffd36a':careerColor({job:{families:fa}})};
+  }
   function chooseCareer(title, choices, apply) {
-    document.getElementById('careerPicker')?.remove(); const overlay = document.createElement('div'); overlay.id = 'careerPicker'; overlay.style.cssText = 'position:fixed;inset:0;z-index:150;background:#000b;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
-    const panel = document.createElement('div'); panel.className = 'panel box'; panel.style.cssText = 'max-width:540px;width:100%;max-height:85vh;overflow:auto;box-sizing:border-box'; const head = document.createElement('h3'); head.textContent = title; panel.appendChild(head);
-    for (const item of choices) { const b = document.createElement('button'); b.className = 'btn gold'; b.style.cssText = 'display:block;width:100%;min-height:44px;margin:8px 0;white-space:normal'; b.textContent = item.label; b.onclick = () => { if (apply(item) !== false) overlay.remove(); }; panel.appendChild(b); }
-    const cancel = document.createElement('button'); cancel.className = 'btn'; cancel.style.minHeight = '44px'; cancel.textContent = '取消'; cancel.onclick = () => overlay.remove(); panel.appendChild(cancel); overlay.appendChild(panel); document.body.appendChild(overlay);
+    document.getElementById('careerPicker')?.remove(); const overlay = document.createElement('div'); overlay.id = 'careerPicker';
+    overlay.innerHTML=`<h2>转 职</h2><div class="cpCards"></div><button class="cpCancel">取 消</button>`;const box=overlay.querySelector('.cpCards');
+    for (const item of choices) { const c=careerCard(item),d=document.createElement('div');d.className='cpCard'+(c.fin?' fin':'');d.style.setProperty('--k',c.color);
+      d.innerHTML=`<img src="art/jobs/${c.key.replace('|','-')}.png" alt=""><div class="cpK">${c.kind}</div><b>${c.name}</b><div class="cpBooks">${c.books}</div><div class="cpE">${c.eff}</div>`;
+      d.onclick = () => { if (apply(item) !== false) overlay.remove(); }; box.appendChild(d); }
+    overlay.querySelector('.cpCancel').onclick=()=>overlay.remove(); document.body.appendChild(overlay);
   }
   function careerChoices() {
     const r=R(), books=JOBS.books(r), finals=[];
@@ -319,9 +326,20 @@
     btn.onclick=()=>openCareer();if(btn.parentNode!==$('pHome').parentNode)$('pHome').parentNode.insertBefore(btn,$('pRe').nextSibling);
   }
   const careerColor=book=>book?.job?.final?'#ffd36a':({sword:'#83ed8a',spear:'#72d9ff',bow:'#e5edff',staff:'#ff8af2',gun:'#70f2ff',common:'#ffd46e',tome:'#ffe6a2',scythe:'#bb8bdf'})[book?.job?.families?.[0]]||'#fff';
-  function careerAnimation(book){
-    document.getElementById('careerReveal')?.remove();const color=careerColor(book),english=({sword:'WIND SWORDSMAN',spear:'SPEAR MASTER',bow:'MOONSTALKER',staff:'ELEMENTAL MAGE',gun:'ARCADE ACE',common:'GRAND ADVENTURER',tome:'APOSTLE OF LIGHT',scythe:'NECROMANCER'})[book.job.families[0]],frame=document.createElement('div');
-    const families=book.job.families,eng=book.job.final?families.map(f=>({sword:'WIND',spear:'SPEAR',bow:'MOON',staff:'ELEMENT',gun:'ARCADE',common:'ADVENTURE',tome:'LIGHT',scythe:'DEATH'})[f]).join(' × '):english;frame.id='careerReveal';frame.style.setProperty('--career-color',color);frame.innerHTML=`<div class="career-reveal-box"><div class="career-rune"></div><div class="career-pillar"></div><div class="career-hero"><span></span><i></i></div><div class="career-banner"><img class="careerRevealEmblem" src="art/jobs/${book.job.final?JOBS.key(book.job.families).replace('|','-'):book.job.families[0]}.png" alt=""><strong>${JOBS.name(book)}</strong><small>${eng}</small></div></div>`;const soldier=document.createElement('canvas'),raw=SPR.crop(SPR.heroSet(R().hero,'sword'),'idle',0);if(raw){soldier.width=raw.c.width*2;soldier.height=raw.c.height*2;soldier.getContext('2d').drawImage(raw.c,0,0,soldier.width,soldier.height);soldier.className='careerSoldier';frame.querySelector('.career-hero span').appendChild(soldier);}document.body.appendChild(frame);setTimeout(()=>frame.remove(),2200);
+  function careerAnimation(book){   /* 12/03 全屏转职演出：压暗 + 聚光 + 法阵光柱 + 纹章升起落下 + 勇者闪白 + 大字；点击跳过；不闪全屏不震屏 */
+    document.getElementById('careerReveal')?.remove();const fin=!!book.job.final,fa=book.job.families,color=fin?'#ffd36a':careerColor(book),key=fin?JOBS.key(fa).replace('|','-'):fa[0],info=fin?JOBS.finals[JOBS.key(fa)]:JOBS.careers[fa[0]];
+    const f=document.createElement('div');f.id='careerReveal';f.style.setProperty('--c',color);if(fin)f.classList.add('fin');
+    f.innerHTML=`<div class="crDim"></div><div class="crPillar"></div><div class="crRune"></div><div class="crHero"></div>${fin?`<img class="crEmb crL" src="art/jobs/${fa[0]}.png" alt=""><img class="crEmb crR" src="art/jobs/${fa[1]}.png" alt="">`:''}<img class="crEmb crMain" src="art/jobs/${key}.png" alt=""><div class="crTitle"><small>${fin?'最 终 职 业':'一 转'}</small><b>${JOBS.name(book)}</b><span>${info?.[1]||''}</span></div><div class="crSkip">点击任意处跳过</div>`;
+    try{const raw=SPR.crop(SPR.heroSet(R().hero,R().eq?.main?.w||R().weapon||'sword'),'idle',0)||SPR.crop(SPR.heroSet(R().hero,'sword'),'idle',0);if(raw){const cv=document.createElement('canvas');cv.width=raw.c.width;cv.height=raw.c.height;cv.getContext('2d').drawImage(raw.c,0,0);f.querySelector('.crHero').appendChild(cv);}}catch(e){}
+    const pz=document.getElementById('pause');pz?.classList.add('crHide');
+    const parts=n=>{for(let i=0;i<n;i++){const p=document.createElement('i');p.className='crP';f.appendChild(p);const a=Math.random()*6.28,d=60+Math.random()*150;p.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d*.6-40}px)`,opacity:0}],{duration:700+Math.random()*400,easing:'ease-out',fill:'forwards'});}};
+    const T=[],at=(ms,fn)=>T.push(setTimeout(fn,ms)),t0=fin?2300:1600;
+    const end=()=>{T.forEach(clearTimeout);f.remove();pz?.classList.remove('crHide');try{SFX.play('levelup');}catch(e){}};
+    f.onclick=end;document.body.appendChild(f);try{SFX.play('pick');}catch(e){}
+    at(30,()=>f.classList.add('s1'));
+    if(fin){at(500,()=>f.classList.add('s2'));at(1200,()=>{f.classList.add('s3');parts(50);});}else at(500,()=>f.classList.add('s3'));
+    at(t0,()=>f.classList.add('s4'));at(t0+300,()=>{f.classList.add('s5');parts(fin?70:40);});at(t0+450,()=>f.classList.add('s6'));
+    at(t0+2400,()=>f.classList.add('s7'));at(t0+3000,end);
   }
   function careerActions(cur, cs, btn, box) {
     const r = R(), raw = ARR0(r, cs)[cs.i];
