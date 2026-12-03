@@ -212,6 +212,14 @@ JOBS.combat = A => {
     const n=oath('mark_scythe')?2:1;
     for(const q of nearby(z,n,80))if(G().t-(q.infectedAt??-99)>=3){q.infectedAt=G().t;q.curseT=4;q.curseN=Math.max(1,q.curseN||0);if((R().eq?.main?.w || R().weapon)==='scythe'&&R().eq?.main?.t===3)extra(q,5,c.sk.id,'magic');}
   }
+  function pillarHit(sid,z,d) {
+    const main=R().eq?.main;
+    if(main?.t!==3||(main.w||R().weapon)!=='tome'||DATA.skills[sid]?.w!=='tome'||z.thiefP||z.propRef||z.envRef)return;
+    for(const q of nearby(z,99,80)) {
+      A.fx({tome:'pillar',skill:sid,x:q.x,y:q.y,r:13,t:0,T:.28,mini:true});
+      A.hurt(q,d*.4,H(),0,sid,{extra:true,jobExtra:true,dt:'magic'});
+    }
+  }
   function judgment(z,c){
     if(G().t-(z.judgmentPopAt??-99)>=.45){z.judgmentPopAt=G().t;A.num?.(z,'审判!','#ffe078');}
     const amount=6*(has('gun|tome')&&H().jobCombo>=10?1.5:1),radius=has('tome|tome')?38:0;
@@ -230,7 +238,7 @@ JOBS.combat = A => {
     const [n,t]=fields,max=kind==='break'&&has('sword|sword')||kind==='judgment'&&has('tome|tome')?5:3;
     if((z[n]||0)>=max-(kind==='judgment'?1:0)){z[n]=0;z[t]=0;if(kind==='judgment')judgment(z,c);else {fx(z);extra(z,6,c.sk.id,kind==='curse'?'magic':'phys',true);}}
     else {z[n]=(z[n]||0)+1;z[t]=kind==='imbalance'?Math.min(4.5,2.5+1.5*oath('mark_spear')):4;
-      if(R().eq?.main?.t===2&&c.S?.w===(R().eq?.main?.w || R().weapon))z[t]+=.5;
+      if(R().eq?.main?.t>=2&&c.S?.w===(R().eq?.main?.w || R().weapon))z[t]+=.5;
     }
     return true;
   }
@@ -263,6 +271,6 @@ JOBS.combat = A => {
     if(H().fx.riftEye&&G().t-(z.overloadAt??-99)>=3){const count=[z.breakT>0,z.preyT>0,z.imbalanceT>0,z.judgmentT>0,z.curseT>0,z.slowL>0,z.cc?.k==='freeze',z.burnT>0,z.bleedT>0,z.poisonVisualT>0].filter(Boolean).length;if(count>=3){z.overloadAt=G().t;extra(z,15,id,'magic');fx(z,'#b58aff');}}
     if((R().eq?.main?.w || R().weapon)==='gun'&&R().eq?.main?.t===3&&H().jobCombo>=10&&!c.release.legendShot){c.release.legendShot=true;shot(c,3,z,'shadow');}
   }
-  return { begin, hit, end, factor, tick, killed, spawned, damaged, range, displacement, mark, detonate, spread, summon, judgment };
+  return { begin, hit, end, factor, tick, killed, spawned, damaged, range, displacement, mark, detonate, spread, summon, judgment, pillarHit };
 
 };

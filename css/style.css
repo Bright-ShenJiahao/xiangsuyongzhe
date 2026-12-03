@@ -2477,3 +2477,22 @@ html body #pause .lor .bag { grid-template-columns: repeat(6, minmax(0, 1fr)) !i
 @media (max-height: 580px) and (orientation: landscape) { .slotBox { zoom: .56; } }
 /* 12/03 触屏：底部分批操作提示和露米娜传音重复、还压住轮盘和技能栏 → 触屏不显示 */
 @media (pointer: coarse) { #tip { display: none !important; } }
+
+/* 装备与勇者共用封顶提示；小屏保持可读并允许换行滚动。 */
+.statCap{color:#ffdc70!important;display:inline-block}
+.statCap .capNote,.overflowNote{display:inline-block;font-size:12px!important;line-height:1.5;margin-left:5px;white-space:normal;font-style:normal}
+.statCap .capNote{color:#ffdc70!important}
+.affOverflow,.affOverflow .overflowNote{color:#a6a6a6!important}
+.eqCaps{font-size:13px;line-height:1.65;margin-bottom:8px;overflow-wrap:anywhere}
+.eqDet,.eqTT{overflow-wrap:anywhere}
+.eqTT{max-height:calc(100dvh - 16px);overflow-y:auto}
+.eqDet i,.eqTT .g,.eqDet .aff{font-size:13px;line-height:1.6}
+.px-stats-grid>div{flex-wrap:wrap;gap:4px}
+.attr2 .statCap .capNote{display:block;margin-left:0}
+@media(max-width:600px){.attr2{zoom:1!important}.attr2 .stats.big{font-size:13px}.px-stats-grid>div b{white-space:normal}.eqAffRow{flex-wrap:wrap}.eqDet .eqCaps .statCap{white-space:normal}}
+
+#hud .hp.hpNudge{animation:hpNudge .15s linear}
+@keyframes hpNudge{0%,100%{translate:0 0}20%,60%{translate:-3px 0}40%,80%{translate:3px 0}}
+#deathSkip{position:fixed;z-index:25;left:50%;bottom:calc(28px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:5px 10px;background:rgba(0,0,0,.6);color:#eee1c6;font-size:14px;line-height:1.5;text-align:center;white-space:nowrap;pointer-events:none}
+#deathSkip[hidden]{display:none}
+.rFoot{flex-wrap:wrap;gap:10px}

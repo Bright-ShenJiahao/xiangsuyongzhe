@@ -43,7 +43,7 @@ window.TOME_SKILL_FX=(()=>{
     }
     g.restore();return true;
   }
-  function effect(g,o,x,y,u,ys){const id=o.tome;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3,fade=1-clamp(t/Math.max(T,.001),0,1);
+  function effect(g,o,x,y,u,ys){if(o.mini)u*=.5;const id=o.tome;if(!assets[id])return false;const cal=o.skill||id,t=o.t||0,T=o.T||.3,fade=1-clamp(t/Math.max(T,.001),0,1);
     if(id==='falling_sword')return scope(g,x,y-80*u*(1-clamp(t/T,0,1)),0,1,()=>PIXEL_FX_DRAW.trail(g,0,8*u,()=>art(g,id,t%.4,.4,2*u,2*u,u,cal)));
     if(id==='pillar'){
       const result=scope(g,x,y,0,1,()=>{const res=art(g,id,t,T,u,u,u,cal);if(cal==='h_sword'){g.save();g.scale(1,1/ys);PIXEL_FX_DRAW.ring(g,0,0,(o.r||26)*(.35+.6*Math.min(1,t/T)),u,'#ffe59a',.12,3);g.restore();}return res;});

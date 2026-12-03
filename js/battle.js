@@ -121,7 +121,7 @@
   let ENDLESS_RUN=null;
   function endlessMap(info){const m=info.endless?ENDLESS_ENV.map(info.endless):info.extra?EXTRA_STAGES.map(info.extra):DATA.maps.find(m=>m.id===info.id);G.st=info.station||1;MAP={...m,endless:true,props:[],cliff:[],towers:[],forges:[],cages:[],spirits:[],palace:false};MAPW=MAP.w||1672;MAPH=MAP.h||941;MIMG=new Image();MIMG.src=MAP.img;if(MAP.zone)MECH.setMap(MAP.zone,MAPW/1672,G.st);else MECH.off();initProps();NEWBOSS=null;G.barracks=null;G.xtal=null;G.palace=null;hero.x=(MAP.zone?.start?.[0]||835)*(MAPW/1672);hero.y=(MAP.zone?.start?.[1]||540)*(MAPW/1672);clampG(hero);fit();cam.snap=true;SPR.setGrade(MAP.grade);return MIMG.decode().catch(()=>{});}
   const endlessAPI=()=>({K,YS,currentMap:()=>MAP,walk:walkPt,clamp:o=>clampG(o),banner,weatherChanged:()=>{AMB.rain.length=0;AMB.snow.length=0;AMB.splash.length=0;},num:(z,txt,col)=>nums.push({x:z.x,y:z.y-44*K,txt,t:0,col}),particle:p=>parts.push(p),hurtHero:(d,z)=>{const shake=G.shake;damageHero.src=z;damageHero(d,z.T.dtype);G.shake=shake;},hurtFoe:(z,d)=>{if(z.dead)return;z.hp-=d;z.flash=.1;nums.push({x:z.x,y:z.y-40*K,v:Math.round(d),t:0,col:'#e8b980'});if(z.hp<=0)kill(z,true);},run:()=>RUN,g:()=>G,hero:()=>hero,foes:()=>foes,spawn,clear:()=>{foes.length=0;shots.length=0;warns.length=0;tele.length=0;ESK.reset();SK.reset();hero.cs=null;hero.sequence=null;},map:endlessMap,heal:healHero,recompute,say:toastMsg});
-  function start(o) {ENDLESS_RUN?.stop();ENDLESS_RUN=null;document.body.classList.toggle('endlessMode',o.build?.challenge?.mode==='endless'); if (cv) cv.classList.remove('dead'); if (G) { G.deadR = null; G.dust = 0; }
+  function start(o) {const dh=document.getElementById('deathSkip');if(dh)dh.hidden=true;ENDLESS_RUN?.stop();ENDLESS_RUN=null;document.body.classList.toggle('endlessMode',o.build?.challenge?.mode==='endless'); if (cv) cv.classList.remove('dead'); if (G) { G.deadR = null; G.dust = 0; }
     opt = o; CHALLENGE.activate(o.resume?.RUN||null); FXQUALITY.begin(); MAP = DATA.maps.find(m => m.id === (o.map || 'field')); SPR.setGrade(MAP.grade); MAPW = MAP.w || 1672; MAPH = MAP.h || 941; fit();
     MIMG = new Image(); MIMG.crossOrigin = 'anonymous'; MIMG.src = MAP.img;
     const b = o.build || { weapon: o.weapon || 'sword' }, A0 = {}; for (const a of DATA.attrs) A0[a.id] = DATA.attrBase + ML('a_' + a.id);   /* 11/25 局外属性点 */
@@ -141,6 +141,7 @@
     RUN.slots[0] = { id: (b.book1 && DATA.skills[b.book1]) ? b.book1 : (b.skill && DATA.skills[b.skill] && DATA.skills[b.skill].w === b.weapon) ? b.skill : (DATA.weapons[b.weapon]?.start || b.weapon), lv: 1, xp: 0 };   /* 起手技能书 */
     if (b.book2 && DATA.skills[b.book2] && ML('slot2') && b.book2 !== RUN.slots[0].id) RUN.slots[1] = { id: b.book2, lv: 1, xp: 0 };   /* 解锁了第 2 格就多带一本 */
     if (b.book3 && DATA.skills[b.book3] && ML('slot3') && b.book3 !== RUN.slots[0].id && b.book3 !== (RUN.slots[1]?.id || '')) RUN.slots[2] = { id: b.book3, lv: 1, xp: 0 };   /* 解锁了第 3 格就多带第三本 */
+    RUN.retryBuild = {...JSON.parse(JSON.stringify(b)),hero:RUN.hero,weapon:RUN.weapon,book1:RUN.slots[0].id};
     RUN.heat = RUN.challenge ? {} : HEATLS(); RUN.hpCut = .1 * (RUN.heat.life || 0); careerColorSync();   /* 世界地图难度热度（无需解锁即可生效） */
     recompute(); RUN.coins = DATA.econ.startCoin + (hero.fx.coin || 0) + 20 * ML('coin') + (RUN.challenge?0:(+localStorage.getItem('xsyz-bonusCoin') || 0)); if(!RUN.challenge)localStorage.removeItem('xsyz-bonusCoin'); /* 彩蛋铜钱：下一局开局带上，一次性 */ RUN.lives = 1; RUN.livesUsed = 0; RUN.reviveUsed = false; hero.lifeFlowT = 0;
     jobTraces.length = 0; foes = []; shots = []; enemyFx = []; enemySparkAt = -1; fx = FXQUALITY.list(80); parts = FXQUALITY.list(400,true); nums = []; tele = []; burns = FXQUALITY.list(40); pend = []; warns.length = 0;
@@ -222,7 +223,7 @@
     }
     hero.critP=Math.min(.35,hero.critP);hero.critM=Math.min(.35,hero.critM);hero.critMulP=Math.min(2.5,hero.critMulP);hero.critMulM=Math.min(2.5,hero.critMulM);
     {const F=ENCOUNTERS.fx(encAPI());m.dmg*=1+(F.dmg||0);m.area*=1+(F.area||0);hero.xpMul*=1+(F.xp||0);if(ENCOUNTERS.at(encAPI(),'phase'))hero.rollMax*=.5;}
-    m.spd = Math.min(1.3, m.spd);if(RUN.swiftAt?.chapter===(RUN.chapter||1)&&RUN.swiftAt.st===G.st){m.spd*=1.12;m.move*=1.10;} m.area = Math.min(1.25, m.area);
+    if(RUN.swiftAt?.chapter===(RUN.chapter||1)&&RUN.swiftAt.st===G.st){m.spd*=1.12;m.move*=1.10;} m.spd = Math.min(1.3, m.spd);m.move = Math.min(1.3, m.move); m.area = Math.min(1.25, m.area);
     return c;
   }
   const DROP_T = 1.0;   /* 11/25 落地动画：下落 1 秒 + 落地 PON!! */
@@ -239,7 +240,18 @@
     const portrait = innerHeight > innerWidth;
     return [portrait ? 76 : 86, portrait ? innerHeight - 134 : innerHeight - 84];
   }
+  function deathHint() {
+    let el=document.getElementById('deathSkip');
+    if(!el){el=document.createElement('div');el.id='deathSkip';el.hidden=true;document.body.appendChild(el);}
+    el.hidden=!(G&&hero.dead&&!G.over&&!G.paused&&(G.deadR||0)>=.4);
+    const text=isCoarse()?'点击屏幕跳过':'点击或按任意键跳过';if(el.textContent!==text)el.textContent=text;
+  }
+  function skipDeath(e) {
+    if(!G||!hero.dead||G.over||G.paused||(G.deadR||0)<.4)return;
+    G.loseT=0;e.preventDefault();e.stopImmediatePropagation();
+  }
   function bindInput() {
+    addEventListener('keydown',skipDeath,true);addEventListener('pointerdown',skipDeath,true);
     addEventListener('keydown', e => { if(e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;keys[e.code] = 1; if (!G || G.over) return; if (e.code === 'KeyE' && G.fe?.careerGlyph && CAMP?.careerReady?.() && SKUL(G.fe.careerGlyph,28)) { CAMP.openCareer?.(); e.preventDefault(); } if (e.code === 'Space') { roll(); e.preventDefault(); } if (!e.repeat&&(e.code === 'KeyP' || e.code === 'Escape')) UI.togglePause(); });
     addEventListener('keyup', e => { keys[e.code] = 0; });
     cv.addEventListener('pointerdown', e => {
@@ -287,7 +299,7 @@
     const full = hero.rollN >= hero.rollN0; if (full) hero.rollCd = hero.rollMax; hero.rollN--; hero.rollFull = full;   // 11/24 满格那一滚才触发身法效果
     const goods=RIFT_GOODS.state(riftAPI());if(goods.owned.includes('nitro'))goods.nitroUntil=G.t+2;
     if(ENCOUNTERS.at(encAPI(),'phase')){hero.x+=hero.rvx*110*K;hero.y+=hero.rvy*85*K;clampG(hero);cam.snap=true;}
-    hero.roll = .35; hero.inv = Math.max(hero.inv, .2); hero.rolling = 1; RUN.rolls = (RUN.rolls || 0) + 1; hero.pushed = new Set(); if (OB('fanji')) hero.afterRoll = 3;
+    hero.roll = .35; hero.inv = Math.max(hero.inv, .33); SFX.play('roll'); hero.rolling = 1; RUN.rolls = (RUN.rolls || 0) + 1; hero.pushed = new Set(); if (OB('fanji')) hero.afterRoll = 3;
     if (full) { if (OB('canying')) G.decoy={x:hero.x,y:hero.y,t:1.5};
       if (OB('erduan')) { hero.rShield = 1; nums.push({ x: hero.x, y: hero.y - 50 * K, txt: '护盾', t: 0, col: '#9fdcff' }); }
       if (OB('jinghua')) { if (ESK && ESK.cleanse) ESK.cleanse(); healHero(hero.maxHp * .01 * OB('jinghua')); fx.push({ k: 'ring', x: hero.x, y: hero.y, t: 0, T: .4, r: 34, col: '#bfffd0' }); }
@@ -335,7 +347,7 @@
   }
   // ---------- 怪身上的状态 ----------
   // 缓滞：每层减速 15%，最多 4 层，叠满冻结 1 秒；硬控（眩晕 / 定身 / 浮空 / 冻结）之后 3 秒内不再被硬控；精英时间减半，小头目和首领免疫
-  const markBonus = () => RUN.eq?.main?.t === 2 && hero.effectWeapon === (RUN.eq?.main?.w||RUN.weapon) ? .5 : 0;
+  const markBonus = () => RUN.eq?.main?.t >= 2 && hero.effectWeapon === (RUN.eq?.main?.w||RUN.weapon) ? .5 : 0;
   function status(z, o, d) {
     if (o.slowP) { z.slowP = Math.max(z.slowP || 0, o.slowP[0]); z.slowPT = Math.max(z.slowPT || 0, o.slowP[1]); }
     if(o.slow) {let count=o.slow+(OB('mark_staff')&&Math.random()<.2*OB('mark_staff')?1:0);
@@ -525,7 +537,7 @@
     if (hero.cyT > 0) { d *= 1 - .2 * OB('canying'); hero.cyT = 0; } /* 残影步：下一次受击减伤 */
     d *= dtype === 'magic' ? hero.mIn : hero.pIn;
     { const now = G.t; hero.hitBy = (hero.hitBy || []).filter(h => now - h.t < 1); const src = damageHero.src; if (src && !hero.hitBy.some(h => h.z === src)) hero.hitBy.push({ z: src, t: now }); d *= 1 + .25 * Math.max(0, hero.hitBy.length - 1); }   /* 被围加伤 */ if (hero.cyT > 0) { d *= 1 - .2 * OB('canying'); hero.cyT = 0; } d *= 1 + Math.max(-.3, ((hero.fx && hero.fx.take) || 0)-.08*OB('stone')); if(hero.sacredShield>0){const ab=Math.min(hero.sacredShield,d);hero.sacredShield-=ab;d-=ab;} if (hero.mShield > 0 && d > 0) { const ab = Math.min(hero.mShield, d); hero.mShield -= ab; d -= ab; nums.push({ x: hero.x, y: hero.y - 52 * K, txt: '护盾', t: 0, col: '#9fdcff' }); }
-    if(d<=0)return; if (JC && d > 0) JC.damaged(); hero.hp -= d; G.taken = (G.taken || 0) + d; hero.inv = .45; hero.hurtT = .25; if(enemySparkAt!==G.t){enemySparkAt=G.t;enemyPlay('hit_spark',hero.x,hero.y-20*K,{T:.2,followHero:true});} { const big = d >= hero.maxHp * .15; if (big) G.shake = Math.max(G.shake, .25); UI.FX.hit(big); } nums.push({ x: hero.x, y: hero.y - 44 * K, v: rd(d), t: 0, col: '#ff6a5a' });
+    if(d<=0)return; if (JC && d > 0) JC.damaged(); hero.hp -= d; G.taken = (G.taken || 0) + d; hero.inv = .45; hero.hurtT = .25; hero.hitFlash = .08; if(enemySparkAt!==G.t){enemySparkAt=G.t;enemyPlay('hit_spark',hero.x,hero.y-20*K,{T:.2,followHero:true});} { const big = d >= hero.maxHp * .15; if (big) G.shake = Math.max(G.shake, .25); UI.FX.hit(big); } nums.push({ x: hero.x, y: hero.y - 44 * K, v: rd(d), t: 0, col: '#ff6a5a' });
     if (hero.hp > 0 && hero.hp < hero.maxHp * .3 && ML('prayer') > 0 && !G.prayerUsed) {
       G.prayerUsed = true;
       const pct = ML('prayer') >= 2 ? .25 : .15, ph = healHero(hero.maxHp * pct);
@@ -555,7 +567,7 @@
       SFX.play('lv'); return;
     }
     if (hero.hp <= 0) { { const k = damageHero.src; G.killer = k && k.type; G.killerElite = !!(k && k.tier); }   /* 记下被谁打死 */
-      hero.hp = 0; hero.dead = true; hero.deadT = 0; G.loseT = 3.6; G.deadR = 0; G.shake = Math.max(G.shake, .45); { const skipDead = () => { if (!G || !hero.dead) return removeEventListener('pointerdown', skipDead); if (G.deadR > .4) { G.loseT = 0; removeEventListener('pointerdown', skipDead); } }; addEventListener('pointerdown', skipDead); } }   /* 12/03 刚倒下 0.4 秒内的误触不再让跳过失效 */
+      hero.hp = 0; hero.dead = true; hero.deadT = 0; G.loseT = 3.6; G.deadR = 0; G.shake = Math.max(G.shake, .45); }   /* 12/03 刚倒下 0.4 秒内的误触不再让跳过失效 */
   }
 
   // 杂兵：走到 reach 内抬手，抬手开始时锁定方向；出招时勇者在扇面（arc / r）里才挨打。弓手保持距离，锁方向后放箭（没有预警线）
@@ -676,7 +688,7 @@
       c.released = true; c.career.a = c.a;
       { const w = c.S.w; SFX.play(w === 'gun' ? 'arrow' : w === 'bow' ? 'arrow' : w === 'staff' ? 'magic' : 'swing'); if (w === 'sword' || w === 'spear') { G.kx = Math.cos(c.a) * 3; G.ky = Math.sin(c.a) * 2; } }   // 11/24 出招声 + 镜头后坐
       const swarmProf = (G.route === 'swarm' ? 1.3 : 1)*(ENCOUNTERS.fx(encAPI()).profPenaltyChapter===(RUN.chapter||1)?.8:1);
-      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === (RUN.eq?.main?.w || RUN.weapon) && RUN.eq?.main && RUN.eq.main.t === 1 ? 1.1 : 1) * (1 + ((hero.gx?.a?.prof) || 0)) * swarmProf); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
+      c.sk.xp = Math.min(DATA.prof[6], (c.sk.xp || 0) + (c.S.w === (RUN.eq?.main?.w || RUN.weapon) && RUN.eq?.main && RUN.eq.main.t >= 1 ? 1.1 : 1) * (1 + ((hero.gx?.a?.prof) || 0)) * swarmProf); if (profL(c.sk) > L) { nums.push({ x: hero.x, y: hero.y - 52 * K, txt: `${c.S.name} 熟练度 ${profL(c.sk)}/7`, t: 0, col: '#ffd86a' }); }
       G.profTick = (G.profTick || 0) + 1;
       if (G.profTick % 3 === 0) { /* 共享熟练度保底：防止短手技能被远程跳过而一直升不了级 */
         const shareGain = (1 + ((hero.gx?.a?.prof) || 0)) * swarmProf;
@@ -717,6 +729,7 @@
   const API = { K, YS, PI, projectileDrift:()=>ENDLESS_RUN?.env.drift()||0, now: () => G.t, qty: k => ML('qty_' + k), clamp: o => clampG(o), hero: () => hero, character: () => RUN.hero, foes: () => { const pt = propTargets().concat(ENDLESS_RUN?.env.targets()||[]), th = G && G.thief && G.thief.hurt <= 0 ? (TP.x = G.thief.x, TP.y = G.thief.y, [TP]) : []; return pt.length || th.length ? foes.concat(pt, th) : foes; }, ang, aimNow, face: faceTo, moveDir: () => moveDir(), spinFace: () => { hero.f = Math.floor(G.t * 12) % 2 ? 1 : -1; },
     hurt: (z, d, from, kb, sid, o) => hurt(z, d, from, kb, sid, o), fx: o => fx.push({...o,fxHero:RUN.hero}), tele: o => tele.push(Object.assign({ mine: true }, o)), shake: v => { G.shake = Math.max(G.shake, v); },
     mark: (kind,z,c) => {const result=JC.mark(kind,z,c?.career);if(c?.career)JC.hit(c.career,z,{});return result;}, detonate: (kind,z,c) => JC.detonate(kind,z,c?.career),
+    pillarHit: (sid,z,d) => JC.pillarHit(sid,z,d),
     summon: z=>JC.summon(z), drain: n=>{hero.hp=Math.max(1,hero.hp-n);},
     shield: (n,T)=>{hero.sacredShield=n;hero.sacredShieldT=T;},cleanse:()=>{ESK?.cleanse();hero.rootT=0;},
     heal: n => healSkill(n), healHero: n => healSkill(n),
@@ -779,7 +792,7 @@
     if(RUN.challenge?.mode==='endless'&&G.st>=DATA.stations.length)G.st=1;
     applyStationMap();recompute(); { const SL = (DATA.stationLines || {})[G.st]; const L = SL ? (RUN.hero === 'e' ? SL.e : SL.h) : (RUN.hero === 'e' ? ENTER_E : ENTER)[G.st]; G.enter = L ? { t0: G.t, line: L, lumina: SL && SL.p || '' } : null; }
     G.wi = -1; Object.assign(G, { firstArm: true, prayerUsed: false, wk: 0, wx: 0, wElite: 0, wMini: 0, drops: [], gi: [], gc: [], stT: 0, purseBreak: false, thief: null, cf: 0, maxCombo: 0, cleared: false, endT: null, timeout: false, forgeT: 0, stCoins0: RUN.coins || 0, stCry0: RUN.cry || 0, stBooks: 0 });
-    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = 2.2; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${!MAP.indoor && !wxOff() && G.wxRoll ? ' · ' + WXN[WX || G.wxRoll] : ''}`, 2); G.paused = false;ENCOUNTERS.stage(encAPI()); try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
+    if (G.st > 1 && (RUN.cryStn || 1) < G.st) { RUN.cryStn = G.st; addCrystal(2 + G.st, hero.x, hero.y); } saveRun(); nextPhase(); G.ready = G.st === 1 ? 2.2 : .9; hero.cs = null; hero.sequence = null; banner(G.W.boss ? '首领战！' : `第 ${G.st} 站 · ${MAP.name || ''}${!MAP.indoor && !wxOff() && G.wxRoll ? ' · ' + WXN[WX || G.wxRoll] : ''}`, 2); G.paused = false;ENCOUNTERS.stage(encAPI()); try { window.BGM && BGM.duck(false); BGM.battle && BGM.battle(G.st, !!(G.W && G.W.boss)); } catch (e) {}
   }
   function nextPhase() {
     if(RUN.challenge?.mode==='endless'&&G.waveOn){RUN.endlessWave=(RUN.endlessWave||0)+1;CHALLENGE.record(RUN,G,false);}
@@ -1437,7 +1450,7 @@
       for(const key of ['mistT','featherT','cloakT','oilT','sacredShieldT'])if(hero[key]>0)hero[key]-=dt;
       if(!(hero.sacredShieldT>0))hero.sacredShield=0;
       if (hero.shadowT > 0) hero.shadowT -= dt; if (G.decoy && (G.decoy.t -= dt) <= 0) G.decoy = null;
-      hero.inv -= dt; hero.hurtT -= dt; if (hero.reviveFlash > 0) hero.reviveFlash -= dt; if (hero.cyT > 0) hero.cyT -= dt; if (hero.afterRoll > 0) hero.afterRoll -= dt; if (hero.lzT > 0) hero.lzT -= dt;
+      hero.inv -= dt; hero.hurtT -= dt; if(hero.hitFlash>0)hero.hitFlash-=dt; if (hero.reviveFlash > 0) hero.reviveFlash -= dt; if (hero.cyT > 0) hero.cyT -= dt; if (hero.afterRoll > 0) hero.afterRoll -= dt; if (hero.lzT > 0) hero.lzT -= dt;
       if (ML('lifeflow') > 0 && G.waveOn && !G.fe && !G.paused) { hero.lifeFlowT = (hero.lifeFlowT || 0) + dt; if (hero.lifeFlowT >= 10) { hero.lifeFlowT -= 10; const lf = healHero(hero.maxHp * .01 * ML('lifeflow')); if (lf > 0) nums.push({ x: hero.x, y: hero.y - 52 * K, txt: '生命涌动 +' + Math.max(1, Math.round(lf)), t: 0, col: '#8ef5a8' }); } }
       hero.stillT = hero.moving ? 0 : (hero.stillT || 0) + dt; if (!G.fe) G.stT = (G.stT || 0) + dt;
       if (hero.rolling && hero.roll <= 0) { hero.rolling = 0;if(OB('youlong')&&hero.rollFull&&hero.pushed.size){const a=Math.atan2(hero.rvy,hero.rvx);fx.push({k:'line',x:hero.x,y:hero.y,a,L:65,w:45,t:0,T:.3,col:'#bfe8ff'});for(const z of foes)if(!z.dead&&!z.tier&&!z.T.boss&&dist(z,hero)<65)API.push(z,a,24);}
@@ -1514,7 +1527,7 @@
     PROGRESS.sync();
   }
   let BID = 0;   // 12/02 头目血条用的编号
-  function resObj(cont = 0, sellG = 0, sellB = 0) { return Object.assign({runId:RUN.rankRunId,usedDebug:!!(RUN.usedDebug||G.god),rankedEligible:!RUN.usedDebug&&!G.god&&!new URLSearchParams(location.search).has('debug'),chapter:RUN.chapter||1,health:Math.max(0,hero.hp), vs: vicStats() }, { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3).map(b=>b?{...b,rankLevel:profL(b),...(b.job?{job:{...b.job,children:b.job.children.map(c=>({...c,rankLevel:profL(c)}))}}:{})}:null), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.eq?.main?.w||RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }); }
+  function resObj(cont = 0, sellG = 0, sellB = 0) { return Object.assign({retryBuild:RUN.retryBuild,runId:RUN.rankRunId,usedDebug:!!(RUN.usedDebug||G.god),rankedEligible:!RUN.usedDebug&&!G.god&&!new URLSearchParams(location.search).has('debug'),chapter:RUN.chapter||1,health:Math.max(0,hero.hp), vs: vicStats() }, { snap: { hero: RUN.hero, slots: (RUN.slots || []).slice(0, RUN.open || 3).map(b=>b?{...b,rankLevel:profL(b),...(b.job?{job:{...b.job,children:b.job.children.map(c=>({...c,rankLevel:profL(c)}))}}:{})}:null), oath: RUN.oath || [], mv: RUN.mv || [], items: (RUN.gear || []).filter(x => x && x.kind === 'item'), coins: RUN.coins || 0, attrs: Object.fromEntries(Object.entries(RUN.attrs || {}).map(([k, v]) => [k, v + ((RUN.alloc || {})[k] || 0) + ((RUN.train || {})[k] || 0)])) }, cont, sellG, sellB, cry: RUN.cry || 0, newT: RUN.newT || [], win: G.over === 'win', kills: G.kills, time: G.t, lv: G.lv, weapon: RUN.eq?.main?.w||RUN.weapon, st: G.st, wi: G.wi, boss: !!(G.W && G.W.boss), dmg: RUN.dmgAll, killer: G.killer, killerElite: G.killerElite, stolen: G.stolen }); }
   function end() {
     if(ENDLESS_RUN){recordScore(false);const result={...resObj(),...ENDLESS_RUN.result(),challenge:RUN.challenge,cont:0,win:false};ENDLESS_RUN.stop();UI.result(result);return;}
     let cont = 0; if (G.over !== 'win') { const S = loadSave(), used = (RUN.livesUsed || 0) + 1, lives = RUN.lives || 1; if (S && used < lives) { S.RUN.livesUsed = used; S.RUN.lives = lives; try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} cont = lives - used; } }   // 11/24 续命：还有命就留着本站存档
@@ -1707,7 +1720,7 @@
         if ((RUN.lightShield || 0) > 0 || hero.lightShieldFlash > 0) { const fl = hero.lightShieldFlash > 0, r = (fl ? 24 + (1 - hero.lightShieldFlash / .45) * 6 : 21) * u; ctx.save(); ctx.strokeStyle = fl ? 'rgba(255,248,180,.95)' : 'rgba(255,232,140,.55)'; ctx.lineWidth = (fl ? 2.5 : 1.5) * u; ctx.beginPath(); ctx.ellipse(X(hero.x), Y(hero.y) - 14 * u, r, r * .88, 0, 0, PI * 2); ctx.stroke(); if (fl) { ctx.fillStyle = 'rgba(255,248,180,.28)'; ctx.fill(); } ctx.restore(); }   /* 光盾护环 */
         if (hero.reviveFlash > 0) { const p = 1 - hero.reviveFlash / .6, r = (18 + p * 32) * u; ctx.save(); ctx.strokeStyle = `rgba(255,244,170,${Math.max(0, 1 - p)})`; ctx.lineWidth = 2.5 * u; ctx.beginPath(); ctx.ellipse(X(hero.x), Y(hero.y) - 14 * u, r, r * .85, 0, 0, PI * 2); ctx.stroke(); ctx.restore(); }   /* 当场复活身上闪光 */
         const bob = G.drop && G.drop.t < DROP_T ? -(1 - Math.pow(G.drop.t / DROP_T, 2)) * (Y(hero.y) + 70 * u) : 0, lunge = st === 'strike' ? hero.f * (lg || 0) * u : st === 'hurt' ? -hero.f * 2 * u : 0;
-        SPR.drawHero(ctx, n, i, X(hero.x) + lunge, Y(hero.y) + bob, hero.f < 0, u, { white: hero.dead && (G.deadR || 0) < .14 ? 1 : hero.reviveFlash > 0 ? Math.min(1, hero.reviveFlash / .35) : hero.lightShieldFlash > 0 ? .5 : 0, w: heroW(), c: RUN.hero, careerColor:hero.jobColor });
+        SPR.drawHero(ctx, n, i, X(hero.x) + lunge, Y(hero.y) + bob, hero.f < 0, u, { white: hero.hitFlash > 0 ? 1 : hero.dead && (G.deadR || 0) < .14 ? 1 : hero.reviveFlash > 0 ? Math.min(1, hero.reviveFlash / .35) : hero.lightShieldFlash > 0 ? .5 : 0, w: heroW(), c: RUN.hero, careerColor:hero.jobColor });
       } else {
         if (o.z.hideT > 0) continue;
         const z = o.z, B = z.T.boss || z.T.ai === 'boss', [n0, st] = foeFrame(z), n = z.noShield && SPR.frame(z.type, 'n_' + n0) ? 'n_' + n0 : n0;
@@ -1800,6 +1813,7 @@
         ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = gk * .35; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.restore();
         const [n, i] = heroFrame(); SPR.drawHero(ctx, n, i, hx, Y(hero.y), hero.f < 0, u, { w: (RUN.slots[0] && DATA.skills[RUN.slots[0].id] && DATA.skills[RUN.slots[0].id].w) || HWPN[RUN.weapon] || 'sword', c: RUN.hero }); }
       if (r > 1.6) { const k = Math.min(1, (r - 1.6) / 1.6), Rr = Math.hypot(W, H) * (1 - k) ** 1.6 + 2; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.moveTo(hx + Rr, hy); ctx.arc(hx, hy, Rr, 0, Math.PI * 2); ctx.fill("evenodd"); ctx.restore(); } }
+    deathHint();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     atmos();
     if (G.drop) dropFx();
@@ -2142,7 +2156,7 @@
     foes: () => foes,   // 靶场测试用
     spawnDbg(t, tier) { const z = spawn(t, { x: hero.x + R(-160, 160) * K, y: hero.y + R(-60, 60) * K }, tier); clampG(z); return !!z; },   // 调试：在勇者旁边放一只
     pause(v) { if (G && !G.over) {G.paused = v; try { window.BGM && BGM.duck(!!v); } catch (e) {} if(v){for(const k in keys)keys[k]=0;joy.on=false;joy.id=null;}} }, get paused() { return !!(G && G.paused); }, active: () => !!G && !G.over,
-    stop() { ENDLESS_RUN?.stop();ENDLESS_RUN=null;document.body.classList.remove('endlessMode');G = null; CHALLENGE.activate(null); try { window.BGM && (BGM.duck(false), BGM.play(null, 400)); } catch (e) {} }, g: () => G, saveNow: () => G && saveRun(), loadSave, clearSave, addCrystal: n => G && addCrystal(n, hero.x, hero.y), healPct: f => { if (!G) return 0; const n = healHero(hero.maxHp * f); if (n > 0) nums.push({ x: hero.x, y: hero.y - 44 * K, txt: '+' + Math.round(n), t: 0, col: '#7dff9a' }); return n; },
+    stop() { const dh=document.getElementById('deathSkip');if(dh)dh.hidden=true;ENDLESS_RUN?.stop();ENDLESS_RUN=null;document.body.classList.remove('endlessMode');G = null; CHALLENGE.activate(null); try { window.BGM && (BGM.duck(false), BGM.play(null, 400)); } catch (e) {} }, g: () => G, saveNow: () => G && saveRun(), loadSave, clearSave, addCrystal: n => G && addCrystal(n, hero.x, hero.y), healPct: f => { if (!G) return 0; const n = healHero(hero.maxHp * f); if (n > 0) nums.push({ x: hero.x, y: hero.y - 44 * K, txt: '+' + Math.round(n), t: 0, col: '#7dff9a' }); return n; },
     run: () => RUN, recompute: () => G && recompute(), trainAll: () => trainAll(), nextWave: () => G && nextWave(), hero: () => hero, lv: () => G ? G.lv : 1, xpFrac: () => G ? Math.min(1, G.xp / need()) : 0, xpTxt: () => G ? `${Math.floor(G.xp)} / ${need()}` : '', st: () => G ? G.st : 1,
     skillInfo: sk => { if (sk.job) { const parts = JOBS.leaves(sk).map(x => BATTLE.skillInfo(x)); return { dmg: parts.reduce((n,x) => n+x.dmg,0), wu: parts.reduce((n,x) => n+x.wu,0), rc: parts.reduce((n,x) => n+x.rc,0), cd: parts.reduce((n,x) => n+x.cd,0), L: null, xp: sk.job.progress, next: sk.job.final ? null : JOBS.PROGRESS_MAX }; } const S = DATA.skills[sk.id], L = profL(sk), T = G ? skillT(S, sk) : { wu: S.wu, rc: S.rc }, nxt = DATA.prof[L] ? Math.max(1, Math.round(DATA.prof[L] * profFactor())) : null; return { dmg: G ? skillDmg(S, sk) : S.dmg, wu: T.wu, rc: T.rc, cd: T.wu + T.rc, L, xp: sk.xp || 0, next: nxt }; }, profL,
     merchantSpeech,riftAPI, debug: { summon(o = {}, n = 1) { for (let i = 0; i < n; i++) SK.summon({ x: hero.x + (40 + i * 30) * K, y: hero.y + (i % 2 ? 20 : -20) * K }, o); },   /* 12/03 调试：直接召唤骷髅 */ spawnBoss(type, dx = 170) { if (!DATA.enemies[type]) return null; return spawn(type, { x: hero.x + dx * K, y: hero.y }, DATA.enemies[type].boss ? null : 'mini'); },   /* 12/03 调试：直接刷首领（PV 录制用） */ endlessWave:()=>ENDLESS_RUN?.finish(),endlessMap:id=>ENDLESS_RUN?.debugMap(id),endlessWeather:k=>ENDLESS_RUN?.env.setWeather(k),endlessMechanism:()=>ENDLESS_RUN?.env.debugTrigger(),endlessEnvironment:()=>ENDLESS_RUN?.env.state,endlessMaps:()=>ENDLESS_RUN?.maps()||[],extra:k=>startExtraStage(k), finishExtra:win=>finishExtraStage(win), weather(w) { WX = w || ''; AMB.rain.length = 0; AMB.snow.length = 0; try { localStorage.setItem('xsyz-wx', WX); } catch (e) {} }, enemySkill(type,k) { if(!DATA.enemies[type])return false;const boss=DATA.enemies[type].newBoss||['gob_chief','gob_paladin','gob_king'].includes(type),z=spawn(type,{x:hero.x+100*K,y:hero.y},boss?'mini':'elite');if(!ESK.cast(z,k)){z.dead=true;return false;}return z; }, hurt(n){hero.inv=0;G.god=false;damageHero.src=null;damageHero(n);}, projectile() { const z=foes.find(z=>!z.dead); if(!z)return; shots.push({k:'arrow',from:z,x:hero.x+48*K,y:hero.y-12*K,gy:hero.y,vx:-120*K,vy:0,t:0,dmg:6,dtype:'phys'}); }, skill(id, level = 1) { if (!DATA.skills[id]) return false; RUN.slots.fill(null); RUN.slots[0] = { id,lv:level,xp:level>=7?DATA.prof[6]:0 }; RUN.si=0; hero.cs=null;hero.sequence=null;hero.gap=0;SK.reset();recompute();return true; }, cast(id, level=1) { if (!DATA.skills[id]) return false; const S=DATA.skills[id],sk={id,lv:level,xp:level>=7?DATA.prof[6]:0},book=sk,release={targets:new Set(),firstHit:false},career=JC.begin(book,sk,0,release,aimNow());return SK.cast({S,sk,L:level,d:S.dmg,bonus:0,a:aimNow(),sid:id,career}); }, rest(k) { if (G.fe) fieldRest(k); }, ev(id) { const f = G.fe; if (!f) return; RUN.evForce=id;RUN.evUsed = DATA.events.map(e => e.id).filter(x => x !== id); f.doors = []; fieldRest('event'); }, oath(id) { const ks = DATA.oathPool(RUN); CAMP.learn({ kind: 'oath', id: id || ks[Math.random() * ks.length | 0] }); }, tp(fx, fy) { hero.x = MAPW * fx; hero.y = MAPH * fy; cam.snap = true; }, book() { G.gi.push({ kind: 'book', x: hero.x + 30 * K, y: hero.y, t: 0 }, { kind: 'item', x: hero.x + 9 * K, y: hero.y, t: 0 }); }, coin() { for (let i = 0; i < 6; i++) G.gc.push({ x: hero.x + R(60, 120) * K, y: hero.y + R(-20, 20) * K, v: 2, t: 11, h: 0, vh: 0, vx: 0 }); },   /* 11/22 本波胜利：清场 + 算通关结算；本站胜利：直接当最后一波打完（结算后出路线卡） */

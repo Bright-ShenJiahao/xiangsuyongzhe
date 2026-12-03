@@ -637,7 +637,7 @@
   // ================= 11/23 交互动效 =================
   const FX = (() => { let gw = 100, gT = 0, cs = null, cShow = null, lastCombo = 0;
     function ghost(pc) { const g = $('hpGhost'); if (pc > gw || cs === null) { gw = pc; g.style.transition = 'none'; g.style.width = pc + '%'; cs = 0; return; } if (pc < gw - .01) { if (!gT) gT = setTimeout(() => { g.style.transition = 'width .5s ease-in'; g.style.width = pc + '%'; gw = pc; gT = 0; }, 400); } }
-    function hit(big) { const hp = $('hpBar').parentNode; hp.classList.add('flash'); setTimeout(() => hp.classList.remove('flash'), 70); if (big) { const v = $('hurtV'); v.classList.add('on'); setTimeout(() => v.classList.remove('on'), 60); } }
+    function hit(big) { const hp = $('hpBar').parentNode; hp.classList.remove('hpNudge'); void hp.offsetWidth; hp.classList.add('hpNudge'); setTimeout(() => hp.classList.remove('hpNudge'), 150); hp.classList.add('flash'); setTimeout(() => hp.classList.remove('flash'), 70); if (big) { const v = $('hurtV'); v.classList.add('on'); setTimeout(() => v.classList.remove('on'), 60); } }
     function coin(n) { if (cShow === null || n < cShow || n - cShow > 60) { cShow = n; $('coins').innerHTML = piH('coin', 1) + ' ' + n; return; } if (n === cShow || coin.t) return;
       coin.t = setInterval(() => { cShow++; const e = $('coins'); e.innerHTML = piH('coin', 1) + ' ' + cShow; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); if (cShow >= coin.to()) { clearInterval(coin.t); coin.t = 0; } }, 45); coin.to = () => n; }
     function combo(c) { if (lastCombo >= 5 && c === 0 && screen === 'battle') brk(lastCombo); lastCombo = c; }
@@ -953,17 +953,22 @@
       <div class="rCols"><div class="rBox"><h4>构筑详情</h4><div class="rRow"><small>技能</small><span id="rSk"></span></div><div class="rRow"><small>印记</small><span id="rOa"></span></div><div class="rRow"><small>身法</small><span id="rMv"></span></div><div class="rRow"><small>宝物</small><span id="rIt"></span></div><div class="rAt">${AT}</div><h4 class="rGrowH">成长</h4><div class="rGrow"><div class="rBar rLv"><span class="rGl">勇者 Lv${VS.lv}</span><i><em data-w="${Math.round((VS.xp || 0) * 100)}" style="width:0"></em></i></div>${(VS.sk || []).slice(0, 3).map(k => `<div class="rBar rSkG"><span class="rGl">${k.name}${k.L == null ? "" : " Lv" + k.L}</span><i><em data-w="${Math.round((k.p || 0) * 100)}" style="width:0"></em></i></div>`).join("")}</div></div>
         <div class="rBox"><h4>伤害统计</h4><div id="rDmg">${D.slice(0, 6).map(([k, v]) => `<div class="rBar"><span class="rIc" data-sk="${k}"></span><i><em data-w="${Math.max(2, Math.round(v / D[0][1] * 100))}" style="width:0"></em><span>${Math.round(v / tot * 100)}%</span></i><b>${fmt(v)}</b></div>`).join('') || '<p class="dim">这一局没有记录到伤害</p>'}</div><div class="rTot">总计 <b>${fmt(D.length ? tot : 0)}</b></div></div></div>
       <div class="rFoot"><div class="rGot"><small>本局收获</small><span>${(r.newT && r.newT.length ? r.newT.map(n => `新称号「${n}」`).join('、') : '') + (r.cry ? `${r.newT && r.newT.length ? '　' : ''}带回 ${r.cry} 水晶` : '') + (r.win && +(store.get('wins') || 0) <= 1 ? '　新解锁图鉴「哥布林皇帝」' : '') || '本局没有新收获'}</span></div>
-        <button class="btn gold" id="rAgain">${r.challenge ? '再次挑战' : r.onGo ? '继续' : '回到皇宫'}</button></div>`;
+        ${!r.win&&!r.onGo?'<button class="btn" id="rRetry">同配置再来</button>':''}<button class="btn gold" id="rAgain">${r.challenge ? '再次挑战' : r.onGo ? '继续' : '回到皇宫'}</button></div>`;
     const put = (id, arr, n) => { const el = $(id); for (let i = 0; i < n; i++) { const o = arr[i], c = document.createElement('span'); c.className = 'rSlot'; if (o) { const ic = o.kind === 'book' || (!o.kind && DATA.skills[o.id]) ? skIcon(o.id) : window.CAMP?.iconOf(o.kind ? o : { kind: 'oath', ...o }); if (ic) c.appendChild(ic); if (o.lv) c.insertAdjacentHTML('beforeend', `<b>${o.lv}</b>`); } el.appendChild(c); } };
     try { put('rSk', (S.slots || []).map(s => s && { ...s, kind: 'book' }), Math.max(3, (S.slots || []).length)); put('rOa', (S.oath || []).map(o => o && { kind: 'oath', ...o }), 4); put('rMv', (S.mv || []).map(o => o && { kind: 'oath', ...o }), 1); put('rIt', S.items || [], Math.max(1, (S.items || []).length)); } catch (e) {}
     for (const e of bx.querySelectorAll('.rIc')) e.appendChild(skIcon(e.dataset.sk));
     $('rAgain').onclick = () => { if (!$('result').classList.contains('on')) return; if (r.onGo) { overlay('result', false); r.onGo(); return; } again(); }; 
+    if($('rRetry'))$('rRetry').onclick=()=>{
+      if(!$('result').classList.contains('on'))return;
+      const b=JSON.parse(JSON.stringify(r.retryBuild||lastBuild||build()));
+      overlay('result',false);BATTLE.stop();BATTLE.clearSave();startBattle(b,true,true);
+    };
     overlay('result', true);LEADERBOARD.attach(r,bx);
     { /* 12/02 出场动画（胜负通用）：数字从 0 滚起来 → 伤害/成长条长出来 → 评级落下 → 胜利盖「通关」章+小号 / 失败低沉三音。点一下直接到最终结果 */
       let skip = false; const W = ms => new Promise(ok => setTimeout(ok, ms)), nums = [...bx.querySelectorAll('[data-n]')], bars = [...bx.querySelectorAll('em[data-w]')], rkEl = bx.querySelector('.rRank'), titleEl = bx.querySelector('#rTitle');
       bx.querySelectorAll('.rStamp').forEach(e => e.remove()); let stp = null; if (r.win && !r.challenge) { stp = document.createElement('div'); stp.className = 'rStamp'; stp.textContent = '通 关'; bx.appendChild(stp); }
       const fin = () => { if (skip) return; skip = true; nums.forEach(b => { b.textContent = (b.dataset.p || '') + fmt(+b.dataset.n); b.parentNode.classList.remove('rCnt'); }); bars.forEach(e => e.style.width = e.dataset.w + '%'); if (rkEl) { rkEl.classList.remove('rRankWait'); rkEl.classList.add('on'); } if (stp) stp.classList.add('on'); };
-      bx.onpointerdown = e => { try { SFX.unlock(); } catch (er) {} if (!e.target.closest('#rAgain')) fin(); };
+      bx.onpointerdown = e => { try { SFX.unlock(); } catch (er) {} if (!e.target.closest('#rAgain,#rRetry')) fin(); };
       (async () => { await W(220);
         const WIN = !!r.win, base = WIN ? 520 : 220, top = WIN ? 1560 : 520, stepMs = WIN ? 42 : 58;
         for (const b of nums) { if (skip) return; const n = +b.dataset.n, cell = b.parentNode, T = Math.min(WIN ? 950 : 1150, (WIN ? 340 : 440) + Math.log10(n + 1) * (WIN ? 200 : 240)), t0 = performance.now(); let lastT = 0; cell.classList.add('rCnt');

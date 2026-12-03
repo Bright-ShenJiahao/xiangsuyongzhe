@@ -500,9 +500,9 @@ window.DATA.calc = function (b) {
     dmg: 1 + .06 * A[type] + (fx.dmg || 0),
     spd: Math.min(1.3, 1 + .02 * A.agi + (fx.spd || 0)),
     area: Math.min(1.25, Math.max(.8, 1 + .02 * A.int + (fx.area || 0))),
-    move: 1 + (fx.move || 0),
-    critP: Math.min(.6, Math.max(0, .01 + .01 * A.agi + (fx.crit || 0) + (fx.critP || 0))), critM: Math.min(.6, Math.max(0, .01 + .01 * A.int + (fx.crit || 0) + (fx.critM || 0))),
-    critMulP: 1.5 + .02 * A.str + (fx.critMul || 0) + (fx.critMulP || 0), critMulM: 1.5 + .02 * A.int + (fx.critMul || 0) + (fx.critMulM || 0),
+    move: Math.min(1.3, 1 + (fx.move || 0)),
+    critP: Math.min(.35, Math.max(0, .01 + .01 * A.agi + (fx.crit || 0) + (fx.critP || 0))), critM: Math.min(.35, Math.max(0, .01 + .01 * A.int + (fx.crit || 0) + (fx.critM || 0))),
+    critMulP: Math.min(2.5, 1.5 + .02 * A.str + (fx.critMul || 0) + (fx.critMulP || 0)), critMulM: Math.min(2.5, 1.5 + .02 * A.int + (fx.critMul || 0) + (fx.critMulM || 0)),
     eva: Math.min(.25, Math.max(0, .005 * A.agi + (fx.eva || 0))),
     pdef: Math.max(0, 4 * A.end + A.str + (fx.pdef || 0)), mdef: Math.max(0, 4 * A.end + A.int + (fx.mdef || 0)),
     hp: Math.round((55 + 10 * A.con + (fx.hp || 0)) * (1 + (fx.hpMul || 0) + (ga.hpMul || 0))),
@@ -650,14 +650,14 @@ DATA.canEquipCommon = (slots, book, index) => DATA.commonMasters(slots.map((s,i)
     ['生命上限',[4,8,14],'hpMul'],['受击减伤',[2,4,7],'takeRed'],['对首领伤害',[5,10,18],'boss'],
     ['技能书熟练度',[6,12,20],'prof'],['经验获取',[4,8,14],'xp'],['异常与持续伤害',[6,12,20],'dot']);
   DATA.weaponTags = w => [...new Set(Object.values(DATA.skills).filter(s=>s.w===w).flatMap(s=>s.tags||[]))];
-  DATA.rollAffix = (r,used=new Set(),grade) => {
-    const choices=DATA.affixes.map((a,i)=>i).filter(i=>!used.has(i)&&(DATA.affixes[i][2]!=='tag'||DATA.weaponTags(r.weapon).length));
+  DATA.rollAffix = (r,used=new Set(),grade,isWeapon=!!r?.weapon) => {
+    const choices=DATA.affixes.map((a,i)=>i).filter(i=>!used.has(i)&&(DATA.affixes[i][2]!=='tag'||isWeapon&&DATA.weaponTags(r.weapon).length));
     const weighted=choices.flatMap(i=>Array(DATA.affixes[i][2]==='coin'?1:2).fill(i)); if(!weighted.length)return null;
     const i=weighted[Math.random()*weighted.length|0],tags=DATA.weaponTags(r.weapon);
     return [i,grade||((v)=>v<.5?1:v<.85?2:3)(Math.random()),DATA.affixes[i][2]==='tag'?tags[Math.random()*tags.length|0]:undefined].filter(x=>x!==undefined);
   };
   DATA.affixCount = t => t===1?(Math.random()<.5?1:0):t===2?1:2;
-  DATA.makeWeapon = (r,t) => {const w=typeof r==='string'?r:(r?.weapon||'sword');const aff=[];for(let i=0,n=DATA.affixCount(t);i<n;i++){const a=DATA.rollAffix({weapon:w},new Set(aff.map(x=>x[0])));if(a)aff.push(a);}return {k:'w',w,t,aff};};
+  DATA.makeWeapon = (r,t) => {const w=typeof r==='string'?r:(r?.weapon||'sword');const aff=[];for(let i=0,n=DATA.affixCount(t);i<n;i++){const a=DATA.rollAffix({weapon:w},new Set(aff.map(x=>x[0])),undefined,true);if(a)aff.push(a);}return {k:'w',w,t,aff};};
   /* 永久装备存档（皇宫兵器库购买、勇者属性穿脱强化、出发带入局内只读；新存档 6 格全空） */
   DATA.armoryPrice = { weapon: [60, 150, 600], armor: [40, 100, 400], stone: [10, 25, 60] };
   DATA.slotUnlock = { 2: 100, 3: 300 };
@@ -978,7 +978,7 @@ DATA.skills.frost_arrow.dt='phys';DATA.skills.rolling_pipe.dt='magic';
 })();
 
 /* Shared weapon detail text follows the actual equipped tier. */
-DATA.weaponEffect=(w,t)=>t===1?'本系熟练度 +10%':t===2?'本系施加的标记持续 +0.5秒':({sword:'引爆破绽时追加飞剑',spear:'位移结束追击附近敌人',bow:'击杀猎物时追加追踪箭',staff:'火焰反应爆炸半径 +30%',gun:'连击满10时追加一发数码弹',scythe:'传播诅咒时附加暗影伤害'}[w]||'本系伤害强化，无额外触发效果');
+DATA.weaponEffect=(w,t)=>[t>=1&&'本系熟练度 +10%',t>=2&&'本系施加的标记持续 +0.5秒',t>=3&&({sword:'引爆破绽时追加飞剑',spear:'位移结束追击附近敌人',bow:'击杀猎物时追加追踪箭',staff:'火焰反应爆炸半径 +30%',gun:'连击满10时追加一发数码弹',tome:'审判光柱命中时，对周围敌人追加一次小光柱（伤害为原光柱的 40%）',scythe:'传播诅咒时附加暗影伤害'}[w]||'本系伤害强化，无额外触发效果')].filter(Boolean).join('；');
 DATA.shopOathPool=r=>{const held=new Set((r.slots||[]).filter(Boolean).flatMap(b=>window.JOBS?JOBS.leaves(b):[b]).map(s=>DATA.skills[s.id]?.w));return DATA.oathPool(r).filter(id=>!/^mark_(sword|spear|bow|staff|gun|tome|scythe)$/.test(id)||held.has(DATA.oaths[id].w||id.slice(5)));};
 
 /* Four chapter-one guardians use existing packed art and the miniboss HUD. */

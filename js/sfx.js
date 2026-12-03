@@ -11,6 +11,7 @@
     let b = NB[key]; if (!b) { b = NB[key] = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); }
     const n = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); n.buffer = b; f.type = 'highpass'; f.frequency.value = hp; g.gain.value = vol * VOL; n.connect(f).connect(g).connect(a.destination); n.start(t); }
   const S = {
+    roll: () => noise(.13, .045, 1100),
     swing: () => noise(.12, .1, 2500), arrow: () => tone(900, 300, .08, 'triangle', .08), magic: () => { noise(.2, .12, 3000); tone(1200, 200, .2, 'sawtooth', .05); },
     hit: () => { noise(.08, .18, 600); tone(180, 60, .1, 'square', .08); }, crit: () => { noise(.12, .24, 400); tone(520, 120, .18, 'sawtooth', .1); },
     die: () => { noise(.18, .14, 300); tone(140, 40, .2, 'square', .07); }, hurt: () => { noise(.15, .2, 200); tone(220, 90, .2, 'square', .1); },

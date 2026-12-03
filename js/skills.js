@@ -30,7 +30,7 @@ window.SKILLS = (A) => {
   const inCircle = (z, c, r) => D2(z, c) < r + 6 * (z.k || 1);
   function inFan(z, c, a, r, half) { if (D2(z, c) > r + 6) return false; const b = A.ang(c, z), da = Math.abs(((b - a + PI * 3) % (PI * 2)) - PI); return da < half + .12; }
   function inLine(z, c, a, L, w) { const dx = (z.x - c.x) / K, dy = (z.y - c.y) * YS / K, al = dx * Math.cos(a) + dy * Math.sin(a), sd = Math.abs(-dx * Math.sin(a) + dy * Math.cos(a)); return al > -4 && al < L && sd < w / 2 + 6; }
-  const hitAll = (test, d, o = {}) => { let n = 0; for (const z of F()) if (test(z)) { const landed = A.hurt(z, d, o.from || H(), o.kb ?? 10, o.sid, o); if (landed === false) continue; if (o.on && !o.extra && (!active || !active.callbacks?.has(z))) { if (active) { active.callbacks ||= new Set(); active.callbacks.add(z); } o.on(z); } n++; } return n; };
+  const hitAll = (test, d, o = {}) => { let n = 0; for (const z of F()) if (test(z)) { const landed = A.hurt(z, d, o.from || H(), o.kb ?? 10, o.sid, o); if (landed === false) continue; if (landed && o.holyPillar && !o.extra) A.pillarHit?.(o.sid,z,d); if (o.on && !o.extra && (!active || !active.callbacks?.has(z))) { if (active) { active.callbacks ||= new Set(); active.callbacks.add(z); } o.on(z); } n++; } return n; };
   // 怪最密的地方：每只怪数一下身边 r 格内有几只，挑最多的（排除 skip 里的点附近）
   function dense(r = 30, maxD = 170, skip = []) {
     const fs = F(), h = H(); let best = null, bn = -1;
@@ -262,7 +262,7 @@ window.SKILLS = (A) => {
     wait(delay, () => {
       tomeFx(c,'pillar',{x:p.x,y:p.y,r:26*area(),t:0,T:.35});
       if(c.sid==='h_verdict')tomeFx(c,'verdict_burst',{x:p.x,y:p.y,r:26*area(),t:0,T:.3});
-      hitAll(z => inCircle(z,p,26*area()), damage, { sid:c.sid, kb:5, ...opts });
+      hitAll(z => inCircle(z,p,26*area()), damage, { sid:c.sid, kb:5, holyPillar:true, ...opts });
     });
   }
   Object.assign(C, {
@@ -286,7 +286,7 @@ window.SKILLS = (A) => {
         tomeFx(c,'telegraph',{x:q.x,y:q.y,r:rad,t:0,T:.15});
         wait(.15,()=>{
           tomeFx(c,'pillar',{x:q.x,y:q.y,r:rad,t:0,T:.35});
-          hitAll(z=>inCircle(z,q,rad),c.d,Object.assign({sid:c.sid,kb:5,on:z=>{if(c.L>=7){cappedHeal(c,.005);A.mark('slow',z,c,1.2);}}},grp?{hitGroup:grp}:{}));
+          hitAll(z=>inCircle(z,q,rad),c.d,Object.assign({sid:c.sid,kb:5,holyPillar:true,on:z=>{if(c.L>=7){cappedHeal(c,.005);A.mark('slow',z,c,1.2);}}},grp?{hitGroup:grp}:{}));
         });
       };
       strike(pt);
