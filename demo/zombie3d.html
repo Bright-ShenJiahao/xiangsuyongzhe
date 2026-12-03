@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>丧尸试玩 · 3D 像素版</title>
+<title>丧尸试玩 · 3D 郊区傍晚</title>
 <style>
 @font-face{font-family:FCPix;src:url(../fonts/fusion-pixel-12.woff2) format('woff2');}
 html,body{margin:0;height:100%;background:#0a0a0c;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:FCPix,monospace;color:#f0e0c0}
@@ -32,8 +32,8 @@ body.touch .tb{display:flex}
 <button class="tb" id="bSw" style="right:14px;top:42%">换枪</button>
 <button class="tb" id="bRl" style="right:14px;top:calc(42% + 72px)">装弹</button>
 <button class="tb" id="bDs" style="right:86px;top:calc(42% + 36px)">闪身</button>
-<div id="ov"><h1>封锁区 · 3D 像素版</h1>
-<p>夜里的南港。活下去，坚持得越久越好。<br>
+<div id="ov"><h1>封锁区 · 郊区傍晚</h1>
+<p>傍晚的南港郊区。活下去，坚持得越久越好。<br>
 电脑：WASD 移动，鼠标瞄准、按住左键开火，空格闪身，1/2/3 或滚轮换枪，R 装弹<br>
 手机：左半屏拖动移动，右半屏拖向哪边就往哪边开火，「闪身」按钮翻滚<br>街上散落着弹药箱，走过去就能捡<br>
 瞄个大概方向就行，靠近的丧尸会自动修正命中</p>
@@ -48,7 +48,7 @@ const TOUCH=matchMedia('(pointer: coarse)').matches;if(TOUCH)document.body.class
 const PXS=2;let camK=1;
 const cv=$('c'),renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const scene=new THREE.Scene();scene.background=new THREE.Color('#141820');scene.fog=new THREE.Fog('#141820',55,110);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#3a3226');scene.fog=new THREE.Fog('#4a3e30',60,120);   /* 12/03 傍晚 */
 const camera=new THREE.PerspectiveCamera(40,1,1,200);
 function fit(){renderer.setSize(Math.ceil(innerWidth/PXS),Math.ceil(innerHeight/PXS),false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camK=camera.aspect<1.4?Math.pow(1.4/camera.aspect,.75):1;}
 addEventListener('resize',fit);fit();
@@ -71,19 +71,22 @@ function buildWorld(){
   if(world)scene.remove(world);world=new THREE.Group();scene.add(world);
   tile=new Uint8Array(MW*MH);solid=new Uint8Array(MW*MH);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)tile[y*MW+x]=(x%BLOCK<RW||y%BLOCK<RW)?ROAD:WALK;
-  const builds=[],trees=[],cars=[],walls=[],lamps=[],conts=[];
+  const builds=[],trees=[],cars=[],walls=[],lamps=[],conts=[],bwalls=[];
   for(let by=0;by<MH/BLOCK;by++)for(let bx=0;bx<MW/BLOCK;bx++){const x0=bx*BLOCK+RW,y0=by*BLOCK+RW,w=BLOCK-RW;
-    const center=bx===2&&by===2,park=!center&&Math.random()<.2;
+    const center=bx===2&&by===2,park=!center&&Math.random()<.3;
     if(center){ // 中央广场：一圈矮石墙 + 篝火
       for(let k=1;k<w-1;k++){if(Math.abs(k-w/2)<2)continue;walls.push([x0+k,y0+1],[x0+k,y0+w-2]);walls.push([x0+1,y0+k],[x0+w-2,y0+k]);}
       continue;}
-    if(park){for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=GRASS;for(let i=0;i<6;i++)trees.push([RI(x0+2,x0+w-3),RI(y0+2,y0+w-3)]);continue;}
+    if(park){for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=GRASS;for(let i=0;i<9;i++)trees.push([RI(x0+2,x0+w-3),RI(y0+2,y0+w-3),Math.random()<.6?1:0]);continue;}
     /* 12/03 开阔小镇：空地货柜区、小房子之间留空，楼以 1~3 层为主 */
     if(Math.random()<.3){for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=DIRT;
       for(let i=0;i<RI(2,4);i++){const horiz=Math.random()<.5,cw=horiz?5:2,ch=horiz?2:5,cx=RI(x0+1,x0+w-1-cw),cy=RI(y0+1,y0+w-1-ch);let ok=true;for(let y=cy-1;y<cy+ch+1;y++)for(let x=cx-1;x<cx+cw+1;x++)if(solid[y*MW+x])ok=false;if(ok)conts.push([cx,cy,cw,ch]);}
       continue;}
-    const n=RI(2,4);for(let i=0;i<n;i++){for(let t=0;t<12;t++){const bw=RI(3,6),bd=RI(3,5),bx2=RI(x0+1,x0+w-1-bw),by2=RI(y0+1,y0+w-1-bd);
-        if(builds.some(([a,b,c,d])=>bx2<c+2&&bx2+bw>a-2&&by2<d+2&&by2+bd>b-2))continue;builds.push([bx2,by2,bx2+bw,by2+bd]);break;}}
+    for(let y=y0+1;y<y0+w-1;y++)for(let x=x0+1;x<x0+w-1;x++)tile[y*MW+x]=GRASS;   /* 郊区：房子立在草坪上 */
+    if(Math.random()<.45){const gap=RI(x0+4,x0+w-6);for(let x=x0+1;x<x0+w-1;x++)if(x<gap||x>gap+2)bwalls.push([x,y0+w-2]);}   /* 院子前的矮砖墙，中间留门 */
+    for(let i=0;i<RI(2,5);i++)trees.push([RI(x0+1,x0+w-2),RI(y0+1,y0+w-3),1]);
+    const n=RI(1,3);for(let i=0;i<n;i++){for(let t=0;t<12;t++){const bw=RI(3,6),bd=RI(3,5),bx2=RI(x0+1,x0+w-1-bw),by2=RI(y0+1,y0+w-1-bd);
+        if(builds.some(([a,b,c,d])=>bx2<c+2&&bx2+bw>a-2&&by2<d+2&&by2+bd>b-2)||trees.some(([tx,ty])=>tx>=bx2-1&&tx<=bx2+bw&&ty>=by2-1&&ty<=by2+bd)||bwalls.some(([wx,wy])=>wx>=bx2&&wx<bx2+bw&&wy>=by2&&wy<by2+bd))continue;builds.push([bx2,by2,bx2+bw,by2+bd]);break;}}
     if(Math.random()<.5)trees.push([x0+RI(1,w-2),y0+w-2]);
     if(Math.random()<.7)lamps.push([x0,y0+RI(2,w-3)]);
   }
@@ -92,7 +95,7 @@ function buildWorld(){
   // 地面贴图：一格 8 像素
   const GT=8,ground=tex(MW*GT,MH*GT,(g)=>{for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tile[y*MW+x],X=x*GT,Y=y*GT;
       if(t===ROAD){fr(g,X,Y,GT,GT,'#34343a');if(Math.random()<.2)fr(g,X+RI(0,6),Y+RI(0,6),1,1,'#3e3e44');}
-      else if(t===GRASS){fr(g,X,Y,GT,GT,'#3e5a32');fr(g,X+RI(0,6),Y+RI(0,6),1,2,'#4e6e3c');}
+      else if(t===GRASS){fr(g,X,Y,GT,GT,PICK(['#4a6234','#4e6838','#466030']));fr(g,X+RI(0,6),Y+RI(0,6),1,2,'#5e7a40');if(Math.random()<.06)fr(g,X+RI(1,6),Y+RI(1,6),1,1,PICK(['#e8c040','#d86030','#f0e0d0']));}
       else if(t===DIRT){fr(g,X,Y,GT,GT,'#5a4c3c');if(Math.random()<.4)fr(g,X+RI(0,6),Y+RI(0,6),2,1,'#4a3e30');}
       else{fr(g,X,Y,GT,GT,'#7a746e');fr(g,X,Y+GT-1,GT,1,'#6a645e');fr(g,X+GT-1,Y,1,GT,'#6a645e');if((x+y)%2)fr(g,X+1,Y+1,GT-2,GT-2,'#807a72');}}
     for(let k=0;k<MW/BLOCK;k++){const c=(k*BLOCK+RW/2)*GT;g.fillStyle='#b89830';for(let p=0;p<MW*GT;p+=12){g.fillRect(p,c-1,6,1);g.fillRect(c-1,p,1,6);}
@@ -103,7 +106,7 @@ function buildWorld(){
   // 楼房
   bldMeshes=[];
   const palettes=[['#a89888',.2],['#8a9298',.15],['#b0a08a',.25],['#9a8478',.1]];
-  for(const [a,b,c,d] of builds){const w=c-a,dep=d-b,land=Math.random()<.07,h=land?RI(5,6):PICK([2,2,3,3,4]),pal=PICK(palettes),gable=!land&&Math.random()<.7&&w<=8;
+  for(const [a,b,c,d] of builds){const w=c-a,dep=d-b,land=Math.random()<.04,h=land?4:PICK([2,2,2,3]),pal=PICK(palettes),gable=!land&&Math.random()<.85&&w<=8;
     for(let y=b;y<d;y++)for(let x=a;x<c;x++){tile[y*MW+x]=BLD;solid[y*MW+x]=1;}
     const wt=Math.random()<.3?brickTex(PICK(['#8a4a3a','#7a5040'])):wallTex(pal[0],pal[1]);
     const mk=(rx,ry)=>{const t=wt.clone();t.needsUpdate=true;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t,transparent:true});};
@@ -125,9 +128,13 @@ function buildWorld(){
   // 货柜
   for(const [x,y,w,h] of conts){for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)solid[yy*MW+xx]=1;const col=PICK(['#8a3a2a','#2a5a8a','#3a6a3a','#a8782a']),ct=tex(16,16,(g)=>{fr(g,0,0,16,16,col);for(let i=1;i<16;i+=3)fr(g,i,0,1,16,'rgba(0,0,0,.3)');fr(g,0,0,16,1,'rgba(255,255,255,.2)');},true);ct.repeat.set(Math.max(w,h),1.5);
     const m=new THREE.Mesh(new THREE.BoxGeometry(w-.1,1.6,h-.1),new THREE.MeshLambertMaterial({map:ct}));m.position.set(x+w/2,.8,y+h/2);m.castShadow=m.receiveShadow=true;world.add(m);}
+  // 院墙（砖）
+  const bwM=new THREE.MeshLambertMaterial({map:(()=>{const t=brickTex('#8a4a36');return t;})()}),capM=new THREE.MeshLambertMaterial({color:'#b8a890'});
+  for(const [x,y] of bwalls){if(solid[y*MW+x])continue;solid[y*MW+x]=1;const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,.6),bwM);m.position.set(x+.5,.5,y+.5);m.castShadow=m.receiveShadow=true;world.add(m);const c=new THREE.Mesh(new THREE.BoxGeometry(1,.12,.7),capM);c.position.set(x+.5,1.06,y+.5);world.add(c);}
   // 树
   const trunkM=new THREE.MeshLambertMaterial({color:'#5a3a20'}),leafM=[new THREE.MeshLambertMaterial({color:'#2e5a2a',flatShading:true}),new THREE.MeshLambertMaterial({color:'#3e7034',flatShading:true})];
-  for(const [x,y] of trees){solid[y*MW+x]=1;const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.2,5),trunkM);t.position.set(x+.5,.6,y+.5);t.castShadow=true;world.add(t);
+  const pineM=[new THREE.MeshLambertMaterial({color:'#2a4a2e',flatShading:true}),new THREE.MeshLambertMaterial({color:'#345a34',flatShading:true})];
+  for(const [x,y,pine] of trees){if(tile[y*MW+x]===BLD)continue;solid[y*MW+x]=1;if(pine){const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.8,5),trunkM);t.position.set(x+.5,.4,y+.5);t.castShadow=true;world.add(t);const hh=R(2.2,3.2);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.1-k*.28,hh*.45,7),PICK(pineM));c.position.set(x+.5,.8+k*hh*.24+hh*.2,y+.5);c.castShadow=true;world.add(c);}continue;}const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,1.2,5),trunkM);t.position.set(x+.5,.6,y+.5);t.castShadow=true;world.add(t);
     const l=new THREE.Mesh(new THREE.IcosahedronGeometry(R(.9,1.2),0),PICK(leafM));l.position.set(x+.5,1.8,y+.5);l.castShadow=true;world.add(l);}
   // 废车
   for(const [x,y,w,h] of cars){const col=PICK(['#8a3030','#30508a','#c0a040','#506a50','#777']),burnt=Math.random()<.35,bm=new THREE.MeshLambertMaterial({color:burnt?'#2a2624':col});
@@ -145,9 +152,9 @@ const hitWall=(x,z,r)=>solidAt(x-r,z-r)||solidAt(x+r,z-r)||solidAt(x-r,z+r)||sol
 function moveBody(o,dx,dz){if(!hitWall(o.x+dx,o.z,o.r))o.x+=dx;if(!hitWall(o.x,o.z+dz,o.r))o.z+=dz;}
 
 /* ============ 灯光：夜晚 + 暖色路灯 + 篝火 + 枪口火光 ============ */
-scene.add(new THREE.HemisphereLight('#6a7aa0','#2a2018',.9));
-const moon=new THREE.DirectionalLight('#a8b8e0',1.1);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-34,right:34,top:34,bottom:-34,near:1,far:80});scene.add(moon,moon.target);
-const LAMPS=[0,1,2,3].map(()=>{const l=new THREE.PointLight('#ffc070',9,10,1.6);scene.add(l);return l;});
+scene.add(new THREE.HemisphereLight('#b8b0a0','#3a3020',1.1));
+const moon=new THREE.DirectionalLight('#ffcf90',2.6);   /* 低角度夕阳：影子拉得很长 */moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-42,right:42,top:42,bottom:-42,near:1,far:80});scene.add(moon,moon.target);
+const LAMPS=[0,1].map(()=>{const l=new THREE.PointLight('#ffc070',3,8,1.6);scene.add(l);return l;});
 const fire=new THREE.PointLight('#ff8a30',14,12,1.4);scene.add(fire);
 const muzzle=new THREE.PointLight('#ffe090',0,8,1.5);scene.add(muzzle);
 
@@ -280,7 +287,7 @@ function drop(k,z,life=20){const m=new THREE.Sprite(new THREE.SpriteMaterial({ma
 function over(){running=false;const ov=$('ov');ov.classList.remove('hide');ov.querySelector('h1').textContent='你倒下了';
   ov.querySelector('p').innerHTML=`坚持了 ${S.t/60|0}:${(S.t%60|0).toString().padStart(2,'0')}　击倒 ${P.kills} 只丧尸　撑到第 ${S.wave} 波`;ov.querySelector('button').textContent='再来一局';}
 
-const camOff=new THREE.Vector3(0,26,16)   /* 12/03 镜头拉远拉高，看到的范围更大 */,look=new THREE.Vector3();
+const camOff=new THREE.Vector3(0,30,15)   /* 12/03 镜头拉远拉高，看到的范围更大 */,look=new THREE.Vector3();
 function draw(dt){
   // 角色贴片
   const face=Math.cos(P.aim)<0?-1:1;if(P.hurtT>0)P.hurtT-=dt;P.anT=(P.anT||0)+dt;
@@ -301,9 +308,9 @@ function draw(dt){
   // 镜头：跟着主角，往瞄准方向探一点
   look.set(P.x+Math.cos(P.aim)*1.5,0,P.z+Math.sin(P.aim)*1.2);const sh=S.shake;S.shake*=.85;
   camera.position.lerp(tmpV.copy(look).addScaledVector(camOff,camK).add(new THREE.Vector3(R(-sh,sh),R(-sh,sh),0)),Math.min(1,dt*6));camera.lookAt(camera.position.x,0,camera.position.z-camOff.z*camK);
-  moon.position.set(P.x-12,25,P.z+8);moon.target.position.set(P.x,0,P.z);
+  moon.position.set(P.x-30,11,P.z-14);moon.target.position.set(P.x,0,P.z);
   // 最近的 4 盏路灯点亮
-  lampSpots.sort((a,b)=>(a.x-P.x)**2+(a.z-P.z)**2-((b.x-P.x)**2+(b.z-P.z)**2));LAMPS.forEach((l,i)=>{const s=lampSpots[i];if(s){l.position.copy(s);l.intensity=9;}else l.intensity=0;});
+  lampSpots.sort((a,b)=>(a.x-P.x)**2+(a.z-P.z)**2-((b.x-P.x)**2+(b.z-P.z)**2));LAMPS.forEach((l,i)=>{const s=lampSpots[i];if(s){l.position.copy(s);l.intensity=3;}else l.intensity=0;});
   fire.intensity=12+Math.sin(S.t*17)*2+Math.sin(S.t*7.3)*2;fireSprite.material.map=fireSprite.userData.fs[(S.t*10|0)%3];muzzle.intensity*=.6;if(flashS.visible&&(flashS.userData.t-=dt)<=0)flashS.visible=false;
   // 挡住主角的楼变半透明
   for(const b of bldMeshes){const hide=P.x>b.a-.5&&P.x<b.c+.5&&P.z<b.b+.3&&P.z>b.b-b.h*.8;const o=hide?.35:1;for(const p of b.parts){const ms=Array.isArray(p.material)?p.material:[p.material];for(const mt of ms)mt.opacity+= (o-mt.opacity)*.25;}}
