@@ -66,3 +66,10 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
   addEventListener('resize', set); addEventListener('orientationchange', () => setTimeout(set, 300)); document.addEventListener('focusout', () => setTimeout(set, 400)); set();
   document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) { try { scrollTo(0, 0); } catch (er) {} } }, 300));   /* 12/03 打字时不再强行滚动（会和 iOS 抢着滚、上下晃），收起键盘后再归位 */
 })();
+
+/* 12/04 iOS Safari 无视 user-scalable=no：拦掉双指/双击缩放，避免画面被放大、只看到一角 */
+(() => {
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  let lastT = 0; document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastT < 320 && !e.target.closest?.('input,textarea')) e.preventDefault(); lastT = n; }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+})();

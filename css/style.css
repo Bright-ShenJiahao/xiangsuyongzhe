@@ -2802,3 +2802,4 @@ body.touch #feed { bottom: auto !important; top: calc(64px + env(safe-area-inset
 body.touch #feed div { font-size: 12px; padding: 2px 8px; }
 #introF { touch-action: none; overscroll-behavior: none; }
 html, body { overscroll-behavior: none; }
+body.touch, body.touch #game, body.touch canvas { touch-action: none; }
