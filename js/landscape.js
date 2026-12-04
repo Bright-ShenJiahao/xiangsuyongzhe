@@ -76,3 +76,5 @@ window.visualViewport?.addEventListener('resize', () => dispatchEvent(new Event(
 
 /* 12/04 B站 App 里右上角有 B站自己的按钮（游戏手柄/分享/关闭）、左上角有关注头像：整个 HUD 往下让出一条 */
 if (/(^|\.)bilibili\.com$/i.test(location.hostname)) document.documentElement.classList.add('bili');
+/* 12/04 B站 App 里直接请求横屏 + 沉浸全屏（Toy SDK） */
+if (/(^|\.)bilibili\.com$/i.test(location.hostname)) { const s = document.createElement('script'); s.src = '//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js'; s.onload = async () => { try { if (window.toy && await toy.isSupport('setContainerMode')) toy.setContainerMode({ orientation: 'landscape', immersive: true }); } catch (e) {} }; document.head.append(s); }
