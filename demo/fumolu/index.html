@@ -460,8 +460,7 @@ function frame(){
       if(m.dead&&N16){ctx.globalAlpha=Math.max(0,1-(m.dt-6)/2);drawChar(m.key,12+Math.min(3,(m.dt/.12)|0),m.sd,m.sf,x,y,ctx.globalAlpha,sc);ctx.globalAlpha=1;continue;}
       if(m.dead){const k=m.dt<0.15?0:m.dt<0.35?1:2;ctx.globalAlpha=Math.max(0,1-(m.dt-6)/2);drawDead(m.key,k,x,y,m.sf,sc);ctx.globalAlpha=1;ctx.filter='none';continue;}
       let fr=N16&&m.state==='hit'?11:(m.state==='wind'||m.state==='charge'||m.state==='slam')?8+Math.min(2,(((m.state==='wind'?.4:.26)-Math.max(0,m.st))/.12)|0):m.state==='walk'?2+((m.fr|0)%6):((t+m.x)|0)%2;
-      if(fr===8&&m.key==='yb_li'&&m.sd===2)fr=9; // 力士朝下第 8 帧没画棍子，跳过
-      ctx.filter=m.flash>0?'brightness(0) invert(1)':(TINT[m.tp]||'none');drawChar(m.key,fr,(m.key==='yb_li'&&m.sd===0&&fr<2)?1:m.sd,m.sf,x,y,1,sc);ctx.filter='none'; // 力士朝右待机用朝右下的帧（侧面两腿重叠）
+      ctx.filter=m.flash>0?'brightness(0) invert(1)':(TINT[m.tp]||'none');drawChar(m.key,fr,m.sd,m.sf,x,y,1,sc);ctx.filter='none';
       if(m.state==='stun'){ctx.fillStyle='#ff6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('破绽',x,y-(boss?128:84));}
       if(!boss&&m.state!=='sleep'){const w=Math.max(16,Math.round(m.r*1.7)),yy=y-h2(m)-7;
         ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(x-w/2-1,yy-1,w+2,5);

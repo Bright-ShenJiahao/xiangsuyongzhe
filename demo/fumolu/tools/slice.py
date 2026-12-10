@@ -89,19 +89,28 @@ def _merge(r,gap=10):
         if o and a-o[-1][1]<=gap:o[-1]=(o[-1][0],b)
         else:o.append((a,b))
     return o
-def slice16(src,key,target_h,split_x=3350,outdir='sprites/kg',NF=16):
+def _cols(band,minw=40):
+    # 按列投影找帧；宽度 <minw 的碎块（脱手的剑尖、箭）并进最近的帧
+    C=_merge(runs(band.any(0)),3)
+    while True:
+        i=next((j for j,(a,b) in enumerate(C) if b-a<minw),None)
+        if i is None or len(C)<2:return C
+        a,b=C[i];j=1 if i==0 else i-1 if i==len(C)-1 or a-C[i-1][1]<C[i+1][0]-b else i+1
+        x,y=C[j];C[j]=(min(a,x),max(b,y));C.pop(i)
+def slice16(src,key,target_h,split_x=3350,outdir='sprites/kg',NF=16,cuts=None):
     a=np.array(Image.open(src).convert('RGB'));ai=a.astype(int)
     k0=magenta_fg(ai)                           # 定位用原始 mask
     k=ndimage.binary_erosion(k0,np.ones((3,3)))  # 抠边用腐蚀 mask
     A=np.dstack([a,(k*255).astype(np.uint8)])
     L=k0[:,:split_x]
-    ROW=_merge(runs(L.any(1)),6);assert len(ROW)==5,(key,'行数',ROW)
+    ROW=[(cuts[i],cuts[i+1]-1) for i in range(5)] if cuts else _merge(runs(L.any(1)),6)
+    assert len(ROW)==5,(key,'行数',ROW)
     # 尺寸参考：朝下行待机帧 0
-    y0,y1=ROW[2];C=_merge(runs(L[y0:y1+1].any(0)));ys,_=np.where(L[y0:y1+1,C[0][0]:C[0][1]+1]);SC=target_h/(ys.max()-ys.min()+1)
+    y0,y1=ROW[2];C=_cols(L[y0:y1+1]);ys,_=np.where(L[y0:y1+1,C[0][0]:C[0][1]+1]);SC=target_h/(ys.max()-ys.min()+1)
     d=os.path.join(outdir,key);shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
     meta={}
     for r in range(5):
-        y0,y1=ROW[r];band=L[y0:y1+1];C=_merge(runs(band.any(0)))
+        y0,y1=ROW[r];band=L[y0:y1+1];C=_cols(band)
         assert len(C)==NF,(key,r,len(C))
         bots=[np.where(band[:,C[c][0]:C[c][1]+1])[0].max() for c in range(8)];base=float(np.median(bots))
         rm=[]
