@@ -19,7 +19,7 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 <script src="sprites/hero_full.js"></script>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
-const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=84;           // 格子像素、地图格数、人物缩放
+const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=72;           // 格子像素、地图格数、人物缩放
 const DEBUG=/[?&]debug/.test(location.search);
 let ZOOM=0.75;try{const z=parseFloat(localStorage.getItem('dgZoom'));if(z>=0.4&&z<=1.4)ZOOM=z;}catch(e){}
 let W,H,UW,UH;function rs(){UW=Math.min(innerWidth,1280);UH=Math.round(UW*innerHeight/innerWidth);W=cv.width=Math.round(UW/ZOOM);H=cv.height=Math.round(UH/ZOOM);}rs();addEventListener('resize',rs);
@@ -27,9 +27,13 @@ function setZoom(z){ZOOM=Math.max(0.4,Math.min(1.4,z));try{localStorage.setItem(
 // ---------- 素材 ----------
 const DIRS=['E','SE','S','NE','N'],IMG={};
 const TILES=[];
-function loadTiles(){return Promise.all([...Array(12)].map((_,i)=>new Promise(r=>{
-  const im=new Image();im.onload=()=>{TILES[i]=im;r();};im.onerror=()=>r();im.src='sprites/tiles/f'+i+'.png';})))
-  .then(()=>{const ok=TILES.filter(Boolean);if(ok.length>=6){FV.length=0;for(const t of ok)FV.push(t);}});}
+const WALLS=[];
+function img(src,arr,i){return new Promise(r=>{const im=new Image();im.onload=()=>{arr[i]=im;r();};im.onerror=()=>r();im.src=src;});}
+function loadTiles(){return Promise.all([
+    ...[...Array(12)].map((_,i)=>img('sprites/tiles/f'+i+'.png',TILES,i)),
+    ...[...Array(6)].map((_,i)=>img('sprites/walls/w'+i+'.png',WALLS,i))])
+  .then(()=>{const a=TILES.filter(Boolean);if(a.length>=6){FV.length=0;for(const t of a)FV.push(t);}
+             const b=WALLS.filter(Boolean);if(b.length>=3){WV.length=0;for(const t of b)WV.push(t);}});}
 function load(key,dir){ // key like p_arc
   const F=FULL['kg/'+key];const names=[];
   for(const d of DIRS)for(let i=0;i<11;i++)names.push(d+i);for(let i=0;i<3;i++)names.push('d'+i);
@@ -333,7 +337,7 @@ function frame(){
   for(const m of mons)Q.push({k:(m.x+m.y)/TS,m});Q.push({k:(hero.x+hero.y)/TS,h:1});if(chest)Q.push({k:(chest.x+chest.y)/TS,c:1});
   Q.sort((p,q)=>p.k-q.k);
   for(const e of Q){
-    if(e.w){const [i,j,cx,cy]=e.w;ctx.drawImage(WV[(hsh(i,j,5)*6)|0],cx+ox-TW/2,cy+oy-TH/2-WH);}
+    if(e.w){const [i,j,cx,cy]=e.w;ctx.drawImage(WV[(hsh(i,j,5)*WV.length)|0],cx+ox-TW/2,cy+oy-TH/2-WH);}
     else if(e.p){drawProp(e.p,sx(e.p.x,e.p.y)+ox,sy(e.p.x,e.p.y)+oy);}
     else if(e.c){const x=sx(chest.x,chest.y)+ox,y=sy(chest.x,chest.y)+oy;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,20,8,0,0,7);ctx.fill();
       ctx.fillStyle=chest.open?'#5a3a18':'#8a5a22';ctx.fillRect(x-16,y-18,32,18);ctx.fillStyle=chest.open?'#2a1a0a':'#a8742c';ctx.fillRect(x-16,y-18,32,6);ctx.fillStyle='#e8c860';ctx.fillRect(x-3,y-14,6,6);
