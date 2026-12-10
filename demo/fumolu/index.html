@@ -95,6 +95,9 @@ for(let v=0;v<6;v++){
   }));}
 // ---------- 战斗参数 ----------
 const CB={atkDmg:[9,12,24],atkR:[112,86,70],atkT:[.20,.30,.48],atkHalf:[.35,.95,1.32],
+  arc:[{sw:.75,half:.30,r:98,th:9,c:'235,246,255',life:.17,up:0},
+       {sw:1.5,half:.42,r:80,th:13,c:'196,228,255',life:.22,up:20},
+       {sw:2.3,half:.55,r:68,th:19,c:'255,230,158',life:.28,up:-6}],
   atkHit:[.34,.30,.56],atkStop:[.04,.07,.12],atkKb:[120,300,620],comboWin:.46,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
 const MD={inf:{hp:40,r:15,sp:80,dmg:8,sc:1,key:'lishi'},egui:{hp:26,r:13,sp:142,dmg:7,sc:1,key:'egui'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:1,key:'kuangtu'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
 // ---------- 地牢生成：主路 6 间 + 1 条岔路房 ----------
@@ -217,6 +220,7 @@ function turnFolk(){const TP=['egui','egui','zhang','kuang'];let k=0,any=0;
   if(any)say('张梁举杖 —— 喝过符水的人全变了',2200);}
 function doSlash(i){const R=CB.atkR[i],half=CB.atkHalf[i];
   fx.push({k:['thrust','rise','chop'][i],x:hero.x,y:hero.y,a:hero.face,r:R,half,t:CB.atkHit[i]});
+  const AC=CB.arc[i];fx.push({k:'arc',x:hero.x,y:hero.y,a:hero.face,sw:AC.sw,half:AC.half,r:AC.r,th:AC.th,c:AC.c,up:AC.up,life:AC.life,t:AC.life});
   if(i===2)shake=Math.max(shake,.09);
   for(const f of folk){if(f.dead)continue;if(dist(hero,f)-f.r<=R&&angDiff(ang(hero,f),hero.face)<=half)killFolk(f);}
   for(const m of mons){if(m.dead)continue;
@@ -243,7 +247,8 @@ function update(dt){
   if(over){INP.atk=INP.dash=INP.skill=0;}
   else{
     if(INP.dash&&H0.dashN>0&&H0.state!=='dash'&&H0.state!=='skill'){H0.dashN--;H0.state='dash';H0.st=0;H0.ifr=Math.max(H0.ifr,.3);H0.dashA=il>.05?mAng:H0.face;H0.step=0;H0.comboT=0;}
-    if(INP.skill&&H0.qi>=100&&(H0.state==='idle'||H0.state==='atk')){H0.qi=0;H0.state='skill';H0.st=0;H0.step=0;fx.push({k:'ring',x:H0.x,y:H0.y,t:0,R:1,hit:new Set()});}
+    if(INP.skill&&H0.qi>=100&&(H0.state==='idle'||H0.state==='atk')){H0.qi=0;H0.state='skill';H0.st=0;H0.step=0;fx.push({k:'ring',x:H0.x,y:H0.y,t:0,R:1,hit:new Set()});
+      fx.push({k:'arc',x:H0.x,y:H0.y,a:H0.face-1.2,sw:5.2,half:.7,r:104,th:22,c:'255,236,170',up:0,life:.42,t:.42});}
     if(H0.state==='block'){if(!wantBlk||H0.qi<=0){H0.state='idle';}else{H0.qi=Math.max(0,H0.qi-18*dt);H0.bhit=Math.max(0,H0.bhit-dt);if(il>.1){H0.face=mAng;sprOf(H0,mAng);}}}
     else if(wantBlk&&H0.state==='idle'){H0.state='block';H0.st=0;H0.bhit=0;}
     if(wantAtk&&H0.state!=='block'){if(H0.state==='idle')startAtk(H0.comboT>0?H0.step%3+1:1);else if(H0.state==='atk')H0.queued=true;}
@@ -256,6 +261,10 @@ function update(dt){
     else if(H0.state==='atk'){const i=H0.step-1,T=CB.atkT[i];
       if(H0.st<T*.35)move(H0,Math.cos(H0.face)*60*dt,Math.sin(H0.face)*60*dt,14);
       if(!H0.hitDone&&H0.st>=T*.3){H0.hitDone=true;doSlash(i);}
+      if(H0.st>=T*.28&&H0.st<=T*.80&&Math.random()<.75){
+        const AC=CB.arc[i],u=(H0.st-T*.28)/(T*.52);
+        const an=H0.face-AC.sw*.5+AC.sw*u,rr=AC.r*(.8+u*.3);
+        fx.push({k:'tip',x:H0.x+Math.cos(an)*rr,y:H0.y+Math.sin(an)*rr,z:18+(AC.up?Math.sin(Math.PI*u)*AC.up:0),c:AC.c,t:.16});}
       if(H0.st>=T){H0.comboT=CB.comboWin;if(H0.queued&&H0.step<3)startAtk(H0.step+1);else{H0.state='idle';if(H0.step>=3)H0.comboT=0;}}}
     else if(H0.state==='dash'){move(H0,Math.cos(H0.dashA)*CB.dashSp*dt,Math.sin(H0.dashA)*CB.dashSp*dt,14);sprOf(H0,H0.dashA);
       if(Math.random()<.6)fx.push({k:'ghost',x:H0.x,y:H0.y,t:.2});if(H0.st>=CB.dashT)H0.state='idle';}
@@ -327,6 +336,12 @@ function wcirc(x,y,r,fill,stroke,lw){const p=[];for(let i=0;i<28;i++){const a=i/
 function wfan(x,y,a,r,half,fill,stroke,lw){const p=[[x,y]];for(let i=0;i<=12;i++){const b=a-half+i/12*half*2;p.push([x+Math.cos(b)*r,y+Math.sin(b)*r]);}wpoly(p,fill,stroke,lw);}
 function wblob(x,y,r,a,sq,c){const p=[];for(let i=0;i<11;i++){const th=i/11*6.2832;
   const rr=r*(.5+.5*Math.abs(Math.sin(th*2.3+a)))*(i%2?sq:1);p.push([x+Math.cos(th)*rr,y+Math.sin(th)*rr*.92]);}wpoly(p,c);}
+function wcres(x,y,a,half,r,thick,fill){const N=16,p=[];
+  for(let i=0;i<=N;i++){const u=i/N,th=a-half+u*half*2,tk=thick*Math.sin(Math.PI*u);
+    p.push([x+Math.cos(th)*(r+tk*.5),y+Math.sin(th)*(r+tk*.5)]);}
+  for(let i=N;i>=0;i--){const u=i/N,th=a-half+u*half*2,tk=thick*Math.sin(Math.PI*u);
+    p.push([x+Math.cos(th)*(r-tk*.5),y+Math.sin(th)*(r-tk*.5)]);}
+  wpoly(p,fill);}
 function wrect(x,y,a,L,w,fill){const c=Math.cos(a),s=Math.sin(a);wpoly([[x-s*w,y+c*w],[x+c*L-s*w,y+s*L+c*w],[x+c*L+s*w,y+s*L-c*w],[x+s*w,y-c*w]],fill);}
 function frame(){
   const _real=ctx;ctx=bx;
@@ -402,6 +417,12 @@ function frame(){
   }
   // 挥砍与伤害数字
   for(const f of fx){
+    if(f.k==='arc'){const u=1-f.t/f.life;
+      for(let g=0;g<5;g++){const uu=u-g*0.11;if(uu<0)continue;
+        const an=f.a-f.sw*.5+f.sw*uu, al=(1-uu*.85)*(1-g*.2)*.9;
+        if(al<=.02)continue;
+        const yo=f.up?-Math.sin(Math.PI*uu)*f.up:0;
+        wcres(f.x,f.y+yo*0.0,an,f.half,f.r*(.82+uu*.3),f.th*(1-g*.14),`rgba(${f.c},${al.toFixed(3)})`);}}
     if(f.k==='thrust'){const a=f.t/CB.atkHit[0],L=f.r*(1.15-a*.35);
       wrect(f.x,f.y,f.a,L,4+a*3,`rgba(235,245,255,${a*.85})`);
       wrect(f.x,f.y,f.a,L*1.02,1.5,`rgba(255,255,255,${a})`);}
@@ -413,6 +434,7 @@ function frame(){
       wfan(f.x,f.y,f.a,f.r*(0.85+(1-a)*0.3),f.half,`rgba(255,228,150,${a*.55})`,`rgba(255,248,210,${a})`,5);
       wrect(f.x,f.y,f.a,f.r*1.5*(1-a)+20,3,`rgba(255,235,170,${a*.7})`);}
     if(f.k==='eslash'){wfan(f.x,f.y,f.a,f.r,1,null,`rgba(255,90,90,${f.t*8})`,3);}
+    if(f.k==='tip'){const [a,b]=pj(f.x,f.y);const al=f.t/.16;ctx.fillStyle=`rgba(${f.c},${(al*.9).toFixed(3)})`;ctx.fillRect(a-2,b-(f.z||0)-2,4,4);}
     if(f.k==='spark'){const [a,b]=pj(f.x,f.y);ctx.fillStyle=f.c||`rgba(255,240,180,${f.t*4})`;ctx.fillRect(a+(f.ox||0)-2,b-30+(f.oy||0)-2,4,4);}
     if(f.k==='ghost'){const [a,b]=pj(f.x,f.y);ctx.fillStyle=`rgba(120,180,255,${f.t*2})`;ctx.beginPath();ctx.ellipse(a,b-20,10,18,0,0,7);ctx.fill();}
     if(f.k==='num'){const [a,b]=pj(f.x,f.y);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle=f.c;ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(f.v,a,b-f.z);ctx.globalAlpha=1;}}
