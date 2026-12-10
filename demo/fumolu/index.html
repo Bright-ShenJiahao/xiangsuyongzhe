@@ -297,11 +297,12 @@ function updMon(m,dt){
   else if(m.state==='stun'){if(m.st<=0){m.state='walk';m.cd=isB?.8:1.4;}}
 }
 // ---------- 绘制 ----------
-function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=sc||SC;
+const HALF={hero:1,heropx:1,lishi:1,kuangtu:1,egui:1,zl:1};
+function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=(sc||SC)*(HALF[key]?PXK:1);
   const nm=DIRS[dir]+fr,im=IMG[key+'/'+nm];if(!im||!im.width)return;const F=(FULL['kg/'+key]||{f:{}}).f[nm];const ax=F?F[2]*3:im.width/2;const dy=(F&&F[3]!=null)?F[3]*3:2;
   const w=im.width*sc,h=im.height*sc;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.globalAlpha=alpha==null?1:alpha;if(flip)ctx.scale(-1,1);
   ctx.drawImage(im,Math.round(-ax*sc),Math.round(-h+dy*sc),w,h);ctx.restore();}
-function drawDead(key,k,x,y,flip,sc){sc=sc||SC;const im=IMG[key+'/d'+k];if(!im||!im.width)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(im,-im.width*sc/2,-im.height*sc+2,im.width*sc,im.height*sc);ctx.restore();}
+function drawDead(key,k,x,y,flip,sc){sc=(sc||SC)*(HALF[key]?PXK:1);const im=IMG[key+'/d'+k];if(!im||!im.width)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(im,-im.width*sc/2,-im.height*sc+2,im.width*sc,im.height*sc);ctx.restore();}
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+0.5)/16);
 const LW=Math.ceil(1280/4),lc=document.createElement('canvas'),lg=lc.getContext('2d');
 let OX=0,OY=0;
