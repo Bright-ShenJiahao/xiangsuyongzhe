@@ -300,9 +300,10 @@ function updMon(m,dt){
 const HALF={hero:1,heropx:1,lishi:1,kuangtu:1,egui:1,zl:1};
 function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=(sc||SC)*(HALF[key]?PXK:1);
   const nm=DIRS[dir]+fr,im=IMG[key+'/'+nm];if(!im||!im.width)return;const F=(FULL['kg/'+key]||{f:{}}).f[nm];const ax=F?F[2]*3:im.width/2;const dy=(F&&F[3]!=null)?F[3]*3:2;
-  const w=im.width*sc,h=im.height*sc;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.globalAlpha=alpha==null?1:alpha;if(flip)ctx.scale(-1,1);
-  ctx.drawImage(im,Math.round(-ax*sc),Math.round(-h+dy*sc),w,h);ctx.restore();}
-function drawDead(key,k,x,y,flip,sc){sc=(sc||SC)*(HALF[key]?PXK:1);const im=IMG[key+'/d'+k];if(!im||!im.width)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(im,-im.width*sc/2,-im.height*sc+2,im.width*sc,im.height*sc);ctx.restore();}
+  const w=im.width*sc,h=im.height*sc;const SNAP=v=>Math.round(v/PXK)*PXK;
+  ctx.save();ctx.translate(SNAP(x),SNAP(y));ctx.globalAlpha=alpha==null?1:alpha;if(flip)ctx.scale(-1,1);
+  ctx.drawImage(im,Math.round(-ax*sc/PXK)*PXK,Math.round((-h+dy*sc)/PXK)*PXK,w,h);ctx.restore();}
+function drawDead(key,k,x,y,flip,sc){sc=(sc||SC)*(HALF[key]?PXK:1);const im=IMG[key+'/d'+k];if(!im||!im.width)return;ctx.save();ctx.translate(Math.round(x/PXK)*PXK,Math.round(y/PXK)*PXK);if(flip)ctx.scale(-1,1);ctx.drawImage(im,-im.width*sc/2,-im.height*sc+2,im.width*sc,im.height*sc);ctx.restore();}
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+0.5)/16);
 const LW=Math.ceil(1280/4),lc=document.createElement('canvas'),lg=lc.getContext('2d');
 let OX=0,OY=0;
@@ -317,8 +318,8 @@ function frame(){
   const _real=ctx;ctx=bx;
   ctx.setTransform(1/PXK,0,0,1/PXK,0,0);
   ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0a0705';ctx.fillRect(0,0,W,H);
-  const shx=shake>0?Math.round((Math.random()-.5)*8):0,shy=shake>0?Math.round((Math.random()-.5)*8):0;
-  const ox=Math.round(W/2-cam.x)+shx,oy=Math.round(H/2-cam.y)+shy;OX=ox;OY=oy;
+  const shx=shake>0?Math.round((Math.random()-.5)*8/PXK)*PXK:0,shy=shake>0?Math.round((Math.random()-.5)*8/PXK)*PXK:0;
+  const ox=Math.round((W/2-cam.x)/PXK)*PXK+shx,oy=Math.round((H/2-cam.y)/PXK)*PXK+shy;OX=ox;OY=oy;
   const x0=cam.x-W/2-TW,x1=cam.x+W/2+TW,y0=cam.y-H/2-TH,y1=cam.y+H/2+TH+WH;
   const vis=[];for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const cx=(i-j)*TS,cy=(i+j+1)*TS/2;if(cx<x0||cx>x1||cy<y0||cy>y1)continue;vis.push([i,j,cx,cy]);}
   for(const [i,j,cx,cy] of vis)if(map[j][i]===0){const A=FLOOR(),v=(hsh(i,j,7)*A.length)|0;ctx.drawImage(A[v],cx+ox-TW/2,cy+oy-TH/2);}
