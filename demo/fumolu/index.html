@@ -17,7 +17,9 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 <script src="sprites/kgq_full.js"></script>
 <script src="sprites/all_full.js"></script>
 <script>
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
+const cv=document.getElementById('c');let ctx=cv.getContext('2d');
+const PXK=2,buf=document.createElement('canvas'),bx=buf.getContext('2d');
+const hud2=document.getElementById('hud'),msg=document.getElementById('msg');
 const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=72;           // 格子像素、地图格数、人物缩放
 const DEBUG=/[?&]debug/.test(location.search);
 const OPT={floor:false,wall:false,chr:false};
@@ -29,7 +31,7 @@ function syncOpt(){const f=document.getElementById('o_f'),w=document.getElementB
     MD.egui.key=OPT.chr?'egui':'e_inf';MD.egui.sc=OPT.chr?1:.68;
     MD.kuang.key=OPT.chr?'kuangtu':'e_inf';MD.kuang.sc=OPT.chr?1:.86;}}
 let ZOOM=0.75;try{const z=parseFloat(localStorage.getItem('dgZoom'));if(z>=0.4&&z<=1.4)ZOOM=z;}catch(e){}
-let W,H,UW,UH;function rs(){UW=Math.min(innerWidth,1280);UH=Math.round(UW*innerHeight/innerWidth);W=cv.width=Math.round(UW/ZOOM);H=cv.height=Math.round(UH/ZOOM);}rs();addEventListener('resize',rs);
+let W,H,UW,UH;function rs(){UW=Math.min(innerWidth,1280);UH=Math.round(UW*innerHeight/innerWidth);W=cv.width=Math.round(UW/ZOOM);H=cv.height=Math.round(UH/ZOOM);buf.width=Math.ceil(W/PXK);buf.height=Math.ceil(H/PXK);}rs();addEventListener('resize',rs);
 function setZoom(z){ZOOM=Math.max(0.4,Math.min(1.4,z));try{localStorage.setItem('dgZoom',ZOOM);}catch(e){}rs();const r=document.getElementById('zr');if(r)r.value=ZOOM;const l=document.getElementById('zl');if(l)l.textContent=ZOOM.toFixed(2)+'×';}
 // ---------- 素材 ----------
 const DIRS=['E','SE','S','NE','N'],IMG={};
@@ -311,6 +313,8 @@ function wblob(x,y,r,a,sq,c){const p=[];for(let i=0;i<11;i++){const th=i/11*6.28
   const rr=r*(.5+.5*Math.abs(Math.sin(th*2.3+a)))*(i%2?sq:1);p.push([x+Math.cos(th)*rr,y+Math.sin(th)*rr*.92]);}wpoly(p,c);}
 function wrect(x,y,a,L,w,fill){const c=Math.cos(a),s=Math.sin(a);wpoly([[x-s*w,y+c*w],[x+c*L-s*w,y+s*L+c*w],[x+c*L+s*w,y+s*L-c*w],[x+s*w,y-c*w]],fill);}
 function frame(){
+  const _real=ctx;ctx=bx;
+  ctx.setTransform(1/PXK,0,0,1/PXK,0,0);
   ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0a0705';ctx.fillRect(0,0,W,H);
   const shx=shake>0?Math.round((Math.random()-.5)*8):0,shy=shake>0?Math.round((Math.random()-.5)*8):0;
   const ox=Math.round(W/2-cam.x)+shx,oy=Math.round(H/2-cam.y)+shy;OX=ox;OY=oy;
@@ -393,6 +397,9 @@ function frame(){
     for(const q of L){const dx=px-q[0],dy=(py-q[1])*1.6,d=Math.sqrt(dx*dx+dy*dy)/q[2];if(d<1){const v=(1-d)*q[3];l=Math.max(l,Math.min(1,v*1.5));}}
     const a=0.66*(1-l),lv=Math.floor(a/0.66*3+BAY[(y&3)*4+(x&3)]),al=lv/3*0.66;const o=(y*lw+x)*4;DD[o]=16;DD[o+1]=10;DD[o+2]=8;DD[o+3]=al*255;}
   lg.putImageData(id,0,0);ctx.drawImage(lc,0,0,lw*4,lh*4);
+  ctx.setTransform(1,0,0,1,0,0);ctx=_real;
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(buf,0,0,buf.width,buf.height,0,0,W,H);
   ui();
 }
 function drawProp(p,x,y){
