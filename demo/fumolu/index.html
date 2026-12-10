@@ -16,6 +16,7 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 <div id="set"><b>设置</b><br>视角远近 <span id="zl"></span><br><input id="zr" type="range" min="0.4" max="1.4" step="0.05" oninput="setZoom(+this.value)"><br><label><input type="checkbox" id="o_f" onchange="setOpt('floor',this.checked)"> 地面用贴图</label><br><label><input type="checkbox" id="o_w" onchange="setOpt('wall',this.checked)"> 墙用贴图</label><br><label><input type="checkbox" id="o_c" onchange="setOpt('chr',this.checked)"> 角色用写实</label><br><small>近 ← → 远：数值越小看得越远<br>键盘 - / + 也可调</small></div><div id="hud"></div><div id="msg"></div>
 <script src="sprites/kgq_full.js"></script>
 <script src="sprites/all_full.js"></script>
+<script src="sprites/yb_full.js"></script>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 const PXK=2,buf=document.createElement('canvas'),bx=buf.getContext('2d');
@@ -27,7 +28,7 @@ try{const o=JSON.parse(localStorage.getItem('fmOpt2')||'null');if(o)Object.assig
 function setOpt(k,v){OPT[k]=v;try{localStorage.setItem('fmOpt2',JSON.stringify(OPT));}catch(e){}syncOpt();}
 function syncOpt(){const f=document.getElementById('o_f'),w=document.getElementById('o_w'),c=document.getElementById('o_c');
   if(f)f.checked=OPT.floor;if(w)w.checked=OPT.wall;if(c)c.checked=OPT.chr;
-  if(typeof MD!=='undefined'){MD.inf.key=OPT.chr?'lishi':'e_inf';MD.inf.sc=OPT.chr?1:.8;
+  if(typeof MD!=='undefined'){MD.inf.key=OPT.chr?'lishi':'yb_li';MD.inf.sc=1;
     MD.egui.key=OPT.chr?'egui':'e_inf';MD.egui.sc=OPT.chr?1:.68;
     MD.kuang.key=OPT.chr?'kuangtu':'e_inf';MD.kuang.sc=OPT.chr?1:.86;}}
 let ZOOM=0.75;try{const z=parseFloat(localStorage.getItem('dgZoom'));if(z>=0.4&&z<=1.4)ZOOM=z;}catch(e){}
@@ -99,7 +100,7 @@ const CB={atkDmg:[9,12,24],atkR:[112,86,70],atkT:[.20,.30,.48],atkHalf:[.35,.95,
        {sw:1.5,half:.42,r:80,th:13,c:'196,228,255',life:.22,up:20},
        {sw:2.3,half:.55,r:68,th:19,c:'255,230,158',life:.28,up:-6}],
   atkHit:[.34,.30,.56],atkStop:[.04,.07,.12],atkKb:[120,300,620],comboWin:.46,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
-const MD={inf:{hp:40,r:15,sp:80,dmg:8,sc:1,key:'lishi'},egui:{hp:26,r:13,sp:142,dmg:7,sc:1,key:'egui'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:1,key:'kuangtu'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
+const MD={inf:{hp:40,r:15,sp:80,dmg:8,sc:1,key:'lishi'},egui:{hp:26,r:13,sp:142,dmg:7,sc:1,key:'egui'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:1,key:'kuangtu'},nong:{hp:24,r:12,sp:112,dmg:6,sc:1,key:'yb_nong'},dun:{hp:60,r:15,sp:72,dmg:10,sc:1,key:'yb_dun'},gong:{hp:28,r:13,sp:90,dmg:8,sc:1,key:'yb_gong'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
 // ---------- 地牢生成：主路 6 间 + 1 条岔路房 ----------
 let map,rooms,torches,decals=[],props=[],depth=1;
 function genDeco(){
@@ -166,7 +167,7 @@ cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedT
 function tend(e){for(const t of e.changedTouches){if(joy&&t.identifier===joy.id)joy=null;if(t.identifier===atkTouch){atkTouch=null;HELD.atk=false;}if(t.identifier===blkTouch){blkTouch=null;HELD.blk=false;}}}
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 // ---------- 状态 ----------
-let hero,mons,folk=[],fx,drops,chest,cam,t=0,over=false,won=false,god=false,shake=0,hitstop=0,gold=0,ore=0,xinmo=0;
+let arrows=[],hero,mons,folk=[],fx,drops,chest,cam,t=0,over=false,won=false,god=false,shake=0,hitstop=0,gold=0,ore=0,xinmo=0;
 const xpNeed=lv=>18+lv*16;
 function checkLv(){while(hero.xp>=xpNeed(hero.lv)){hero.xp-=xpNeed(hero.lv);hero.lv++;hero.max+=6;hero.hp=Math.min(hero.max,hero.hp+22);
   fx.push({k:'lvup',x:hero.x,y:hero.y,t:.9,life:.9});
@@ -177,17 +178,17 @@ function dirOf(vx,vy){const flip=vx<0,a=Math.atan2(vy*1.7,Math.abs(vx)),d=a/(Mat
 function sprOf(o,ang){const [d,f]=dirOf(Math.cos(ang)-Math.sin(ang),(Math.cos(ang)+Math.sin(ang))/2);o.sd=d;o.sf=f;}
 const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x), dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
-const MELEE={inf:1,egui:1,zhang:1,kuang:1};
+const MELEE={inf:1,egui:1,zhang:1,kuang:1,nong:1,dun:1};
 const TINT={zhang:'hue-rotate(70deg) saturate(1.4) brightness(.9)'};
 function newMon(tp,x,y){const D=MD[tp];return{tp,key:D.key,melee:!!MELEE[tp],rev:0,called:0,lift:0,x,y,r:D.r,hp:D.hp,max:D.hp,state:'sleep',st:0,cd:.5+Math.random(),flash:0,kx:0,ky:0,ang:0,dashes:0,hitC:0,dead:0,dt:0,fr:Math.random()*5,sd:0,sf:0};}
 function startLevel(){
   depth=1;gen();over=false;won=false;gold=0;ore=0;xinmo=0;fx=[];drops=[];folk=[];shake=0;hitstop=0;
   const r0=rooms[0],hx=(r0.x+r0.w/2)*TS,hy=(r0.y+r0.h/2)*TS;
   hero={x:hx,y:hy,hp:100,max:100,r:13,face:0,sd:0,sf:0,state:'idle',st:0,step:0,hitDone:false,queued:false,comboT:0,dashN:2,dashRe:0,ifr:0,qi:0,vx:0,vy:0,potions:2,fr:0,dashA:0,bhit:0,lv:1,xp:0};
-  mons=[];cam={x:sx(hx,hy),y:sy(hx,hy)};
+  mons=[];arrows=[];cam={x:sx(hx,hy),y:sy(hx,hy)};
   const put=(tp,r)=>mons.push(newMon(tp,(r.x+1.5+rnd()*(r.w-3))*TS,(r.y+1.5+rnd()*(r.h-3))*TS));
-  const G=[0,5,6,7,8],C=[0,1,2,3,3];
-  for(let k=1;k<=4;k++){for(let i=0;i<G[k];i++)put('inf',rooms[k]);for(let i=0;i<C[k];i++)put('cav',rooms[k]);}
+  const SP={nong:[0,4,4,5,5],inf:[0,1,2,2,3],dun:[0,0,1,2,2],gong:[0,1,1,2,2],cav:[0,0,1,1,2]};
+  for(let k=1;k<=4;k++)for(const tp in SP)for(let i=0;i<SP[tp][k];i++)put(tp,rooms[k]);
   genDeco();
   const br=rooms[5],bx=(br.x+br.w/2)*TS,by=(br.y+br.h/2)*TS;mons.push(newMon('boss',bx,by));
   for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.4;folk.push({x:bx+Math.cos(an)*155,y:by+Math.sin(an)*115,r:11,dead:0,dt:0,sh:Math.random()*6});}
@@ -211,6 +212,7 @@ function popNum(x,y,z,v,c,big){
   fx.push({k:'num',x,y,z:z+lift,v,c,big:!!big,t:.85,life:.85,vz:68,vx:(Math.random()-.5)*34});}
 function hurtMon(m,d,kb,a,stop){
   const crit=Math.random()<.15;if(crit)d=Math.round(d*1.8);
+  if(m.tp==='dun'&&m.state!=='hit'&&angDiff(a+Math.PI,m.face||0)<1.0&&!(hero.state==='atk'&&hero.step===3)&&hero.state!=='skill'){d=Math.max(1,Math.round(d*.3));popNum(m.x,m.y,70,'挡','#b8c0cc');}
   m.hp-=d;m.flash=.12;
   const cx=m.x-Math.cos(a)*m.r,cy=m.y-Math.sin(a)*m.r;          // 剑刃接触点
   popNum(m.x,m.y,52,crit?d+'!':d,crit?'#ffd24a':'#fff',crit);
@@ -288,6 +290,10 @@ function update(dt){
   }
   H0.fr+=dt*10*(il>.1?1:0);
   for(const m of mons)updMon(m,dt);
+  for(const ar of arrows){ar.t-=dt;const nx=ar.x+Math.cos(ar.a)*430*dt,ny=ar.y+Math.sin(ar.a)*430*dt;
+    if(solid(nx,ny)){ar.t=0;continue;}ar.x=nx;ar.y=ny;
+    if(dist(ar,hero)<hero.r+5){ar.t=0;hurtPlayer(ar.dmg,ar);}}
+  arrows=arrows.filter(ar=>ar.t>0);
   for(let i=0;i<mons.length;i++)for(let j=i+1;j<mons.length;j++){const a=mons[i],b=mons[j];if(a.dead||b.dead)continue;const d=dist(a,b),mm=a.r+b.r;
     if(d<mm&&d>0){const p=(mm-d)/2,an=ang(a,b);move(a,-Math.cos(an)*p,-Math.sin(an)*p,a.r*.8);move(b,Math.cos(an)*p,Math.sin(an)*p,b.r*.8);}}
   for(const f of fx)if(f.k==='ring'){f.t+=dt;f.R=CB.skillR*Math.min(1,f.t/.35);
@@ -318,7 +324,14 @@ function updMon(m,dt){
   if(m.state==='sleep'){if(d<440)m.state='walk';else return;}
   m.st-=dt;
   if(m.state==='hit'){if(m.st<=0)m.state='walk';return;}
+  m.face=a;
   const step=(sp)=>{move(m,Math.cos(a)*sp*dt,Math.sin(a)*sp*dt,m.r*.8);m.fr+=dt*9;};
+  if(m.tp==='gong'){m.cd-=dt;
+    if(m.state==='walk'){sprOf(m,a);if(d>300)step(D.sp);else if(d<170){move(m,-Math.cos(a)*D.sp*dt,-Math.sin(a)*D.sp*dt,m.r*.8);m.fr+=dt*9;}
+      if(m.cd<=0&&d<380){m.state='wind';m.st=.4;m.ang=a;}}
+    else if(m.state==='wind'){sprOf(m,m.ang);if(m.st<=0){m.state='walk';m.cd=1.6+Math.random()*.6;
+      arrows.push({x:m.x+Math.cos(m.ang)*16,y:m.y+Math.sin(m.ang)*16,a:m.ang,t:1.3,dmg:D.dmg});}}
+    return;}
   if(m.melee){
     m.cd-=dt;
     if(m.state==='walk'){sprOf(m,a);if(d>m.r+hero.r+14)step(D.sp);else if(m.cd<=0){m.state='wind';m.st=.4;m.ang=a;}}
@@ -342,7 +355,7 @@ function updMon(m,dt){
   else if(m.state==='stun'){if(m.st<=0){m.state='walk';m.cd=isB?.8:1.4;}}
 }
 // ---------- 绘制 ----------
-const HALF={hero:1,heropx:1,lishi:1,kuangtu:1,egui:1,zl:1};
+const HALF={hero:1,heropx:1,lishi:1,kuangtu:1,egui:1,zl:1,yb_nong:1,yb_li:1,yb_gong:1,yb_dun:1};
 const MOVE={heropx:{c1:[8,9,10],c2:[17,18,19],c3:[11,12,13],sweep:[14,15,16],block:[20,21]}};
 function heroFrames(){return MOVE[OPT.chr?'hero':'heropx']||null;}
 function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=(sc||SC)*(HALF[key]?PXK:1);
@@ -443,8 +456,11 @@ function frame(){
     else if(e.m){const m=e.m,x=sx(m.x,m.y)+ox,y=sy(m.x,m.y)+oy-(m.lift?Math.sin(m.lift/.28*Math.PI)*14:0),sc=MD[m.tp].sc,boss=m.tp==='boss';
       ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,m.r*1.3,m.r*.5,0,0,7);ctx.fill();
       
+      const N16=(FULL['kg/'+m.key]||{}).n>=16;
+      if(m.dead&&N16){ctx.globalAlpha=Math.max(0,1-(m.dt-6)/2);drawChar(m.key,12+Math.min(3,(m.dt/.12)|0),m.sd,m.sf,x,y,ctx.globalAlpha,sc);ctx.globalAlpha=1;continue;}
       if(m.dead){const k=m.dt<0.15?0:m.dt<0.35?1:2;ctx.globalAlpha=Math.max(0,1-(m.dt-6)/2);drawDead(m.key,k,x,y,m.sf,sc);ctx.globalAlpha=1;ctx.filter='none';continue;}
-      const fr=(m.state==='wind'||m.state==='charge'||m.state==='slam')?8+Math.min(2,(((m.state==='wind'?.4:.26)-Math.max(0,m.st))/.12)|0):m.state==='walk'?2+((m.fr|0)%6):((t+m.x)|0)%2;
+      let fr=N16&&m.state==='hit'?11:(m.state==='wind'||m.state==='charge'||m.state==='slam')?8+Math.min(2,(((m.state==='wind'?.4:.26)-Math.max(0,m.st))/.12)|0):m.state==='walk'?2+((m.fr|0)%6):((t+m.x)|0)%2;
+      if(fr===8&&m.key==='yb_li'&&m.sd===2)fr=9; // 力士朝下第 8 帧没画棍子，跳过
       ctx.filter=m.flash>0?'brightness(0) invert(1)':(TINT[m.tp]||'none');drawChar(m.key,fr,m.sd,m.sf,x,y,1,sc);ctx.filter='none';
       if(m.state==='stun'){ctx.fillStyle='#ff6';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('破绽',x,y-(boss?128:84));}
       if(!boss&&m.state!=='sleep'){const w=Math.max(16,Math.round(m.r*1.7)),yy=y-h2(m)-7;
@@ -452,6 +468,10 @@ function frame(){
         ctx.fillStyle='#2a1016';ctx.fillRect(x-w/2,yy,w,3);
         ctx.fillStyle=m.hp/m.max>.5?'#d8303c':'#ff6a3a';ctx.fillRect(x-w/2,yy,Math.round(w*Math.max(0,m.hp/m.max)),3);}}
   }
+  // 箭矢
+  for(const ar of arrows){const[a1,b1]=pj(ar.x,ar.y),[a2,b2]=pj(ar.x-Math.cos(ar.a)*22,ar.y-Math.sin(ar.a)*22);
+    ctx.strokeStyle='rgba(60,40,24,.95)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a2,b2-22);ctx.lineTo(a1,b1-22);ctx.stroke();
+    ctx.fillStyle='#d8d0c0';ctx.fillRect(Math.round(a1)-1,Math.round(b1)-23,3,3);}
   // 挥砍与伤害数字
   for(const f of fx){
     if(f.k==='lvup'){const u=1-f.t/f.life,[a,b]=pj(f.x,f.y);
@@ -531,5 +551,5 @@ ctx.fillStyle='#b8a888';ctx.font='12px monospace';ctx.fillText(`药水[Q]×${her
 }
 let last=performance.now();
 function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;update(dt);frame();requestAnimationFrame(loop);}
-syncOpt();setZoom(ZOOM);Promise.all([loadTiles(),load('hero'),load('heropx'),load('lishi'),load('kuangtu'),load('egui'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get OPT(){return OPT},get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get drops(){return drops},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
+syncOpt();setZoom(ZOOM);Promise.all([loadTiles(),load('hero'),load('heropx'),load('lishi'),load('kuangtu'),load('egui'),load('e_inf'),load('e_cav'),load('zl'),load('yb_nong'),load('yb_li'),load('yb_gong'),load('yb_dun')]).then(()=>{startLevel();if(DEBUG)window.G={get OPT(){return OPT},get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get drops(){return drops},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
 </script></body></html>

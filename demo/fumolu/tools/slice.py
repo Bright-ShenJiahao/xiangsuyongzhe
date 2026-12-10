@@ -75,3 +75,48 @@ def slice_sheet(src,key,target_h,rows=None,erode=True,outdir='sprites/kg'):
     if len(C)>3:
         cx0,cx1=C[3];Image.fromarray(A[y0:y1+1,cx0:cx1+1],'RGBA').resize((120,120),Image.LANCZOS).save(f'{d}/face.png')
     return key,meta,n
+
+# ---- 新排版：5 行 × 16 帧 + 右侧立绘（黄巾兵 2026-12） ----
+# 帧：0-1 待机 / 2-7 走路 / 8-10 攻击 / 11 受击 / 12-15 死亡
+def _merge(r,gap=10):
+    o=[]
+    for a,b in r:
+        if o and a-o[-1][1]<=gap:o[-1]=(o[-1][0],b)
+        else:o.append((a,b))
+    return o
+def slice16(src,key,target_h,split_x=3350,outdir='sprites/kg',NF=16):
+    a=np.array(Image.open(src).convert('RGB'));ai=a.astype(int)
+    R,G,B=ai[:,:,0],ai[:,:,1],ai[:,:,2]
+    k0=~(((R-G)>55)&((B-G)>55))                 # 定位用原始 mask
+    k=ndimage.binary_erosion(k0,np.ones((3,3)))  # 抠边用腐蚀 mask
+    A=np.dstack([a,(k*255).astype(np.uint8)])
+    L=k0[:,:split_x]
+    ROW=_merge(runs(L.any(1)),6);assert len(ROW)==5,(key,'行数',ROW)
+    # 尺寸参考：朝下行待机帧 0
+    y0,y1=ROW[2];C=_merge(runs(L[y0:y1+1].any(0)));ys,_=np.where(L[y0:y1+1,C[0][0]:C[0][1]+1]);SC=target_h/(ys.max()-ys.min()+1)
+    d=os.path.join(outdir,key);shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
+    meta={}
+    for r in range(5):
+        y0,y1=ROW[r];band=L[y0:y1+1];C=_merge(runs(band.any(0)))
+        assert len(C)==NF,(key,r,len(C))
+        bots=[np.where(band[:,C[c][0]:C[c][1]+1])[0].max() for c in range(8)];base=float(np.median(bots))
+        rm=[]
+        for c in range(NF):
+            cx0,cx1=C[c];m=band[:,cx0:cx1+1];yy,xx=np.where(m)
+            a1,a2,b1,b2=yy.min(),yy.max(),xx.min(),xx.max()
+            cell=Image.fromarray(A[y0+a1:y0+a2+1,cx0+b1:cx0+b2+1],'RGBA')
+            w=max(1,round(cell.width*SC));h=max(1,round(cell.height*SC))
+            o=Image.new('RGBA',(w+PAD*2,h+PAD*2),(0,0,0,0));o.paste(px_shrink(cell,w,h),(PAD,PAD))
+            nm=DIRS[r]+str(c);o.save(f'{d}/{nm}.png')
+            mm=m[a1:a2+1,b1:b2+1];hh=mm.shape[0]
+            uy,ux=np.where(mm[int(hh*.06):max(int(hh*.42),int(hh*.06)+2),:])
+            ax=(float(np.median(ux)) if len(ux) else mm.shape[1]/2)*SC+PAD
+            rm.append((nm,w,h,ax,(a2-base)*SC+PAD))
+        dmed=float(np.median([t[4] for t in rm[:8]]));amed=float(np.median([t[3] for t in rm[:8]]))
+        for ci,(nm,w,h,ax,dy) in enumerate(rm):
+            dyr=round(dmed) if ci<8 else round(min(dmed+2,max(dmed-2,dy)))
+            axr=round(min(amed+1.5,max(amed-1.5,ax))) if ci<12 else round(ax)   # 死亡帧躺倒，锚点不夹
+            meta[nm]=[round(w/3,2),round(h/3,2),round(axr/3,4),round(dyr/3,4)]
+    ys,xs=np.where(k0[:,split_x:])
+    Image.fromarray(a[ys.min():ys.max()+1,split_x+xs.min():split_x+xs.max()+1]).save(f'{d}/face.png')
+    return key,{"n":NF,"dirs":DIRS,"f":meta}
