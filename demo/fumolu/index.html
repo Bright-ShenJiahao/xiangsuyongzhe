@@ -276,7 +276,6 @@ function update(dt){
       if(il>.05){const [wx,wy]=inv(ix*170*dt,iy*170*dt*.5);move(H0,wx,wy,14);}
       if(il>.1){H0.face=mAng;sprOf(H0,mAng);}}
     else if(H0.state==='atk'){const i=H0.step-1,T=CB.atkT[i];
-      if(H0.st<T*.35)move(H0,Math.cos(H0.face)*60*dt,Math.sin(H0.face)*60*dt,14);
       if(!H0.hitDone&&H0.st>=T*.3){H0.hitDone=true;doSlash(i);}
       if(H0.st>=T*.28&&H0.st<=T*.80&&Math.random()<.75){
         const AC=CB.arc[i],u=(H0.st-T*.28)/(T*.52);
