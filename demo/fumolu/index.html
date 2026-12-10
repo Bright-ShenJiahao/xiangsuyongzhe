@@ -16,6 +16,7 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 <div id="set"><b>设置</b><br>视角远近 <span id="zl"></span><br><input id="zr" type="range" min="0.4" max="1.4" step="0.05" oninput="setZoom(+this.value)"><br><small>近 ← → 远：数值越小看得越远<br>键盘 - / + 也可调</small></div><div id="hud"></div><div id="msg"></div>
 <script src="sprites/kgq_full.js"></script>
 <script src="sprites/zl_full.js"></script>
+<script src="sprites/hero_full.js"></script>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
 const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=84;           // 格子像素、地图格数、人物缩放
@@ -42,10 +43,17 @@ function mk(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h
 function diamond(g,ox,oy,fn){g.save();g.beginPath();g.moveTo(ox+TW/2,oy);g.lineTo(ox+TW,oy+TH/2);g.lineTo(ox+TW/2,oy+TH);g.lineTo(ox,oy+TH/2);g.closePath();g.clip();
   for(let y=0;y<TH;y+=P)for(let x=0;x<TW;x+=P)fn(x,y);g.restore();}
 for(let v=0;v<6;v++){
-  FV.push(mk(TW,TH,g=>{diamond(g,0,0,(x,y)=>{const u=(x/TW-0.5),w=(y/TH-0.5);const d=Math.abs(u)+Math.abs(w); // 菱形坐标
-    const n=hsh(x/P,y/P,v);let k=60+n*14;if(d>0.46)k-=20;else if(d>0.40)k-=8; // 砖缝
-    if((x/P+y/P)%11===0&&n>0.6)k+=6;g.fillStyle=`rgb(${k*0.92|0},${k*0.86|0},${k*1.12+8|0})`;g.fillRect(x,y,P,P);});
-    if(v===2){g.fillStyle='#2a2438';g.fillRect(40,26,20,3);g.fillRect(56,29,10,3);} }));
+  // 地面：青砖人字铺（偏暖青灰），偶尔夯土
+  FV.push(mk(TW,TH,g=>{const soil=(v===4);diamond(g,0,0,(x,y)=>{const u=(x/TW-0.5),w=(y/TH-0.5);const d=Math.abs(u)+Math.abs(w);
+    const n=hsh(x/P,y/P,v);let k=58+n*14;
+    if(!soil){const bx=((x/P)+((((y/P)/3)|0)&1)*4)%8, by=(y/P)%3;   // 大方砖，缝更宽
+      if(bx===0||by===0)k-=16;}
+    else k+=n*8-2;
+    if(d>0.46)k-=18;else if(d>0.40)k-=7;
+    const r=soil?k*1.16:k*1.04, gg=soil?k*0.98:k*1.02, b=soil?k*0.74:k*0.88;
+    g.fillStyle=`rgb(${r|0},${gg|0},${b|0})`;g.fillRect(x,y,P,P);});
+    if(v===2){g.fillStyle='rgba(120,30,30,.45)';g.fillRect(44,26,24,3);g.fillRect(52,32,14,3);g.fillRect(40,20,10,3);} // 旧朱砂符痕
+  }));
   WV.push(mk(TW,TH+WH,g=>{ // 墙：左右侧面+顶面
     for(let y=0;y<TH/2+WH;y+=P)for(let x=0;x<TW;x+=P){
       const left=x<TW/2;const topEdge=left?(TH/2-(x/(TW/2))*TH/2+TH/2-0):(TH/2+((x-TW/2)/(TW/2))*TH/2);
@@ -53,11 +61,18 @@ for(let v=0;v<6;v++){
       const edgeY=left?TH/2+(x/(TW/2))*(TH/2):TH-((x-TW/2)/(TW/2))*(TH/2); // 菱形下边缘y
       const yy2=edgeY-TH/2+y-0;}
     // 顶面
-    diamond(g,0,0,(x,y)=>{const n=hsh(x/P,y/P,v+9);const k=62+n*12;g.fillStyle=`rgb(${k*0.9|0},${k*0.84|0},${k*1.2+6|0})`;g.fillRect(x,y,P,P);});
+    diamond(g,0,0,(x,y)=>{const n=hsh(x/P,y/P,v+9);const k=60+n*12;g.fillStyle=`rgb(${k*1.02|0},${k*1.0|0},${k*0.84|0})`;g.fillRect(x,y,P,P);});
     // 左右侧面（砖）
+    // 侧面：青灰大方砖，砖更大、缝更宽；少数墙挂黄色符幡
     for(let x=0;x<TW;x+=P){const lx=x<TW/2;const top=lx?TH/2+(x/(TW/2))*(TH/2):TH-((x-TW/2)/(TW/2))*(TH/2);
-      for(let y=0;y<WH;y+=P){const row=(y/P/5)|0,off=(row&1)?8:0;const edge=(y/P)%5===0||(((x/P)+off)%8)===0;const n=hsh(x/P,y/P,v+3);
-        let k=(edge?44:(lx?82:62))+n*12;g.fillStyle=`rgb(${k*0.92|0},${k*0.84|0},${k*1.18+6|0})`;g.fillRect(x,top+y,P,P);}}
+      for(let y=0;y<WH;y+=P){const row=(y/P/6)|0,off=(row&1)?6:0;const edge=(y/P)%6===0||(((x/P)+off)%12)===0;const n=hsh(x/P,y/P,v+3);
+        let k=(edge?40:(lx?80:58))+n*10;
+        g.fillStyle=`rgb(${k*1.04|0},${k*1.0|0},${k*0.82|0})`;g.fillRect(x,top+y,P,P);}}
+    if(v===5){const bx=TW*0.62;  // 太平道黄幡
+      for(let y=0;y<44;y+=P)for(let x=0;x<16;x+=P){const lx=bx<TW/2;const top=lx?TH/2+(bx/(TW/2))*(TH/2):TH-((bx-TW/2)/(TW/2))*(TH/2);
+        const n=hsh(x/P,y/P,v);g.fillStyle=y<4?'#4a3a1c':`rgb(${196+n*30|0},${150+n*30|0},${40+n*30|0})`;g.fillRect(bx+x,top+8+y,P,P);}
+      const lx=bx<TW/2;const top=lx?TH/2+(bx/(TW/2))*(TH/2):TH-((bx-TW/2)/(TW/2))*(TH/2);
+      g.fillStyle='rgba(120,30,30,.6)';g.fillRect(bx+6,top+22,4,12);g.fillRect(bx+4,top+26,8,4);}
   }));}
 // ---------- 战斗参数 ----------
 const CB={atkDmg:[10,10,22],atkR:[72,72,92],atkT:[.26,.26,.4],comboWin:.4,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
@@ -246,7 +261,7 @@ function wcirc(x,y,r,fill,stroke,lw){const p=[];for(let i=0;i<28;i++){const a=i/
 function wfan(x,y,a,r,half,fill,stroke,lw){const p=[[x,y]];for(let i=0;i<=12;i++){const b=a-half+i/12*half*2;p.push([x+Math.cos(b)*r,y+Math.sin(b)*r]);}wpoly(p,fill,stroke,lw);}
 function wrect(x,y,a,L,w,fill){const c=Math.cos(a),s=Math.sin(a);wpoly([[x-s*w,y+c*w],[x+c*L-s*w,y+s*L+c*w],[x+c*L+s*w,y+s*L-c*w],[x+s*w,y-c*w]],fill);}
 function frame(){
-  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#07050c';ctx.fillRect(0,0,W,H);
+  ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0a0705';ctx.fillRect(0,0,W,H);
   const shx=shake>0?Math.round((Math.random()-.5)*8):0,shy=shake>0?Math.round((Math.random()-.5)*8):0;
   const ox=Math.round(W/2-cam.x)+shx,oy=Math.round(H/2-cam.y)+shy;OX=ox;OY=oy;
   const x0=cam.x-W/2-TW,x1=cam.x+W/2+TW,y0=cam.y-H/2-TH,y1=cam.y+H/2+TH+WH;
@@ -276,7 +291,7 @@ function frame(){
     else if(e.h){const x=sx(hero.x,hero.y)+ox,y=sy(hero.x,hero.y)+oy;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.fill();
       const mv=!!(KEYS.w||KEYS.a||KEYS.s||KEYS.d||(joy&&Math.hypot(joy.dx,joy.dy)>8));
       const fr=hero.state==='atk'?8+Math.min(2,(hero.st/CB.atkT[hero.step-1]*3)|0):hero.state==='skill'?10:hero.state==='dash'?3:mv?2+((hero.fr|0)%6):((t*2)|0)%2;
-      drawChar('p_inf',fr,hero.sd,hero.sf,x,y,hero.ifr>0&&hero.state!=='dash'&&((t*30)|0)%2?0.45:1);}
+      drawChar('hero',fr,hero.sd,hero.sf,x,y,hero.ifr>0&&hero.state!=='dash'&&((t*30)|0)%2?0.45:1,1);}
     else if(e.m){const m=e.m,x=sx(m.x,m.y)+ox,y=sy(m.x,m.y)+oy,sc=MD[m.tp].sc,boss=m.tp==='boss';
       ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,m.r*1.3,m.r*.5,0,0,7);ctx.fill();
       
@@ -294,14 +309,16 @@ function frame(){
     if(f.k==='ghost'){const [a,b]=pj(f.x,f.y);ctx.fillStyle=`rgba(120,180,255,${f.t*2})`;ctx.beginPath();ctx.ellipse(a,b-20,10,18,0,0,7);ctx.fill();}
     if(f.k==='num'){const [a,b]=pj(f.x,f.y);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle=f.c;ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(f.v,a,b-f.z);ctx.globalAlpha=1;}}
   for(const tc of torches){const cx=(tc.i-tc.j)*TS+ox,cy=(tc.i+tc.j+1)*TS/2+oy;if(cx<-50||cx>W+50||cy<-50||cy>H+90)continue;
-    ctx.fillStyle='#3a2a1a';ctx.fillRect(cx-3,cy-WH+8,6,16);ctx.fillStyle=((t*8+tc.i)|0)%2?'#ffb040':'#ff8020';ctx.fillRect(cx-4,cy-WH-4,8,12);ctx.fillStyle='#ffe090';ctx.fillRect(cx-2,cy-WH,4,6);}
+    ctx.fillStyle='#4a3a26';ctx.fillRect(cx-5,cy-WH+4,10,5);ctx.fillRect(cx-2,cy-WH+9,4,8);  // 陶碗油灯
+    ctx.fillStyle='#2c2016';ctx.fillRect(cx-6,cy-WH+2,12,3);
+    const fl=((t*6+tc.i)|0)%2;ctx.fillStyle=fl?'#ffa830':'#ff8c1c';ctx.fillRect(cx-2,cy-WH-4,4,7);ctx.fillStyle='#ffe6a0';ctx.fillRect(cx-1,cy-WH-1,2,4);}
   const lw=Math.ceil(W/4),lh=Math.ceil(H/4);if(lc.width!==lw||lc.height!==lh){lc.width=lw;lc.height=lh;}
   const id=lg.createImageData(lw,lh),DD=id.data;
   const L=[[W/2+sx(hero.x,hero.y)-cam.x,H/2+sy(hero.x,hero.y)-cam.y-30,400,1.2]];
   for(const tc of torches){const cx=(tc.i-tc.j)*TS+ox,cy=(tc.i+tc.j+1)*TS/2+oy-WH+4;if(cx>-250&&cx<W+250&&cy>-250&&cy<H+250)L.push([cx,cy,190+Math.sin(t*9+tc.i)*12,0.8]);}
   for(let y=0;y<lh;y++)for(let x=0;x<lw;x++){const px=x*4+2,py=y*4+2;let l=0;
     for(const q of L){const dx=px-q[0],dy=(py-q[1])*1.6,d=Math.sqrt(dx*dx+dy*dy)/q[2];if(d<1){const v=(1-d)*q[3];l=Math.max(l,Math.min(1,v*1.5));}}
-    const a=0.78*(1-l),lv=Math.floor(a/0.78*3+BAY[(y&3)*4+(x&3)]),al=lv/3*0.78;const o=(y*lw+x)*4;DD[o]=6;DD[o+1]=4;DD[o+2]=14;DD[o+3]=al*255;}
+    const a=0.78*(1-l),lv=Math.floor(a/0.78*3+BAY[(y&3)*4+(x&3)]),al=lv/3*0.78;const o=(y*lw+x)*4;DD[o]=16;DD[o+1]=10;DD[o+2]=8;DD[o+3]=al*255;}
   lg.putImageData(id,0,0);ctx.drawImage(lc,0,0,lw*4,lh*4);
   ui();
 }
@@ -328,5 +345,5 @@ function ui(){
 }
 let last=performance.now();
 function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;update(dt);frame();requestAnimationFrame(loop);}
-setZoom(ZOOM);Promise.all([load('p_inf'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms}};requestAnimationFrame(loop);});
+setZoom(ZOOM);Promise.all([load('hero'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms}};requestAnimationFrame(loop);});
 </script></body></html>
