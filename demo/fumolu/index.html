@@ -94,7 +94,8 @@ for(let v=0;v<6;v++){
       g.fillStyle='rgba(120,30,30,.6)';g.fillRect(bx+6,top+22,4,12);g.fillRect(bx+4,top+26,8,4);}
   }));}
 // ---------- 战斗参数 ----------
-const CB={atkDmg:[10,10,22],atkR:[72,72,92],atkT:[.26,.26,.4],comboWin:.4,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
+const CB={atkDmg:[9,12,24],atkR:[112,86,70],atkT:[.20,.30,.48],atkHalf:[.35,.95,1.32],
+  atkHit:[.34,.30,.56],atkStop:[.04,.07,.12],atkKb:[120,300,620],comboWin:.46,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
 const MD={inf:{hp:40,r:15,sp:80,dmg:8,sc:1,key:'lishi'},egui:{hp:26,r:13,sp:142,dmg:7,sc:1,key:'egui'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:1,key:'kuangtu'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
 // ---------- 地牢生成：主路 6 间 + 1 条岔路房 ----------
 let map,rooms,torches,decals=[],props=[],depth=1;
@@ -170,7 +171,7 @@ const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x), dist=(a,b)=>Math.hypot(b.x-a.x,b.y
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
 const MELEE={inf:1,egui:1,zhang:1,kuang:1};
 const TINT={zhang:'hue-rotate(70deg) saturate(1.4) brightness(.9)'};
-function newMon(tp,x,y){const D=MD[tp];return{tp,key:D.key,melee:!!MELEE[tp],rev:0,called:0,x,y,r:D.r,hp:D.hp,max:D.hp,state:'sleep',st:0,cd:.5+Math.random(),flash:0,kx:0,ky:0,ang:0,dashes:0,hitC:0,dead:0,dt:0,fr:Math.random()*5,sd:0,sf:0};}
+function newMon(tp,x,y){const D=MD[tp];return{tp,key:D.key,melee:!!MELEE[tp],rev:0,called:0,lift:0,x,y,r:D.r,hp:D.hp,max:D.hp,state:'sleep',st:0,cd:.5+Math.random(),flash:0,kx:0,ky:0,ang:0,dashes:0,hitC:0,dead:0,dt:0,fr:Math.random()*5,sd:0,sf:0};}
 function startLevel(){
   depth=1;gen();over=false;won=false;gold=0;xinmo=0;fx=[];drops=[];folk=[];shake=0;hitstop=0;
   const r0=rooms[0],hx=(r0.x+r0.w/2)*TS,hy=(r0.y+r0.h/2)*TS;
@@ -214,11 +215,15 @@ function killFolk(f){f.dead=1;f.dt=0;xinmo+=4;hitstop=Math.max(hitstop,.06);
 function turnFolk(){const TP=['egui','egui','zhang','kuang'];let k=0,any=0;
   for(const f of folk){if(f.dead)continue;f.dead=2;any=1;const m=newMon(TP[k++%4],f.x,f.y);m.state='walk';mons.push(m);fx.push({k:'boom',x:f.x,y:f.y,r:46,t:.3});}
   if(any)say('张梁举杖 —— 喝过符水的人全变了',2200);}
-function doSlash(i){const R=CB.atkR[i],half=i===2?1.25:1.0;
-  fx.push({k:'slash',x:hero.x,y:hero.y,a:hero.face,r:R,half,t:.14,big:i===2});
+function doSlash(i){const R=CB.atkR[i],half=CB.atkHalf[i];
+  fx.push({k:['thrust','rise','chop'][i],x:hero.x,y:hero.y,a:hero.face,r:R,half,t:CB.atkHit[i]});
+  if(i===2)shake=Math.max(shake,.09);
   for(const f of folk){if(f.dead)continue;if(dist(hero,f)-f.r<=R&&angDiff(ang(hero,f),hero.face)<=half)killFolk(f);}
   for(const m of mons){if(m.dead)continue;
-    if(dist(hero,m)-m.r<=R&&angDiff(ang(hero,m),hero.face)<=half){hurtMon(m,Math.round(CB.atkDmg[i]*(1+xinmo*.004)),i===2?520:140,ang(hero,m),i===2?.09:.05);hero.qi=Math.min(100,hero.qi+CB.qiHit);}}}
+    if(dist(hero,m)-m.r<=R&&angDiff(ang(hero,m),hero.face)<=half){
+      hurtMon(m,Math.round(CB.atkDmg[i]*(1+xinmo*.004)),CB.atkKb[i],ang(hero,m),CB.atkStop[i]);
+      if(i===1){m.lift=.28;}
+      hero.qi=Math.min(100,hero.qi+CB.qiHit);}}}
 // ---------- 更新 ----------
 function update(dt){
   t+=dt;
@@ -274,7 +279,7 @@ function update(dt){
 }
 function updMon(m,dt){
   if(m.dead){m.dt+=dt;return;}
-  m.flash=Math.max(0,m.flash-dt);
+  m.flash=Math.max(0,m.flash-dt);if(m.lift)m.lift=Math.max(0,m.lift-dt);
   move(m,m.kx*dt,m.ky*dt,m.r*.8);m.kx*=Math.pow(.002,dt);m.ky*=Math.pow(.002,dt);
   const D=MD[m.tp],d=dist(m,hero),a=ang(m,hero);
   if(m.state==='sleep'){if(d<440)m.state='walk';else return;}
@@ -379,14 +384,14 @@ function frame(){
       const mv=!!(KEYS.w||KEYS.a||KEYS.s||KEYS.d||(joy&&Math.hypot(joy.dx,joy.dy)>8));
       const MV=heroFrames();
       let fr;
-      if(hero.state==='atk'){const i=Math.min(2,(hero.st/CB.atkT[hero.step-1]*3)|0);
+      if(hero.state==='atk'){const T=CB.atkT[hero.step-1];const i=hero.st<T*.42?0:(hero.st<T*.68?1:2);
         fr=MV?MV[['c1','c2','c3'][hero.step-1]][i]:8+i;}
       else if(hero.state==='skill')fr=MV?MV.sweep[Math.min(2,(hero.st/.35*3)|0)]:10;
       else if(hero.state==='block')fr=MV?MV.block[hero.bhit>0?1:0]:0;
       else if(hero.state==='dash')fr=3;
       else fr=mv?2+((hero.fr|0)%6):((t*2)|0)%2;
       drawChar(OPT.chr?'hero':'heropx',fr,hero.sd,hero.sf,x,y,hero.ifr>0&&hero.state!=='dash'&&((t*30)|0)%2?0.45:1,1);}
-    else if(e.m){const m=e.m,x=sx(m.x,m.y)+ox,y=sy(m.x,m.y)+oy,sc=MD[m.tp].sc,boss=m.tp==='boss';
+    else if(e.m){const m=e.m,x=sx(m.x,m.y)+ox,y=sy(m.x,m.y)+oy-(m.lift?Math.sin(m.lift/.28*Math.PI)*14:0),sc=MD[m.tp].sc,boss=m.tp==='boss';
       ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,m.r*1.3,m.r*.5,0,0,7);ctx.fill();
       
       if(m.dead){const k=m.dt<0.15?0:m.dt<0.35?1:2;ctx.globalAlpha=Math.max(0,1-(m.dt-6)/2);drawDead(m.key,k,x,y,m.sf,sc);ctx.globalAlpha=1;ctx.filter='none';continue;}
@@ -397,7 +402,16 @@ function frame(){
   }
   // 挥砍与伤害数字
   for(const f of fx){
-    if(f.k==='slash'){const a=f.t/.14;wfan(f.x,f.y,f.a,f.r,f.half,f.big?`rgba(255,230,140,${a*.6})`:`rgba(220,235,255,${a*.5})`,`rgba(255,255,255,${a})`,f.big?4:2);}
+    if(f.k==='thrust'){const a=f.t/CB.atkHit[0],L=f.r*(1.15-a*.35);
+      wrect(f.x,f.y,f.a,L,4+a*3,`rgba(235,245,255,${a*.85})`);
+      wrect(f.x,f.y,f.a,L*1.02,1.5,`rgba(255,255,255,${a})`);}
+    if(f.k==='rise'){const a=f.t/CB.atkHit[1],sw=-0.55+(1-a)*1.25;
+      wfan(f.x,f.y,f.a+sw*0.35,f.r*(0.72+(1-a)*0.42),f.half*0.55,`rgba(190,225,255,${a*.5})`,`rgba(235,248,255,${a})`,3);
+      const [px,py]=pj(f.x+Math.cos(f.a)*f.r*0.55,f.y+Math.sin(f.a)*f.r*0.55);
+      ctx.fillStyle=`rgba(225,240,255,${a*.8})`;ctx.fillRect(px-2,py-26-(1-a)*22,4,22);}
+    if(f.k==='chop'){const a=f.t/CB.atkHit[2];
+      wfan(f.x,f.y,f.a,f.r*(0.85+(1-a)*0.3),f.half,`rgba(255,228,150,${a*.55})`,`rgba(255,248,210,${a})`,5);
+      wrect(f.x,f.y,f.a,f.r*1.5*(1-a)+20,3,`rgba(255,235,170,${a*.7})`);}
     if(f.k==='eslash'){wfan(f.x,f.y,f.a,f.r,1,null,`rgba(255,90,90,${f.t*8})`,3);}
     if(f.k==='spark'){const [a,b]=pj(f.x,f.y);ctx.fillStyle=f.c||`rgba(255,240,180,${f.t*4})`;ctx.fillRect(a+(f.ox||0)-2,b-30+(f.oy||0)-2,4,4);}
     if(f.k==='ghost'){const [a,b]=pj(f.x,f.y);ctx.fillStyle=`rgba(120,180,255,${f.t*2})`;ctx.beginPath();ctx.ellipse(a,b-20,10,18,0,0,7);ctx.fill();}
