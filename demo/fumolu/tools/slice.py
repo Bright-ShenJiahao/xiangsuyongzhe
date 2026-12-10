@@ -3,6 +3,12 @@ import numpy as np, json, os, shutil
 from scipy import ndimage
 DIRS=['E','SE','S','NE','N'];PAD=2
 QC=28
+def magenta_fg(ai):
+    # 前景 mask：只有亮品红算背景；深紫红（裤子、暗部）保留，离背景 2px 内的染色边缘去掉
+    R,G,B=ai[:,:,0],ai[:,:,1],ai[:,:,2]
+    loose=((R-G)>55)&((B-G)>55);strict=loose&(R>150)&(B>150)
+    d=ndimage.distance_transform_edt(~strict)
+    return ndimage.binary_opening(~strict&~(loose&(d<=2)),np.ones((2,2)))
 def px_shrink(cell,w,h):
     im=cell.resize((w,h),Image.LANCZOS)
     arr=np.array(im)
@@ -22,8 +28,7 @@ def slice_sheet(src,key,target_h,rows=None,erode=True,outdir='sprites/kg'):
         A=np.array(im);k=A[:,:,3]>40
     else:
         im=im.convert('RGB');a=np.array(im);ai=a.astype(int)
-        R,G,B=ai[:,:,0],ai[:,:,1],ai[:,:,2]
-        k=~(((R-G)>55)&((B-G)>55))
+        k=magenta_fg(ai)
         if erode:k=ndimage.binary_erosion(k,np.ones((3,3)))
         A=np.dstack([a,(k*255).astype(np.uint8)])
     ROW=rows or runs(k.any(1))
@@ -86,8 +91,7 @@ def _merge(r,gap=10):
     return o
 def slice16(src,key,target_h,split_x=3350,outdir='sprites/kg',NF=16):
     a=np.array(Image.open(src).convert('RGB'));ai=a.astype(int)
-    R,G,B=ai[:,:,0],ai[:,:,1],ai[:,:,2]
-    k0=~(((R-G)>55)&((B-G)>55))                 # 定位用原始 mask
+    k0=magenta_fg(ai)                           # 定位用原始 mask
     k=ndimage.binary_erosion(k0,np.ones((3,3)))  # 抠边用腐蚀 mask
     A=np.dstack([a,(k*255).astype(np.uint8)])
     L=k0[:,:split_x]
