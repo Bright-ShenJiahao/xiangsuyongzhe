@@ -26,6 +26,10 @@ let W,H,UW,UH;function rs(){UW=Math.min(innerWidth,1280);UH=Math.round(UW*innerH
 function setZoom(z){ZOOM=Math.max(0.4,Math.min(1.4,z));try{localStorage.setItem('dgZoom',ZOOM);}catch(e){}rs();const r=document.getElementById('zr');if(r)r.value=ZOOM;const l=document.getElementById('zl');if(l)l.textContent=ZOOM.toFixed(2)+'×';}
 // ---------- 素材 ----------
 const DIRS=['E','SE','S','NE','N'],IMG={};
+const TILES=[];
+function loadTiles(){return Promise.all([...Array(12)].map((_,i)=>new Promise(r=>{
+  const im=new Image();im.onload=()=>{TILES[i]=im;r();};im.onerror=()=>r();im.src='sprites/tiles/f'+i+'.png';})))
+  .then(()=>{const ok=TILES.filter(Boolean);if(ok.length>=6){FV.length=0;for(const t of ok)FV.push(t);}});}
 function load(key,dir){ // key like p_arc
   const F=FULL['kg/'+key];const names=[];
   for(const d of DIRS)for(let i=0;i<11;i++)names.push(d+i);for(let i=0;i<3;i++)names.push('d'+i);
@@ -84,7 +88,7 @@ function genDeco(){
   for(let j=1;j<MH-1;j++)for(let i=1;i<MW-1;i++)if(map[j][i]===0)free.push([i,j]);
   if(!free.length)return;
   const pick=()=>{const q=free[(rnd()*free.length)|0];return{x:(q[0]+.15+rnd()*.7)*TS,y:(q[1]+.15+rnd()*.7)*TS};};
-  const ND=Math.min(260,(free.length*.55)|0);
+  const ND=Math.min(70,(free.length*.15)|0);
   for(let i=0;i<ND;i++){const q=pick(),u=rnd();
     decals.push({x:q.x,y:q.y,r:24+rnd()*78,a:rnd()*6.28,s:.45+rnd()*.7,
       k:u<.48?'stain':u<.70?'moss':u<.86?'crack':'blood'});}
@@ -299,13 +303,13 @@ function frame(){
   const ox=Math.round(W/2-cam.x)+shx,oy=Math.round(H/2-cam.y)+shy;OX=ox;OY=oy;
   const x0=cam.x-W/2-TW,x1=cam.x+W/2+TW,y0=cam.y-H/2-TH,y1=cam.y+H/2+TH+WH;
   const vis=[];for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const cx=(i-j)*TS,cy=(i+j+1)*TS/2;if(cx<x0||cx>x1||cy<y0||cy>y1)continue;vis.push([i,j,cx,cy]);}
-  for(const [i,j,cx,cy] of vis)if(map[j][i]===0){const v=(hsh(i,j,7)*6)|0;ctx.drawImage(FV[v],cx+ox-TW/2,cy+oy-TH/2);}
+  for(const [i,j,cx,cy] of vis)if(map[j][i]===0){const v=(hsh(i,j,7)*FV.length)|0;ctx.drawImage(FV[v],cx+ox-TW/2,cy+oy-TH/2);}
   // 污渍 / 苔藓 / 裂缝 / 血迹（跨砖块，打破网格感）
   for(const d of decals){const px=sx(d.x,d.y),py=sy(d.x,d.y);
     if(px<cam.x-W/2-160||px>cam.x+W/2+160||py<cam.y-H/2-160||py>cam.y+H/2+160)continue;
-    if(d.k==='stain')wblob(d.x,d.y,d.r,d.a,d.s,'rgba(24,20,14,.34)');
-    else if(d.k==='moss')wblob(d.x,d.y,d.r*.72,d.a,d.s,'rgba(58,76,38,.30)');
-    else if(d.k==='blood')wblob(d.x,d.y,d.r*.46,d.a,d.s,'rgba(70,14,14,.40)');
+    if(d.k==='stain')wblob(d.x,d.y,d.r,d.a,d.s,'rgba(22,18,12,.26)');
+    else if(d.k==='moss')wblob(d.x,d.y,d.r*.72,d.a,d.s,'rgba(56,72,36,.20)');
+    else if(d.k==='blood')wblob(d.x,d.y,d.r*.46,d.a,d.s,'rgba(66,12,12,.28)');
     else{const c=Math.cos(d.a),sn=Math.sin(d.a),L2=d.r*1.5;
       wpoly([[d.x-c*L2,d.y-sn*L2],[d.x+c*L2*.3-sn*3,d.y+sn*L2*.3+c*3],[d.x+c*L2,d.y+sn*L2],[d.x+c*L2*.3+sn*3,d.y+sn*L2*.3-c*3]],'rgba(16,13,10,.45)');}}
   // 地面特效：预警、爆发、封魔斩
@@ -419,5 +423,5 @@ ctx.fillStyle='#b8a888';ctx.font='12px monospace';ctx.fillText(`药水[Q]×${her
 }
 let last=performance.now();
 function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;update(dt);frame();requestAnimationFrame(loop);}
-setZoom(ZOOM);Promise.all([load('hero'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
+setZoom(ZOOM);Promise.all([loadTiles(),load('hero'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
 </script></body></html>
