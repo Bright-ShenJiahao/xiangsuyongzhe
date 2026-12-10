@@ -236,7 +236,6 @@ function turnFolk(){const TP=['egui','egui','zhang','kuang'];let k=0,any=0;
   for(const f of folk){if(f.dead)continue;f.dead=2;any=1;const m=newMon(TP[k++%4],f.x,f.y);m.state='walk';mons.push(m);fx.push({k:'boom',x:f.x,y:f.y,r:46,t:.3});}
   if(any)say('张梁举杖 —— 喝过符水的人全变了',2200);}
 function doSlash(i){const R=CB.atkR[i],half=CB.atkHalf[i];
-  fx.push({k:['thrust','rise','chop'][i],x:hero.x,y:hero.y,a:hero.face,r:R,half,t:CB.atkHit[i]});
   const AC=CB.arc[i];fx.push({k:'arc',x:hero.x,y:hero.y,a:hero.face,sw:AC.sw,half:AC.half,r:AC.r,th:AC.th,c:AC.c,up:AC.up,life:AC.life,t:AC.life});
   if(i===2)shake=Math.max(shake,.09);
   for(const f of folk){if(f.dead)continue;if(dist(hero,f)-f.r<=R&&angDiff(ang(hero,f),hero.face)<=half)killFolk(f);}
@@ -466,16 +465,6 @@ function frame(){
         if(al<=.02)continue;
         const yo=f.up?-Math.sin(Math.PI*uu)*f.up:0;
         wcres(f.x,f.y+yo*0.0,an,f.half,f.r*(.82+uu*.3),f.th*(1-g*.14),`rgba(${f.c},${al.toFixed(3)})`);}}
-    if(f.k==='thrust'){const a=f.t/CB.atkHit[0],L=f.r*(1.15-a*.35);
-      wrect(f.x,f.y,f.a,L,4+a*3,`rgba(235,245,255,${a*.85})`);
-      wrect(f.x,f.y,f.a,L*1.02,1.5,`rgba(255,255,255,${a})`);}
-    if(f.k==='rise'){const a=f.t/CB.atkHit[1],sw=-0.55+(1-a)*1.25;
-      wfan(f.x,f.y,f.a+sw*0.35,f.r*(0.72+(1-a)*0.42),f.half*0.55,`rgba(190,225,255,${a*.5})`,`rgba(235,248,255,${a})`,3);
-      const [px,py]=pj(f.x+Math.cos(f.a)*f.r*0.55,f.y+Math.sin(f.a)*f.r*0.55);
-      ctx.fillStyle=`rgba(225,240,255,${a*.8})`;ctx.fillRect(px-2,py-26-(1-a)*22,4,22);}
-    if(f.k==='chop'){const a=f.t/CB.atkHit[2];
-      wfan(f.x,f.y,f.a,f.r*(0.85+(1-a)*0.3),f.half,`rgba(255,228,150,${a*.55})`,`rgba(255,248,210,${a})`,5);
-      wrect(f.x,f.y,f.a,f.r*1.5*(1-a)+20,3,`rgba(255,235,170,${a*.7})`);}
     if(f.k==='eslash'){wfan(f.x,f.y,f.a,f.r,1,null,`rgba(255,90,90,${f.t*8})`,3);}
     if(f.k==='conf'){const [a,b]=pj(f.x,f.y);ctx.globalAlpha=Math.min(1,f.t*2);ctx.fillStyle=f.c;ctx.fillRect(a-1,b-(f.z||0)-1,3,3);ctx.globalAlpha=1;}
     if(f.k==='tip'){const [a,b]=pj(f.x,f.y);const al=f.t/.16;ctx.fillStyle=`rgba(${f.c},${(al*.9).toFixed(3)})`;ctx.fillRect(a-2,b-(f.z||0)-2,4,4);}
