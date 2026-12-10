@@ -17,6 +17,7 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 <script src="sprites/kgq_full.js"></script>
 <script src="sprites/zl_full.js"></script>
 <script src="sprites/hero_full.js"></script>
+<script src="sprites/mon_full.js"></script>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
 const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=72;           // 格子像素、地图格数、人物缩放
@@ -85,7 +86,7 @@ for(let v=0;v<6;v++){
   }));}
 // ---------- 战斗参数 ----------
 const CB={atkDmg:[10,10,22],atkR:[72,72,92],atkT:[.26,.26,.4],comboWin:.4,qiHit:10,skillDmg:45,skillR:230,dashT:.18,dashSp:560,hurtIfr:.6};
-const MD={inf:{hp:40,r:14,sp:80,dmg:8,sc:.8,key:'e_inf'},egui:{hp:26,r:12,sp:142,dmg:7,sc:.68,key:'e_inf'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:.86,key:'e_inf'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
+const MD={inf:{hp:40,r:15,sp:80,dmg:8,sc:1,key:'lishi'},egui:{hp:26,r:13,sp:142,dmg:7,sc:1,key:'egui'},zhang:{hp:95,r:18,sp:46,dmg:14,sc:1.06,key:'e_inf'},kuang:{hp:45,r:14,sp:88,dmg:10,sc:1,key:'kuangtu'},cav:{hp:70,r:16,sp:60,dmg:16,sc:.8,key:'e_cav'},boss:{hp:420,r:28,sp:70,dmg:20,sc:.95,key:'zl',name:'魔化张梁'}};
 // ---------- 地牢生成：主路 6 间 + 1 条岔路房 ----------
 let map,rooms,torches,decals=[],props=[],depth=1;
 function genDeco(){
@@ -158,7 +159,7 @@ function sprOf(o,ang){const [d,f]=dirOf(Math.cos(ang)-Math.sin(ang),(Math.cos(an
 const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x), dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
 const MELEE={inf:1,egui:1,zhang:1,kuang:1};
-const TINT={egui:'saturate(.35) brightness(1.2)',zhang:'hue-rotate(70deg) saturate(1.5) brightness(.9)',kuang:'hue-rotate(-25deg) saturate(1.8)'};
+const TINT={zhang:'hue-rotate(70deg) saturate(1.4) brightness(.9)'};
 function newMon(tp,x,y){const D=MD[tp];return{tp,key:D.key,melee:!!MELEE[tp],rev:0,called:0,x,y,r:D.r,hp:D.hp,max:D.hp,state:'sleep',st:0,cd:.5+Math.random(),flash:0,kx:0,ky:0,ang:0,dashes:0,hitC:0,dead:0,dt:0,fr:Math.random()*5,sd:0,sf:0};}
 function startLevel(){
   depth=1;gen();over=false;won=false;gold=0;xinmo=0;fx=[];drops=[];folk=[];shake=0;hitstop=0;
@@ -419,5 +420,5 @@ ctx.fillStyle='#b8a888';ctx.font='12px monospace';ctx.fillText(`药水[Q]×${her
 }
 let last=performance.now();
 function loop(n){const dt=Math.min(0.05,(n-last)/1000);last=n;update(dt);frame();requestAnimationFrame(loop);}
-setZoom(ZOOM);Promise.all([loadTiles(),load('hero'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
+setZoom(ZOOM);Promise.all([loadTiles(),load('hero'),load('lishi'),load('kuangtu'),load('egui'),load('e_inf'),load('e_cav'),load('zl')]).then(()=>{startLevel();if(DEBUG)window.G={get hero(){return hero},get mons(){return mons},get rooms(){return rooms},get folk(){return folk},get xinmo(){return xinmo}};requestAnimationFrame(loop);});
 </script></body></html>
