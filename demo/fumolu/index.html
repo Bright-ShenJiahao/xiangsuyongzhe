@@ -8,24 +8,21 @@ canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
 #hud{position:fixed;left:10px;top:8px;color:#e8d9a8;font:14px monospace;text-shadow:1px 1px #000;pointer-events:none}
 #gear{position:fixed;right:12px;top:12px;width:42px;height:42px;background:#0d0816;color:#f0d890;border:3px solid #b8923a;font-size:22px;cursor:pointer}
 #set{display:none;position:fixed;right:12px;top:62px;background:rgba(13,8,22,.95);border:3px solid #b8923a;color:#f0d890;font:14px monospace;padding:12px 16px;line-height:1.8}
-#set input{width:200px}#set small{color:#a89878}
+#set input[type=range]{width:200px}#set label{display:block;margin:3px 0;cursor:pointer}#set label input{margin-right:6px;vertical-align:-1px}#set small{color:#a89878}
 #msg{position:fixed;left:50%;top:14%;transform:translateX(-50%);text-align:center;color:#f0d890;font:bold 20px monospace;text-shadow:2px 2px #000;pointer-events:none;white-space:pre;background:rgba(18,12,30,.88);border:3px solid #b8923a;outline:2px solid #2a1f10;padding:10px 22px;display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <button id="gear" onclick="document.getElementById('set').style.display=document.getElementById('set').style.display==='block'?'none':'block'">⚙</button>
 <div id="set"><b>设置</b><br>视角远近 <span id="zl"></span><br><input id="zr" type="range" min="0.4" max="1.4" step="0.05" oninput="setZoom(+this.value)"><br><label><input type="checkbox" id="o_f" onchange="setOpt('floor',this.checked)"> 地面用贴图</label><br><label><input type="checkbox" id="o_w" onchange="setOpt('wall',this.checked)"> 墙用贴图</label><br><label><input type="checkbox" id="o_c" onchange="setOpt('chr',this.checked)"> 角色用写实</label><br><small>近 ← → 远：数值越小看得越远<br>键盘 - / + 也可调</small></div><div id="hud"></div><div id="msg"></div>
 <script src="sprites/kgq_full.js"></script>
-<script src="sprites/zl_full.js"></script>
-<script src="sprites/hero_full.js"></script>
-<script src="sprites/heropx_full.js"></script>
-<script src="sprites/mon_full.js"></script>
+<script src="sprites/all_full.js"></script>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),msg=document.getElementById('msg');
 const TS=64,MW=44,MH=44,SC=0.8,TW=128,TH=64,WH=72;           // 格子像素、地图格数、人物缩放
 const DEBUG=/[?&]debug/.test(location.search);
-const OPT={floor:true,wall:true,chr:true};
-try{const o=JSON.parse(localStorage.getItem('fmOpt')||'null');if(o)Object.assign(OPT,o);}catch(e){}
-function setOpt(k,v){OPT[k]=v;try{localStorage.setItem('fmOpt',JSON.stringify(OPT));}catch(e){}syncOpt();}
+const OPT={floor:false,wall:false,chr:false};
+try{const o=JSON.parse(localStorage.getItem('fmOpt2')||'null');if(o)Object.assign(OPT,o);}catch(e){}
+function setOpt(k,v){OPT[k]=v;try{localStorage.setItem('fmOpt2',JSON.stringify(OPT));}catch(e){}syncOpt();}
 function syncOpt(){const f=document.getElementById('o_f'),w=document.getElementById('o_w'),c=document.getElementById('o_c');
   if(f)f.checked=OPT.floor;if(w)w.checked=OPT.wall;if(c)c.checked=OPT.chr;
   if(typeof MD!=='undefined'){MD.inf.key=OPT.chr?'lishi':'e_inf';MD.inf.sc=OPT.chr?1:.8;
@@ -299,9 +296,9 @@ function updMon(m,dt){
 }
 // ---------- 绘制 ----------
 function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=sc||SC;
-  const nm=DIRS[dir]+fr,im=IMG[key+'/'+nm];if(!im||!im.width)return;const F=FULL['kg/'+key].f[nm];const ax=F?F[2]*3:im.width/2;
+  const nm=DIRS[dir]+fr,im=IMG[key+'/'+nm];if(!im||!im.width)return;const F=(FULL['kg/'+key]||{f:{}}).f[nm];const ax=F?F[2]*3:im.width/2;const dy=(F&&F[3]!=null)?F[3]*3:2;
   const w=im.width*sc,h=im.height*sc;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.globalAlpha=alpha==null?1:alpha;if(flip)ctx.scale(-1,1);
-  ctx.drawImage(im,-ax*sc,-h+2,w,h);ctx.restore();}
+  ctx.drawImage(im,Math.round(-ax*sc),Math.round(-h+dy*sc),w,h);ctx.restore();}
 function drawDead(key,k,x,y,flip,sc){sc=sc||SC;const im=IMG[key+'/d'+k];if(!im||!im.width)return;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);ctx.drawImage(im,-im.width*sc/2,-im.height*sc+2,im.width*sc,im.height*sc);ctx.restore();}
 const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+0.5)/16);
 const LW=Math.ceil(1280/4),lc=document.createElement('canvas'),lg=lc.getContext('2d');
