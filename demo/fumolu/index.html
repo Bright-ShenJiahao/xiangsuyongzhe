@@ -46,8 +46,8 @@ function loadTiles(){return Promise.all([
 const FLOOR=()=>(OPT.floor&&FVT.length>=6)?FVT:FV;
 const WALL=()=>(OPT.wall&&WVT.length>=3)?WVT:WV;
 function load(key,dir){ // key like p_arc
-  const F=FULL['kg/'+key];const names=[];
-  for(const d of DIRS)for(let i=0;i<11;i++)names.push(d+i);for(let i=0;i<3;i++)names.push('d'+i);
+  const F=FULL['kg/'+key];const N=(F&&F.n)||11;const names=[];
+  for(const d of DIRS)for(let i=0;i<N;i++)names.push(d+i);for(let i=0;i<3;i++)names.push('d'+i);
   return Promise.all(names.map(n=>new Promise(r=>{const im=new Image();im.onload=()=>r();im.onerror=()=>r();im.src='sprites/kg/'+key+'/'+n+'.png';IMG[key+'/'+n]=im;})));
 }
 // ---------- 随机 ----------
@@ -133,7 +133,7 @@ function move(o,dx,dy,r){let ok=false;
   if(!solid(o.x,o.y+dy+Math.sign(dy)*r)&&!solid(o.x-r*.8,o.y+dy+Math.sign(dy)*r)&&!solid(o.x+r*.8,o.y+dy+Math.sign(dy)*r)){o.y+=dy;ok=true;}
   return ok;}
 // ---------- 输入 ----------
-const KEYS={},INP={atk:0,dash:0,skill:0},HELD={atk:false};
+const KEYS={},INP={atk:0,dash:0,skill:0},HELD={atk:false,blk:false};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();
   if(!KEYS[k]){if(k==='j')INP.atk=1;if(k===' ')INP.dash=1;if(k==='k')INP.skill=1;
     if(k==='q'&&hero&&hero.potions>0&&hero.hp<hero.max&&!over){hero.potions--;hero.hp=Math.min(hero.max,hero.hp+50);}
@@ -148,17 +148,18 @@ const TOUCH='ontouchstart' in window||navigator.maxTouchPoints>0;
 cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;});
 cv.addEventListener('mousedown',e=>{if(TOUCH&&e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;if(e.button===0){mouse.down=true;INP.atk=1;}});
 addEventListener('mouseup',()=>mouse.down=false);
-cv.addEventListener('contextmenu',e=>{e.preventDefault();INP.dash=1;});
-let joy=null,atkTouch=null;
-const BT=()=>[{k:'atk',x:UW-90,y:UH-90,r:46,t:'攻'},{k:'dash',x:UW-190,y:UH-60,r:32,t:'闪'},{k:'skill',x:UW-110,y:UH-190,r:32,t:'斩'}];
+cv.addEventListener('contextmenu',e=>{e.preventDefault();});
+cv.addEventListener('mousedown',e=>{if(e.button===2)HELD.blk=true;});addEventListener('mouseup',e=>{if(e.button===2)HELD.blk=false;});
+let joy=null,atkTouch=null,blkTouch=null;
+const BT=()=>[{k:'atk',x:UW-90,y:UH-90,r:46,t:'攻'},{k:'dash',x:UW-190,y:UH-60,r:32,t:'闪'},{k:'skill',x:UW-110,y:UH-190,r:32,t:'斩'},{k:'blk',x:UW-205,y:UH-152,r:32,t:'挡'}];
 function tpos(t){const r=cv.getBoundingClientRect();return[(t.clientX-r.left)*UW/r.width,(t.clientY-r.top)*UH/r.height];}
 cv.addEventListener('touchstart',e=>{e.preventDefault();
   for(const t of e.changedTouches){if(over){startLevel(null);return;}
     const [px,py]=tpos(t);let hit=false;
-    for(const b of BT())if(Math.hypot(px-b.x,py-b.y)<b.r+14){hit=true;INP[b.k]=1;if(b.k==='atk'){HELD.atk=true;atkTouch=t.identifier;}}
+    for(const b of BT())if(Math.hypot(px-b.x,py-b.y)<b.r+14){hit=true;INP[b.k]=1;if(b.k==='atk'){HELD.atk=true;atkTouch=t.identifier;}if(b.k==='blk'){HELD.blk=true;blkTouch=t.identifier;}}
     if(!hit&&px<UW/2&&!joy)joy={id:t.identifier,x0:t.clientX,y0:t.clientY,dx:0,dy:0};}},{passive:false});
 cv.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(joy&&t.identifier===joy.id){joy.dx=t.clientX-joy.x0;joy.dy=t.clientY-joy.y0;}},{passive:false});
-function tend(e){for(const t of e.changedTouches){if(joy&&t.identifier===joy.id)joy=null;if(t.identifier===atkTouch){atkTouch=null;HELD.atk=false;}}}
+function tend(e){for(const t of e.changedTouches){if(joy&&t.identifier===joy.id)joy=null;if(t.identifier===atkTouch){atkTouch=null;HELD.atk=false;}if(t.identifier===blkTouch){blkTouch=null;HELD.blk=false;}}}
 cv.addEventListener('touchend',tend);cv.addEventListener('touchcancel',tend);
 // ---------- 状态 ----------
 let hero,mons,folk=[],fx,drops,chest,cam,t=0,over=false,won=false,god=false,shake=0,hitstop=0,gold=0,xinmo=0;
@@ -173,7 +174,7 @@ function newMon(tp,x,y){const D=MD[tp];return{tp,key:D.key,melee:!!MELEE[tp],rev
 function startLevel(){
   depth=1;gen();over=false;won=false;gold=0;xinmo=0;fx=[];drops=[];folk=[];shake=0;hitstop=0;
   const r0=rooms[0],hx=(r0.x+r0.w/2)*TS,hy=(r0.y+r0.h/2)*TS;
-  hero={x:hx,y:hy,hp:100,max:100,r:13,face:0,sd:0,sf:0,state:'idle',st:0,step:0,hitDone:false,queued:false,comboT:0,dashN:2,dashRe:0,ifr:0,qi:0,vx:0,vy:0,potions:2,fr:0,dashA:0};
+  hero={x:hx,y:hy,hp:100,max:100,r:13,face:0,sd:0,sf:0,state:'idle',st:0,step:0,hitDone:false,queued:false,comboT:0,dashN:2,dashRe:0,ifr:0,qi:0,vx:0,vy:0,potions:2,fr:0,dashA:0,bhit:0};
   mons=[];cam={x:sx(hx,hy),y:sy(hx,hy)};
   const put=(tp,r)=>mons.push(newMon(tp,(r.x+1.5+rnd()*(r.w-3))*TS,(r.y+1.5+rnd()*(r.h-3))*TS));
   const G=[0,5,6,7,8],C=[0,1,2,3,3];
@@ -190,7 +191,10 @@ function aimDir(){let best=null,bd=130;for(const m of mons)if(!m.dead){const d=d
   if(!TOUCH){const hsx=W/2+sx(hero.x,hero.y)-cam.x,hsy=H/2+sy(hero.x,hero.y)-cam.y-28;const [wx,wy]=inv(mouse.x-hsx,mouse.y-hsy);return Math.atan2(wy,wx);}
   return hero.face;}
 function startAtk(s){hero.state='atk';hero.step=s;hero.st=0;hero.hitDone=false;hero.queued=false;hero.face=aimDir();sprOf(hero,hero.face);}
-function hurtPlayer(d,from){if(god||hero.ifr>0||over)return;hero.hp-=d;hero.ifr=CB.hurtIfr;fx.push({k:'num',x:hero.x,y:hero.y,z:50,v:d,c:'#f55',t:.7});
+function hurtPlayer(d,from){if(god||hero.ifr>0||over)return;
+  if(hero.state==='block'&&angDiff(ang(hero,from),hero.face)<1.25){d=Math.max(1,Math.round(d*0.2));hero.bhit=.25;hero.qi=Math.max(0,hero.qi-10);
+    for(let i=0;i<4;i++)fx.push({k:'spark',x:hero.x,y:hero.y,vx:(Math.random()-.5)*220,vy:-Math.random()*170,t:.25,c:'rgba(210,235,255,.95)'});}
+  hero.hp-=d;hero.ifr=CB.hurtIfr;fx.push({k:'num',x:hero.x,y:hero.y,z:50,v:d,c:'#f55',t:.7});
   const a=ang(from,hero);hero.vx=Math.cos(a)*260;hero.vy=Math.sin(a)*260;if(hero.state==='atk'){hero.state='idle';hero.step=0;}
   if(hero.hp<=0){hero.hp=0;over=true;say('败北\n按 R 或点屏幕重来',999999);}}
 function hurtMon(m,d,kb,a,stop){m.hp-=d;m.flash=.12;fx.push({k:'num',x:m.x,y:m.y,z:60,v:d,c:'#fff',t:.7});
@@ -230,11 +234,14 @@ function update(dt){
   if(H0.dashN<2){H0.dashRe+=dt;if(H0.dashRe>=1.5){H0.dashRe=0;H0.dashN++;}}
   H0.vx*=Math.pow(.001,dt);H0.vy*=Math.pow(.001,dt);
   const wantAtk=INP.atk||HELD.atk||mouse.down||KEYS.j;
+  const wantBlk=!!((HELD.blk||KEYS.l)&&H0.qi>0&&heroFrames());
   if(over){INP.atk=INP.dash=INP.skill=0;}
   else{
     if(INP.dash&&H0.dashN>0&&H0.state!=='dash'&&H0.state!=='skill'){H0.dashN--;H0.state='dash';H0.st=0;H0.ifr=Math.max(H0.ifr,.3);H0.dashA=il>.05?mAng:H0.face;H0.step=0;H0.comboT=0;}
     if(INP.skill&&H0.qi>=100&&(H0.state==='idle'||H0.state==='atk')){H0.qi=0;H0.state='skill';H0.st=0;H0.step=0;fx.push({k:'ring',x:H0.x,y:H0.y,t:0,R:1,hit:new Set()});}
-    if(wantAtk){if(H0.state==='idle')startAtk(H0.comboT>0?H0.step%3+1:1);else if(H0.state==='atk')H0.queued=true;}
+    if(H0.state==='block'){if(!wantBlk||H0.qi<=0){H0.state='idle';}else{H0.qi=Math.max(0,H0.qi-18*dt);H0.bhit=Math.max(0,H0.bhit-dt);if(il>.1){H0.face=mAng;sprOf(H0,mAng);}}}
+    else if(wantBlk&&H0.state==='idle'){H0.state='block';H0.st=0;H0.bhit=0;}
+    if(wantAtk&&H0.state!=='block'){if(H0.state==='idle')startAtk(H0.comboT>0?H0.step%3+1:1);else if(H0.state==='atk')H0.queued=true;}
     INP.atk=INP.dash=INP.skill=0;
     H0.comboT=Math.max(0,H0.comboT-dt);if(H0.comboT===0&&H0.state==='idle')H0.step=0;
     H0.st+=dt;
@@ -298,6 +305,8 @@ function updMon(m,dt){
 }
 // ---------- 绘制 ----------
 const HALF={hero:1,heropx:1,lishi:1,kuangtu:1,egui:1,zl:1};
+const MOVE={heropx:{c1:[8,9,10],c2:[17,18,19],c3:[11,12,13],sweep:[14,15,16],block:[20,21]}};
+function heroFrames(){return MOVE[OPT.chr?'hero':'heropx']||null;}
 function drawChar(key,fr,dir,flip,x,y,alpha,sc){sc=(sc||SC)*(HALF[key]?PXK:1);
   const nm=DIRS[dir]+fr,im=IMG[key+'/'+nm];if(!im||!im.width)return;const F=(FULL['kg/'+key]||{f:{}}).f[nm];const ax=F?F[2]*3:im.width/2;const dy=(F&&F[3]!=null)?F[3]*3:2;
   const w=im.width*sc,h=im.height*sc;const SNAP=v=>Math.round(v/PXK)*PXK;
@@ -368,7 +377,14 @@ function frame(){
       ctx.globalAlpha=1;}
     else if(e.h){const x=sx(hero.x,hero.y)+ox,y=sy(hero.x,hero.y)+oy;ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,16,6,0,0,7);ctx.fill();
       const mv=!!(KEYS.w||KEYS.a||KEYS.s||KEYS.d||(joy&&Math.hypot(joy.dx,joy.dy)>8));
-      const fr=hero.state==='atk'?8+Math.min(2,(hero.st/CB.atkT[hero.step-1]*3)|0):hero.state==='skill'?10:hero.state==='dash'?3:mv?2+((hero.fr|0)%6):((t*2)|0)%2;
+      const MV=heroFrames();
+      let fr;
+      if(hero.state==='atk'){const i=Math.min(2,(hero.st/CB.atkT[hero.step-1]*3)|0);
+        fr=MV?MV[['c1','c2','c3'][hero.step-1]][i]:8+i;}
+      else if(hero.state==='skill')fr=MV?MV.sweep[Math.min(2,(hero.st/.35*3)|0)]:10;
+      else if(hero.state==='block')fr=MV?MV.block[hero.bhit>0?1:0]:0;
+      else if(hero.state==='dash')fr=3;
+      else fr=mv?2+((hero.fr|0)%6):((t*2)|0)%2;
       drawChar(OPT.chr?'hero':'heropx',fr,hero.sd,hero.sf,x,y,hero.ifr>0&&hero.state!=='dash'&&((t*30)|0)%2?0.45:1,1);}
     else if(e.m){const m=e.m,x=sx(m.x,m.y)+ox,y=sy(m.x,m.y)+oy,sc=MD[m.tp].sc,boss=m.tp==='boss';
       ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(x,y,m.r*1.3,m.r*.5,0,0,7);ctx.fill();
@@ -418,7 +434,7 @@ function ui(){
   ctx.save();ctx.scale(1/ZOOM,1/ZOOM);const W=UW,H=UH;
   panel(14,14,250,44);ctx.fillStyle='#f0d890';ctx.font='bold 14px monospace';ctx.textAlign='left';
   ctx.fillText(`伏魔录 · 第${depth}层   金币 ${gold}`,26,32);
-ctx.fillStyle='#b8a888';ctx.font='12px monospace';ctx.fillText(`药水[Q]×${hero.potions}   ${TOUCH?'':'J攻 空格闪 K斩'}`,26,50);
+ctx.fillStyle='#b8a888';ctx.font='12px monospace';ctx.fillText(`药水[Q]×${hero.potions}   ${TOUCH?'':'J攻 空格闪 K斩 右键/L挡'}`,26,50);
   ctx.fillStyle=xinmo>0?'#c47bff':'#5a5166';ctx.font='bold 13px monospace';ctx.textAlign='right';ctx.fillText(`心魔 ${xinmo}`,254,32);ctx.textAlign='left';
   const hx=76,hy=H-76;ctx.fillStyle='#0d0816';ctx.beginPath();ctx.arc(hx,hy,52,0,7);ctx.fill();ctx.save();ctx.beginPath();ctx.arc(hx,hy,48,0,7);ctx.clip();
   ctx.fillStyle='#a01428';ctx.fillRect(hx-48,hy+48-96*hero.hp/hero.max,96,96);ctx.fillStyle='#e04058';ctx.fillRect(hx-48,hy+48-96*hero.hp/hero.max,96,4);ctx.restore();
